@@ -1,0 +1,69 @@
+// Texture worker for the Easter egg page (no geometry kernel): holds the smooth halves' OpenCascade remainders from
+// worker.js (collar, bayonet, cavity, bore and pins: egg.js eggRemainder) and puts the texture skin on them
+// (site/shared/texture, served as ./vendor/texture/; egg.js eggTexturedParts). One grid for both halves, so their seam
+// rows are the same points. A texture change re-skins both halves in a fraction of a second, without OpenCascade. It
+// keeps the last parts and writes their print files (STL and painted 3MF streamed into a ZIP, io.js). Pattern "facets":
+// the same, with the facet net (facets.js; egg.js eggFacetedParts) in place of the texture skin.
+// Messages in: {type: "base", occKey, lower, lid: {kept: {pos, tri}, loop}}
+//              {type: "texture", id, occKey, inputs}   (pattern "texture" or "facets")
+//              {type: "files", id, texId, what: "zip" | "3mf", slicer, lid2, names: {lower, lid}, stl: {lower, lid},
+//               threemf, sheet}   (names: the parts' names in the files; stl, threemf: file names inside the ZIP)
+// out: ready / textured {id, occKey, inputs, ms, amp, halves: {lower, lid: {view, volume, area, triangles}}} /
+//      file {id, blob} / error {id, message}
+import * as skin from "./vendor/texture/skin.js";
+import * as join from "./vendor/texture/join.js";
+import { revolvedHeights } from "./vendor/texture/height.js";
+import { facetNet, facetPiece } from "./vendor/texture/facets.js";
+import { previewBuffers, previewTransfer } from "./vendor/texture/preview.js";
+import { stlChunks, threemfFiles, zipChunks } from "./vendor/texture/io.js";
+import * as fflate from "./vendor/fflate.js";
+import { eggEnv, eggTexturedParts, eggFacetedParts, printLift, liftMesh, plateObjects } from "./src/egg.js";
+
+const T = { ...skin, ...join, revolvedHeights, facetNet, facetPiece };
+// skin rows and columns at most this far apart (mm), in the preview and the print files alike (about 0.4 million
+// triangles per egg at 100 mm, 1 million at 160 mm; finer than a 0.4 mm nozzle draws)
+const L = 0.35;
+const HALVES = ["lower", "lid"];
+const post = (msg, transfer = []) => self.postMessage(msg, transfer);
+const specReady = fetch(new URL("./egg_params.json", import.meta.url)).then((r) => r.json());
+specReady.then(() => post({ type: "ready" }), (err) => post({ type: "error", id: null, message: String(err?.message ?? err) }));
+
+let base = null, last = null;
+const cache = {}; // the grid of the last egg shape (eggTexturedParts)
+
+self.onmessage = async ({ data }) => {
+  try {
+    const spec = await specReady;
+    if (data.type === "base") {
+      base = { occKey: data.occKey, lower: data.lower, lid: data.lid };
+      last = null;
+    } else if (data.type === "texture") {
+      if (!base || base.occKey !== data.occKey) throw new Error("the smooth egg for these settings is missing: build it again");
+      const t0 = performance.now(), env = eggEnv(spec, data.inputs);
+      const parts = env.faceted ? eggFacetedParts(T, env, base, cache) : eggTexturedParts(T, env, base, L, cache);
+      last = { id: data.id, env, parts };
+      const halves = {}, transfer = [];
+      for (const half of HALVES) {
+        const m = parts[half], view = previewBuffers(m);
+        halves[half] = { view, ...T.meshStats(m), triangles: m.tri.length / 3 };
+        transfer.push(...previewTransfer(view));
+      }
+      post({ type: "textured", id: data.id, occKey: data.occKey, inputs: data.inputs, ms: performance.now() - t0, amp: parts.amp ?? null, halves }, transfer);
+    } else if (data.type === "files") {
+      if (!last || last.id !== data.texId) throw new Error("the texture changed meanwhile: download again");
+      const { env, parts } = last, { names } = data;
+      const printed = Object.fromEntries(HALVES.map((h) => [h, liftMesh(parts[h], printLift(env, h))]));
+      const objects = plateObjects(HALVES.map((h) => ({ mesh: printed[h], slot: data.lid2 && h === "lid" ? 2 : 1, name: names[h] })));
+      const threemf = zipChunks(fflate, threemfFiles(objects, data.slicer));
+      const chunks = data.what === "3mf" ? threemf : zipChunks(fflate, [
+        { path: data.stl.lower, chunks: stlChunks(printed.lower, names.lower) },
+        { path: data.stl.lid, chunks: stlChunks(printed.lid, names.lid) },
+        { path: data.threemf, chunks: threemf, store: true },
+        { path: "BUILD_SHEET.md", chunks: [new TextEncoder().encode(data.sheet)] },
+      ]);
+      post({ type: "file", id: data.id, blob: new Blob(chunks, data.what === "3mf" ? { type: "model/3mf" } : {}) });
+    }
+  } catch (err) {
+    post({ type: "error", id: data.id ?? null, request: data.type, message: String(err?.message ?? err) });
+  }
+};

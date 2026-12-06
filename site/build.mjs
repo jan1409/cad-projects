@@ -55,6 +55,9 @@ copy(path.join(pkgDir("three"), "build", "three.module.js"), "vendor/three.modul
 copy(path.join(pkgDir("three"), "examples", "jsm", "controls", "OrbitControls.js"), "vendor/OrbitControls.js");
 copy(path.join(pkgDir("fflate"), "esm", "browser.js"), "vendor/fflate.js");
 copy(path.join(site, "shared", "i18n.js"), "vendor/i18n.js");
+// surface textures (skin, heights, print rules, streaming writers): imported by a page's workers and app only, which
+// hand them to the model's own modules (those are copied flat into src/, so they cannot import vendor/ themselves)
+for (const f of fs.readdirSync(path.join(site, "shared", "texture"))) if (f.endsWith(".js")) copy(path.join(site, "shared", "texture", f), `vendor/texture/${f}`);
 // tool insert: Clipper (polygon offsets; a script that sets globalThis.ClipperLib, exported here as an ES module) and
 // OpenCV.js (single file with embedded WASM; imported by the trace worker, sets globalThis.cv; the server gzips it)
 put("vendor/clipper.js", fs.readFileSync(path.join(pkgDir("clipper-lib"), "clipper.js"), "utf8") + "\nexport default globalThis.ClipperLib;\n");

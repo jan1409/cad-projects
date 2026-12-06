@@ -1,11 +1,16 @@
 // Parametric Easter egg - UI. The geometry (src/egg.js, a port of the SolidCraft model) runs in two copies of
 // worker.js, one per half, in parallel; this page shows the halves (closed or opened) and writes the files (STL per
-// half, the 3MF for the chosen slicer, build sheet, fit test) with src/paint3mf.js. Texts: src/strings.js and the
-// {en, de} labels of the spec.
+// half, the 3MF for the chosen slicer, build sheet, fit test) with src/paint3mf.js. Pattern "texture": the workers build
+// the smooth egg and hand its remainder (everything but the outer surface) to texture_worker.js, which covers both
+// halves with the texture skin (site/shared/texture) and writes their files; texture inputs apply live, without a build.
+// Pattern "facets" goes the same way, with the facet net (facets.js) in place of the skin.
+// Texts: src/strings.js and the {en, de} labels of the spec.
 import * as THREE from "three";
 import { OrbitControls } from "./vendor/OrbitControls.js";
 import { zipSync } from "./vendor/fflate.js";
 import { translator, applyDom, mountLangSwitch, pick } from "./vendor/i18n.js";
+import { TEXTURES } from "./vendor/texture/procedural.js";
+import { previewBuffers } from "./vendor/texture/preview.js";
 import {
   eggEnv, eggProblems, eggNotes, printSizes, printFit, printLift, liftMesh, plateObjects, partGrams, eggTag, eggBuildSheet,
   PART_KEYS,
@@ -24,7 +29,13 @@ const spec = await (await fetch(new URL("./egg_params.json", import.meta.url))).
 const P = spec.parameters;
 const FILE_PARAMS = ["slicer", "two_colours"]; // they change the files, not the egg: they sit with the files
 const PARAMS = Object.keys(P).filter((k) => !FILE_PARAMS.includes(k));
-const FIN_PARAMS = ["fins", "twist", "fin_width", "depth"]; // greyed out for a smooth egg
+const FIN_PARAMS = ["fins", "twist", "fin_width", "depth"]; // shown for the fins only
+// the texture's and the facets' inputs: in the surface section, shown for their pattern only; they re-skin the built
+// egg at once (the texture worker), without OpenCascade
+const TEX_PARAMS = PARAMS.filter((k) => k === "texture" || k.startsWith("tex_"));
+const FACET_PARAMS = PARAMS.filter((k) => k.startsWith("facet_"));
+const SURFACE_PARAMS = [...TEX_PARAMS, ...FACET_PARAMS];
+const SKINNED = ["texture", "facets"]; // patterns the texture worker puts on the smooth halves
 const SLICERS = Object.fromEntries(P.slicer.options.map(([v, label]) => [v, label]));
 const STORE = "easter-egg-inputs";
 const HALVES = ["lower", "lid"];
@@ -40,9 +51,25 @@ try {
   (saved.colours ?? []).forEach((c, i) => { if (i < colours.length && /^#[0-9a-f]{6}$/i.test(c)) colours[i] = c; });
 } catch { /* storage unavailable: defaults */ }
 const save = () => { try { localStorage.setItem(STORE, JSON.stringify({ ...inputs, colours })); } catch { /* ignore */ } };
-let built = null, building = false; // built: { key, env, inputs, parts: {lower, lid, fit_lower, fit_lid: {pos, tri, volume, area}} }
+// built: the last OpenCascade build {occKey, env, parts: {lower, lid, fit_lower, fit_lid: {pos, tri, volume, area}},
+//   views: preview buffers per half, bases: true once the texture worker holds its remainders}
+// textured: the last texture skin {id, occKey, texKey, env, halves: {lower, lid: {view, volume, area, triangles}}}
+let built = null, textured = null, building = false;
 const envOf = () => eggEnv(spec, inputs);
-const keyOf = () => JSON.stringify(PARAMS.map((k) => inputs[k]));
+// what OpenCascade builds: smooth, textured and faceted eggs share the smooth halves
+const occKeyOf = (inp = inputs) => JSON.stringify(PARAMS.filter((k) => !SURFACE_PARAMS.includes(k) && k !== "pattern" && (inp.pattern === "fins" || !FIN_PARAMS.includes(k)))
+  .map((k) => inp[k]).concat(inp.pattern === "fins"));
+const texKeyOf = (inp = inputs) => JSON.stringify([inp.pattern, ...(inp.pattern === "facets" ? FACET_PARAMS : TEX_PARAMS).map((k) => inp[k])]);
+const occCurrent = () => Boolean(built && built.occKey === occKeyOf());
+// where the halves and their files come from: the texture worker (texture skin or facets) or OpenCascade's halves
+function source() {
+  if (!built) return null;
+  if (SKINNED.includes(inputs.pattern)) {
+    if (!textured || textured.occKey !== built.occKey) return null;
+    return { kind: "texture", env: textured.env, halves: textured.halves, current: occCurrent() && textured.texKey === texKeyOf() };
+  }
+  return { kind: "occ", env: built.env, halves: built.parts, current: occCurrent() };
+}
 
 // ---------- parameters (generated from the spec) ----------
 const params = $("params"), labels = [];
@@ -56,8 +83,39 @@ const segment = (key, p, onPick) => {
     control.append(b);
   }
   labels.push(() => { control.ariaLabel = pick(p.label); });
+  // many or long choices take a row of their own under their name (else the names get squeezed)
+  const chars = Math.max(...["en", "de"].map((l) => p.options.reduce((n, [, label]) => n + pick(label, l).length + 3, 0)));
+  if (chars > 26) control.classList.add("wide");
   return control;
 };
+// a gallery of choices with a picture each (textures: their relief, shaded)
+const gallery = (key, p, onPick) => {
+  const control = el("div", { className: "gallery", role: "group", id: key });
+  for (const [value, label] of p.options) {
+    const canvas = el("canvas", { width: 96, height: 96 }), name = el("span");
+    if (TEXTURES[value]) reliefPicture(canvas, TEXTURES[value]);
+    const b = el("button", { type: "button" }, canvas, name);
+    b.dataset.value = String(value);
+    labels.push(() => { name.textContent = pick(label); });
+    b.addEventListener("click", () => onPick(value));
+    control.append(b);
+  }
+  labels.push(() => { control.ariaLabel = pick(p.label); });
+  return control;
+};
+// two cells across in true proportions, lit from the top left
+function reliefPicture(canvas, tex) {
+  const S = canvas.width, ctx = canvas.getContext("2d"), img = ctx.createImageData(S, S);
+  const vs = 2 / tex.aspect, h = (x, y) => tex.h((2 * x) / S, vs * (1 - y / S));
+  const A = S / 10, l = [-0.5, -0.6, 0.62], ll = Math.hypot(...l);
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    const gx = A * (h(x + 0.5, y) - h(x - 0.5, y)), gy = A * (h(x, y + 0.5) - h(x, y - 0.5)), z = h(x, y);
+    const n = Math.hypot(gx, gy, 1), lit = Math.max(0, (-gx * l[0] - gy * l[1] + l[2]) / (n * ll));
+    const v = 0.18 + 0.62 * lit + 0.2 * z, o = 4 * (y * S + x);
+    img.data[o] = 40 + 200 * v; img.data[o + 1] = 52 + 196 * v; img.data[o + 2] = 66 + 186 * v; img.data[o + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+}
 const paramName = (key, p) => {
   const text = el("span"), help = el("small");
   labels.push(() => { text.textContent = pick(p.label); help.textContent = pick(p.help); });
@@ -75,13 +133,18 @@ for (const key of PARAMS) {
     minus.addEventListener("click", () => setInput(key, inputs[key] - p.step));
     plus.addEventListener("click", () => setInput(key, inputs[key] + p.step));
     control = el("div", { className: "stepper" }, minus, el("output", { id: key }), plus);
+  } else if (p.type === "choice" && p.ui === "gallery") {
+    $("gallery-row").append(gallery(key, p, (value) => setInput(key, value)));
+    continue;
   } else if (p.type === "choice") {
     control = segment(key, p, (value) => setInput(key, value));
   } else {
     control = el("input", { type: "checkbox", id: key });
     control.addEventListener("change", () => setInput(key, control.checked));
   }
-  params.append(paramName(key, P[key]), control);
+  const name = paramName(key, P[key]);
+  if (control.classList.contains("wide")) name.classList.add("wide");
+  (SURFACE_PARAMS.includes(key) ? $("tex-params") : params).append(name, control);
 }
 // slicer and the lid's filament: in the files section (they change the 3MF, not the egg)
 const slicerSeg = segment("slicer", P.slicer, (value) => { inputs.slicer = value; save(); render(); });
@@ -111,15 +174,20 @@ function setInput(key, value) {
     inputs[key] = Math.round(p.min + Math.round((value - p.min) / p.step) * p.step); // on the spec's grid
   }
   save();
+  if (key === "pattern" || SURFACE_PARAMS.includes(key)) { requestTexture(); showSource(); }
   render();
 }
 
 // ---------- page ----------
 function render() {
-  const finned = inputs.pattern === "fins";
+  const finned = inputs.pattern === "fins", texture = inputs.pattern === "texture", facets = inputs.pattern === "facets";
   for (const key of PARAMS) {
-    const p = P[key], off = FIN_PARAMS.includes(key) && !finned;
-    $(`${key}-name`).classList.toggle("off", off);
+    const p = P[key], group = FIN_PARAMS.includes(key) ? finned : TEX_PARAMS.includes(key) ? texture : FACET_PARAMS.includes(key) ? facets : null;
+    const off = group === false;
+    if (group !== null && !(p.type === "choice" && p.ui === "gallery")) {
+      $(`${key}-name`).hidden = off;
+      (p.type === "int" ? $(key).parentElement : $(key)).hidden = off;
+    }
     if (p.type === "int") {
       $(key).textContent = inputs[key];
       const [minus, plus] = $(key).parentElement.querySelectorAll("button");
@@ -132,18 +200,26 @@ function render() {
       }
     } else $(key).checked = inputs[key];
   }
+  $("surface").hidden = !texture && !facets;
+  $("gallery-row").hidden = !texture;
+  $("surface-note").textContent = t(occCurrent() ? "egg.surfaceLive" : "egg.surfaceBuild");
   for (const b of slicerSeg.querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset.value === inputs.slicer));
   lid2.checked = inputs.two_colours;
-  const env = envOf(), problems = eggProblems(env), current = built && built.key === keyOf();
+  const env = envOf(), problems = eggProblems(env), src = source();
+  if (env.faceted && src?.current) env.fac.amp = src.env.fac.amp; // measured, not the bound
   const sz = printSizes(env), fit = printFit(env, spec.printers);
+  const pattern = env.finned ? t("egg.valFins", { n: env.nf, tw: env.tw, d: env.d })
+    : env.textured ? t("egg.valTexture", { name: textureName(env.tex.texture), n: env.tex.N, c: env.tex.cell, a: env.tex.amp })
+      : env.faceted ? t(!env.fac.depth ? "egg.valFacetsFlat" : env.fac.invert ? "egg.valFacetsRaised" : "egg.valFacets", { n: env.fac.N, c: env.fac.edge, d: env.fac.depth })
+        : t("egg.valSmooth");
   const rows = [
     [t("egg.rowSize"), t("egg.valSize", { h: env.H, w: 2 * env.b })],
     [t("egg.rowOpening"), t("egg.valOpening", { o: 2 * env.ri, z: env.zs })],
-    [t("egg.rowPattern"), env.finned ? t("egg.valFins", { n: env.nf, tw: env.tw, d: env.d }) : t("egg.valSmooth")],
+    [t("egg.rowPattern"), pattern],
     [t("egg.rowParts"), t("egg.valParts", { a: sz.lower[2], b: sz.lid[2] })],
   ];
-  if (current) {
-    const grams = HALVES.reduce((sum, h) => sum + partGrams(built.parts[h]), 0);
+  if (src?.current) {
+    const grams = HALVES.reduce((sum, h) => sum + partGrams(src.halves[h]), 0);
     rows.push([t("egg.rowFilament"), t("egg.valFilament", { g: Math.round(grams) })]);
   }
   $("sheet").replaceChildren(...rows.flatMap(([k, v]) => [el("dt", { textContent: k }), el("dd", { textContent: v })]));
@@ -155,18 +231,21 @@ function render() {
   chips.push(chip("ok", t("egg.noSupports")), chip("ok", t("egg.tested")));
   $("chips").replaceChildren(...chips);
   $("build").disabled = building || problems.length > 0;
-  $("build").textContent = building ? t("egg.building") : current ? t("egg.rebuild") : t("egg.build");
+  $("build").textContent = building ? t("egg.building") : occCurrent() ? t("egg.rebuild") : t("egg.build");
   renderFiles(problems.length > 0);
 }
 const chip = (kind, text) => el("span", { className: `chip ${kind}`, textContent: text });
+const textureName = (id) => pick(P.texture.options.find(([v]) => v === id)?.[1] ?? id);
 
 // ---------- files ----------
 const slicerName = () => pick(SLICERS[inputs.slicer]);
 const baseName = (env) => `easter_egg_${eggTag(env)}`;
 const partFile = (env, part) => `${baseName(env)}_${part}.stl`;
+let writing = false; // the texture worker writes a file
 function files() {
-  if (!built) return [];
-  const base = baseName(built.env), slicer = slicerName();
+  const src = source();
+  if (!src) return [];
+  const base = baseName(src.env), slicer = slicerName();
   return [
     { key: "zip", label: t("egg.fileZip"), sub: t("egg.zipSub", { slicer }), primary: true, file: `${base}_${inputs.slicer}.zip` },
     { key: "3mf", label: t("egg.file3mf", { slicer }), sub: t(inputs.two_colours ? "egg.file3mfTwo" : "egg.file3mfOne"), file: `${base}_${inputs.slicer}.3mf` },
@@ -175,12 +254,13 @@ function files() {
   ];
 }
 function renderFiles(blocked) {
+  const src = source(), busy = building || writing || Boolean(texInFlight);
   $("files").replaceChildren(...files().map((f) => {
-    const btn = el("button", { type: "button", textContent: t("egg.download"), disabled: building });
+    const btn = el("button", { type: "button", textContent: t("egg.download"), disabled: busy });
     btn.addEventListener("click", () => download(f));
     return el("div", { className: `file${f.primary ? " primary" : ""}` }, el("strong", { textContent: f.label }), btn, el("small", { textContent: f.sub }));
   }));
-  $("files-note").textContent = blocked ? t("egg.blocked") : !built ? t("egg.empty") : built.key !== keyOf() ? t("egg.stale") : "";
+  $("files-note").textContent = blocked ? t("egg.blocked") : !src ? t("egg.empty") : !src.current ? t("egg.stale") : "";
 }
 // a part as it prints (the lower half on its foot, the lid and the rings on their rims), from the worker's egg-frame mesh
 const printed = (key) => liftMesh(built.parts[key], printLift(built.env, key));
@@ -190,12 +270,29 @@ const threemf = (keys) => zipSync(threemfEntries({
   objects: plateObjects(keys.map((k) => ({ mesh: printed(k), slot: inputs.two_colours && k.endsWith("lid") ? 2 : 1, name: partName(k) }))),
   flavour: inputs.slicer,
 }), { level: 6 });
-function download(f) {
-  const env = built.env, enc = (s) => new TextEncoder().encode(s), base = baseName(env);
+async function download(f) {
+  const src = source(), env = src.env, enc = (s) => new TextEncoder().encode(s), base = baseName(env);
   const stls = (keys) => Object.fromEntries(keys.map((k) => [partFile(env, k), stlBytes(printed(k), partName(k))]));
-  const sheet = () => eggBuildSheet(env, pick(spec.title), spec.printers, slicerName(), inputs.two_colours, t, (p) => partFile(env, p));
+  const sheet = () => eggBuildSheet(env, pick(spec.title), spec.printers, slicerName(), inputs.two_colours, t, (p) => partFile(env, p), textureName);
   let data;
-  if (f.key === "zip") {
+  if (src.kind === "texture" && (f.key === "zip" || f.key === "3mf")) { // a million triangles: written in the texture worker
+    writing = true;
+    setStatus("egg.writing", { file: f.file }, "busy");
+    render();
+    try {
+      data = await textureFile({
+        what: f.key, slicer: inputs.slicer, lid2: inputs.two_colours, sheet: sheet(), threemf: `${base}_${inputs.slicer}.3mf`,
+        names: Object.fromEntries(HALVES.map((h) => [h, partName(h)])), stl: Object.fromEntries(HALVES.map((h) => [h, partFile(env, h)])),
+      });
+      setStatus("egg.written", { file: f.file });
+    } catch (err) {
+      setStatus("egg.failed", { error: String(err?.message ?? err) }, "err");
+      return;
+    } finally {
+      writing = false;
+      render();
+    }
+  } else if (f.key === "zip") {
     data = new Blob([zipSync({ ...stls(HALVES), [`${base}_${inputs.slicer}.3mf`]: [threemf(HALVES), { level: 0 }], "BUILD_SHEET.md": enc(sheet()) }, { level: 6 })]);
   } else if (f.key === "3mf") data = new Blob([threemf(HALVES)], { type: "model/3mf" });
   else if (f.key === "md") data = new Blob([sheet()]);
@@ -225,50 +322,43 @@ const sun = new THREE.DirectionalLight(0xffffff, 1.8);
 sun.position.set(-300, -500, 700);
 scene.add(sun);
 const MATS = colours.map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.55, metalness: 0, side: THREE.DoubleSide }));
-const shown = { lower: null, lid: null }; // THREE.Mesh per half
-// non-indexed geometry with normals smoothed across edges under 30° (the shell reads round, the fins' sides stay sharp)
-const CREASE = Math.cos((30 * Math.PI) / 180);
-function geometryOf({ pos, tri }) {
-  const nt = tri.length / 3, nv = pos.length / 3;
-  const fa = new Float32Array(tri.length), fu = new Float32Array(tri.length); // face normals: area-weighted, unit
-  for (let f = 0; f < nt; f++) {
-    const [p, q, r] = [3 * tri[3 * f], 3 * tri[3 * f + 1], 3 * tri[3 * f + 2]];
-    const ux = pos[q] - pos[p], uy = pos[q + 1] - pos[p + 1], uz = pos[q + 2] - pos[p + 2];
-    const vx = pos[r] - pos[p], vy = pos[r + 1] - pos[p + 1], vz = pos[r + 2] - pos[p + 2];
-    const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, len = Math.hypot(nx, ny, nz);
-    fa.set([nx, ny, nz], 3 * f);
-    if (len > 0) fu.set([nx / len, ny / len, nz / len], 3 * f);
+const shown = { lower: null, lid: null }, shownView = { lower: null, lid: null }; // THREE.Group per half, its buffers
+// preview buffers (vendor/texture/preview.js): a smooth indexed skin plus separate triangles with normals smoothed
+// across edges under 30° (the shell reads round, the fins' sides and the bayonet's edges stay sharp)
+function objectOf(view, mat) {
+  const group = new THREE.Group();
+  if (view.smooth) {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(view.smooth.pos, 3));
+    geo.setAttribute("normal", new THREE.BufferAttribute(view.smooth.nrm, 3));
+    geo.setIndex(new THREE.BufferAttribute(view.smooth.idx, 1));
+    group.add(new THREE.Mesh(geo, mat));
   }
-  // faces around each vertex (compressed rows)
-  const start = new Uint32Array(nv + 1);
-  for (let i = 0; i < tri.length; i++) start[tri[i] + 1]++;
-  for (let v = 0; v < nv; v++) start[v + 1] += start[v];
-  const next = start.slice(0, nv), around = new Uint32Array(tri.length);
-  for (let i = 0; i < tri.length; i++) around[next[tri[i]]++] = (i / 3) | 0;
-  const xyz = new Float32Array(tri.length * 3), nrm = new Float32Array(tri.length * 3);
-  for (let i = 0; i < tri.length; i++) {
-    const v = tri[i], f = (i / 3) | 0;
-    xyz.set([pos[3 * v], pos[3 * v + 1], pos[3 * v + 2]], 3 * i);
-    let sx = 0, sy = 0, sz = 0;
-    for (let j = start[v]; j < start[v + 1]; j++) {
-      const g = around[j];
-      if (fu[3 * f] * fu[3 * g] + fu[3 * f + 1] * fu[3 * g + 1] + fu[3 * f + 2] * fu[3 * g + 2] >= CREASE) {
-        sx += fa[3 * g]; sy += fa[3 * g + 1]; sz += fa[3 * g + 2];
-      }
-    }
-    const len = Math.hypot(sx, sy, sz);
-    nrm.set(len > 0 ? [sx / len, sy / len, sz / len] : [0, 0, 1], 3 * i);
+  for (const part of [view.flat, view.crease]) { // flat: a faceted skin
+    if (!part) continue;
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(part.pos, 3));
+    geo.setAttribute("normal", new THREE.BufferAttribute(part.nrm, 3));
+    group.add(new THREE.Mesh(geo, mat));
   }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute("position", new THREE.BufferAttribute(xyz, 3));
-  geo.setAttribute("normal", new THREE.BufferAttribute(nrm, 3));
-  return geo;
+  return group;
 }
-function showHalf(key, mesh) {
-  if (shown[key]) { scene.remove(shown[key]); shown[key].geometry.dispose(); }
-  shown[key] = new THREE.Mesh(geometryOf(mesh), MATS[key === "lid" ? 1 : 0]);
+function showHalf(key, view) {
+  if (shownView[key] === view) return;
+  if (shown[key]) { scene.remove(shown[key]); shown[key].traverse((o) => o.geometry?.dispose()); }
+  shown[key] = objectOf(view, MATS[key === "lid" ? 1 : 0]);
+  shownView[key] = view;
   scene.add(shown[key]);
   explode();
+}
+// the halves of source(), or OpenCascade's smooth halves while the texture is on its way
+function showSource() {
+  if (!built) return;
+  const src = source();
+  for (const h of HALVES) {
+    if (src?.kind === "texture") showHalf(h, src.halves[h].view);
+    else if (built.views[h]) showHalf(h, built.views[h]);
+  }
 }
 // the lid lifted off by up to 60 % of the height; the camera follows (keeping the user's view direction and zoom):
 // the target rises with the middle of what is shown, the distance grows with its height (H → 1.6 H)
@@ -344,16 +434,30 @@ function onWorkerMessage(half, msg) {
     return; // a message of a stopped build
   } else if (msg.type === "part") {
     pending.parts[msg.key] = msg.mesh;
-    if (HALVES.includes(msg.key)) showHalf(msg.key, msg.mesh);
+    if (HALVES.includes(msg.key)) {
+      pending.views[msg.key] = previewBuffers(msg.mesh);
+      if (!SKINNED.includes(pending.inputs.pattern) || !source()?.current) showHalf(msg.key, pending.views[msg.key]);
+    }
+  } else if (msg.type === "base") {
+    pending.bases[msg.half] = { kept: msg.kept, loop: msg.loop };
   } else if (msg.type === "done") {
     done.add(half);
     if (done.size < HALVES.length) {
       setStatus("egg.buildingRest", { part: () => t(PART_KEYS[half]) }, "busy");
       return;
     }
-    built = pending;
+    const { bases, ...rest } = pending;
+    built = { ...rest, bases: false };
+    textured = null; // the texture worker gets the new remainders: an older skin no longer matches
+    if (bases.lower && bases.lid) {
+      const transfer = HALVES.flatMap((h) => [bases[h].kept.pos.buffer, bases[h].kept.tri.buffer, bases[h].loop.buffer]);
+      texWorker.postMessage({ type: "base", occKey: built.occKey, lower: bases.lower, lid: bases.lid }, transfer);
+      built.bases = true;
+    }
     setStatus("egg.built", { s: (performance.now() - t0) / 1000 });
     stop();
+    showSource();
+    requestTexture();
   }
 }
 function build() {
@@ -362,7 +466,7 @@ function build() {
   building = true;
   t0 = performance.now();
   const env = envOf();
-  pending = { key: keyOf(), env, inputs: { ...inputs }, parts: {} };
+  pending = { occKey: occKeyOf(), env, inputs: { ...inputs }, parts: {}, views: {}, bases: {} };
   done = new Set();
   frame(env);
   setStatus("egg.buildingHalves", {}, "busy");
@@ -370,6 +474,61 @@ function build() {
   for (const half of HALVES) workers[half].postMessage({ type: "build", inputs: { ...inputs }, half });
 }
 $("build").addEventListener("click", build);
+
+// ---------- texture ----------
+// one long-lived worker: it keeps the remainders of the last build and re-skins them for every texture input; requests
+// do not pile up (while one runs, only the newest inputs wait)
+const texWorker = new Worker(new URL("./texture_worker.js", import.meta.url), { type: "module" });
+let texSeq = 0, texInFlight = null, texAgain = false;
+const fileWaits = new Map();
+function requestTexture() {
+  if (!SKINNED.includes(inputs.pattern) || !occCurrent() || !built.bases) return;
+  if (textured && textured.occKey === built.occKey && textured.texKey === texKeyOf()) return;
+  if (texInFlight) { texAgain = true; return; }
+  texInFlight = { id: ++texSeq };
+  setStatus(inputs.pattern === "facets" ? "egg.faceting" : "egg.texturing", {}, "busy");
+  texWorker.postMessage({ type: "texture", id: texInFlight.id, occKey: built.occKey, inputs: { ...inputs } });
+  render();
+}
+function textureFile(request) {
+  return new Promise((resolve, reject) => {
+    const id = ++texSeq;
+    fileWaits.set(id, { resolve, reject });
+    texWorker.postMessage({ type: "files", id, texId: textured.id, ...request });
+  });
+}
+texWorker.onmessage = ({ data: msg }) => {
+  if (msg.type === "textured") {
+    texInFlight = null;
+    if (built && msg.occKey === built.occKey) {
+      const env = eggEnv(spec, msg.inputs);
+      if (env.faceted && msg.amp !== null) env.fac.amp = msg.amp; // the true size, for the datasheet and the build sheet
+      textured = { id: msg.id, occKey: msg.occKey, texKey: texKeyOf(msg.inputs), env, halves: msg.halves };
+      setStatus(env.faceted ? "egg.facetedIn" : "egg.texturedIn", { s: msg.ms / 1000 });
+      showSource();
+    }
+    if (texAgain) { texAgain = false; requestTexture(); }
+    render();
+  } else if (msg.type === "file") {
+    fileWaits.get(msg.id)?.resolve(msg.blob);
+    fileWaits.delete(msg.id);
+  } else if (msg.type === "error") {
+    if (fileWaits.has(msg.id)) {
+      fileWaits.get(msg.id).reject(new Error(msg.message));
+      fileWaits.delete(msg.id);
+      return;
+    }
+    if (texInFlight && msg.id === texInFlight.id) { texInFlight = null; texAgain = false; }
+    setStatus("egg.failed", { error: msg.message }, "err");
+    render();
+  }
+};
+texWorker.onerror = (e) => {
+  texInFlight = null;
+  setStatus("egg.workerStopped", { error: () => e.message || t("egg.unknownError") }, "err");
+  render();
+};
+
 const relabel = () => {
   applyDom(t);
   $("title").textContent = document.title = pick(spec.title);

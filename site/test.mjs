@@ -7,7 +7,7 @@
 //   layout    baseplate fitting and splitting (pieces fit the bed and add up, rotations dedupe)
 //   registry  models.json and sections.json fit together; download models list existing, valid, unique files
 //             (STL/3MF/STEP/PNG/JPG without EXIF, at most 10 MB) and every file in their files/ folder; copies of
-//             shared modules (paint3mf.js) match their original
+//             shared modules (paint3mf.js) match their original; the texture module writes paint3mf.js's files
 //   i18n      every text in English and German with the same placeholders; every key used exists and every key is
 //             used; build sheets render in both languages; Accept-Language of the server's waiting page
 //   build     the site builds; every relative URL in the pages and modules points at a file that exists; the files
@@ -210,6 +210,21 @@ if (!args.includes("--skip-geometry")) {
         assert.ok(row?.endsWith("| ok |"), row ?? out);
       });
     }
+    // with a texture (site/shared/texture): the smallest egg, three textures slanted; the skin against the exact solid of
+    // revolution, both halves closed with the same seam rows, no fold, no overhang beyond 44.5°, as wide as computed, on
+    // the bed (Easter/web/node/egg_texture_check.mjs; the PrusaSlicer support check, --slice, runs locally)
+    await step(`geometry Easter egg texture height=${EP.height.min}`, () => {
+      const out = execFileSync(process.execPath, [path.join(root, "Easter/web/node/egg_texture_check.mjs"), `height=${EP.height.min}`,
+        "texture=hexagons,scales,basket", "tex_slant=-40"], { encoding: "utf8", maxBuffer: 1 << 26 });
+      assert.ok(out.trim().endsWith("ok"), out);
+    });
+    // with facets (facets.js): the smallest egg, sunk, raised and plain; also no ridge leading outwards across the
+    // layers, every facet outside the smooth egg, the size within eggEnv's bound
+    await step(`geometry Easter egg facets height=${EP.height.min}`, () => {
+      const out = execFileSync(process.execPath, [path.join(root, "Easter/web/node/egg_texture_check.mjs"), `height=${EP.height.min}`,
+        "pattern=facets", "facets=5:2,8:1.5r,16:0"], { encoding: "utf8", maxBuffer: 1 << 26 });
+      assert.ok(out.trim().endsWith("ok"), out);
+    });
   }
   await step("geometry boxes stack (standard, label, tool inserts)", () => {
     const out = execFileSync(process.execPath, [path.join(root, "Gridfinity/web/node/stack_fit.mjs")], { encoding: "utf8", maxBuffer: 1 << 26 });
@@ -337,6 +352,37 @@ await step("shared module copies", () => {
   for (const [original, copy] of [["Christmas/web/src/paint3mf.js", "Easter/web/src/paint3mf.js"]]) {
     assert.ok(fs.readFileSync(path.join(root, original)).equals(fs.readFileSync(path.join(root, copy))), `${copy} differs from ${original}: copy it again`);
   }
+});
+// the texture module (site/shared/texture): its streaming writers write paint3mf.js's files byte for byte, in pieces of
+// any size; a streamed ZIP reads back; its textures stay in 0..1 and repeat every cell; the egg offers exactly them
+await step("texture module", async () => {
+  const io = await import("./shared/texture/io.js");
+  const { threemfEntries, stlBytes } = await import("../Easter/web/src/paint3mf.js");
+  const { TEXTURES, TEXTURE_IDS } = await import("./shared/texture/procedural.js");
+  const fflate = await import("fflate");
+  const mesh = { pos: [0, 0, 0, 10.5, 0, 0, 0, 10.25, 0, 0, 0, 7.125], tri: [0, 2, 1, 0, 1, 3, 1, 2, 3, 0, 3, 2] };
+  const objects = [{ mesh, name: "A & <B>", offset: [100, 100, 0] }, { mesh, states: [1, 2, 3, 4], name: "C", offset: [150.123456789, 90, 0] }];
+  for (const flavour of ["bambu", "orca", "prusa"]) {
+    const ref = threemfEntries({ objects, flavour });
+    for (const chunk of [7, 1 << 20]) for (const f of io.threemfFiles(objects, flavour, chunk)) {
+      assert.ok(Buffer.from(io.joinChunks([...f.chunks])).equals(Buffer.from(ref[f.path])), `3MF ${flavour}: ${f.path} differs (pieces of ${chunk})`);
+    }
+  }
+  assert.ok(Buffer.from(io.joinChunks([...io.stlChunks(mesh, "Egg", 3)])).equals(Buffer.from(stlBytes(mesh, "Egg"))), "streamed STL differs");
+  const zip = io.joinChunks(io.zipChunks(fflate, [{ path: "a.stl", chunks: io.stlChunks(mesh) }, { path: "b.3mf", chunks: [new Uint8Array([1, 2, 3])], store: true }]));
+  const back = fflate.unzipSync(zip);
+  assert.ok(Buffer.from(back["a.stl"]).equals(Buffer.from(stlBytes(mesh))) && back["b.3mf"].length === 3, "the streamed ZIP does not read back");
+  for (const id of TEXTURE_IDS) {
+    const h = TEXTURES[id].h;
+    for (let k = 0; k < 400; k++) {
+      const u = 7 * Math.random() - 3, v = 7 * Math.random() - 3, x = h(u, v);
+      assert.ok(x >= 0 && x <= 1, `texture ${id}: h(${u}, ${v}) = ${x}`);
+      assert.ok(Math.abs(h(u + 1, v) - x) < 1e-6 && Math.abs(h(u, v + 1) - x) < 1e-6, `texture ${id} does not repeat at (${u}, ${v})`);
+    }
+  }
+  const spec = JSON.parse(fs.readFileSync(path.join(root, "Easter/spec/egg_params.json"), "utf8")).parameters.texture;
+  assert.deepEqual(spec.options.map(([id]) => id).sort(), [...TEXTURE_IDS].sort(), "egg_params.json's texture choices differ from procedural.js");
+  for (const [id, label] of spec.options) assert.deepEqual(label, TEXTURES[id].name, `texture ${id}: egg_params.json names it differently`);
 });
 
 // ---------------------------------------------------------------- translations (no geometry kernel)

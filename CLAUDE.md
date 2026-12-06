@@ -33,7 +33,12 @@ Printers: Prusa XL (360 × 360 mm bed) and Bambu Lab X1C with AMS (256 mm, colou
   curves). Browser generator `web/` (npm workspace: `src/egg.js`, page `egg/`, `node/egg_build.mjs` checks incl.
   overhangs and fin edges, `node/egg_card.mjs`); `src/paint3mf.js` is a copy of Christmas's (`npm test` keeps them equal).
   Twisted fins: a fin's leading edge on the 45° foot cone leans more than its faces, so the twist is capped by `acl` 48°.
-  Reference photos in `_input/easter/` (others' product photos: never publish). Facets follow.
+  Reference photos in `_input/easter/` (others' product photos: never publish).
+  Surfaces (browser only, `egg_spec.md` "Surface"): textures and facets from the shared module `site/shared/texture/`
+  (README; served as `vendor/texture/`, passed to `egg.js` as `T`), joined by `egg/texture_worker.js` without a
+  rebuild; checks `node/egg_texture_check.mjs [pattern=facets] [--slice]`. Facets are a polyhedron of plane triangles
+  that lies wholly outside the smooth egg. A slicer also supports convex corner ridges that lean past 45° between two
+  faces that are fine (`ridgeCheck`): check edges, not only faces.
 - `_input/` – design input from Jan (photos, sliced plates), git-ignored: phone photos carry GPS EXIF data
 - `Gridfinity/web/` – browser generators: Rugged Case (`app/`), boxes (`bin/`), baseplates (`baseplate/`), tool insert (`insert/`),
   label jig (`jig/`: UV printing jig for 10 label plates, xTool O1 Omni 330 × 420 mm)

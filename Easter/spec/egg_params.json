@@ -139,8 +139,8 @@
     "de": "Muster"
    },
    "help": {
-    "en": "facets follow",
-    "de": "Facetten folgen"
+    "en": "smooth, twisted fins, facets or a texture from the gallery",
+    "de": "glatt, Spiralrippen, Facetten oder eine Textur aus der Galerie"
    },
    "options": [
     [
@@ -155,6 +155,20 @@
      {
       "en": "Twisted fins",
       "de": "Spiralrippen"
+     }
+    ],
+    [
+     "facets",
+     {
+      "en": "Facets",
+      "de": "Facetten"
+     }
+    ],
+    [
+     "texture",
+     {
+      "en": "Texture",
+      "de": "Textur"
      }
     ]
    ]
@@ -258,6 +272,355 @@
      }
     ]
    ]
+  },
+  "texture": {
+   "type": "choice",
+   "ui": "gallery",
+   "default": "hexagons",
+   "label": {
+    "en": "Texture",
+    "de": "Textur"
+   },
+   "help": {
+    "en": "the relief on the outside; it runs on across the seam in every locked position",
+    "de": "das Relief außen; es läuft in jeder Raststellung über die Naht weiter"
+   },
+   "options": [
+    [
+     "hexagons",
+     {
+      "en": "Honeycomb",
+      "de": "Waben"
+     }
+    ],
+    [
+     "diamonds",
+     {
+      "en": "Diamonds",
+      "de": "Rauten"
+     }
+    ],
+    [
+     "scales",
+     {
+      "en": "Scales",
+      "de": "Schuppen"
+     }
+    ],
+    [
+     "dimples",
+     {
+      "en": "Studs",
+      "de": "Noppen"
+     }
+    ],
+    [
+     "ribs",
+     {
+      "en": "Ribs",
+      "de": "Riffel"
+     }
+    ],
+    [
+     "waves",
+     {
+      "en": "Waves",
+      "de": "Wellen"
+     }
+    ],
+    [
+     "basket",
+     {
+      "en": "Basket",
+      "de": "Korbgeflecht"
+     }
+    ],
+    [
+     "bricks",
+     {
+      "en": "Bricks",
+      "de": "Ziegel"
+     }
+    ]
+   ]
+  },
+  "tex_size": {
+   "type": "int",
+   "min": 3,
+   "max": 20,
+   "default": 6,
+   "step": 1,
+   "label": {
+    "en": "Cell size",
+    "de": "Zellgröße"
+   },
+   "help": {
+    "en": "mm, about this wide at the widest point (the count around is a multiple of 3)",
+    "de": "mm, etwa so breit an der breitesten Stelle (die Anzahl ringsum ist ein Vielfaches von 3)"
+   }
+  },
+  "tex_height": {
+   "type": "choice",
+   "default": 0.8,
+   "label": {
+    "en": "Relief height",
+    "de": "Reliefhöhe"
+   },
+   "help": {
+    "en": "mm the texture stands out",
+    "de": "mm, so weit steht die Textur vor"
+   },
+   "options": [
+    [
+     0.4,
+     {
+      "en": "0.4",
+      "de": "0,4"
+     }
+    ],
+    [
+     0.6,
+     {
+      "en": "0.6",
+      "de": "0,6"
+     }
+    ],
+    [
+     0.8,
+     {
+      "en": "0.8",
+      "de": "0,8"
+     }
+    ],
+    [
+     1.0,
+     {
+      "en": "1",
+      "de": "1"
+     }
+    ],
+    [
+     1.2,
+     {
+      "en": "1.2",
+      "de": "1,2"
+     }
+    ],
+    [
+     1.5,
+     {
+      "en": "1.5",
+      "de": "1,5"
+     }
+    ]
+   ]
+  },
+  "tex_slant": {
+   "type": "choice",
+   "default": 0,
+   "label": {
+    "en": "Slant",
+    "de": "Neigung"
+   },
+   "help": {
+    "en": "degrees the cells lean: spirals around the egg",
+    "de": "Grad, um die sich die Zellen neigen: Spiralen ums Ei"
+   },
+   "options": [
+    [
+     -40,
+     {
+      "en": "−40°",
+      "de": "−40°"
+     }
+    ],
+    [
+     -20,
+     {
+      "en": "−20°",
+      "de": "−20°"
+     }
+    ],
+    [
+     0,
+     {
+      "en": "0°",
+      "de": "0°"
+     }
+    ],
+    [
+     20,
+     {
+      "en": "20°",
+      "de": "20°"
+     }
+    ],
+    [
+     40,
+     {
+      "en": "40°",
+      "de": "40°"
+     }
+    ]
+   ]
+  },
+  "tex_map": {
+   "type": "choice",
+   "default": "uniform",
+   "label": {
+    "en": "Cells",
+    "de": "Zellen"
+   },
+   "help": {
+    "en": "even rows: the cells narrow towards the ends; square: they keep their shape and shrink",
+    "de": "gleiche Reihen: die Zellen werden zu den Enden schmaler; quadratisch: sie behalten ihre Form und werden kleiner"
+   },
+   "options": [
+    [
+     "uniform",
+     {
+      "en": "Even rows",
+      "de": "Gleiche Reihen"
+     }
+    ],
+    [
+     "conformal",
+     {
+      "en": "Square",
+      "de": "Quadratisch"
+     }
+    ]
+   ]
+  },
+  "tex_invert": {
+   "type": "bool",
+   "default": false,
+   "label": {
+    "en": "Invert",
+    "de": "Umkehren"
+   },
+   "help": {
+    "en": "raised parts become recessed",
+    "de": "erhabene Stellen werden vertieft"
+   }
+  },
+  "tex_ramp": {
+   "type": "choice",
+   "default": 4,
+   "label": {
+    "en": "Ramps",
+    "de": "Rampen"
+   },
+   "help": {
+    "en": "mm: below raised parts the texture grows 45° ramps so it prints without supports; where they would get taller, the relief gets flatter",
+    "de": "mm: unter erhabenen Stellen wachsen 45°-Rampen, damit ohne Stützen gedruckt wird; wo sie höher würden, wird das Relief flacher"
+   },
+   "options": [
+    [
+     2,
+     {
+      "en": "2 mm",
+      "de": "2 mm"
+     }
+    ],
+    [
+     4,
+     {
+      "en": "4 mm",
+      "de": "4 mm"
+     }
+    ],
+    [
+     8,
+     {
+      "en": "8 mm",
+      "de": "8 mm"
+     }
+    ],
+    [
+     0,
+     {
+      "en": "no limit",
+      "de": "ohne Grenze"
+     }
+    ]
+   ]
+  },
+  "facet_size": {
+   "type": "int",
+   "min": 5,
+   "max": 16,
+   "default": 8,
+   "step": 1,
+   "label": {
+    "en": "Facet size",
+    "de": "Facettengröße"
+   },
+   "help": {
+    "en": "mm, the triangles' sides at the widest point (the count around is a multiple of 3)",
+    "de": "mm, die Seiten der Dreiecke an der breitesten Stelle (die Anzahl ringsum ist ein Vielfaches von 3)"
+   }
+  },
+  "facet_depth": {
+   "type": "choice",
+   "default": 1.0,
+   "label": {
+    "en": "Relief",
+    "de": "Relief"
+   },
+   "help": {
+    "en": "mm each triangle sinks to a point in its middle; 0 = plain facets",
+    "de": "mm, so tief sinkt jedes Dreieck zu einer Spitze in seiner Mitte; 0 = glatte Facetten"
+   },
+   "options": [
+    [
+     0,
+     {
+      "en": "0",
+      "de": "0"
+     }
+    ],
+    [
+     0.6,
+     {
+      "en": "0.6",
+      "de": "0,6"
+     }
+    ],
+    [
+     1.0,
+     {
+      "en": "1",
+      "de": "1"
+     }
+    ],
+    [
+     1.5,
+     {
+      "en": "1.5",
+      "de": "1,5"
+     }
+    ],
+    [
+     2.0,
+     {
+      "en": "2",
+      "de": "2"
+     }
+    ]
+   ]
+  },
+  "facet_invert": {
+   "type": "bool",
+   "default": false,
+   "label": {
+    "en": "Raised",
+    "de": "Erhaben"
+   },
+   "help": {
+    "en": "the triangles rise to a point instead of sinking",
+    "de": "die Dreiecke steigen zu einer Spitze an, statt einzusinken"
+   }
   },
   "two_colours": {
    "type": "bool",

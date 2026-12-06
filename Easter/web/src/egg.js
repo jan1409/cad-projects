@@ -9,8 +9,14 @@
 // (replicad passed in as R).
 const deg = Math.PI / 180;
 
+// most a facet vertex moves out beyond facet_depth to keep the faces' chord sag outside the smooth egg (mm): 4 times
+// the sag of the seam polygon (N corners on radius b). Over the range the move measured up to 3.7 times that
+// (egg_texture_check checks the bound); the texture worker reports the true size
+export const facetClearBound = (b, N) => 4 * b * (1 - Math.cos(Math.PI / N)) + 0.03;
+
 // derived sizes, without the geometry kernel (names as in the .sc). inputs: height, width (%), split (%), wall,
-// pattern (smooth | fins), fins, twist (deg), fin_width, depth
+// pattern (smooth | fins | texture | facets), fins, twist (deg), fin_width, depth, texture, tex_size, tex_height,
+// tex_slant, tex_invert, tex_map, tex_ramp (0: raise only), facet_size, facet_depth, facet_invert
 export function eggEnv(spec, inputs) {
   const s = spec.shape;
   const H = inputs.height, k = inputs.width / 100, sp = inputs.split / 100, t = inputs.wall;
@@ -47,7 +53,25 @@ export function eggEnv(spec, inputs) {
   const twMax = (H * tau) / deg;
   const tw = Math.sign(inputs.twist) * Math.min(Math.abs(inputs.twist), Math.floor(twMax));
   const rcap = (nf * (wf + gf)) / (2 * Math.PI), xi = Math.sqrt(rcap ** 2 - wf ** 2 / 4), af = (2 * Math.PI) / nf;
+  // texture (on the smooth egg, site/shared/texture): N cells around (a multiple of 3, so it lines up across the seam in
+  // all three lock positions), about tex_size wide at the widest point; the egg grows by up to tex_height outwards
+  const textured = inputs.pattern === "texture";
+  const N = 3 * Math.max(3, Math.round((2 * Math.PI * b) / (inputs.tex_size ?? 6) / 3));
+  const tex = textured ? {
+    texture: inputs.texture, N, cell: (2 * Math.PI * b) / N, amp: inputs.tex_height, slant: inputs.tex_slant,
+    invert: Boolean(inputs.tex_invert), map: inputs.tex_map, ramp: inputs.tex_ramp > 0 ? inputs.tex_ramp : Infinity,
+  } : null;
+  // facets (site/shared/texture/facets.js): N corners on the seam ring (a multiple of 3), about facet_size apart; the
+  // cells sink (rise) by up to facet_depth; every vertex moves out by the depth plus the faces' chord sag, so the egg
+  // grows by up to amp (a bound here; eggFacetedParts measures it)
+  const faceted = inputs.pattern === "facets";
+  const NF = 3 * Math.max(4, Math.round((2 * Math.PI * b) / (inputs.facet_size ?? 8) / 3));
+  const fac = faceted ? {
+    N: NF, edge: (2 * Math.PI * b) / NF, depth: inputs.facet_depth, invert: Boolean(inputs.facet_invert),
+    amp: inputs.facet_depth + facetClearBound(b, NF),
+  } : null;
   return {
+    textured, tex, faceted, fac,
     ...inputs, shape: s, H, k, sp, t, finned, d, b, zs, a1, a2, R0, tht, rt, zt, rf, thtc, rtc, ztc, rfc, hb, A2, B2, rb, thb,
     ro, ri, rg, A1, B1, thc, thi, dp, de, dst, zlb, hlb, rdc, phid, wf, gf, nf, nfMax, twMax, tw, rcap, xi, af, zf: s.zf,
     rim: R0 - rb - s.ce, // lid rim beside the bore chamfer
@@ -204,6 +228,144 @@ export function fitRing(R, env, part, solid) {
   return ring;
 }
 
+// ---- texture skin ----
+
+// the smooth egg's outer surface (envelope b with its foot cone) as meridian rows for the texture skin
+// (site/shared/texture/skin.js): foot ring to the lid's tip, at most L apart along the arc, with a row on the cone's
+// top (tangent), on the seam and on the tip (r = 0). Returns {rows: {r, z, s, nr, nz, dr, dz}, tangent, seam, tip}.
+// Displacement: radial (exact 45-degree rule, the foot ring stays on the bed, the seam row stays in the split plane), on
+// the lid turning to the normal between 30 and 60 degrees of slope, so the tip moves along the axis
+export function eggProfile(env, L) {
+  const { b, zs, a1, a2, rf, rt, zt, tht } = env;
+  const lc = Math.hypot(rt - rf, zt);
+  const segs = [
+    (t) => [rf + (rt - rf) * t, zt * t, zt / lc, -(rt - rf) / lc], // foot cone
+    (t) => { // lower ellipse, from the cone's tangent point to the seam
+      const th = tht + (Math.PI / 2 - tht) * t, nr = a1 * Math.sin(th), nz = -b * Math.cos(th), l = Math.hypot(nr, nz);
+      return [b * Math.sin(th), zs - a1 * Math.cos(th), nr / l, nz / l];
+    },
+    (t) => { // lid ellipse, from the seam to the tip
+      const ph = (Math.PI / 2) * t, nr = a2 * Math.cos(ph), nz = b * Math.sin(ph), l = Math.hypot(nr, nz);
+      return [b * Math.cos(ph), zs + a2 * Math.sin(ph), nr / l, nz / l];
+    },
+  ];
+  const K = 4096, out = [], marks = [];
+  let s0 = 0;
+  for (const seg of segs) {
+    const cum = new Float64Array(K + 1);
+    let [pr, pz] = seg(0);
+    for (let q = 1; q <= K; q++) {
+      const [r, z] = seg(q / K);
+      cum[q] = cum[q - 1] + Math.hypot(r - pr, z - pz);
+      pr = r;
+      pz = z;
+    }
+    const len = cum[K], m = Math.max(1, Math.ceil(len / L));
+    marks.push(out.length);
+    for (let q = 0, c = 0; q < m; q++) {
+      const want = (len * q) / m;
+      while (c < K - 1 && cum[c + 1] < want) c++;
+      const t = (c + (want - cum[c]) / Math.max(1e-300, cum[c + 1] - cum[c])) / K;
+      out.push([...seg(t), s0 + want]);
+    }
+    s0 += len;
+  }
+  out.push([0, env.H, 0, 1, s0]); // the tip
+  const M = out.length, rows = {};
+  for (const k of ["r", "z", "nr", "nz", "s", "dr", "dz"]) rows[k] = new Float64Array(M);
+  const seam = marks[2];
+  out.forEach(([r, z, nr, nz, s], i) => {
+    rows.r[i] = r; rows.z[i] = z; rows.nr[i] = nr; rows.nz[i] = nz; rows.s[i] = s;
+    let w = 0;
+    if (i > seam) { const e = Math.atan2(nz, nr) / deg; w = Math.min(1, Math.max(0, (e - 30) / 30)); w = w * w * (3 - 2 * w); }
+    const dr = 1 - w + w * nr, dz = w * nz, l = Math.hypot(dr, dz);
+    rows.dr[i] = dr / l; rows.dz[i] = dz / l;
+  });
+  rows.z[0] = 0; // the foot ring on the bed
+  rows.r[seam] = b; rows.z[seam] = zs; rows.nr[seam] = 1; rows.nz[seam] = 0; // exact seam row
+  return { rows, tangent: marks[1], seam, tip: M - 1 };
+}
+
+// which faces of a smooth half's OCC mesh the skin replaces, from a face's points (rz: r, z pairs): "skin" (all on the
+// envelope: foot cone or lower ellipse, or the lid ellipse), "foot" (the bottom disc), "seam" (the flat ring in the
+// split plane out to b: the lower half's top, the lid's rim), else "keep" (collar, bayonet, cavity, bore, pins)
+export function eggSurface(env, part) {
+  const { b, zs, a1, a2, rf, rt, zt } = env, tol = 0.005;
+  const onEllipse = (r, z, A) => Math.abs(Math.hypot(r / b, (z - zs) / A) - 1) * Math.min(A, b) < tol;
+  const onSkin = part === "lower"
+    ? (r, z) => (z <= zt + tol && Math.abs(r - (rf + ((rt - rf) * z) / zt)) < tol) || (z >= zt - tol && z <= zs + tol && onEllipse(r, z, a1))
+    : (r, z) => z >= zs - tol && onEllipse(r, z, a2);
+  return (rz) => {
+    let skin = true, foot = true, seam = true, rmax = 0;
+    for (let q = 0; q < rz.length; q += 2) {
+      const r = rz[q], z = rz[q + 1];
+      skin &&= onSkin(r, z);
+      foot &&= Math.abs(z) < tol;
+      seam &&= Math.abs(z - zs) < tol;
+      rmax = Math.max(rmax, r);
+    }
+    if (skin) return "skin";
+    if (part === "lower" && foot) return "foot";
+    if (seam && rmax > b - tol) return "seam";
+    return "keep";
+  };
+}
+
+// the OCC remainder of a smooth half (its mesh from solid.mesh(), with faceGroups): the "keep" faces welded, and their
+// one boundary loop in the split plane. T: the texture library (site/shared/texture join.js), passed in as R is.
+// OCC's mesh points are float32: the points in the split plane go back to the exact zs (else the lid, printed on its
+// rim, would sit a few µm below the bed at zs = 67.2)
+export function eggRemainder(T, env, mesh, half) {
+  const kept = T.weldGroups(mesh, T.labelGroups(mesh, eggSurface(env, half)), ["keep"]), loops = T.boundaryLoops(kept);
+  if (loops.length !== 1) throw new Error(`${half}: ${loops.length} boundary loops where the skin joins`);
+  for (let i = 2; i < kept.pos.length; i += 3) if (Math.abs(kept.pos[i] - env.zs) < 1e-5) kept.pos[i] = env.zs;
+  return { kept, loop: loops[0] };
+}
+
+// both halves with the texture skin (env.tex): base = {lower, lid: eggRemainder(...)}; T: the texture library (skin.js,
+// height.js, join.js); cache: an object kept between calls (the grid of one egg shape). One grid for both halves, so
+// their seam rows are the same points. Returns {lower, lid: {pos, tri}, h, t, g, prof}
+export function eggTexturedParts(T, env, base, L = 0.35, cache = {}) {
+  const key = JSON.stringify([env.H, env.k, env.sp, env.shape.aov, L]);
+  if (cache.key !== key) {
+    const prof = eggProfile(env, L), g = T.ringGrid(prof.rows, L);
+    Object.assign(cache, {
+      key, prof, g, edges: T.crossEdges(g, T.gridTriangles(g)),
+      lowerTri: T.gridTriangles(g, 0, prof.seam), lidTri: T.gridTriangles(g, prof.seam, prof.tip),
+    });
+  }
+  const { prof, g, edges } = cache, { seam, tip } = prof;
+  const { h, t } = T.revolvedHeights(g, env.tex, seam, edges);
+  const gpos = T.gridPositions(g, h);
+  const lower = T.assembleRevolved({ kept: base.lower.kept, g, gpos, tri: cache.lowerTri, i0: 0, i1: seam,
+    joints: [{ loop: base.lower.loop, row: seam, facing: 1 }], fans: [{ row: 0, z: 0, facing: -1 }] });
+  const lid = T.assembleRevolved({ kept: base.lid.kept, g, gpos, tri: cache.lidTri, i0: seam, i1: tip,
+    joints: [{ loop: base.lid.loop, row: seam, facing: -1 }] });
+  return { lower, lid, h, t, g, prof };
+}
+
+// the meridian rows facets are cut from (fine, so the rings sit on the true surface)
+export const FACET_ROWS = 0.05;
+// both halves with facets (env.fac): base as for eggTexturedParts; T: the texture library (facets.js, join.js). One net
+// for the whole egg, split at its seam ring, so both halves share that ring. Returns {lower, lid: {pos, tri, skin},
+// net, prof, amp} (amp: how far the facets stand out of the smooth egg, sideways or at the tip, mm)
+export function eggFacetedParts(T, env, base, cache = {}) {
+  const key = JSON.stringify([env.H, env.k, env.sp, env.shape.aov]);
+  if (cache.facetKey !== key) Object.assign(cache, { facetKey: key, facetProf: eggProfile(env, FACET_ROWS) });
+  const prof = cache.facetProf, f = env.fac;
+  const net = T.facetNet(prof.rows, prof.seam, f.N, { depth: f.depth, invert: f.invert });
+  let amp = 0;
+  for (let v = 0; v < net.pos.length; v += 3) amp = Math.max(amp, Math.hypot(net.pos[v], net.pos[v + 1]) - env.b, net.pos[v + 2] - env.H);
+  const k = net.seam, K = net.rings.length - 1, lo = T.facetPiece(net, 0, k), up = T.facetPiece(net, k, K);
+  const lower = T.assemblePiece({ kept: base.lower.kept, pos: lo.pos, tri: lo.tri, flat: true,
+    joints: [{ loop: base.lower.loop, ring: lo.last, facing: 1 }], fans: [{ ring: lo.first, z: 0, facing: -1 }] });
+  const lid = T.assemblePiece({ kept: base.lid.kept, pos: up.pos, tri: up.tri, flat: true,
+    joints: [{ loop: base.lid.loop, ring: up.first, facing: -1 }] });
+  lower.ring = { seam: Array.from(lo.last, (v) => lower.skin.v0 + v) };
+  lid.ring = { seam: Array.from(up.first, (v) => lid.skin.v0 + v) };
+  return { lower, lid, net, prof, amp };
+}
+
 // ---- printing and files ----
 
 // z offset from the frame of the egg to the print pose: the lower half stands on its foot, the lid lies on its rim,
@@ -215,13 +377,15 @@ export const liftMesh = (mesh, dz) => {
   return { ...mesh, pos };
 };
 
-// size of the parts as they print: [width, depth, height] (both halves are b wide)
+// size of the parts as they print: [width, depth, height] (both halves are b wide; a texture stands out by up to its
+// height, facets by up to their amp, at the lid's tip too)
 export function printSizes(env) {
-  return { lower: [2 * env.b, 2 * env.b, env.zs + env.shape.hc], lid: [2 * env.b, 2 * env.b, env.H - env.zs] };
+  const w = 2 * (env.b + (env.tex?.amp ?? env.fac?.amp ?? 0));
+  return { lower: [w, w, env.zs + env.shape.hc], lid: [w, w, env.H - env.zs + (env.fac?.amp ?? 0)] };
 }
 // which printers take both halves ({name: [x, y, z]})
 export function printFit(env, printers) {
-  const sz = printSizes(env), w = 2 * env.b, h = Math.max(sz.lower[2], sz.lid[2]);
+  const sz = printSizes(env), w = sz.lower[0], h = Math.max(sz.lower[2], sz.lid[2]);
   return Object.fromEntries(Object.entries(printers).map(([name, [x, y, z]]) => [name, w <= Math.min(x, y) && h <= z]));
 }
 
@@ -269,19 +433,24 @@ export function plateObjects(items, gap = 10) {
   });
 }
 
-export const eggTag = (env) => `${env.H}mm${env.finned ? `_fins${env.nf}_tw${env.tw}` : "_smooth"}`;
+export const eggTag = (env) => `${env.H}mm${env.finned ? `_fins${env.nf}_tw${env.tw}` : env.textured ? `_${env.tex.texture}${env.tex.N}`
+  : env.faceted ? `_facets${env.fac.N}${env.fac.depth ? `_${env.fac.invert ? "r" : "d"}${env.fac.depth}` : ""}` : "_smooth"}`;
 export const PART_KEYS = { lower: "egg.partLower", lid: "egg.partLid", fit_lower: "egg.partFitLower", fit_lid: "egg.partFitLid" };
 
 // Markdown build sheet; title in the sheet's language; t: translator of src/strings.js; file(part): its STL name;
-// slicer: label of the slicer the 3MF is for; lid2: the lid painted with filament 2
-export function eggBuildSheet(env, title, printers, slicer, lid2, t, file) {
+// slicer: label of the slicer the 3MF is for; lid2: the lid painted with filament 2; texName(id): a texture's name in
+// the sheet's language
+export function eggBuildSheet(env, title, printers, slicer, lid2, t, file, texName = (id) => id) {
   const sz = printSizes(env), fit = printFit(env, printers);
   const lines = [
     `# ${title} ${eggTag(env)}`,
     "",
     t("egg.sheetSize", { h: env.H, w: 2 * env.b, z: env.zs, o: 2 * env.ri }),
     "",
-    env.finned ? t("egg.sheetFins", { n: env.nf, tw: env.tw, d: env.d, wf: env.wf }) : t("egg.sheetSmooth"),
+    env.finned ? t("egg.sheetFins", { n: env.nf, tw: env.tw, d: env.d, wf: env.wf })
+      : env.textured ? t("egg.sheetTexture", { name: texName(env.tex.texture), n: env.tex.N, c: env.tex.cell, a: env.tex.amp, s: env.tex.slant })
+        : env.faceted ? t(!env.fac.depth ? "egg.sheetFacetsFlat" : env.fac.invert ? "egg.sheetFacetsRaised" : "egg.sheetFacets", { n: env.fac.N, c: env.fac.edge, d: env.fac.depth })
+          : t("egg.sheetSmooth"),
     "",
     `## ${t("egg.sheetParts")}`,
     "",
@@ -293,6 +462,8 @@ export function eggBuildSheet(env, title, printers, slicer, lid2, t, file) {
     "",
     `- ${t("egg.sheetFitFirst")}`,
     `- ${t("egg.sheetNoSupports", { a: env.shape.aov })}`,
+    ...(env.textured ? [`- ${Number.isFinite(env.tex.ramp) ? t("egg.sheetTexRamps", { r: env.tex.ramp }) : t("egg.sheetTexRampsFree")}`] : []),
+    ...(env.faceted ? [`- ${t(env.fac.depth ? "egg.sheetFacetRule" : "egg.sheetFacetRuleFlat")}`] : []),
     `- ${t("egg.sheetWall", { t: env.t })}`,
   ];
   for (const name of Object.keys(printers)) if (!fit[name]) lines.push(`- ${t("egg.sheetTooBig", { printer: name })}`);

@@ -4,7 +4,8 @@ Source of truth: the SolidCraft model `Easter/solidcraft/easter_egg.sc`, a snaps
 `D:\CreativeProjects\Solidcraft_Models\Easter_egg_v1.sc` (SolidCraft 0.55, 2026-12-05). The scripts in
 `Easter/solidcraft/egg_gen/` build it headless (see their README). `geom.py` holds the same equations in Python and
 gives the expected volumes. Idea: a closable egg that scales, opened by a bayonet. Patterns: smooth and twisted fins
-(configuration rows "Glatt" and "Rippen"); closed facets follow (generator code only). The browser generator
+(configuration rows "Glatt" and "Rippen"); facets and surface textures exist only in the browser generator (see
+"Surface: textures and facets"). The browser generator
 `Easter/web/` ports the model to replicad (see "Browser generator"). Jan's reference photos are in `_input/easter/`
 (product photos of others, never published).
 
@@ -223,8 +224,31 @@ Defaults: **cr 0.25, di 0.2**. The page's fit-test ZIP cuts the same two rings f
 - The outer lid rim and the foot have no elephant-foot chamfer: a chamfer at the rim would show as a groove along the
   seam. Only the bore entry (fit-relevant) has one (ce).
 
-## Planned (phase 4)
+## Surface: textures and facets (2026-12-06)
 
-- **Facets:** closed triangle relief, computed in the generator (a polyhedron of plane triangles, vertex rings offset
-  by half a step, a vertex ring on the seam; corners per ring a multiple of np, so the pattern lines up in all three
-  locked positions). First a timing test of face count against build time in the worker.
+Browser only: the shared module `site/shared/texture/` (see its README) replaces the smooth egg's outer surface. The
+OCC workers build the smooth egg ("Glatt", checked against the B-rep). A third worker, `egg/texture_worker.js` (no
+OCC), cuts the outer skin away and joins its own skin, so a surface change takes 0.1–2 s and needs no rebuild. Both
+halves get the same seam ring, so the surface runs through the seam in all three lock positions (counts around are
+multiples of 3). Collar, bayonet, bore, cavity and foot disc are not touched.
+
+- **Textures** (`pattern` texture): eight procedural patterns (`texture`), `tex_size` (mm per cell), `tex_height`,
+  `tex_slant`, `tex_map` (uniform / conformal), `tex_invert` (relief down from +A, so the wall stays ≥ t and the egg
+  gets 2A wider), `tex_ramp` (longest ramp under a raised feature, default 4 mm; 0 = no cap). Points move radially,
+  and ramps fill every overhang (`raiseUnderneath`).
+- **Test print (Jan, 2026-12-06):** a textured egg. The ramps at the bottom look very good, the pattern meets well at
+  the seam, and the bayonet still closes well. The ramp default stays 4 mm.
+- **Facets** (`pattern` facets): a polyhedron of plane triangles (`facets.js facetNet`). `facet_size` is the side at
+  the widest point (5–16 mm, 8: 30 around at H 100). `facet_depth` (0 / 0.6 / 1 / 1.5 / 2 mm) is the sink of each
+  triangle to a point in its middle; 0 = plain facets. `facet_invert` raises the points instead. Toward the foot the
+  last rings line up (plane trapezoids on the 45° foot cone). Each cell sinks only as far as its faces (≤ 44°) and
+  spokes (corner-ridge rule) allow, so the relief gets flatter toward the foot. All vertices lie outside the smooth egg:
+  the walls keep their thickness, and the egg gets up to 2·amp wider (amp ≤ `facetClearBound(b, N)` + depth; the
+  worker reports the measured value, and the build sheet uses it).
+- Default facets at H 100: N 30, 19 rings (2 lined up), 786 cells (714 sunk), amp 1.55 mm; about 0.1 s in the page.
+  Downloads: STL lower 38 k / lid 8 k triangles, both closed (`tools/stl_check.py`).
+- Checks (`node node/egg_texture_check.mjs pattern=facets`, H 60 / 100 / 160, sizes 5–16, depth 0–2, raised): closed,
+  seam ring repeats every 120° and is the same in both halves, no face over aov + 0.5°, no corner ridge over
+  aov + 0.5°, nothing inside the smooth egg (≥ −0.001 mm), width and height within `printSizes`, on the bed.
+  PrusaSlicer (as in "Checks", automatic supports): **0 support** for all 16 variants at all three sizes.
+  `site/test.mjs` runs one set at H 60.
