@@ -1,0 +1,1584 @@
+{
+ "commands": [
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "H",
+    "expression": "100 mm",
+    "comment": "total height of the egg"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "k",
+    "expression": "0.75",
+    "comment": "width / height",
+    "unit": ""
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "s",
+    "expression": "0.42",
+    "comment": "split plane (widest point) height / H",
+    "unit": ""
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "d",
+    "expression": "0 mm",
+    "comment": "pattern depth (0: smooth)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "t",
+    "expression": "1.6 mm",
+    "comment": "wall"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "aov",
+    "expression": "45 deg",
+    "comment": "foot cone: max overhang from vertical (inner cones and chamfers stay 45 deg)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hc",
+    "expression": "8 mm",
+    "comment": "collar height above the split"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "tc",
+    "expression": "2.6 mm",
+    "comment": "collar radial thickness"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cr",
+    "expression": "0.25 mm",
+    "comment": "radial clearance collar - lid bore"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cz",
+    "expression": "0.3 mm",
+    "comment": "axial clearance pin - groove flanks"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cg",
+    "expression": "0.3 mm",
+    "comment": "clearance pin tip - groove floor"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cs",
+    "expression": "0.3 mm",
+    "comment": "side clearance pin - slot and end stop"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hp",
+    "expression": "1 mm",
+    "comment": "pin depth (radial)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hpz",
+    "expression": "1.6 mm",
+    "comment": "pin tip height (axial); flanks 45 deg"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "wp",
+    "expression": "6 mm",
+    "comment": "pin width (tangential, at the bore)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "zp",
+    "expression": "3.5 mm",
+    "comment": "pin centre above the split"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "lock",
+    "expression": "40 deg",
+    "comment": "turn to lock (clockwise from above)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "np",
+    "expression": "3",
+    "comment": "pins",
+    "unit": ""
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "di",
+    "expression": "0.2 mm",
+    "comment": "detent: bump reaches this far past the pin tip"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rd",
+    "expression": "0.8 mm",
+    "comment": "detent bump radius"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "dg",
+    "expression": "0.1 mm",
+    "comment": "detent: gap between the bump and the locked pin"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hw",
+    "expression": "1 mm",
+    "comment": "lower cavity chamfer ends this far below the split"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ce",
+    "expression": "0.5 mm",
+    "comment": "lid bore entry chamfer (also the elephant foot)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cc",
+    "expression": "0.6 mm",
+    "comment": "collar top lead-in chamfer"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "pr",
+    "expression": "0.3 mm",
+    "comment": "pin root inside the lid wall (overlap)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "nf",
+    "expression": "36",
+    "comment": "fins: count (a multiple of np, so the lid fits in every locked position)",
+    "unit": ""
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "tw",
+    "expression": "110 deg",
+    "comment": "fins: turn over the height H (positive: counter-clockwise going up); |tw| <= twmax of geom.py (fin faces <= aov, leading edges <= 48 deg)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "wf",
+    "expression": "2 mm",
+    "comment": "fin width"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "gf",
+    "expression": "1 mm",
+    "comment": "gap between the fins where they meet the smooth cap"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "b",
+    "expression": "k*H/2",
+    "comment": "radius at the split (widest point)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "zs",
+    "expression": "s*H",
+    "comment": "split plane height"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "a1",
+    "expression": "zs",
+    "comment": "lower half-ellipse: axial semi-axis"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "a2",
+    "expression": "H - zs",
+    "comment": "upper half-ellipse: axial semi-axis"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "R0",
+    "expression": "b - d",
+    "comment": "core radius at the split (pattern base)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "tht",
+    "expression": "atan(b/(a1*tan(aov)))",
+    "comment": "foot: ellipse parameter where the outline leans aov"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rt",
+    "expression": "b*sin(tht)",
+    "comment": "foot cone: tangent point radius"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "zt",
+    "expression": "zs - a1*cos(tht)",
+    "comment": "foot cone: tangent point height"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rf",
+    "expression": "rt - zt*tan(aov)",
+    "comment": "foot radius (flat bottom)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "thtc",
+    "expression": "atan(R0/(a1*tan(aov)))",
+    "comment": "core foot: ellipse parameter where the core leans aov"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rtc",
+    "expression": "R0*sin(thtc)",
+    "comment": "core foot cone: tangent point radius"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ztc",
+    "expression": "zs - a1*cos(thtc)",
+    "comment": "core foot cone: tangent point height"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rfc",
+    "expression": "rtc - ztc*tan(aov)",
+    "comment": "core foot radius"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rcap",
+    "expression": "nf*(wf + gf)/(2*pi)",
+    "comment": "fins: they merge into a smooth cap inside this radius"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "xi",
+    "expression": "sqrt(rcap^2 - wf^2/4)",
+    "comment": "fins: where a fin's sides meet the cap circle"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "af",
+    "expression": "360 deg/nf",
+    "comment": "fins: angle from fin to fin"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "zf",
+    "expression": "-1 mm",
+    "comment": "fins: the sweep starts this far below the foot (and ends as far above the top)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hb",
+    "expression": "hc + cz",
+    "comment": "lid bore height above the split"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "A2",
+    "expression": "a2 - t",
+    "comment": "lid cavity: axial semi-axis"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "B2",
+    "expression": "R0 - t",
+    "comment": "lid cavity: radial semi-axis"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rb",
+    "expression": "B2*sqrt(1 - (hb/A2)^2)",
+    "comment": "lid bore radius = the cavity ellipse at the bore top"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "thb",
+    "expression": "acos(-hb/A2)",
+    "comment": "lid cavity: ellipse parameter at the bore top"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ro",
+    "expression": "rb - cr",
+    "comment": "collar outer radius"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ri",
+    "expression": "ro - tc",
+    "comment": "collar inner radius = opening"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rg",
+    "expression": "rb - hp - cg",
+    "comment": "groove floor radius"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "A1",
+    "expression": "a1 - t",
+    "comment": "lower cavity: axial semi-axis"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "B1",
+    "expression": "R0 - t",
+    "comment": "lower cavity: radial semi-axis"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "thc",
+    "expression": "atan(A1/B1) + asin((ri - hw)/sqrt(A1^2 + B1^2))",
+    "comment": "lower cavity: where the 45 deg chamfer to the collar starts"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "thi",
+    "expression": "2*atan(A2/B2)",
+    "comment": "lid cavity: where the 45 deg ceiling cone (apex at H - t) meets the ellipse"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "dp",
+    "expression": "wp/2/rb * 1 rad",
+    "comment": "pin half angle"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "de",
+    "expression": "(wp/2 + cs)/ro * 1 rad",
+    "comment": "entry slot half angle"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "dst",
+    "expression": "cs/ro * 1 rad",
+    "comment": "end stop clearance angle"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "zlb",
+    "expression": "zs + zp - hpz/2 + cg - cz",
+    "comment": "groove floor bottom height"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hlb",
+    "expression": "hpz - 2*cg + 2*cz",
+    "comment": "groove floor height"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rdc",
+    "expression": "rb - hp + di - rd",
+    "comment": "detent bump centre radius"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "phid",
+    "expression": "dp + (rd + dg)/rdc * 1 rad",
+    "comment": "detent bump angle (from the locked pin)"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      0
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "LowerOut"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "0 mm",
+      "zs"
+     ],
+     [
+      "0 mm",
+      "0 mm"
+     ],
+     [
+      "rfc",
+      "0 mm"
+     ],
+     [
+      "rtc",
+      "ztc"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.equation_curve",
+   "params": {
+    "x": "R0*sin(t rad)",
+    "y": "zs - a1*cos(t rad)",
+    "start": "thtc",
+    "end": "90 deg",
+    "tolerance": 0.001
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "R0",
+      "zs"
+     ],
+     [
+      "0 mm",
+      "zs"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "sketch": "LowerOut",
+    "axis": "y",
+    "name": "LowerRevolve",
+    "body_name": "Unterteil",
+    "operation": "new"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      0
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "Collar"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "ri",
+      "zs - 0.5 mm"
+     ],
+     [
+      "ro",
+      "zs - 0.5 mm"
+     ],
+     [
+      "ro",
+      "zs + hc - cc"
+     ],
+     [
+      "ro - cc",
+      "zs + hc"
+     ],
+     [
+      "ri",
+      "zs + hc"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "sketch": "Collar",
+    "axis": "y",
+    "name": "CollarRevolve",
+    "operation": "join",
+    "targets": [
+     "Unterteil"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      0
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "LidOut"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "0 mm",
+      "H"
+     ],
+     [
+      "0 mm",
+      "zs"
+     ],
+     [
+      "R0",
+      "zs"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.equation_curve",
+   "params": {
+    "x": "R0*sin(t rad)",
+    "y": "zs - a2*cos(t rad)",
+    "start": "90 deg",
+    "end": "180 deg",
+    "tolerance": 0.001
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "sketch": "LidOut",
+    "axis": "y",
+    "name": "LidRevolve",
+    "body_name": "Deckel",
+    "operation": "new"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      0
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "LowerEnvSk"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "0 mm",
+      "zs"
+     ],
+     [
+      "0 mm",
+      "0 mm"
+     ],
+     [
+      "rf",
+      "0 mm"
+     ],
+     [
+      "rt",
+      "zt"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.equation_curve",
+   "params": {
+    "x": "b*sin(t rad)",
+    "y": "zs - a1*cos(t rad)",
+    "start": "tht",
+    "end": "90 deg",
+    "tolerance": 0.001
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "b",
+      "zs"
+     ],
+     [
+      "0 mm",
+      "zs"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "sketch": "LowerEnvSk",
+    "axis": "y",
+    "name": "LowerEnv",
+    "body_name": "HuelleU",
+    "operation": "new"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      0
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "UpperEnvSk"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "0 mm",
+      "H"
+     ],
+     [
+      "0 mm",
+      "zs"
+     ],
+     [
+      "b",
+      "zs"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.equation_curve",
+   "params": {
+    "x": "b*sin(t rad)",
+    "y": "zs - a2*cos(t rad)",
+    "start": "90 deg",
+    "end": "180 deg",
+    "tolerance": 0.001
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "sketch": "UpperEnvSk",
+    "axis": "y",
+    "name": "UpperEnv",
+    "body_name": "HuelleO",
+    "operation": "new"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      0
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "FinPath"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "0 mm",
+      "zf"
+     ],
+     [
+      "0 mm",
+      "H - zf"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "name": "FinSk",
+    "offset": "zf"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "xi",
+      "-wf/2"
+     ],
+     [
+      "b + 1 mm",
+      "-wf/2"
+     ],
+     [
+      "b + 1 mm",
+      "wf/2"
+     ],
+     [
+      "xi",
+      "wf/2"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     0,
+     0
+    ],
+    "start": [
+     "xi",
+     "wf/2"
+    ],
+    "end": [
+     "xi*cos(af) + wf/2*sin(af)",
+     "xi*sin(af) - wf/2*cos(af)"
+    ]
+   }
+  },
+  {
+   "command": "sketch.pattern.circular",
+   "params": {
+    "entities": [
+     "l1",
+     "l2",
+     "l3",
+     "a1"
+    ],
+    "center": "origin",
+    "count": "nf"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.sweep",
+   "params": {
+    "sketch": "FinSk",
+    "path_sketch": "FinPath",
+    "path": "l1",
+    "twist": "tw*(H - 2*zf)/H",
+    "operation": "new",
+    "body_name": "Rippen",
+    "name": "Fins"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "HuelleU",
+    "tools": [
+     "Rippen"
+    ],
+    "operation": "intersect",
+    "keep_tools": true,
+    "name": "FinsLow"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "HuelleO",
+    "tools": [
+     "Rippen"
+    ],
+    "operation": "intersect",
+    "name": "FinsUp"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Unterteil",
+    "tools": [
+     "HuelleU"
+    ],
+    "operation": "join",
+    "name": "JoinLow"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Deckel",
+    "tools": [
+     "HuelleO"
+    ],
+    "operation": "join",
+    "name": "JoinUp"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      0
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "LowerCavity"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "B1*sin(thc)",
+      "zs - A1*cos(thc)"
+     ],
+     [
+      "ri",
+      "zs - hw"
+     ],
+     [
+      "ri",
+      "zs + hc + 1 mm"
+     ],
+     [
+      "0 mm",
+      "zs + hc + 1 mm"
+     ],
+     [
+      "0 mm",
+      "zs - A1"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.equation_curve",
+   "params": {
+    "x": "B1*sin(t rad)",
+    "y": "zs - A1*cos(t rad)",
+    "start": 0,
+    "end": "thc",
+    "tolerance": 0.001
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "sketch": "LowerCavity",
+    "axis": "y",
+    "name": "LowerHollow",
+    "operation": "cut",
+    "targets": [
+     "Unterteil"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      0
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "LegSk"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "rg",
+      "zs + zp - hpz/2 + cg - cz"
+     ],
+     [
+      "rg",
+      "zs + zp + hpz/2 - cg + cz"
+     ],
+     [
+      "ro + 1 mm",
+      "zs + zp + hpz/2 + (ro + 1 mm - rb + hp) + cz"
+     ],
+     [
+      "ro + 1 mm",
+      "zs + zp - hpz/2 - (ro + 1 mm - rb + hp) - cz"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "sketch": "LegSk",
+    "axis": "y",
+    "angle": "dp + dst",
+    "angle2": "lock + de",
+    "name": "Leg",
+    "operation": "cut",
+    "targets": [
+     "Unterteil"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "name": "SlotSk",
+    "offset": "zlb"
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "(rg)*cos(lock - de)",
+     "(rg)*sin(lock - de)"
+    ],
+    "through": [
+     "(rg)*cos(lock)",
+     "(rg)*sin(lock)"
+    ],
+    "end": [
+     "(rg)*cos(lock + de)",
+     "(rg)*sin(lock + de)"
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "(ro + 1 mm)*cos(lock - de)",
+     "(ro + 1 mm)*sin(lock - de)"
+    ],
+    "through": [
+     "(ro + 1 mm)*cos(lock)",
+     "(ro + 1 mm)*sin(lock)"
+    ],
+    "end": [
+     "(ro + 1 mm)*cos(lock + de)",
+     "(ro + 1 mm)*sin(lock + de)"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(rg)*cos(lock - de)",
+      "(rg)*sin(lock - de)"
+     ],
+     [
+      "(ro + 1 mm)*cos(lock - de)",
+      "(ro + 1 mm)*sin(lock - de)"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(rg)*cos(lock + de)",
+      "(rg)*sin(lock + de)"
+     ],
+     [
+      "(ro + 1 mm)*cos(lock + de)",
+      "(ro + 1 mm)*sin(lock + de)"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "SlotSk",
+    "distance": "zs + hc + 1 mm - zlb",
+    "name": "Slot",
+    "operation": "cut",
+    "targets": [
+     "Unterteil"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "rd",
+    "height": "hlb",
+    "base": [
+     "rdc*cos(phid)",
+     "rdc*sin(phid)",
+     "zlb"
+    ],
+    "operation": "join",
+    "targets": [
+     "Unterteil"
+    ],
+    "name": "Detent"
+   }
+  },
+  {
+   "command": "solid.pattern.circular",
+   "params": {
+    "features": [
+     "Leg",
+     "Slot",
+     "Detent"
+    ],
+    "axis": "Z",
+    "count": "np",
+    "name": "Bayonet"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      0
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "LidInner"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "B2*sin(thi)",
+      "zs - A2*cos(thi)"
+     ],
+     [
+      "0 mm",
+      "zs + A2"
+     ],
+     [
+      "0 mm",
+      "zs - 1 mm"
+     ],
+     [
+      "rb + ce + 1 mm",
+      "zs - 1 mm"
+     ],
+     [
+      "rb",
+      "zs + ce"
+     ],
+     [
+      "rb",
+      "zs + hb"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.equation_curve",
+   "params": {
+    "x": "B2*sin(t rad)",
+    "y": "zs - A2*cos(t rad)",
+    "start": "thb",
+    "end": "thi",
+    "tolerance": 0.001
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "sketch": "LidInner",
+    "axis": "y",
+    "name": "LidHollow",
+    "operation": "cut",
+    "targets": [
+     "Deckel"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      0
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "PinSk"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "rb + pr",
+      "zs + zp - hpz/2 - hp - pr"
+     ],
+     [
+      "rb - hp",
+      "zs + zp - hpz/2"
+     ],
+     [
+      "rb - hp",
+      "zs + zp + hpz/2"
+     ],
+     [
+      "rb + pr",
+      "zs + zp + hpz/2 + hp + pr"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "sketch": "PinSk",
+    "axis": "y",
+    "angle": "2*dp",
+    "direction": "symmetric",
+    "name": "Pin",
+    "operation": "join",
+    "targets": [
+     "Deckel"
+    ]
+   }
+  },
+  {
+   "command": "solid.pattern.circular",
+   "params": {
+    "features": [
+     "Pin"
+    ],
+    "axis": "Z",
+    "count": "np",
+    "name": "Pins"
+   }
+  },
+  {
+   "command": "body.print_face",
+   "params": {
+    "body": "Unterteil",
+    "point": [
+     7.152,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "command": "body.print_face",
+   "params": {
+    "body": "Deckel",
+    "point": [
+     36.755,
+     0,
+     42.0
+    ]
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Unterteil"
+    ],
+    "color": "#e8a33d"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Deckel"
+    ],
+    "color": "#4a8fd8"
+   }
+  },
+  {
+   "command": "config.configure",
+   "params": {
+    "params": [
+     "d"
+    ],
+    "features": [
+     "LowerEnv",
+     "UpperEnv",
+     "Fins",
+     "FinsLow",
+     "FinsUp",
+     "JoinLow",
+     "JoinUp"
+    ]
+   }
+  },
+  {
+   "command": "config.row",
+   "params": {
+    "name": "Default",
+    "rename": "Glatt",
+    "values": {
+     "d": "0 mm",
+     "LowerEnv": true,
+     "UpperEnv": true,
+     "Fins": true,
+     "FinsLow": true,
+     "FinsUp": true,
+     "JoinLow": true,
+     "JoinUp": true
+    }
+   }
+  },
+  {
+   "command": "config.row",
+   "params": {
+    "name": "Rippen",
+    "values": {
+     "d": "2.5 mm",
+     "LowerEnv": false,
+     "UpperEnv": false,
+     "Fins": false,
+     "FinsLow": false,
+     "FinsUp": false,
+     "JoinLow": false,
+     "JoinUp": false
+    }
+   }
+  },
+  {
+   "command": "config.activate",
+   "params": {
+    "row": "Glatt"
+   }
+  }
+ ]
+}

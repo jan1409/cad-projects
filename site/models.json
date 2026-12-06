@@ -237,5 +237,23 @@
       { "en": "A filament per point, painted 3MF for Bambu Studio, OrcaSlicer or PrusaSlicer", "de": "Ein Filament je Zacke, bemalte 3MF für Bambu Studio, OrcaSlicer oder PrusaSlicer" },
       { "en": "STL per part, build sheet, fit test", "de": "STL je Teil, Bauanleitung, Passprobe" }
     ]
+  },
+  {
+    "id": "easter-egg",
+    "section": "easter",
+    "title": { "en": "Parametric Easter Egg", "de": "Parametrisches Osterei" },
+    "summary": {
+      "en": "A closable egg with a bayonet: set the lid on, turn it a little and it clicks shut. Choose the size, the shape and the pattern, smooth or twisted fins; both halves print without supports.",
+      "de": "Ein verschließbares Ei mit Bajonett: Deckel aufsetzen, ein Stück drehen, und es rastet ein. Wähl Größe, Form und Muster, glatt oder mit Spiralrippen; beide Hälften drucken ohne Stützen."
+    },
+    "app": "../Easter/web/egg",
+    "modules": "../Easter/web/src",
+    "spec": "../Easter/spec/egg_params.json",
+    "image": "../Easter/web/egg/card.png",
+    "facts": [
+      { "en": "{height.min}–{height.max} mm tall, smooth or with {fins.min}–{fins.max} twisted fins", "de": "{height.min}–{height.max} mm hoch, glatt oder mit {fins.min}–{fins.max} Spiralrippen" },
+      { "en": "Bayonet with a detent, fit tested in PLA", "de": "Bajonett mit Rastung, Passung in PLA getestet" },
+      { "en": "STL per half, 3MF, build sheet, fit test", "de": "STL je Hälfte, 3MF, Bauanleitung, Passprobe" }
+    ]
   }
 ]

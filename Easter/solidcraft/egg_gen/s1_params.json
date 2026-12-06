@@ -1,0 +1,528 @@
+{
+ "commands": [
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "H",
+    "expression": "100 mm",
+    "comment": "total height of the egg"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "k",
+    "expression": "0.75",
+    "comment": "width / height",
+    "unit": ""
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "s",
+    "expression": "0.42",
+    "comment": "split plane (widest point) height / H",
+    "unit": ""
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "d",
+    "expression": "0 mm",
+    "comment": "pattern depth (0: smooth)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "t",
+    "expression": "1.6 mm",
+    "comment": "wall"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "aov",
+    "expression": "45 deg",
+    "comment": "foot cone: max overhang from vertical (inner cones and chamfers stay 45 deg)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hc",
+    "expression": "8 mm",
+    "comment": "collar height above the split"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "tc",
+    "expression": "2.6 mm",
+    "comment": "collar radial thickness"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cr",
+    "expression": "0.25 mm",
+    "comment": "radial clearance collar - lid bore"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cz",
+    "expression": "0.3 mm",
+    "comment": "axial clearance pin - groove flanks"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cg",
+    "expression": "0.3 mm",
+    "comment": "clearance pin tip - groove floor"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cs",
+    "expression": "0.3 mm",
+    "comment": "side clearance pin - slot and end stop"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hp",
+    "expression": "1 mm",
+    "comment": "pin depth (radial)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hpz",
+    "expression": "1.6 mm",
+    "comment": "pin tip height (axial); flanks 45 deg"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "wp",
+    "expression": "6 mm",
+    "comment": "pin width (tangential, at the bore)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "zp",
+    "expression": "3.5 mm",
+    "comment": "pin centre above the split"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "lock",
+    "expression": "40 deg",
+    "comment": "turn to lock (clockwise from above)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "np",
+    "expression": "3",
+    "comment": "pins",
+    "unit": ""
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "di",
+    "expression": "0.2 mm",
+    "comment": "detent: bump reaches this far past the pin tip"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rd",
+    "expression": "0.8 mm",
+    "comment": "detent bump radius"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "dg",
+    "expression": "0.1 mm",
+    "comment": "detent: gap between the bump and the locked pin"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hw",
+    "expression": "1 mm",
+    "comment": "lower cavity chamfer ends this far below the split"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ce",
+    "expression": "0.5 mm",
+    "comment": "lid bore entry chamfer (also the elephant foot)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cc",
+    "expression": "0.6 mm",
+    "comment": "collar top lead-in chamfer"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "pr",
+    "expression": "0.3 mm",
+    "comment": "pin root inside the lid wall (overlap)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "nf",
+    "expression": "36",
+    "comment": "fins: count (a multiple of np, so the lid fits in every locked position)",
+    "unit": ""
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "tw",
+    "expression": "110 deg",
+    "comment": "fins: turn over the height H (positive: counter-clockwise going up); |tw| <= twmax of geom.py (fin faces <= aov, leading edges <= 48 deg)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "wf",
+    "expression": "2 mm",
+    "comment": "fin width"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "gf",
+    "expression": "1 mm",
+    "comment": "gap between the fins where they meet the smooth cap"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "b",
+    "expression": "k*H/2",
+    "comment": "radius at the split (widest point)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "zs",
+    "expression": "s*H",
+    "comment": "split plane height"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "a1",
+    "expression": "zs",
+    "comment": "lower half-ellipse: axial semi-axis"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "a2",
+    "expression": "H - zs",
+    "comment": "upper half-ellipse: axial semi-axis"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "R0",
+    "expression": "b - d",
+    "comment": "core radius at the split (pattern base)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "tht",
+    "expression": "atan(b/(a1*tan(aov)))",
+    "comment": "foot: ellipse parameter where the outline leans aov"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rt",
+    "expression": "b*sin(tht)",
+    "comment": "foot cone: tangent point radius"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "zt",
+    "expression": "zs - a1*cos(tht)",
+    "comment": "foot cone: tangent point height"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rf",
+    "expression": "rt - zt*tan(aov)",
+    "comment": "foot radius (flat bottom)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "thtc",
+    "expression": "atan(R0/(a1*tan(aov)))",
+    "comment": "core foot: ellipse parameter where the core leans aov"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rtc",
+    "expression": "R0*sin(thtc)",
+    "comment": "core foot cone: tangent point radius"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ztc",
+    "expression": "zs - a1*cos(thtc)",
+    "comment": "core foot cone: tangent point height"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rfc",
+    "expression": "rtc - ztc*tan(aov)",
+    "comment": "core foot radius"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rcap",
+    "expression": "nf*(wf + gf)/(2*pi)",
+    "comment": "fins: they merge into a smooth cap inside this radius"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "xi",
+    "expression": "sqrt(rcap^2 - wf^2/4)",
+    "comment": "fins: where a fin's sides meet the cap circle"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "af",
+    "expression": "360 deg/nf",
+    "comment": "fins: angle from fin to fin"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "zf",
+    "expression": "-1 mm",
+    "comment": "fins: the sweep starts this far below the foot (and ends as far above the top)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hb",
+    "expression": "hc + cz",
+    "comment": "lid bore height above the split"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "A2",
+    "expression": "a2 - t",
+    "comment": "lid cavity: axial semi-axis"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "B2",
+    "expression": "R0 - t",
+    "comment": "lid cavity: radial semi-axis"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rb",
+    "expression": "B2*sqrt(1 - (hb/A2)^2)",
+    "comment": "lid bore radius = the cavity ellipse at the bore top"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "thb",
+    "expression": "acos(-hb/A2)",
+    "comment": "lid cavity: ellipse parameter at the bore top"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ro",
+    "expression": "rb - cr",
+    "comment": "collar outer radius"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ri",
+    "expression": "ro - tc",
+    "comment": "collar inner radius = opening"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rg",
+    "expression": "rb - hp - cg",
+    "comment": "groove floor radius"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "A1",
+    "expression": "a1 - t",
+    "comment": "lower cavity: axial semi-axis"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "B1",
+    "expression": "R0 - t",
+    "comment": "lower cavity: radial semi-axis"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "thc",
+    "expression": "atan(A1/B1) + asin((ri - hw)/sqrt(A1^2 + B1^2))",
+    "comment": "lower cavity: where the 45 deg chamfer to the collar starts"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "thi",
+    "expression": "2*atan(A2/B2)",
+    "comment": "lid cavity: where the 45 deg ceiling cone (apex at H - t) meets the ellipse"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "dp",
+    "expression": "wp/2/rb * 1 rad",
+    "comment": "pin half angle"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "de",
+    "expression": "(wp/2 + cs)/ro * 1 rad",
+    "comment": "entry slot half angle"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "dst",
+    "expression": "cs/ro * 1 rad",
+    "comment": "end stop clearance angle"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "zlb",
+    "expression": "zs + zp - hpz/2 + cg - cz",
+    "comment": "groove floor bottom height"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hlb",
+    "expression": "hpz - 2*cg + 2*cz",
+    "comment": "groove floor height"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rdc",
+    "expression": "rb - hp + di - rd",
+    "comment": "detent bump centre radius"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "phid",
+    "expression": "dp + (rd + dg)/rdc * 1 rad",
+    "comment": "detent bump angle (from the locked pin)"
+   }
+  }
+ ]
+}

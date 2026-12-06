@@ -27,6 +27,13 @@ Printers: Prusa XL (360 × 360 mm bed) and Bambu Lab X1C with AMS (256 mm, colou
   Plug-together star ("Steckstern"): bipyramid points on a hidden snap connector, `spec/plugstar_spec.md`; master `Plug_star_v1.sc`.
   Star with core (`corestar/`, `spec/corestar_spec.md`): points print standing and snap into a printed frame core, two-part
   top point, lamp plate; master `Christmas_star_core_v1.sc`, built by `solidcraft/core_gen/` (the magnet star stays as it is).
+- `Easter/` – parametric Easter models (site section `easter`), designed in SolidCraft. Egg with a bayonet
+  (`spec/egg_spec.md`, `spec/egg_params.json`): master `Easter_egg_v1.sc` (snapshot `solidcraft/easter_egg.sc`, rows
+  "Glatt" / "Rippen": twisted fins), built and checked by `solidcraft/egg_gen/` (see the README; ellipses are equation
+  curves). Browser generator `web/` (npm workspace: `src/egg.js`, page `egg/`, `node/egg_build.mjs` checks incl.
+  overhangs and fin edges, `node/egg_card.mjs`); `src/paint3mf.js` is a copy of Christmas's (`npm test` keeps them equal).
+  Twisted fins: a fin's leading edge on the 45° foot cone leans more than its faces, so the twist is capped by `acl` 48°.
+  Reference photos in `_input/easter/` (others' product photos: never publish). Facets follow.
 - `_input/` – design input from Jan (photos, sliced plates), git-ignored: phone photos carry GPS EXIF data
 - `Gridfinity/web/` – browser generators: Rugged Case (`app/`), boxes (`bin/`), baseplates (`baseplate/`), tool insert (`insert/`),
   label jig (`jig/`: UV printing jig for 10 label plates, xTool O1 Omni 330 × 420 mm)
@@ -35,7 +42,7 @@ Printers: Prusa XL (360 × 360 mm bed) and Bambu Lab X1C with AMS (256 mm, colou
 - `site/` – generator website: overview page, `models.json` registry, `build.mjs`, `test.mjs`, self-updating server + Docker
   (see its README and DEPLOY.md), Cloudflare Worker config `wrangler.json` (CLOUD.md)
 - `.github/workflows/` – `site.yml` (push to `main` → test → release `site-<version>` → Cloudflare deploy), `server-image.yml` (→ `ghcr.io/jan1409/cad-site`)
-- npm workspaces (`Gridfinity/web`, `Christmas/web`, `site`): run `npm install`, `npm test`, `npm run build` and `npm run serve` at the repo root; packages are hoisted to the root `node_modules`
+- npm workspaces (`Gridfinity/web`, `Christmas/web`, `Easter/web`, `site`): run `npm install`, `npm test`, `npm run build` and `npm run serve` at the repo root; packages are hoisted to the root `node_modules`
 
 ## Fusion
 - Fusion exposes an MCP server at `http://127.0.0.1:27182/mcp`, registered user-wide as `fusion`. Its tools only load when Fusion runs
@@ -113,7 +120,7 @@ Printers: Prusa XL (360 × 360 mm bed) and Bambu Lab X1C with AMS (256 mm, colou
   - From outside: the same build on the Cloudflare Worker `cad-site` (`https://cad-site.<subdomain>.workers.dev`, static files
     only) behind Cloudflare Access (e-mail list, one-time code; free up to 50 users). `site.yml` deploys it after the release
     when the secret `CLOUDFLARE_API_TOKEN` exists (`site/CLOUD.md`). Limits: 25 MiB per file, 20,000 files (`npm test` checks).
-  - The overview page has sections (`site/sections.json`: Gridfinity, SKÅDIS models, Christmas; later SKÅDIS parametric); every
+  - The overview page has sections (`site/sections.json`: Gridfinity, SKÅDIS models, Christmas, Easter; later SKÅDIS parametric); every
     `models.json` entry names its `section` and a `kind`: `generator` (default) or `download`.
   - A generator page needs a `<!--site:nav-->` marker in its `index.html` and must reference the shared libraries as
     `./vendor/…`. Register it in `site/models.json` and add a smoke build to `site/test.mjs`.
@@ -160,4 +167,5 @@ Printers: Prusa XL (360 × 360 mm bed) and Bambu Lab X1C with AMS (256 mm, colou
 - PrusaSlicer CLI: `--merge` segfaults, so build multi-object plate 3MFs yourself (`tools/threemf.py`) and slice with `--dont-arrange`;
   boolean options are bare flags (`--no-binary-gcode` for readable G-code; the XL writes binary G-code by default).
   `--support-material --support-material-auto` + counting `;TYPE:Support material` finds overhangs. Profiles: see `Skadis/fusion/README.md`.
+  A support ring under one layer of a clean cone can be a slicing artifact: slice a copy with `--rotate 5` before changing the model.
 - Validate every generated part against the references (`stl_check.py`, or trimesh volume/bbox diffs) before calling it done.

@@ -1,0 +1,310 @@
+{
+ "name": "easter_egg",
+ "units": "mm",
+ "source": "Easter/solidcraft/easter_egg.sc (SolidCraft 0.55; Easter_egg_v1.sc, rows Glatt / Rippen), built by Easter/solidcraft/egg_gen. Equations and checks: egg_spec.md",
+ "title": {
+  "en": "Parametric Easter Egg",
+  "de": "Parametrisches Osterei"
+ },
+ "shape": {
+  "_comment": "constants of the .sc (same names); they do not scale with the egg. aov max overhang from vertical (the foot cones; the inner cones and chamfers are fixed at 45 deg), acl max lean of the fins' leading edges on the lower half (their descending side face meets the 45 deg foot cone: any twist leans that edge beyond aov; PrusaSlicer 2.9 supports from 48.4 deg at threshold 0 and 49 deg at 40), hc collar height above the split, tc collar thickness, cr radial play collar - lid bore and di detent (both from Jan's fit test 2026-12-05: the 2-notch ring, cr 0.25 / di 0.2, slid on without wobble, clicked, turned easily, held when shaken), cz axial clearance pin - groove flanks, cg pin tip - groove floor, cs side clearance pin - slot / end stop, hp pin depth, hpz pin tip height, wp pin width, zp pin centre above the split, lock turn to lock (deg), np pins, rd detent bump radius, dg gap bump - locked pin, hw lower cavity chamfer end below the split, ce lid bore entry chamfer, cc collar lead-in chamfer, pr pin root inside the lid wall; fins: gf gap between the fins at the smooth cap (cap radius rcap = nf (wf + gf) / 2 pi), cap_max largest rcap / R0 (it limits the fin count), zf sweep start below the foot. Checks: min_wall (lid rim R0 - rb - ce; the groove floor tc + cr - hp - cg is 1.55 at every size)",
+  "aov": 45,
+  "acl": 48,
+  "hc": 8,
+  "tc": 2.6,
+  "cr": 0.25,
+  "di": 0.2,
+  "cz": 0.3,
+  "cg": 0.3,
+  "cs": 0.3,
+  "hp": 1.0,
+  "hpz": 1.6,
+  "wp": 6,
+  "zp": 3.5,
+  "lock": 40,
+  "np": 3,
+  "rd": 0.8,
+  "dg": 0.1,
+  "hw": 1.0,
+  "ce": 0.5,
+  "cc": 0.6,
+  "pr": 0.3,
+  "gf": 1.0,
+  "cap_max": 0.55,
+  "zf": -1,
+  "min_wall": 1.2
+ },
+ "colors": [
+  "#E8A33D",
+  "#4A8FD8"
+ ],
+ "printers": {
+  "Bambu Lab X1C": [
+   256,
+   256,
+   256
+  ],
+  "Prusa XL": [
+   360,
+   360,
+   360
+  ]
+ },
+ "parameters": {
+  "height": {
+   "type": "int",
+   "min": 60,
+   "max": 160,
+   "default": 100,
+   "step": 5,
+   "label": {
+    "en": "Height",
+    "de": "Höhe"
+   },
+   "help": {
+    "en": "mm, the closed egg standing on its foot",
+    "de": "mm, das geschlossene Ei auf seinem Fuß"
+   }
+  },
+  "width": {
+   "type": "int",
+   "min": 68,
+   "max": 82,
+   "default": 75,
+   "step": 1,
+   "label": {
+    "en": "Width",
+    "de": "Breite"
+   },
+   "help": {
+    "en": "% of the height, at the widest point",
+    "de": "% der Höhe, an der breitesten Stelle"
+   }
+  },
+  "split": {
+   "type": "int",
+   "min": 40,
+   "max": 45,
+   "default": 42,
+   "step": 1,
+   "label": {
+    "en": "Widest point",
+    "de": "Breiteste Stelle"
+   },
+   "help": {
+    "en": "% of the height; the egg opens there",
+    "de": "% der Höhe; dort öffnet sich das Ei"
+   }
+  },
+  "wall": {
+   "type": "choice",
+   "default": 1.6,
+   "label": {
+    "en": "Wall",
+    "de": "Wand"
+   },
+   "help": {
+    "en": "thickness of the shell (0.4 mm nozzle)",
+    "de": "Dicke der Schale (0,4-mm-Düse)"
+   },
+   "options": [
+    [
+     1.2,
+     {
+      "en": "1.2 mm (3 lines)",
+      "de": "1,2 mm (3 Linien)"
+     }
+    ],
+    [
+     1.6,
+     {
+      "en": "1.6 mm (4 lines)",
+      "de": "1,6 mm (4 Linien)"
+     }
+    ],
+    [
+     2.0,
+     {
+      "en": "2.0 mm (5 lines)",
+      "de": "2,0 mm (5 Linien)"
+     }
+    ]
+   ]
+  },
+  "pattern": {
+   "type": "choice",
+   "default": "fins",
+   "label": {
+    "en": "Pattern",
+    "de": "Muster"
+   },
+   "help": {
+    "en": "facets follow",
+    "de": "Facetten folgen"
+   },
+   "options": [
+    [
+     "smooth",
+     {
+      "en": "Smooth",
+      "de": "Glatt"
+     }
+    ],
+    [
+     "fins",
+     {
+      "en": "Twisted fins",
+      "de": "Spiralrippen"
+     }
+    ]
+   ]
+  },
+  "fins": {
+   "type": "int",
+   "min": 12,
+   "max": 60,
+   "default": 36,
+   "step": 3,
+   "label": {
+    "en": "Fins",
+    "de": "Rippen"
+   },
+   "help": {
+    "en": "count, a multiple of 3 (the lid fits in every locked position)",
+    "de": "Anzahl, ein Vielfaches von 3 (der Deckel passt in jeder Raststellung)"
+   }
+  },
+  "twist": {
+   "type": "int",
+   "min": -140,
+   "max": 140,
+   "default": 110,
+   "step": 10,
+   "label": {
+    "en": "Twist",
+    "de": "Drehung"
+   },
+   "help": {
+    "en": "degrees over the height; 0 = straight fins (limited by the shape: the fins print without supports)",
+    "de": "Grad über die Höhe; 0 = gerade Rippen (durch die Form begrenzt: die Rippen drucken ohne Stützen)"
+   }
+  },
+  "fin_width": {
+   "type": "choice",
+   "default": 2.0,
+   "label": {
+    "en": "Fin width",
+    "de": "Rippenbreite"
+   },
+   "help": {
+    "en": "0.4 mm nozzle",
+    "de": "0,4-mm-Düse"
+   },
+   "options": [
+    [
+     1.6,
+     {
+      "en": "1.6 mm",
+      "de": "1,6 mm"
+     }
+    ],
+    [
+     2.0,
+     {
+      "en": "2.0 mm",
+      "de": "2,0 mm"
+     }
+    ],
+    [
+     2.4,
+     {
+      "en": "2.4 mm",
+      "de": "2,4 mm"
+     }
+    ]
+   ]
+  },
+  "depth": {
+   "type": "choice",
+   "default": 2.5,
+   "label": {
+    "en": "Fin height",
+    "de": "Rippenhöhe"
+   },
+   "help": {
+    "en": "how far the fins stand out at the widest point",
+    "de": "wie weit die Rippen an der breitesten Stelle abstehen"
+   },
+   "options": [
+    [
+     1.5,
+     {
+      "en": "1.5 mm",
+      "de": "1,5 mm"
+     }
+    ],
+    [
+     2.5,
+     {
+      "en": "2.5 mm",
+      "de": "2,5 mm"
+     }
+    ],
+    [
+     3.5,
+     {
+      "en": "3.5 mm",
+      "de": "3,5 mm"
+     }
+    ]
+   ]
+  },
+  "two_colours": {
+   "type": "bool",
+   "default": false,
+   "label": {
+    "en": "Lid in filament 2",
+    "de": "Deckel in Filament 2"
+   },
+   "help": {
+    "en": "for the 3MF: the lid painted with the second filament",
+    "de": "für die 3MF: der Deckel mit dem zweiten Filament bemalt"
+   }
+  },
+  "slicer": {
+   "type": "choice",
+   "default": "bambu",
+   "label": {
+    "en": "Slicer",
+    "de": "Slicer"
+   },
+   "help": {
+    "en": "the 3MF is made for it",
+    "de": "die 3MF wird dafür gemacht"
+   },
+   "options": [
+    [
+     "bambu",
+     {
+      "en": "Bambu Studio",
+      "de": "Bambu Studio"
+     }
+    ],
+    [
+     "orca",
+     {
+      "en": "OrcaSlicer",
+      "de": "OrcaSlicer"
+     }
+    ],
+    [
+     "prusa",
+     {
+      "en": "PrusaSlicer",
+      "de": "PrusaSlicer"
+     }
+    ]
+   ]
+  }
+ }
+}

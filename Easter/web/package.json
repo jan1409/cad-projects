@@ -1,0 +1,17 @@
+{
+  "name": "easter-web",
+  "private": true,
+  "type": "module",
+  "description": "Browser generators for parametric Easter models (replicad / OpenCascade WASM): the Easter egg with a bayonet",
+  "scripts": {
+    "egg": "node node/egg_build.mjs",
+    "egg:sweep": "node node/egg_build.mjs --sweep",
+    "egg:check": "node node/egg_check.mjs"
+  },
+  "dependencies": {
+    "fflate": "0.8.2",
+    "replicad": "1.1.0",
+    "replicad-opencascadejs": "1.1.0",
+    "three": "0.160.0"
+  }
+}

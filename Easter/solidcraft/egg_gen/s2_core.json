@@ -1,0 +1,225 @@
+{
+ "commands": [
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      0
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "LowerOut"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "0 mm",
+      "zs"
+     ],
+     [
+      "0 mm",
+      "0 mm"
+     ],
+     [
+      "rfc",
+      "0 mm"
+     ],
+     [
+      "rtc",
+      "ztc"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.equation_curve",
+   "params": {
+    "x": "R0*sin(t rad)",
+    "y": "zs - a1*cos(t rad)",
+    "start": "thtc",
+    "end": "90 deg",
+    "tolerance": 0.001
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "R0",
+      "zs"
+     ],
+     [
+      "0 mm",
+      "zs"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "sketch": "LowerOut",
+    "axis": "y",
+    "name": "LowerRevolve",
+    "body_name": "Unterteil",
+    "operation": "new"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      0
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "Collar"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "ri",
+      "zs - 0.5 mm"
+     ],
+     [
+      "ro",
+      "zs - 0.5 mm"
+     ],
+     [
+      "ro",
+      "zs + hc - cc"
+     ],
+     [
+      "ro - cc",
+      "zs + hc"
+     ],
+     [
+      "ri",
+      "zs + hc"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "sketch": "Collar",
+    "axis": "y",
+    "name": "CollarRevolve",
+    "operation": "join",
+    "targets": [
+     "Unterteil"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      0
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "LidOut"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "0 mm",
+      "H"
+     ],
+     [
+      "0 mm",
+      "zs"
+     ],
+     [
+      "R0",
+      "zs"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.equation_curve",
+   "params": {
+    "x": "R0*sin(t rad)",
+    "y": "zs - a2*cos(t rad)",
+    "start": "90 deg",
+    "end": "180 deg",
+    "tolerance": 0.001
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "sketch": "LidOut",
+    "axis": "y",
+    "name": "LidRevolve",
+    "body_name": "Deckel",
+    "operation": "new"
+   }
+  }
+ ]
+}

@@ -1,11 +1,13 @@
 // Site checks, run by CI before every release (npm test):
 //   geometry  smallest, default and largest case, boxes and baseplates build with watertight parts
 //             (Gridfinity/web/node/sweep.mjs --one, bin_build.mjs, plate_build.mjs); tool inserts from fixture tools
-//             (insert_build.mjs), boxes stack on each other (stack_fit.mjs)
+//             (insert_build.mjs), boxes stack on each other (stack_fit.mjs); the Christmas generators and the Easter
+//             egg (Christmas/web/node/*_build.mjs, Easter/web/node/egg_build.mjs)
 //   tracing   tools on synthetic photos of a sheet are traced to within the limits of trace_check.mjs
 //   layout    baseplate fitting and splitting (pieces fit the bed and add up, rotations dedupe)
 //   registry  models.json and sections.json fit together; download models list existing, valid, unique files
-//             (STL/3MF/STEP/PNG/JPG without EXIF, at most 10 MB) and every file in their files/ folder
+//             (STL/3MF/STEP/PNG/JPG without EXIF, at most 10 MB) and every file in their files/ folder; copies of
+//             shared modules (paint3mf.js) match their original
 //   i18n      every text in English and German with the same placeholders; every key used exists and every key is
 //             used; build sheets render in both languages; Accept-Language of the server's waiting page
 //   build     the site builds; every relative URL in the pages and modules points at a file that exists; the files
@@ -191,6 +193,24 @@ if (!args.includes("--skip-geometry")) {
       });
     }
   }
+  // Easter egg: the default egg (fins), the smallest egg at the widest shape with every fin input at its end (fin count
+  // and twist get lowered), the largest smooth egg; both halves and both fit rings closed, on z = 0 and as tall as
+  // computed, no overhang beyond 45° but the detent bumps, no fin edge beyond 48°, the 3MF reads back, both halves fit
+  // a 256 mm bed (Easter/web/node/egg_build.mjs)
+  {
+    const EP = JSON.parse(fs.readFileSync(path.join(root, "Easter/spec/egg_params.json"), "utf8")).parameters;
+    const top = (k) => (EP[k].type === "choice" ? EP[k].options.at(-1)[0] : EP[k].max);
+    const cfgs = [[], [`height=${EP.height.min}`, `width=${EP.width.max}`, `split=${EP.split.max}`, `fins=${EP.fins.max}`, `twist=${EP.twist.min}`,
+      `fin_width=${EP.fin_width.options[0][0]}`, `depth=${top("depth")}`],
+    [`height=${EP.height.max}`, `width=${EP.width.max}`, `split=${EP.split.max}`, `wall=${top("wall")}`, "pattern=smooth"]];
+    for (const cfg of cfgs) {
+      await step(`geometry Easter egg ${cfg.join(" ") || "default"}`, () => {
+        const out = execFileSync(process.execPath, [path.join(root, "Easter/web/node/egg_build.mjs"), ...cfg], { encoding: "utf8", maxBuffer: 1 << 26 });
+        const row = out.split("\n").find((l) => l.startsWith("|"));
+        assert.ok(row?.endsWith("| ok |"), row ?? out);
+      });
+    }
+  }
   await step("geometry boxes stack (standard, label, tool inserts)", () => {
     const out = execFileSync(process.execPath, [path.join(root, "Gridfinity/web/node/stack_fit.mjs")], { encoding: "utf8", maxBuffer: 1 << 26 });
     assert.ok(out.includes("all ok"), out.split("\n").filter((l) => /WRONG|problem/.test(l)).join("\n"));
@@ -312,6 +332,12 @@ await step("model registry", () => {
   }
   assert.deepEqual(problems, [], `registry problems:\n${problems.join("\n")}`);
 });
+// the site copies one modules folder per model, so a shared module lives on as a copy: it must stay the same
+await step("shared module copies", () => {
+  for (const [original, copy] of [["Christmas/web/src/paint3mf.js", "Easter/web/src/paint3mf.js"]]) {
+    assert.ok(fs.readFileSync(path.join(root, original)).equals(fs.readFileSync(path.join(root, copy))), `${copy} differs from ${original}: copy it again`);
+  }
+});
 
 // ---------------------------------------------------------------- translations (no geometry kernel)
 await step("translations", async () => {
@@ -320,6 +346,7 @@ await step("translations", async () => {
   const portalStrings = (await import("./portal/strings.js")).default;
   const dlStrings = (await import("./download/strings.js")).default;
   const treeStrings = (await import("../Christmas/web/src/strings.js")).default;
+  const eggStrings = (await import("../Easter/web/src/strings.js")).default;
   const { buildSheet: downloadSheet } = await import("./download/sheet.js");
   const problems = [];
   const holes = (s) => [...s.matchAll(/\{(\w+(?::\d)?)\}/g)].map((m) => m[1]);
@@ -336,7 +363,7 @@ await step("translations", async () => {
     const sets = LANGS.map((l) => [...new Set(forms(v[l]).flatMap(holes))].sort().join(" "));
     if (sets.some((s) => s !== sets[0])) problems.push(`${where}: placeholders ${LANGS.map((l, i) => `${l} {${sets[i]}}`).join(" vs ")}`);
   };
-  const dicts = { site: siteStrings, grid: gridStrings, portal: portalStrings, dl: dlStrings, tree: treeStrings };
+  const dicts = { site: siteStrings, grid: gridStrings, portal: portalStrings, dl: dlStrings, tree: treeStrings, egg: eggStrings };
   for (const [name, dict] of Object.entries(dicts)) for (const [k, v] of Object.entries(dict)) text(v, `${name} ${k}`);
   for (const m of readJson("models.json")) {
     text(m.title, `models.json ${m.id} title`);
@@ -404,10 +431,17 @@ await step("translations", async () => {
     text(p.help, `plugstar_params.json ${k} help`);
     for (const [o, label] of p.options ?? []) text(label, `plugstar_params.json ${k} option ${o}`);
   }
+  const eggSpec = JSON.parse(fs.readFileSync(path.join(root, "Easter/spec/egg_params.json"), "utf8"));
+  text(eggSpec.title, "egg_params.json title");
+  for (const [k, p] of Object.entries(eggSpec.parameters)) {
+    text(p.label, `egg_params.json ${k} label`);
+    text(p.help, `egg_params.json ${k} help`);
+    for (const [o, label] of p.options ?? []) text(label, `egg_params.json ${k} option ${o}`);
+  }
   // keys are only written as literals: "ns.key" in the code, data-i18n="key" and data-i18n-attr="attr:key;…" in pages
   const keysIn = (rel) => {
     const s = fs.readFileSync(path.join(root, rel), "utf8"), keys = new Set();
-    for (const m of s.matchAll(/["'](?:site|portal|update|common|case|box|plate|tool|jig|sheet|dl|tree|star|plugstar|corestar)\.[A-Za-z]\w*["']/g)) keys.add(m[0].slice(1, -1));
+    for (const m of s.matchAll(/["'](?:site|portal|update|common|case|box|plate|tool|jig|sheet|dl|tree|star|plugstar|corestar|egg)\.[A-Za-z]\w*["']/g)) keys.add(m[0].slice(1, -1));
     for (const [, attr] of s.matchAll(/data-i18n-attr="([^"]+)"/g)) for (const pair of attr.split(";")) keys.add(pair.split(":")[1].trim());
     return [...keys].filter((k) => !/\.(m?js|json|html|css|md|png)$/.test(k)); // not file names like "portal.js"
   };
@@ -419,6 +453,7 @@ await step("translations", async () => {
     dl: files("site/download", /^(index\.html|.*\.js)$/).filter((f) => !f.endsWith("strings.js")),
     tree: [...files("Christmas/web/tree", /^(index\.html|.*\.js)$/), ...files("Christmas/web/star", /^(index\.html|.*\.js)$/), ...files("Christmas/web/plugstar", /^(index\.html|.*\.js)$/), ...files("Christmas/web/corestar", /^(index\.html|.*\.js)$/),
       ...files("Christmas/web/src", /\.js$/).filter((f) => !f.endsWith("strings.js"))], // the Christmas pages' texts
+    egg: [...files("Easter/web/egg", /^(index\.html|.*\.js)$/), ...files("Easter/web/src", /\.js$/).filter((f) => !f.endsWith("strings.js"))],
     site: ["site/build.mjs"], // the nav bar
   };
   const used = new Set();
@@ -510,6 +545,20 @@ await step("translations", async () => {
       if (bad) problems.push(`plug star sheet ${i} (${l}): "${bad[0]}"`);
     });
     pout.de.forEach((s, i) => { if (s === pout.en[i]) problems.push(`plug star sheet ${i}: German = English`); });
+  }
+  { // Easter egg build sheets: default (fins, lid in filament 2), smooth, the largest egg and the smallest one with every
+    // fin input lowered
+    const { eggEnv, eggBuildSheet } = await import("../Easter/web/src/egg.js");
+    const defaults = Object.fromEntries(Object.entries(eggSpec.parameters).map(([k, p]) => [k, p.default]));
+    const cases = [[defaults, "Bambu Studio", true], [{ ...defaults, pattern: "smooth" }, "PrusaSlicer", false],
+      [{ ...defaults, height: 160, width: 82, fins: 60, twist: -140 }, "OrcaSlicer", false], [{ ...defaults, height: 60, fins: 60, twist: 140 }, "Bambu Studio", true]];
+    const esheets = (l) => cases.map(([inp, slicer, lid2]) => eggBuildSheet(eggEnv(eggSpec, inp), "Egg", eggSpec.printers, slicer, lid2, translator(eggStrings, l), (part) => `${part}.stl`));
+    const eout = Object.fromEntries(LANGS.map((l) => [l, esheets(l)]));
+    for (const l of LANGS) eout[l].forEach((s, i) => {
+      const bad = /undefined|NaN|\[object|\{\w+(?::\d)?\}|\begg\.[a-z]\w*/.exec(s);
+      if (bad) problems.push(`egg sheet ${i} (${l}): "${bad[0]}"`);
+    });
+    eout.de.forEach((s, i) => { if (s === eout.en[i]) problems.push(`egg sheet ${i}: German = English`); });
   }
   for (const m of dls) { // build sheets of the download pages
     const sh = Object.fromEntries(LANGS.map((l) => [l, downloadSheet(m, translator(dlStrings, l))]));

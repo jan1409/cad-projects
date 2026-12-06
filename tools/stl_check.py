@@ -1,6 +1,8 @@
 """Quick STL check (stdlib only): size, volume, triangle count, watertightness, bed contact area.
 
-Reads binary and ASCII STL. Watertight = every edge is shared by exactly two triangles (vertices welded at 1 µm).
+Reads binary and ASCII STL. Watertight = every edge is shared by exactly two triangles, with the vertices welded as
+written (exactly, as slicers do), or else welded at 1 µm. Exact first: OpenCascade meshes fan out at the poles of
+revolved faces into edges well under 1 µm, which the 1 µm weld collapses into false open edges.
 
 Usage: python -I tools/stl_check.py <file.stl> [...] [--bed 360x360]
 """
@@ -31,8 +33,8 @@ def check(path, bed=None):
     tris = read_stl(path)
     if not tris:
         return "%s: no triangles" % path
-    key = lambda x, y, z: (round(x * 1000), round(y * 1000), round(z * 1000))
-    edges = Counter()
+    exact, grid = Counter(), Counter()
+    key = lambda p: (round(p[0] * 1000), round(p[1] * 1000), round(p[2] * 1000))
     vol = 0.0
     mn = [float("inf")] * 3
     mx = [float("-inf")] * 3
@@ -44,15 +46,15 @@ def check(path, bed=None):
             for i in range(3):
                 mn[i] = min(mn[i], p[i])
                 mx[i] = max(mx[i], p[i])
-        ka, kb, kc = key(*a), key(*b), key(*c)
-        for e in ((ka, kb), (kb, kc), (kc, ka)):
-            edges[tuple(sorted(e))] += 1
+        for edges, (ka, kb, kc) in ((exact, (a, b, c)), (grid, (key(a), key(b), key(c)))):
+            for e in ((ka, kb), (kb, kc), (kc, ka)):
+                edges[tuple(sorted(e))] += 1
         # signed tetrahedron volume against the origin
         vol += (a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0])
                 + a[2] * (b[0] * c[1] - b[1] * c[0])) / 6.0
         if all(abs(p[2] - zmin) < 0.01 for p in (a, b, c)):
             contact += abs((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])) / 2
-    bad = sum(1 for n in edges.values() if n != 2)
+    bad = min(sum(1 for n in edges.values() if n != 2) for edges in (exact, grid))
     size = [mx[i] - mn[i] for i in range(3)]
     name = path.replace("\\", "/").split("/")[-1]
     line = "%-40s %8.2f x %8.2f x %7.2f mm  V=%9.1f cm3  tris=%7d  %s  bed contact %6.0f mm2" % (

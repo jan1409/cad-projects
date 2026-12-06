@@ -1,0 +1,423 @@
+{
+ "commands": [
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      0
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "LowerCavity"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "B1*sin(thc)",
+      "zs - A1*cos(thc)"
+     ],
+     [
+      "ri",
+      "zs - hw"
+     ],
+     [
+      "ri",
+      "zs + hc + 1 mm"
+     ],
+     [
+      "0 mm",
+      "zs + hc + 1 mm"
+     ],
+     [
+      "0 mm",
+      "zs - A1"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.equation_curve",
+   "params": {
+    "x": "B1*sin(t rad)",
+    "y": "zs - A1*cos(t rad)",
+    "start": 0,
+    "end": "thc",
+    "tolerance": 0.001
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "sketch": "LowerCavity",
+    "axis": "y",
+    "name": "LowerHollow",
+    "operation": "cut",
+    "targets": [
+     "Unterteil"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      0
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "LegSk"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "rg",
+      "zs + zp - hpz/2 + cg - cz"
+     ],
+     [
+      "rg",
+      "zs + zp + hpz/2 - cg + cz"
+     ],
+     [
+      "ro + 1 mm",
+      "zs + zp + hpz/2 + (ro + 1 mm - rb + hp) + cz"
+     ],
+     [
+      "ro + 1 mm",
+      "zs + zp - hpz/2 - (ro + 1 mm - rb + hp) - cz"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "sketch": "LegSk",
+    "axis": "y",
+    "angle": "dp + dst",
+    "angle2": "lock + de",
+    "name": "Leg",
+    "operation": "cut",
+    "targets": [
+     "Unterteil"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "name": "SlotSk",
+    "offset": "zlb"
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "(rg)*cos(lock - de)",
+     "(rg)*sin(lock - de)"
+    ],
+    "through": [
+     "(rg)*cos(lock)",
+     "(rg)*sin(lock)"
+    ],
+    "end": [
+     "(rg)*cos(lock + de)",
+     "(rg)*sin(lock + de)"
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "(ro + 1 mm)*cos(lock - de)",
+     "(ro + 1 mm)*sin(lock - de)"
+    ],
+    "through": [
+     "(ro + 1 mm)*cos(lock)",
+     "(ro + 1 mm)*sin(lock)"
+    ],
+    "end": [
+     "(ro + 1 mm)*cos(lock + de)",
+     "(ro + 1 mm)*sin(lock + de)"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(rg)*cos(lock - de)",
+      "(rg)*sin(lock - de)"
+     ],
+     [
+      "(ro + 1 mm)*cos(lock - de)",
+      "(ro + 1 mm)*sin(lock - de)"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(rg)*cos(lock + de)",
+      "(rg)*sin(lock + de)"
+     ],
+     [
+      "(ro + 1 mm)*cos(lock + de)",
+      "(ro + 1 mm)*sin(lock + de)"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "SlotSk",
+    "distance": "zs + hc + 1 mm - zlb",
+    "name": "Slot",
+    "operation": "cut",
+    "targets": [
+     "Unterteil"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "rd",
+    "height": "hlb",
+    "base": [
+     "rdc*cos(phid)",
+     "rdc*sin(phid)",
+     "zlb"
+    ],
+    "operation": "join",
+    "targets": [
+     "Unterteil"
+    ],
+    "name": "Detent"
+   }
+  },
+  {
+   "command": "solid.pattern.circular",
+   "params": {
+    "features": [
+     "Leg",
+     "Slot",
+     "Detent"
+    ],
+    "axis": "Z",
+    "count": "np",
+    "name": "Bayonet"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      0
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "LidInner"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "B2*sin(thi)",
+      "zs - A2*cos(thi)"
+     ],
+     [
+      "0 mm",
+      "zs + A2"
+     ],
+     [
+      "0 mm",
+      "zs - 1 mm"
+     ],
+     [
+      "rb + ce + 1 mm",
+      "zs - 1 mm"
+     ],
+     [
+      "rb",
+      "zs + ce"
+     ],
+     [
+      "rb",
+      "zs + hb"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.equation_curve",
+   "params": {
+    "x": "B2*sin(t rad)",
+    "y": "zs - A2*cos(t rad)",
+    "start": "thb",
+    "end": "thi",
+    "tolerance": 0.001
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "sketch": "LidInner",
+    "axis": "y",
+    "name": "LidHollow",
+    "operation": "cut",
+    "targets": [
+     "Deckel"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      0
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "PinSk"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "rb + pr",
+      "zs + zp - hpz/2 - hp - pr"
+     ],
+     [
+      "rb - hp",
+      "zs + zp - hpz/2"
+     ],
+     [
+      "rb - hp",
+      "zs + zp + hpz/2"
+     ],
+     [
+      "rb + pr",
+      "zs + zp + hpz/2 + hp + pr"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "sketch": "PinSk",
+    "axis": "y",
+    "angle": "2*dp",
+    "direction": "symmetric",
+    "name": "Pin",
+    "operation": "join",
+    "targets": [
+     "Deckel"
+    ]
+   }
+  },
+  {
+   "command": "solid.pattern.circular",
+   "params": {
+    "features": [
+     "Pin"
+    ],
+    "axis": "Z",
+    "count": "np",
+    "name": "Pins"
+   }
+  }
+ ]
+}

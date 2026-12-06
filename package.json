@@ -5,6 +5,7 @@
   "workspaces": [
     "Gridfinity/web",
     "Christmas/web",
+    "Easter/web",
     "site"
   ],
   "scripts": {

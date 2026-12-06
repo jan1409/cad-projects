@@ -1,0 +1,100 @@
+{
+ "commands": [
+  {
+   "command": "body.print_face",
+   "params": {
+    "body": "Unterteil",
+    "point": [
+     7.152,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "command": "body.print_face",
+   "params": {
+    "body": "Deckel",
+    "point": [
+     36.755,
+     0,
+     42.0
+    ]
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Unterteil"
+    ],
+    "color": "#e8a33d"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Deckel"
+    ],
+    "color": "#4a8fd8"
+   }
+  },
+  {
+   "command": "config.configure",
+   "params": {
+    "params": [
+     "d"
+    ],
+    "features": [
+     "LowerEnv",
+     "UpperEnv",
+     "Fins",
+     "FinsLow",
+     "FinsUp",
+     "JoinLow",
+     "JoinUp"
+    ]
+   }
+  },
+  {
+   "command": "config.row",
+   "params": {
+    "name": "Default",
+    "rename": "Glatt",
+    "values": {
+     "d": "0 mm",
+     "LowerEnv": true,
+     "UpperEnv": true,
+     "Fins": true,
+     "FinsLow": true,
+     "FinsUp": true,
+     "JoinLow": true,
+     "JoinUp": true
+    }
+   }
+  },
+  {
+   "command": "config.row",
+   "params": {
+    "name": "Rippen",
+    "values": {
+     "d": "2.5 mm",
+     "LowerEnv": false,
+     "UpperEnv": false,
+     "Fins": false,
+     "FinsLow": false,
+     "FinsUp": false,
+     "JoinLow": false,
+     "JoinUp": false
+    }
+   }
+  },
+  {
+   "command": "config.activate",
+   "params": {
+    "row": "Glatt"
+   }
+  }
+ ]
+}

@@ -1,0 +1,324 @@
+{
+ "commands": [
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      0
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "LowerEnvSk"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "0 mm",
+      "zs"
+     ],
+     [
+      "0 mm",
+      "0 mm"
+     ],
+     [
+      "rf",
+      "0 mm"
+     ],
+     [
+      "rt",
+      "zt"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.equation_curve",
+   "params": {
+    "x": "b*sin(t rad)",
+    "y": "zs - a1*cos(t rad)",
+    "start": "tht",
+    "end": "90 deg",
+    "tolerance": 0.001
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "b",
+      "zs"
+     ],
+     [
+      "0 mm",
+      "zs"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "sketch": "LowerEnvSk",
+    "axis": "y",
+    "name": "LowerEnv",
+    "body_name": "HuelleU",
+    "operation": "new"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      0
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "UpperEnvSk"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "0 mm",
+      "H"
+     ],
+     [
+      "0 mm",
+      "zs"
+     ],
+     [
+      "b",
+      "zs"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.equation_curve",
+   "params": {
+    "x": "b*sin(t rad)",
+    "y": "zs - a2*cos(t rad)",
+    "start": "90 deg",
+    "end": "180 deg",
+    "tolerance": 0.001
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "sketch": "UpperEnvSk",
+    "axis": "y",
+    "name": "UpperEnv",
+    "body_name": "HuelleO",
+    "operation": "new"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      0
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "FinPath"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "0 mm",
+      "zf"
+     ],
+     [
+      "0 mm",
+      "H - zf"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "name": "FinSk",
+    "offset": "zf"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "xi",
+      "-wf/2"
+     ],
+     [
+      "b + 1 mm",
+      "-wf/2"
+     ],
+     [
+      "b + 1 mm",
+      "wf/2"
+     ],
+     [
+      "xi",
+      "wf/2"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     0,
+     0
+    ],
+    "start": [
+     "xi",
+     "wf/2"
+    ],
+    "end": [
+     "xi*cos(af) + wf/2*sin(af)",
+     "xi*sin(af) - wf/2*cos(af)"
+    ]
+   }
+  },
+  {
+   "command": "sketch.pattern.circular",
+   "params": {
+    "entities": [
+     "l1",
+     "l2",
+     "l3",
+     "a1"
+    ],
+    "center": "origin",
+    "count": "nf"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.sweep",
+   "params": {
+    "sketch": "FinSk",
+    "path_sketch": "FinPath",
+    "path": "l1",
+    "twist": "tw*(H - 2*zf)/H",
+    "operation": "new",
+    "body_name": "Rippen",
+    "name": "Fins"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "HuelleU",
+    "tools": [
+     "Rippen"
+    ],
+    "operation": "intersect",
+    "keep_tools": true,
+    "name": "FinsLow"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "HuelleO",
+    "tools": [
+     "Rippen"
+    ],
+    "operation": "intersect",
+    "name": "FinsUp"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Unterteil",
+    "tools": [
+     "HuelleU"
+    ],
+    "operation": "join",
+    "name": "JoinLow"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Deckel",
+    "tools": [
+     "HuelleO"
+    ],
+    "operation": "join",
+    "name": "JoinUp"
+   }
+  }
+ ]
+}

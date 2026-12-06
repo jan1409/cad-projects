@@ -22,5 +22,13 @@
       "en": "Parametric Christmas decorations, designed in SolidCraft. Set the size, and your browser builds a multi-colour 3MF with the paint already applied, for Bambu Studio, OrcaSlicer or PrusaSlicer. Nothing is uploaded.",
       "de": "Parametrische Weihnachtsdeko, entworfen in SolidCraft. Stell die Größe ein, und dein Browser baut eine mehrfarbige 3MF mit fertiger Bemalung für Bambu Studio, OrcaSlicer oder PrusaSlicer. Nichts wird hochgeladen."
     }
+  },
+  {
+    "id": "easter",
+    "title": { "en": "Easter", "de": "Ostern" },
+    "lede": {
+      "en": "Parametric Easter models, designed in SolidCraft. Set the size and the pattern, and your browser builds the print files: support-free, with tested fits. Nothing is uploaded.",
+      "de": "Parametrische Ostermodelle, entworfen in SolidCraft. Stell Größe und Muster ein, und dein Browser baut die Druckdateien: ohne Stützen, mit getesteten Passungen. Nichts wird hochgeladen."
+    }
   }
 ]
