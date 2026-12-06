@@ -56,7 +56,8 @@ radial planes has the half width (square) or inradius (triangle) `sw(z, δ) = (z
 
 - Base: the triangle's and the lamp plate's snap arms need la/2 + sl + 1 of flat wall; the lugs must not meet; the
   top point needs room for its spigot. Smallest stars: 30 cm (k 2.4), 32 cm (k 3), 37 cm (k 3.6).
-- E10 sleeve (Ø 15.1 pre-wired holder): sleeve inside the plug. E27 (thread 40 × 2.5): hole inside the plug, holder
+- E10 sleeve (Ø 15.1 pre-wired holder): sleeve inside the plug. E27 (thread 40 × 2.5; Jan's KEAGAR pendant measures thread Ø 39,
+  shade ring Ø 56): hole 41 inside the plug, holder
   body Ø 44 through it, shade ring Ø 56.5 inside the top point and clear of the rope holes. All: the widest part passes
   the top window and lugs when the plate comes out; the bulb keeps 5 (E10) or 15 mm (E27) from every plane of the inner
   polyhedron moved in by the plug.
@@ -79,3 +80,5 @@ radial planes has the half width (square) or inradius (triangle) `sw(z, δ) = (z
   the lamp plate's tabs, which broke → closed octagonal plug. Lugs scale with the window; E10 plate added. The snap
   preload stays 0.2 (no other value asked for).
 - 2026-11-23: `corestar_check.mjs` default set 0 mm³ for all 7 bodies; the full sweep in `export/web/corestar_check.md`.
+- 2026-11-23: Jan measured his KEAGAR E27 pendant: thread Ø 39, shade ring Ø 56. Hole 41 (1 mm around the thread)
+  and the ring allowance 56.5 stay.

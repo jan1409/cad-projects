@@ -31,8 +31,8 @@ visitor ──► Cloudflare Access: e-mail ──► one-time code by mail ─�
 1. Open **Zero Trust** in the dashboard.
 2. Choose a team name and the **Free** plan. The team name appears on the sign-in page as `<team>.cloudflareaccess.com`.
    Cloudflare may ask for a payment method; the Free plan is not charged.
-3. Under Settings → Authentication, **One-time PIN** is on by default, and that is all the site needs.
-   Google or GitHub sign-in can be added later.
+3. Add the login method **One-time PIN**: Settings → Authentication → Login methods → Add new (in the newer dashboard:
+   Integrations → Identity providers). Google or GitHub sign-in can be added later.
 
 ### 1c. Placeholder first, then Access
 
@@ -50,7 +50,10 @@ Wrangler prints the URL. Then:
 1. Open Workers & Pages → **cad-site** → Settings → Domains & Routes. At workers.dev, click **Enable Cloudflare Access**.
 2. Under **Manage Cloudflare Access**, open the policy *cad-site - Production*. Make its Include rule list exactly the
    allowed e-mail addresses (Selector *Emails*).
-3. In the Access application's settings, set the **session duration** to 1 month. Otherwise visitors need a new code every day.
+3. Open the Access application (Zero Trust → Access → Applications), then:
+   - Under **Login methods**, turn on **One-time PIN**. The one-click setup only offers the *Cloudflare* login, which lets
+     in members of your Cloudflare account and nobody else.
+   - Set the **session duration** to 1 month. Otherwise visitors need a new code every day.
 4. Check that the URL now answers with a redirect to the sign-in page:
 
    ```bash
@@ -99,5 +102,6 @@ Wrangler prints the URL. Then:
 | Step *Deploy to Cloudflare* is skipped | The secret `CLOUDFLARE_API_TOKEN` is missing (1d). |
 | `Authentication error [code: 10000]` | The token expired, was revoked, or lacks Workers permissions, or `CLOUDFLARE_ACCOUNT_ID` is wrong. Create a new token (1d) and replace the secret. |
 | `npm test` fails at `cloud: … files over 25 MiB` | A file outgrew the Worker's limit. Gzip it in `build.mjs` the way the kernel is gzipped (`vendor/opencascade-gz.wasm`), or split it. |
+| The sign-in page offers only "Cloudflare" | One-time PIN is not a login method of the application yet (1b step 3, 1c step 3). |
 | No code arrives | Access sends codes only to addresses on the list, and shows the same page for every address. Check the policy, then the spam folder. |
 | A page that was open for a long time stops loading files | The Access session expired. Reload the page and sign in again. |
