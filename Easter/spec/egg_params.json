@@ -139,8 +139,8 @@
     "de": "Muster"
    },
    "help": {
-    "en": "smooth, twisted fins, facets or a texture from the gallery",
-    "de": "glatt, Spiralrippen, Facetten oder eine Textur aus der Galerie"
+    "en": "smooth, twisted fins, facets or a texture from the gallery; text and motifs go on smooth and textured eggs",
+    "de": "glatt, Spiralrippen, Facetten oder eine Textur aus der Galerie; Text und Motive gibt es auf glatten und texturierten Eiern"
    },
    "options": [
     [
@@ -282,8 +282,8 @@
     "de": "Textur"
    },
    "help": {
-    "en": "the relief on the outside; it runs on across the seam in every locked position",
-    "de": "das Relief außen; es läuft in jeder Raststellung über die Naht weiter"
+    "en": "the relief on the outside; it runs on across the seam in every locked position; the patterns after Hero Patterns by Steve Schoger (heropatterns.com, CC BY 4.0), turned into reliefs; height maps from ambientCG (CC0); or your own picture (bright = raised)",
+    "de": "das Relief außen; es läuft in jeder Raststellung über die Naht weiter; die Muster nach Hero Patterns von Steve Schoger (heropatterns.com, CC BY 4.0), als Relief umgesetzt; Höhenkarten von ambientCG (CC0); oder ein eigenes Bild (hell = erhaben)"
    },
    "options": [
     [
@@ -341,8 +341,146 @@
       "en": "Bricks",
       "de": "Ziegel"
      }
+    ],
+    [
+     "polka",
+     {
+      "en": "Polka dots",
+      "de": "Tupfen"
+     }
+    ],
+    [
+     "starlets",
+     {
+      "en": "Little stars",
+      "de": "Sternchen"
+     }
+    ],
+    [
+     "blossoms",
+     {
+      "en": "Circle blossoms",
+      "de": "Kreisblüten"
+     }
+    ],
+    [
+     "houndstooth",
+     {
+      "en": "Houndstooth",
+      "de": "Hahnentritt"
+     }
+    ],
+    [
+     "arches",
+     {
+      "en": "Arches",
+      "de": "Bögen"
+     }
+    ],
+    [
+     "checkers",
+     {
+      "en": "Circle checks",
+      "de": "Kreiskaros"
+     }
+    ],
+    [
+     "crosses",
+     {
+      "en": "Crosses",
+      "de": "Kreuze"
+     }
+    ],
+    [
+     "stepwaves",
+     {
+      "en": "Step waves",
+      "de": "Stufenwellen"
+     }
+    ],
+    [
+     "moroccan",
+     {
+      "en": "Moroccan",
+      "de": "Marokko"
+     }
+    ],
+    [
+     "tictactoe",
+     {
+      "en": "Tic-tac-toe",
+      "de": "Tic-Tac-Toe"
+     }
+    ],
+    [
+     "clouds",
+     {
+      "en": "Clouds",
+      "de": "Wolken"
+     }
+    ],
+    [
+     "bark",
+     {
+      "en": "Bark",
+      "de": "Rinde"
+     }
+    ],
+    [
+     "wicker",
+     {
+      "en": "Wicker",
+      "de": "Weidenkorb"
+     }
+    ],
+    [
+     "quilted",
+     {
+      "en": "Quilted",
+      "de": "Steppleder"
+     }
+    ],
+    [
+     "stone",
+     {
+      "en": "Stone",
+      "de": "Stein"
+     }
+    ],
+    [
+     "wood",
+     {
+      "en": "Wood grain",
+      "de": "Holz"
+     }
+    ],
+    [
+     "image",
+     {
+      "en": "Your image",
+      "de": "Eigenes Bild"
+     }
     ]
-   ]
+   ],
+   "scale": {
+    "polka": 2,
+    "starlets": 2,
+    "blossoms": 2,
+    "houndstooth": 2,
+    "arches": 2,
+    "checkers": 2.5,
+    "crosses": 2,
+    "stepwaves": 1.5,
+    "moroccan": 3,
+    "tictactoe": 5,
+    "clouds": 3,
+    "bark": 4,
+    "wicker": 8,
+    "quilted": 7,
+    "stone": 5,
+    "wood": 7,
+    "image": 6
+   }
   },
   "tex_size": {
    "type": "int",
@@ -546,6 +684,238 @@
     ]
    ]
   },
+  "tex_zone": {
+   "type": "choice",
+   "default": "both",
+   "label": {
+    "en": "Where",
+    "de": "Wo"
+   },
+   "help": {
+    "en": "the texture on the whole egg, on one half only, or a second texture on the lower half; different halves fade out towards the seam",
+    "de": "die Textur auf dem ganzen Ei, nur auf einer Hälfte oder eine zweite Textur auf dem Unterteil; verschiedene Hälften laufen zur Naht hin aus"
+   },
+   "options": [
+    [
+     "both",
+     {
+      "en": "Whole egg",
+      "de": "Ganzes Ei"
+     }
+    ],
+    [
+     "lid",
+     {
+      "en": "Lid only",
+      "de": "Nur Deckel"
+     }
+    ],
+    [
+     "lower",
+     {
+      "en": "Lower half only",
+      "de": "Nur Unterteil"
+     }
+    ],
+    [
+     "two",
+     {
+      "en": "Two textures",
+      "de": "Zwei Texturen"
+     }
+    ]
+   ]
+  },
+  "texture2": {
+   "type": "choice",
+   "ui": "gallery",
+   "default": "ribs",
+   "label": {
+    "en": "Texture of the lower half",
+    "de": "Textur des Unterteils"
+   },
+   "help": {
+    "en": "the lower half's texture, with the same size and height",
+    "de": "die Textur des Unterteils, mit gleicher Größe und Höhe"
+   },
+   "options": [
+    [
+     "hexagons",
+     {
+      "en": "Honeycomb",
+      "de": "Waben"
+     }
+    ],
+    [
+     "diamonds",
+     {
+      "en": "Diamonds",
+      "de": "Rauten"
+     }
+    ],
+    [
+     "scales",
+     {
+      "en": "Scales",
+      "de": "Schuppen"
+     }
+    ],
+    [
+     "dimples",
+     {
+      "en": "Studs",
+      "de": "Noppen"
+     }
+    ],
+    [
+     "ribs",
+     {
+      "en": "Ribs",
+      "de": "Riffel"
+     }
+    ],
+    [
+     "waves",
+     {
+      "en": "Waves",
+      "de": "Wellen"
+     }
+    ],
+    [
+     "basket",
+     {
+      "en": "Basket",
+      "de": "Korbgeflecht"
+     }
+    ],
+    [
+     "bricks",
+     {
+      "en": "Bricks",
+      "de": "Ziegel"
+     }
+    ],
+    [
+     "polka",
+     {
+      "en": "Polka dots",
+      "de": "Tupfen"
+     }
+    ],
+    [
+     "starlets",
+     {
+      "en": "Little stars",
+      "de": "Sternchen"
+     }
+    ],
+    [
+     "blossoms",
+     {
+      "en": "Circle blossoms",
+      "de": "Kreisblüten"
+     }
+    ],
+    [
+     "houndstooth",
+     {
+      "en": "Houndstooth",
+      "de": "Hahnentritt"
+     }
+    ],
+    [
+     "arches",
+     {
+      "en": "Arches",
+      "de": "Bögen"
+     }
+    ],
+    [
+     "checkers",
+     {
+      "en": "Circle checks",
+      "de": "Kreiskaros"
+     }
+    ],
+    [
+     "crosses",
+     {
+      "en": "Crosses",
+      "de": "Kreuze"
+     }
+    ],
+    [
+     "stepwaves",
+     {
+      "en": "Step waves",
+      "de": "Stufenwellen"
+     }
+    ],
+    [
+     "moroccan",
+     {
+      "en": "Moroccan",
+      "de": "Marokko"
+     }
+    ],
+    [
+     "tictactoe",
+     {
+      "en": "Tic-tac-toe",
+      "de": "Tic-Tac-Toe"
+     }
+    ],
+    [
+     "clouds",
+     {
+      "en": "Clouds",
+      "de": "Wolken"
+     }
+    ],
+    [
+     "bark",
+     {
+      "en": "Bark",
+      "de": "Rinde"
+     }
+    ],
+    [
+     "wicker",
+     {
+      "en": "Wicker",
+      "de": "Weidenkorb"
+     }
+    ],
+    [
+     "quilted",
+     {
+      "en": "Quilted",
+      "de": "Steppleder"
+     }
+    ],
+    [
+     "stone",
+     {
+      "en": "Stone",
+      "de": "Stein"
+     }
+    ],
+    [
+     "wood",
+     {
+      "en": "Wood grain",
+      "de": "Holz"
+     }
+    ],
+    [
+     "image",
+     {
+      "en": "Your image",
+      "de": "Eigenes Bild"
+     }
+    ]
+   ]
+  },
   "facet_size": {
    "type": "int",
    "min": 5,
@@ -620,6 +990,320 @@
    "help": {
     "en": "the triangles rise to a point instead of sinking",
     "de": "die Dreiecke steigen zu einer Spitze an, statt einzusinken"
+   }
+  },
+  "text": {
+   "type": "text",
+   "default": "",
+   "maxLength": 60,
+   "maxLines": 3,
+   "label": {
+    "en": "Text",
+    "de": "Text"
+   },
+   "help": {
+    "en": "a name or a saying, raised on the egg; Enter starts a new line (up to 3)",
+    "de": "ein Name oder ein Spruch, erhaben auf dem Ei; Enter beginnt eine neue Zeile (bis zu 3)"
+   }
+  },
+  "text_font": {
+   "type": "choice",
+   "default": "fredoka",
+   "label": {
+    "en": "Font",
+    "de": "Schrift"
+   },
+   "help": {
+    "en": "open fonts (SIL Open Font License)",
+    "de": "freie Schriften (SIL Open Font License)"
+   },
+   "options": [
+    [
+     "fredoka",
+     {
+      "en": "Rounded",
+      "de": "Rund"
+     }
+    ],
+    [
+     "pacifico",
+     {
+      "en": "Script",
+      "de": "Schreibschrift"
+     }
+    ],
+    [
+     "zilla",
+     {
+      "en": "Serif",
+      "de": "Serifen"
+     }
+    ]
+   ]
+  },
+  "text_size": {
+   "type": "int",
+   "min": 4,
+   "max": 20,
+   "default": 8,
+   "step": 1,
+   "label": {
+    "en": "Letter height",
+    "de": "Buchstabenhöhe"
+   },
+   "help": {
+    "en": "mm, the capitals",
+    "de": "mm, die Großbuchstaben"
+   }
+  },
+  "motif": {
+   "type": "choice",
+   "ui": "gallery",
+   "default": "none",
+   "label": {
+    "en": "Motif",
+    "de": "Motiv"
+   },
+   "help": {
+    "en": "a picture beside the text, or several around the egg",
+    "de": "ein Bild neben dem Text oder mehrere ringsum"
+   },
+   "options": [
+    [
+     "none",
+     {
+      "en": "None",
+      "de": "Keins"
+     }
+    ],
+    [
+     "bunny",
+     {
+      "en": "Bunny",
+      "de": "Hase"
+     }
+    ],
+    [
+     "chick",
+     {
+      "en": "Chick",
+      "de": "Küken"
+     }
+    ],
+    [
+     "tulip",
+     {
+      "en": "Tulip",
+      "de": "Tulpe"
+     }
+    ],
+    [
+     "heart",
+     {
+      "en": "Heart",
+      "de": "Herz"
+     }
+    ],
+    [
+     "flower",
+     {
+      "en": "Flower",
+      "de": "Blume"
+     }
+    ]
+   ]
+  },
+  "motif_size": {
+   "type": "int",
+   "min": 10,
+   "max": 40,
+   "default": 20,
+   "step": 2,
+   "label": {
+    "en": "Motif height",
+    "de": "Motivhöhe"
+   },
+   "help": {
+    "en": "mm",
+    "de": "mm"
+   }
+  },
+  "motif_count": {
+   "type": "choice",
+   "default": 1,
+   "label": {
+    "en": "Motifs around",
+    "de": "Motive ringsum"
+   },
+   "help": {
+    "en": "evenly around the egg; with a text they leave its place free",
+    "de": "gleichmäßig ums Ei verteilt; mit Text lassen sie dessen Platz frei"
+   },
+   "options": [
+    [
+     1,
+     {
+      "en": "1",
+      "de": "1"
+     }
+    ],
+    [
+     2,
+     {
+      "en": "2",
+      "de": "2"
+     }
+    ],
+    [
+     3,
+     {
+      "en": "3",
+      "de": "3"
+     }
+    ]
+   ]
+  },
+  "stamp_place": {
+   "type": "choice",
+   "default": "lid",
+   "label": {
+    "en": "On",
+    "de": "Auf"
+   },
+   "help": {
+    "en": "text and motifs stay off the seam",
+    "de": "Text und Motive bleiben weg von der Naht"
+   },
+   "options": [
+    [
+     "lid",
+     {
+      "en": "Lid",
+      "de": "Deckel"
+     }
+    ],
+    [
+     "lower",
+     {
+      "en": "Lower half",
+      "de": "Unterteil"
+     }
+    ]
+   ]
+  },
+  "stamp_pos": {
+   "type": "int",
+   "min": 0,
+   "max": 100,
+   "default": 30,
+   "step": 5,
+   "label": {
+    "en": "Height",
+    "de": "Höhe"
+   },
+   "help": {
+    "en": "%, from the seam (0) towards the tip or the foot (100); kept off the seam",
+    "de": "%, von der Naht (0) zur Spitze oder zum Fuß (100); bleibt weg von der Naht"
+   }
+  },
+  "stamp_height": {
+   "type": "choice",
+   "default": 0.8,
+   "label": {
+    "en": "Relief",
+    "de": "Relief"
+   },
+   "help": {
+    "en": "mm, how far text and motifs stand out",
+    "de": "mm, so weit stehen Text und Motive heraus"
+   },
+   "options": [
+    [
+     0.6,
+     {
+      "en": "0.6",
+      "de": "0,6"
+     }
+    ],
+    [
+     0.8,
+     {
+      "en": "0.8",
+      "de": "0,8"
+     }
+    ],
+    [
+     1,
+     {
+      "en": "1.0",
+      "de": "1,0"
+     }
+    ],
+    [
+     1.2,
+     {
+      "en": "1.2",
+      "de": "1,2"
+     }
+    ],
+    [
+     1.5,
+     {
+      "en": "1.5",
+      "de": "1,5"
+     }
+    ]
+   ]
+  },
+  "tip": {
+   "type": "choice",
+   "ui": "gallery",
+   "default": "none",
+   "label": {
+    "en": "Lid tip",
+    "de": "Deckelspitze"
+   },
+   "help": {
+    "en": "a rosette centred on the tip",
+    "de": "eine Rosette mitten auf der Spitze"
+   },
+   "options": [
+    [
+     "none",
+     {
+      "en": "None",
+      "de": "Keine"
+     }
+    ],
+    [
+     "rosette",
+     {
+      "en": "Star rosette",
+      "de": "Sternrosette"
+     }
+    ],
+    [
+     "petals",
+     {
+      "en": "Petal rosette",
+      "de": "Blütenrosette"
+     }
+    ]
+   ]
+  },
+  "tip_size": {
+   "type": "int",
+   "min": 10,
+   "max": 40,
+   "default": 24,
+   "step": 2,
+   "label": {
+    "en": "Rosette size",
+    "de": "Rosettengröße"
+   },
+   "help": {
+    "en": "mm across",
+    "de": "mm Durchmesser"
    }
   },
   "two_colours": {

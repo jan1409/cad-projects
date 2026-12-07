@@ -39,6 +39,11 @@ Printers: Prusa XL (360 × 360 mm bed) and Bambu Lab X1C with AMS (256 mm, colou
   rebuild; checks `node/egg_texture_check.mjs [pattern=facets] [--slice]`. Facets are a polyhedron of plane triangles
   that lies wholly outside the smooth egg. A slicer also supports convex corner ridges that lean past 45° between two
   faces that are fine (`ridgeCheck`): check edges, not only faces.
+  T4: zones, text stamps (OFL fonts in `site/shared/texture/fonts/`, built by `build_fonts.mjs`), own motifs, and 11
+  Hero Patterns (CC BY 4.0, Steve Schoger: credit on the page and in the build sheet; `scale` per pattern, also in
+  `egg_params.json`). Stamps never cross the seam (they shrink or are left out).
+  T5: grey-scale maps from ambientCG (CC0, `site/shared/texture/maps/`) and picture uploads (stay in the browser);
+  `raster.js` is our own PNG reader: pass fflate's `unzlibSync` (PNG data is zlib), not `inflateSync`.
 - `_input/` – design input from Jan (photos, sliced plates), git-ignored: phone photos carry GPS EXIF data
 - `Gridfinity/web/` – browser generators: Rugged Case (`app/`), boxes (`bin/`), baseplates (`baseplate/`), tool insert (`insert/`),
   label jig (`jig/`: UV printing jig for 10 label plates, xTool O1 Omni 330 × 420 mm)

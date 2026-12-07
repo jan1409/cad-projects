@@ -19,9 +19,11 @@
 //     smooth envelope at its layer (when there is, a copy rotated by 5 degrees is sliced as well, and both must have
 //     some to fail). Supports inside the cavity stand under the untextured remainder's 45-degree surfaces, where
 //     PrusaSlicer flickers (see supports()): listed as notes
-//   node node/egg_texture_check.mjs [height=100] [width=75] [split=42] [wall=1.6] [texture=all|hexagons,...]
+//   node node/egg_texture_check.mjs [height=100] [width=75] [split=42] [wall=1.6] [texture=all|patterns|maps|image|hexagons,...] [image=file.png]
 //        [tex_size=6] [tex_height=0.8] [tex_slant=0] [tex_map=uniform] [tex_invert=0] [tex_ramp=4] [L=0.35]
-//        [pattern=facets [facets=8:1,8:0,5:2r,...]] (size:depth, r: raised) [--slice] [--out dir]
+//        [pattern=facets [facets=8:1,8:0,5:2r,...]] (size:depth, r: raised) [pattern=smooth] [--slice] [--out dir]
+//        [tex_zone=both|lid|lower|two texture2=ribs] [text=Anna\nAnna] [text_font=fredoka] [text_size=8] [motif=bunny]
+//        [motif_size=20] [motif_count=1] [stamp_place=lid] [stamp_pos=30] [stamp_height=0.8] [tip=rosette] [tip_size=24]
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -32,20 +34,40 @@ import { eggEnv, eggRemainder, eggTexturedParts, eggFacetedParts, eggProfile, ma
 import { inputsFrom, MESH, overhangs } from "./egg_build.mjs";
 import * as skin from "../../../site/shared/texture/skin.js";
 import * as join from "../../../site/shared/texture/join.js";
-import { revolvedHeights } from "../../../site/shared/texture/height.js";
+import { revolvedHeights, surfaceHeights } from "../../../site/shared/texture/height.js";
+import { applyStamp, stampRasters, stampReach } from "../../../site/shared/texture/stamp.js";
+import { textShape } from "../../../site/shared/texture/text.js";
+import { MOTIFS, motifLayers } from "../../../site/shared/texture/motifs.js";
+import { polysBox, transformPolys } from "../../../site/shared/texture/vector.js";
+import { FONT_IDS } from "../../../site/shared/texture/fonts/fonts.js";
 import { facetNet, facetPiece, surfaceDistance } from "../../../site/shared/texture/facets.js";
 import { ridgeCheck } from "../../../site/shared/texture/overhang.js";
-import { TEXTURE_IDS } from "../../../site/shared/texture/procedural.js";
+import { TEXTURES, TEXTURE_IDS } from "../../../site/shared/texture/procedural.js";
+import { PATTERNS, PATTERN_IDS } from "../../../site/shared/texture/patterns.js";
+import { MAP_IDS, mapTexture, imageTexture } from "../../../site/shared/texture/maps.js";
+import { readPNG } from "../../../site/shared/texture/raster.js";
+import { unzlibSync } from "fflate";
 import { stlChunks, joinChunks } from "../../../site/shared/texture/io.js";
 
-const T = { ...skin, ...join, revolvedHeights, facetNet, facetPiece };
+const T = {
+  ...skin, ...join, revolvedHeights, surfaceHeights, facetNet, facetPiece, applyStamp, stampRasters, stampReach, textShape,
+  MOTIFS, motifLayers, polysBox, transformPolys, TEXTURES: { ...TEXTURES, ...PATTERNS },
+};
+// the grey-scale maps (maps/<id>.png) and an image (image=file.png, as the page's upload: grey, mirrored)
+for (const id of MAP_IDS) T.TEXTURES[id] = mapTexture(id, fs.readFileSync(new URL(`../../../site/shared/texture/maps/${id}.png`, import.meta.url)), unzlibSync);
+if (process.argv.some((a) => a.startsWith("image="))) {
+  const img = readPNG(fs.readFileSync(process.argv.find((a) => a.startsWith("image=")).slice(6)), unzlibSync);
+  T.TEXTURES.image = imageTexture(img);
+}
+const fonts = Object.fromEntries(FONT_IDS.map((id) => [id, JSON.parse(fs.readFileSync(new URL(`../../../site/shared/texture/fonts/${id}.json`, import.meta.url)))]));
 const spec = JSON.parse(fs.readFileSync(new URL("../../spec/egg_params.json", import.meta.url)));
 const args = process.argv.slice(2);
 const opt = (k, d) => (args.find((a) => a.startsWith(k + "=")) ?? `${k}=${d}`).slice(k.length + 1);
 const L = Number(opt("L", 0.35)), out = args.includes("--out") ? args[args.indexOf("--out") + 1] : null;
-const faceted = opt("pattern", "texture") === "facets";
-const textures = opt("texture", "all") === "all" ? TEXTURE_IDS : opt("texture", "").split(",");
-const pairs = args.filter((a) => a.includes("=") && !/^(L|texture|pattern|facets)=/.test(a));
+const faceted = opt("pattern", "texture") === "facets", smoothStamps = opt("pattern", "texture") === "smooth";
+const textures = opt("texture", "all") === "all" ? TEXTURE_IDS : opt("texture", "") === "patterns" ? PATTERN_IDS
+  : opt("texture", "") === "maps" ? MAP_IDS : opt("texture", "").split(",");
+const pairs = args.filter((a) => a.includes("=") && !/^(L|texture|pattern|facets|image)=/.test(a));
 const inputs = { ...inputsFrom(pairs), pattern: "smooth" };
 const problems = [], notes = [];
 // the variants to check: textures, or facets as size:depth[r]
@@ -54,7 +76,8 @@ const variants = faceted
     const [size, rest] = v.split(":"), invert = rest.endsWith("r"), depth = Number(rest.replace("r", ""));
     return { name: `facets${size}_${invert ? "r" : "d"}${depth}`, inputs: { ...inputs, pattern: "facets", facet_size: Number(size), facet_depth: depth, facet_invert: invert } };
   })
-  : textures.map((texture) => ({ name: texture, inputs: { ...inputs, pattern: "texture", texture } }));
+  : smoothStamps ? [{ name: "smooth", inputs: { ...inputs, pattern: "smooth" } }]
+    : textures.map((texture) => ({ name: texture, inputs: { ...inputs, pattern: "texture", texture } }));
 
 const oc = await opencascade();
 R.setOC(oc);
@@ -95,7 +118,7 @@ if (!faceted) { // untextured: the skin alone against the exact solid of revolut
   console.log(`skin: ${g.M} rows, ${g.nEq} columns at the seam; alone ${c.open} open edges, volume ${(dv * 100).toFixed(4)} % off the exact solid of revolution`);
   if (c.open) problems.push(`skin: ${c.open} open edges`);
   if (Math.abs(dv) > 3e-4) problems.push(`skin: volume ${(dv * 100).toFixed(4)} % off the exact solid of revolution`);
-  const env = eggEnv(spec, { ...inputs, pattern: "texture", texture: "ribs" });
+  const env = eggEnv(spec, { ...inputs, pattern: "texture", texture: "ribs", tex_zone: "both", text: "", motif: "none", tip: "none" });
   env.tex.amp = 0;
   const parts = eggTexturedParts(T, env, base, L);
   for (const half of ["lower", "lid"]) {
@@ -158,7 +181,8 @@ function clearance(m, rows, t0, t1) {
 const cache = {};
 for (const { name, inputs: vin } of variants) {
   const env = eggEnv(spec, vin), bound = env.fac?.amp;
-  const t0 = performance.now(), parts = env.faceted ? eggFacetedParts(T, env, base, cache) : eggTexturedParts(T, env, base, L, cache), ms = performance.now() - t0;
+  if (smoothStamps && !env.stamps) { problems.push("pattern=smooth needs a text, a motif or a tip"); break; }
+  const t0 = performance.now(), parts = env.faceted ? eggFacetedParts(T, env, base, cache) : eggTexturedParts(T, env, base, L, cache, fonts), ms = performance.now() - t0;
   const { prof } = parts, row = [];
   let summary;
   if (env.faceted) {
@@ -196,7 +220,10 @@ for (const { name, inputs: vin } of variants) {
       }
     }
     if (folds) problems.push(`${name}: ${folds} skin edges fold over (from z ${at.toFixed(1)})`);
-    summary = `N ${env.tex.N}, h max ${hmax.toFixed(2)} mm`;
+    // stamps keep off the seam row (it stays plain, so the halves meet in every locked position)
+    for (const pl of parts.placed) if (pl.rows[0] <= prof.seam && pl.rows[1] >= prof.seam) problems.push(`${name}: the ${pl.what} reaches the seam row`);
+    if (parts.notes.length) notes.push(`${name}: ${parts.notes.join(", ")}`);
+    summary = `${env.tex ? `N ${env.tex.N}, ` : ""}h max ${hmax.toFixed(2)} mm${parts.placed.length ? `, stamps ${parts.placed.map((pl) => `${pl.what}@${pl.s0.toFixed(1)}`).join(" ")}` : ""}`;
   }
   const ring = (p) => Float64Array.from(p.ring[env.faceted ? "seam" : prof.seam].flatMap((v) => [p.pos[3 * v], p.pos[3 * v + 1], p.pos[3 * v + 2]]));
   const ra = ring(parts.lower), rb = ring(parts.lid);
@@ -208,8 +235,9 @@ for (const { name, inputs: vin } of variants) {
     const width = Math.max(hi[0] - lo[0], hi[1] - lo[1]);
     if (c.open) problems.push(`${name} ${half}: ${c.open} open edges`);
     if (lean.wide.length) problems.push(`${name} ${half}: ${lean.wide.length} patch(es) lean more than ${env.shape.aov + 0.5}° (up to ${lean.worst.toFixed(2)}°) at z ${lean.wide.map((w) => w.z0.toFixed(1)).join(", ")}`);
-    if (width > size[half][0] + 1e-6) problems.push(`${name} ${half}: ${width.toFixed(2)} mm wide, more than ${size[half][0].toFixed(2)}`);
-    if (hi[2] > size[half][2] + 1e-6) problems.push(`${name} ${half}: ${hi[2].toFixed(2)} mm high, more than ${size[half][2].toFixed(2)}`);
+    // (1e-4: the meshes are float32, and 37.4 mm is stored as 37.4000015)
+    if (width > size[half][0] + 1e-4) problems.push(`${name} ${half}: ${width.toFixed(2)} mm wide, more than ${size[half][0].toFixed(2)}`);
+    if (hi[2] > size[half][2] + 1e-4) problems.push(`${name} ${half}: ${hi[2].toFixed(2)} mm high, more than ${size[half][2].toFixed(2)}`);
     if (Math.abs(lo[2]) > 1e-9) problems.push(`${name} ${half}: not on the bed as printed (z ${lo[2]})`);
     let extra = "";
     if (env.faceted) {

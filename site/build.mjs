@@ -58,6 +58,12 @@ copy(path.join(site, "shared", "i18n.js"), "vendor/i18n.js");
 // surface textures (skin, heights, print rules, streaming writers): imported by a page's workers and app only, which
 // hand them to the model's own modules (those are copied flat into src/, so they cannot import vendor/ themselves)
 for (const f of fs.readdirSync(path.join(site, "shared", "texture"))) if (f.endsWith(".js")) copy(path.join(site, "shared", "texture", f), `vendor/texture/${f}`);
+// grey-scale height maps (ambientCG, CC0), fetched by the texture worker when first used
+for (const f of fs.readdirSync(path.join(site, "shared", "texture", "maps"))) if (f.endsWith(".png")) copy(path.join(site, "shared", "texture", "maps", f), `vendor/texture/maps/${f}`);
+// the text stamps' fonts: glyph outlines (fetched by the texture worker), their registry and the OFL licence text
+for (const f of fs.readdirSync(path.join(site, "shared", "texture", "fonts"))) {
+  if (/\.(json|txt)$/.test(f) || f === "fonts.js") copy(path.join(site, "shared", "texture", "fonts", f), `vendor/texture/fonts/${f}`);
+}
 // tool insert: Clipper (polygon offsets; a script that sets globalThis.ClipperLib, exported here as an ES module) and
 // OpenCV.js (single file with embedded WASM; imported by the trace worker, sets globalThis.cv; the server gzips it)
 put("vendor/clipper.js", fs.readFileSync(path.join(pkgDir("clipper-lib"), "clipper.js"), "utf8") + "\nexport default globalThis.ClipperLib;\n");

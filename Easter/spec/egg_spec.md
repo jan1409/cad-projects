@@ -252,3 +252,48 @@ multiples of 3). Collar, bayonet, bore, cavity and foot disc are not touched.
   aov + 0.5°, nothing inside the smooth egg (≥ −0.001 mm), width and height within `printSizes`, on the bed.
   PrusaSlicer (as in "Checks", automatic supports): **0 support** for all 16 variants at all three sizes.
   `site/test.mjs` runs one set at H 60.
+
+## Surface: zones, text, motifs, patterns (T4, 2026-12-06)
+
+- **Zones** (`tex_zone`): the texture on the whole egg, on the lid only, on the lower half only, or two textures
+  (`texture2` on the lower half). Different halves fade to 0 over `ZONE_FADE` = 2.5 mm toward the seam, so the seam
+  row stays plain and the halves still meet in every lock position. A second texture gets its own count around.
+- **Text and motifs** (section "Text and motifs", on smooth and textured eggs): `text` (up to 3 lines, 60 characters),
+  `text_font` (Fredoka "Rund", Pacifico "Schreibschrift", Zilla Slab "Serifen", OFL), `text_size` (capital height
+  4–20 mm), `motif` (bunny, chick, tulip, heart, flower; `motif_size` 10–40 mm, `motif_count` 1–3 around),
+  `stamp_place` (lid / lower half), `stamp_pos` (0–100 % of that half's range), `stamp_height` (0.6–1.5 mm), `tip`
+  (star rosette or petals on the lid's tip, `tip_size`).
+  - Stamps stand on the texture's ground inside a flat margin (1 mm plus 0.6 mm fade), with a 0.5 mm bevel; the
+    ramps under them follow the same rule as the texture's (`tex_ramp`, or 4 mm on a smooth egg).
+  - They keep `STAMP.gap` = 1.5 mm off the seam: a stamp only fits the seam in one lock position. The lid's range
+    ends at 82 % of its arc (higher up the circles get too small); the lower half's starts at the foot cone's tangent.
+  - The text faces the page's first view (`STAMP.front` = −60°); the motifs share the rest of the turn, or the whole
+    turn without a text.
+  - Notes on the page: moved (to stay off the seam), made smaller (too tall for the half, down to 3 mm), left out,
+    text wraps (wider than the circle), missing characters.
+- **Vector patterns** (texture gallery, after the procedural ones): 11 printable Hero Patterns by Steve Schoger
+  (CC BY 4.0; credit on the page and in the build sheet): polka dots, little stars, circle blossoms, houndstooth,
+  arches, circle checks, crosses, step waves, Moroccan, tic-tac-toe, clouds. Each tile spans `scale` sizes
+  (`egg_params.json texture.scale`, the same as `patterns.js`), so its strokes stay ≥ ~1 mm at the default size.
+- Checks (`egg_texture_check.mjs`, with `--slice`, all **0 support**):
+  - H 60 smooth with text, 3 chicks and petals;
+  - H 160 hexagons inverted with Pacifico text, 2 bunnies and rosette;
+  - H 100 diamonds with waves below and the stamps on the lower half;
+  - ribs on the lower half only, with the stamps at the lid's top limit;
+  - every pattern at H 60 / 100 / 160 (160 inverted, 1.2 mm).
+
+  `site/test.mjs` runs two stamp sets at H 60. Its texture module test covers the distance field, motifs, fonts and
+  patterns; the build sheets cover stamps and zones.
+
+## Surface: maps and pictures (T5, 2026-12-06)
+
+- **Height maps** (texture gallery, after the patterns): bark, wicker, quilted leather, stone, wood: displacement
+  maps from ambientCG (CC0; named on the page and in the build sheet anyway), `site/shared/texture/maps/`. Each map
+  spans `scale` sizes (4–8), so its weave, ridges or quilting come out about one default size apart.
+- **Your picture** (tile "Your image"): any picture the browser can open, up to 20 MB, read down to 512 px on its
+  longer side, grey on a white ground; bright = raised ("Invert" turns that round), mirrored so it tiles without a
+  seam, 6 sizes per tile. It stays in the browser (localStorage) and comes back on the next visit.
+- Checks (`egg_texture_check.mjs texture=maps --slice`; H 160 also with `texture=image image=…`): all maps at
+  H 60 / 100 / 160 (160 at 1.2 mm) and a picture at H 160 are closed and keep to the overhang rule. PrusaSlicer adds
+  **no support on the skin**. `site/test.mjs` runs wicker and bark at H 60, the PNG reader against PNGs of every
+  colour type and filter, the maps' range and tiling, and the build sheets with a map and a picture.

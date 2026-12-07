@@ -16,7 +16,9 @@ export const facetClearBound = (b, N) => 4 * b * (1 - Math.cos(Math.PI / N)) + 0
 
 // derived sizes, without the geometry kernel (names as in the .sc). inputs: height, width (%), split (%), wall,
 // pattern (smooth | fins | texture | facets), fins, twist (deg), fin_width, depth, texture, tex_size, tex_height,
-// tex_slant, tex_invert, tex_map, tex_ramp (0: raise only), facet_size, facet_depth, facet_invert
+// tex_slant, tex_invert, tex_map, tex_ramp (0: raise only), tex_zone (both | lid | lower | two), texture2, facet_size,
+// facet_depth, facet_invert, text, text_font, text_size, motif, motif_size, motif_count, stamp_place (lid | lower),
+// stamp_pos (%), stamp_height, tip, tip_size
 export function eggEnv(spec, inputs) {
   const s = spec.shape;
   const H = inputs.height, k = inputs.width / 100, sp = inputs.split / 100, t = inputs.wall;
@@ -55,12 +57,38 @@ export function eggEnv(spec, inputs) {
   const rcap = (nf * (wf + gf)) / (2 * Math.PI), xi = Math.sqrt(rcap ** 2 - wf ** 2 / 4), af = (2 * Math.PI) / nf;
   // texture (on the smooth egg, site/shared/texture): N cells around (a multiple of 3, so it lines up across the seam in
   // all three lock positions), about tex_size wide at the widest point; the egg grows by up to tex_height outwards
+  // A vector pattern's tile is scale sizes wide (egg_params.json texture.scale, from patterns.js): N counts its tiles,
+  // at least 9 sizes around
   const textured = inputs.pattern === "texture";
-  const N = 3 * Math.max(3, Math.round((2 * Math.PI * b) / (inputs.tex_size ?? 6) / 3));
+  const texScale = (id) => spec.parameters.texture.scale?.[id] ?? 1;
+  const texN = (id) => {
+    const sc = texScale(id);
+    return 3 * Math.max(Math.ceil(3 / sc), Math.round((2 * Math.PI * b) / (sc * (inputs.tex_size ?? 6)) / 3));
+  };
+  const N = texN(inputs.texture);
   const tex = textured ? {
     texture: inputs.texture, N, cell: (2 * Math.PI * b) / N, amp: inputs.tex_height, slant: inputs.tex_slant,
     invert: Boolean(inputs.tex_invert), map: inputs.tex_map, ramp: inputs.tex_ramp > 0 ? inputs.tex_ramp : Infinity,
   } : null;
+  // zones: the texture on the whole egg, on one half, or a second texture on the lower half (same size and height)
+  const zone = textured ? inputs.tex_zone ?? "both" : null;
+  const tex2 = zone === "two" ? {
+    ...tex, texture: inputs.texture2, N: texN(inputs.texture2), cell: (2 * Math.PI * b) / texN(inputs.texture2),
+  } : null;
+  // stamps (site/shared/texture/stamp.js): a text, motifs around, a rosette on the lid's tip; on smooth and textured
+  // eggs. They stand on the texture's ground (0, or its height when inverted)
+  const text = textured || inputs.pattern === "smooth" ? String(inputs.text ?? "").trim() : "";
+  const motif = textured || inputs.pattern === "smooth" ? (inputs.motif ?? "none") : "none";
+  const tip = textured || inputs.pattern === "smooth" ? (inputs.tip ?? "none") : "none";
+  const stamps = text || motif !== "none" || tip !== "none" ? {
+    text, font: inputs.text_font, size: inputs.text_size, motif: motif === "none" ? null : motif, msize: inputs.motif_size,
+    count: inputs.motif_count, place: inputs.stamp_place, pos: inputs.stamp_pos / 100, height: inputs.stamp_height,
+    tip: tip === "none" ? null : tip, tsize: inputs.tip_size,
+  } : null;
+  // how far the surface stands out of the smooth egg: around (texture, stamps on its ground) and at the lid's tip
+  const surfAmp = textured || stamps
+    ? Math.max(tex?.amp ?? 0, stamps && (stamps.text || stamps.motif) ? (tex?.invert ? tex.amp : 0) + stamps.height : 0) : null;
+  const tipAmp = stamps?.tip ? stamps.height : 0;
   // facets (site/shared/texture/facets.js): N corners on the seam ring (a multiple of 3), about facet_size apart; the
   // cells sink (rise) by up to facet_depth; every vertex moves out by the depth plus the faces' chord sag, so the egg
   // grows by up to amp (a bound here; eggFacetedParts measures it)
@@ -71,7 +99,7 @@ export function eggEnv(spec, inputs) {
     amp: inputs.facet_depth + facetClearBound(b, NF),
   } : null;
   return {
-    textured, tex, faceted, fac,
+    textured, tex, faceted, fac, zone, tex2, stamps, surfAmp, tipAmp, skinned: textured || faceted || Boolean(stamps),
     ...inputs, shape: s, H, k, sp, t, finned, d, b, zs, a1, a2, R0, tht, rt, zt, rf, thtc, rtc, ztc, rfc, hb, A2, B2, rb, thb,
     ro, ri, rg, A1, B1, thc, thi, dp, de, dst, zlb, hlb, rdc, phid, wf, gf, nf, nfMax, twMax, tw, rcap, xi, af, zf: s.zf,
     rim: R0 - rb - s.ce, // lid rim beside the bore chamfer
@@ -322,10 +350,12 @@ export function eggRemainder(T, env, mesh, half) {
   return { kept, loop: loops[0] };
 }
 
-// both halves with the texture skin (env.tex): base = {lower, lid: eggRemainder(...)}; T: the texture library (skin.js,
-// height.js, join.js); cache: an object kept between calls (the grid of one egg shape). One grid for both halves, so
-// their seam rows are the same points. Returns {lower, lid: {pos, tri}, h, t, g, prof}
-export function eggTexturedParts(T, env, base, L = 0.35, cache = {}) {
+// both halves with the texture skin (env.tex in its zones, env.stamps on top): base = {lower, lid: eggRemainder(...)};
+// T: the texture library (skin.js, height.js, join.js, stamp.js, text.js, motifs.js, vector.js); cache: an object kept
+// between calls (the grid of one egg shape, the stamps' rasters); fonts: {id: glyph data (fonts/<id>.json)} for a text.
+// One grid for both halves, so their seam rows are the same points. Returns {lower, lid: {pos, tri}, h, t, g, prof,
+// notes, placed}
+export function eggTexturedParts(T, env, base, L = 0.35, cache = {}, fonts = null) {
   const key = JSON.stringify([env.H, env.k, env.sp, env.shape.aov, L]);
   if (cache.key !== key) {
     const prof = eggProfile(env, L), g = T.ringGrid(prof.rows, L);
@@ -335,13 +365,104 @@ export function eggTexturedParts(T, env, base, L = 0.35, cache = {}) {
     });
   }
   const { prof, g, edges } = cache, { seam, tip } = prof;
-  const { h, t } = T.revolvedHeights(g, env.tex, seam, edges);
+  const stamps = env.stamps ? eggStamps(T, env, prof, g, cache, fonts) : null;
+  const { h, t } = T.surfaceHeights(g, { zones: eggZones(env, prof), stamps: stamps?.field, ramp: env.tex?.ramp ?? STAMP.ramp }, seam, edges,
+    { textures: T.TEXTURES });
   const gpos = T.gridPositions(g, h);
   const lower = T.assembleRevolved({ kept: base.lower.kept, g, gpos, tri: cache.lowerTri, i0: 0, i1: seam,
     joints: [{ loop: base.lower.loop, row: seam, facing: 1 }], fans: [{ row: 0, z: 0, facing: -1 }] });
   const lid = T.assembleRevolved({ kept: base.lid.kept, g, gpos, tri: cache.lidTri, i0: seam, i1: tip,
     joints: [{ loop: base.lid.loop, row: seam, facing: -1 }] });
-  return { lower, lid, h, t, g, prof };
+  return { lower, lid, h, t, g, prof, notes: stamps?.notes ?? [], placed: stamps?.placed ?? [] };
+}
+
+// zones of the texture (height.js surfaceHeights): different halves fade out over ZONE_FADE mm towards the seam, so
+// the seam row stays plain and both halves meet in every locked position
+export const ZONE_FADE = 2.5;
+function eggZones(env, prof) {
+  if (!env.textured) return [];
+  const sSeam = prof.rows.s[prof.seam], z = env.zone ?? "both", main = { ...env.tex };
+  if (z === "lid") return [{ ...main, s0: sSeam, fade0: ZONE_FADE }];
+  if (z === "lower") return [{ ...main, s1: sSeam, fade1: ZONE_FADE }];
+  if (z === "two" && env.tex2.texture !== env.tex.texture) return [{ ...main, s0: sSeam, fade0: ZONE_FADE }, { ...env.tex2, s1: sSeam, fade1: ZONE_FADE }];
+  return [main];
+}
+
+// stamps (site/shared/texture/stamp.js): bevel and margin (mm), the gap they keep from the seam (mm), the ramp cap when
+// the egg has no texture, the share of the lid's arc a side stamp may reach (above it the circles get too small)
+export const STAMP = { bevel: 0.5, margin: 1, fade: 0.6, gap: 1.5, ramp: 4, lidReach: 0.82, front: -Math.PI / 3 };
+// (front: the text's angle, facing the page's first view; the lid fits in three positions, so any angle will do)
+// a motif's layers scaled to `size` mm (its height; across for a rosette) and centred
+function motifMm(T, id, size) {
+  const layers = T.motifLayers(id), [x0, y0, x1, y1] = T.polysBox(layers.flatMap((l) => l.polys));
+  const s = size / (T.MOTIFS[id].tip ? Math.max(x1 - x0, y1 - y0) : y1 - y0);
+  return layers.map((l) => ({ level: l.level, polys: T.transformPolys(l.polys, [s, 0, 0, s, -s * (x0 + x1) / 2, -s * (y0 + y1) / 2]) }));
+}
+// the stamps' heights and margins on the grid: {field: {hs, cover}, notes (keys: textWraps, textMissing, stampMoved,
+// stampShrunk, stampTall), placed: [{what, s0, rows}]}. The text faces the front (angle 0), the motifs share the rest of the turn;
+// all of them at stamp_pos up the chosen half, moved as far as needed to keep STAMP.gap off the seam
+function eggStamps(T, env, prof, g, cache, fonts) {
+  const st = env.stamps, rows = prof.rows, M = rows.s.length, sSeam = rows.s[prof.seam], sTip = rows.s[M - 1];
+  const field = { hs: new Float32Array(g.nv), cover: new Float32Array(g.nv) }, notes = new Set(), placed = [];
+  cache.stamps ??= new Map();
+  const rasters = (key, make) => {
+    if (!cache.stamps.has(key)) {
+      if (cache.stamps.size > 12) cache.stamps.clear();
+      cache.stamps.set(key, T.stampRasters(make(), STAMP));
+    }
+    return cache.stamps.get(key);
+  };
+  // the arc length range a side stamp's centre may take, and where stamp_pos puts it
+  const lid = st.place !== "lower";
+  const [lo, hi] = lid ? [sSeam + STAMP.gap, sSeam + STAMP.lidReach * (sTip - sSeam)] : [rows.s[prof.tangent], sSeam - STAMP.gap];
+  const centre = lid ? sSeam + st.pos * (sTip - sSeam) : sSeam - st.pos * (sSeam - rows.s[prof.tangent]);
+  // a side stamp at its size (mm; make(size) gives its layers): one too tall for the range gets smaller until it fits
+  // (stampShrunk), down to 3 mm, else it is left out (stampTall). Returns {R, size} or null
+  const fit = (key, make, size) => {
+    let R = rasters(JSON.stringify([...key, size]), () => make(size));
+    for (let k = 0; k < 3; k++) {
+      const [below, above] = T.stampReach(R), grow = R.margin + R.fade + 0.2;
+      if (above + below <= hi - lo) return { R, size };
+      size = Math.floor(10 * size * Math.min(0.97, (hi - lo - 2 * grow) / (above + below - 2 * grow))) / 10;
+      if (!(size >= 3)) break;
+      notes.add("stampShrunk");
+      R = rasters(JSON.stringify([...key, size]), () => make(size));
+    }
+    notes.add("stampTall");
+    return null;
+  };
+  const side = (what, R, turn) => {
+    const [below, above] = T.stampReach(R);
+    let s0 = centre;
+    if (s0 - below < lo) { s0 = lo + below; notes.add("stampMoved"); } else if (s0 + above > hi) { s0 = hi - above; notes.add("stampMoved"); }
+    const at = T.applyStamp(g, { rasters: R, height: st.height, place: "side", s0, turn }, field.hs, field.cover);
+    placed.push({ what, s0, rows: at });
+    return s0;
+  };
+  let turns = [];
+  if (st.text) {
+    const font = fonts?.[st.font];
+    if (!font) throw new Error(`font "${st.font}" not loaded`);
+    const shapeAt = (size) => T.textShape(font, st.text, { size }), shape = shapeAt(st.size);
+    if (shape.missing.length) notes.add("textMissing");
+    const got = shape.polys.length ? fit(["text", st.font, st.text], (size) => [{ level: 1, polys: shapeAt(size).polys }], st.size) : null;
+    if (got) {
+      const s0 = side("text", got.R, STAMP.front);
+      let r0 = 0;
+      for (let i = 1; i < M; i++) if (rows.s[i] >= s0) { r0 = rows.r[i]; break; }
+      if ((shape.width * got.size) / st.size + 2 * STAMP.margin > 2 * Math.PI * r0) notes.add("textWraps");
+    }
+    turns = Array.from({ length: st.count }, (_, k) => STAMP.front + (2 * Math.PI * (k + 1)) / (st.count + 1));
+  } else turns = Array.from({ length: st.count }, (_, k) => STAMP.front + (2 * Math.PI * k) / st.count);
+  if (st.motif) {
+    const got = fit(["motif", st.motif], (size) => motifMm(T, st.motif, size), st.msize);
+    if (got) for (const turn of turns) side(st.motif, got.R, turn);
+  }
+  if (st.tip) {
+    const R = rasters(JSON.stringify(["tip", st.tip, st.tsize]), () => motifMm(T, st.tip, st.tsize));
+    placed.push({ what: st.tip, s0: sTip, rows: T.applyStamp(g, { rasters: R, height: st.height, place: "tip", turn: STAMP.front }, field.hs, field.cover) });
+  }
+  return { field, notes: [...notes], placed };
 }
 
 // the meridian rows facets are cut from (fine, so the rings sit on the true surface)
@@ -377,11 +498,11 @@ export const liftMesh = (mesh, dz) => {
   return { ...mesh, pos };
 };
 
-// size of the parts as they print: [width, depth, height] (both halves are b wide; a texture stands out by up to its
-// height, facets by up to their amp, at the lid's tip too)
+// size of the parts as they print: [width, depth, height] (both halves are b wide; a texture or a stamp stands out by
+// up to surfAmp, a rosette on the lid's tip by its height, facets by up to their amp, at the lid's tip too)
 export function printSizes(env) {
-  const w = 2 * (env.b + (env.tex?.amp ?? env.fac?.amp ?? 0));
-  return { lower: [w, w, env.zs + env.shape.hc], lid: [w, w, env.H - env.zs + (env.fac?.amp ?? 0)] };
+  const w = 2 * (env.b + (env.surfAmp ?? env.fac?.amp ?? 0));
+  return { lower: [w, w, env.zs + env.shape.hc], lid: [w, w, env.H - env.zs + (env.fac?.amp ?? env.tipAmp ?? 0)] };
 }
 // which printers take both halves ({name: [x, y, z]})
 export function printFit(env, printers) {
@@ -433,14 +554,43 @@ export function plateObjects(items, gap = 10) {
   });
 }
 
-export const eggTag = (env) => `${env.H}mm${env.finned ? `_fins${env.nf}_tw${env.tw}` : env.textured ? `_${env.tex.texture}${env.tex.N}`
-  : env.faceted ? `_facets${env.fac.N}${env.fac.depth ? `_${env.fac.invert ? "r" : "d"}${env.fac.depth}` : ""}` : "_smooth"}`;
+export const eggTag = (env) => {
+  const st = env.stamps, zone = env.textured && env.zone !== "both" ? (env.zone === "two" ? `_${env.tex2.texture}` : `_${env.zone}`) : "";
+  const stamps = st ? `${st.text ? "_text" : ""}${st.motif ? `_${st.motif}${st.count}` : ""}${st.tip ? `_${st.tip}` : ""}` : "";
+  return `${env.H}mm${env.finned ? `_fins${env.nf}_tw${env.tw}` : env.textured ? `_${env.tex.texture}${env.tex.N}${zone}`
+    : env.faceted ? `_facets${env.fac.N}${env.fac.depth ? `_${env.fac.invert ? "r" : "d"}${env.fac.depth}` : ""}` : "_smooth"}${stamps}`;
+};
 export const PART_KEYS = { lower: "egg.partLower", lid: "egg.partLid", fit_lower: "egg.partFitLower", fit_lid: "egg.partFitLid" };
+
+// build sheet lines on the texture's zones, its credit and the stamps (names: {motif(id), font(id): name, credit(id):
+// font credit, kind(id), source(id): of a texture})
+function eggSheetSurface(env, t, texName, names) {
+  const out = [], st = env.stamps, nm = (f, id) => (names[f] ? names[f](id) : id);
+  if (env.textured && env.zone === "lid") out.push("", t("egg.sheetZoneLid"));
+  else if (env.textured && env.zone === "lower") out.push("", t("egg.sheetZoneLower"));
+  else if (env.textured && env.zone === "two") out.push("", t("egg.sheetZoneTwo", { name: texName(env.tex2.texture) }));
+  // credits: vector patterns (CC BY), maps (CC0, named anyway), an uploaded picture (names.kind(id): procedural |
+  // pattern | map | image; names.source(id): a map's name at its source)
+  const used = env.textured ? [...new Set([env.tex.texture, ...(env.zone === "two" ? [env.tex2.texture] : [])])] : [];
+  const kind = (id) => (names.kind ? names.kind(id) : "procedural"), of = (k) => used.filter((id) => kind(id) === k);
+  if (of("pattern").length) out.push("", t("egg.sheetPatternCredit", { names: of("pattern").map(texName).join(", ") }));
+  if (of("map").length) out.push("", t("egg.sheetMapCredit", { names: of("map").map(texName).join(", "), sources: of("map").map((id) => nm("source", id)).join(", ") }));
+  if (of("image").length) out.push("", t("egg.sheetImage"));
+  if (!st) return out;
+  out.push("");
+  const place = t(st.place === "lower" ? "egg.sheetOnLower" : "egg.sheetOnLid");
+  if (st.text) out.push(`- ${t("egg.sheetText", { text: st.text.replace(/\n/g, " / "), font: nm("font", st.font), size: st.size, place })}`);
+  if (st.motif) out.push(`- ${t(st.count > 1 ? "egg.sheetMotifs" : "egg.sheetMotif", { name: nm("motif", st.motif), n: st.count, size: st.msize, place })}`);
+  if (st.tip) out.push(`- ${t("egg.sheetTip", { name: nm("motif", st.tip), size: st.tsize })}`);
+  out.push(`- ${t("egg.sheetRelief", { a: st.height })}`);
+  if (st.text) out.push(`- ${t("egg.sheetFontCredit", { credit: nm("credit", st.font) })}`);
+  return out;
+}
 
 // Markdown build sheet; title in the sheet's language; t: translator of src/strings.js; file(part): its STL name;
 // slicer: label of the slicer the 3MF is for; lid2: the lid painted with filament 2; texName(id): a texture's name in
 // the sheet's language
-export function eggBuildSheet(env, title, printers, slicer, lid2, t, file, texName = (id) => id) {
+export function eggBuildSheet(env, title, printers, slicer, lid2, t, file, texName = (id) => id, names = {}) {
   const sz = printSizes(env), fit = printFit(env, printers);
   const lines = [
     `# ${title} ${eggTag(env)}`,
@@ -451,6 +601,7 @@ export function eggBuildSheet(env, title, printers, slicer, lid2, t, file, texNa
       : env.textured ? t("egg.sheetTexture", { name: texName(env.tex.texture), n: env.tex.N, c: env.tex.cell, a: env.tex.amp, s: env.tex.slant })
         : env.faceted ? t(!env.fac.depth ? "egg.sheetFacetsFlat" : env.fac.invert ? "egg.sheetFacetsRaised" : "egg.sheetFacets", { n: env.fac.N, c: env.fac.edge, d: env.fac.depth })
           : t("egg.sheetSmooth"),
+    ...eggSheetSurface(env, t, texName, names),
     "",
     `## ${t("egg.sheetParts")}`,
     "",
@@ -462,7 +613,7 @@ export function eggBuildSheet(env, title, printers, slicer, lid2, t, file, texNa
     "",
     `- ${t("egg.sheetFitFirst")}`,
     `- ${t("egg.sheetNoSupports", { a: env.shape.aov })}`,
-    ...(env.textured ? [`- ${Number.isFinite(env.tex.ramp) ? t("egg.sheetTexRamps", { r: env.tex.ramp }) : t("egg.sheetTexRampsFree")}`] : []),
+    ...(env.textured || env.stamps ? [`- ${Number.isFinite(env.tex?.ramp ?? STAMP.ramp) ? t("egg.sheetTexRamps", { r: env.tex?.ramp ?? STAMP.ramp }) : t("egg.sheetTexRampsFree")}`] : []),
     ...(env.faceted ? [`- ${t(env.fac.depth ? "egg.sheetFacetRule" : "egg.sheetFacetRuleFlat")}`] : []),
     `- ${t("egg.sheetWall", { t: env.t })}`,
   ];

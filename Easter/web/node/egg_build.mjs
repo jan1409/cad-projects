@@ -30,9 +30,9 @@ const LEDGE = 0.6; // mm: a down-facing ledge at most this wide prints without s
 export function inputsFrom(pairs) {
   const inputs = Object.fromEntries(KEYS.map((k) => [k, P[k].default]));
   for (const pair of pairs) {
-    const [k, v] = pair.split("=");
+    const k = pair.slice(0, pair.indexOf("=")), v = pair.slice(pair.indexOf("=") + 1);
     if (!KEYS.includes(k)) throw new Error(`unknown parameter ${k}`);
-    inputs[k] = P[k].type === "choice" && typeof P[k].default === "string" ? v : Number(v);
+    inputs[k] = P[k].type === "text" ? v.replace(/\\n/g, "\n") : P[k].type === "choice" && typeof P[k].default === "string" ? v : Number(v);
     if (P[k].type === "choice" && !P[k].options.some(([o]) => o === inputs[k])) throw new Error(`${k}=${v} is not one of ${P[k].options.map(([o]) => o)}`);
   }
   return inputs;

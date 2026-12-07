@@ -225,6 +225,22 @@ if (!args.includes("--skip-geometry")) {
         "pattern=facets", "facets=5:2,8:1.5r,16:0"], { encoding: "utf8", maxBuffer: 1 << 26 });
       assert.ok(out.trim().endsWith("ok"), out);
     });
+    // with grey-scale maps (raster.js, maps.js): the smallest egg, wicker and bark
+    await step(`geometry Easter egg maps height=${EP.height.min}`, () => {
+      const out = execFileSync(process.execPath, [path.join(root, "Easter/web/node/egg_texture_check.mjs"), `height=${EP.height.min}`, "texture=wicker,bark"],
+        { encoding: "utf8", maxBuffer: 1 << 26 });
+      assert.ok(out.trim().endsWith("ok"), out);
+    });
+    // with text and motifs (stamp.js) and zones: the smallest egg, inverted, a second texture on the lower half, three
+    // chicks around and petals on the tip, then the stamps on a smooth egg's lower half; no stamp on the seam row
+    for (const cfg of [["texture=diamonds", "tex_invert=1", "tex_zone=two", "texture2=ribs", "text=Frohe Ostern\\nAnna", "text_font=pacifico",
+      "motif=chick", "motif_count=3", "tip=petals"], ["pattern=smooth", "text=Max", "motif=heart", "stamp_place=lower", "stamp_pos=50"]]) {
+      await step(`geometry Easter egg stamps height=${EP.height.min} ${cfg[0]}`, () => {
+        const out = execFileSync(process.execPath, [path.join(root, "Easter/web/node/egg_texture_check.mjs"), `height=${EP.height.min}`, ...cfg],
+          { encoding: "utf8", maxBuffer: 1 << 26 });
+        assert.ok(out.trim().endsWith("ok"), out);
+      });
+    }
   }
   await step("geometry boxes stack (standard, label, tool inserts)", () => {
     const out = execFileSync(process.execPath, [path.join(root, "Gridfinity/web/node/stack_fit.mjs")], { encoding: "utf8", maxBuffer: 1 << 26 });
@@ -354,7 +370,8 @@ await step("shared module copies", () => {
   }
 });
 // the texture module (site/shared/texture): its streaming writers write paint3mf.js's files byte for byte, in pieces of
-// any size; a streamed ZIP reads back; its textures stay in 0..1 and repeat every cell; the egg offers exactly them
+// any size; a streamed ZIP reads back; its textures and patterns stay in 0..1 and repeat every cell; the egg offers
+// exactly them; vector shapes, motifs and fonts
 await step("texture module", async () => {
   const io = await import("./shared/texture/io.js");
   const { threemfEntries, stlBytes } = await import("../Easter/web/src/paint3mf.js");
@@ -380,9 +397,137 @@ await step("texture module", async () => {
       assert.ok(Math.abs(h(u + 1, v) - x) < 1e-6 && Math.abs(h(u, v + 1) - x) < 1e-6, `texture ${id} does not repeat at (${u}, ${v})`);
     }
   }
-  const spec = JSON.parse(fs.readFileSync(path.join(root, "Easter/spec/egg_params.json"), "utf8")).parameters.texture;
-  assert.deepEqual(spec.options.map(([id]) => id).sort(), [...TEXTURE_IDS].sort(), "egg_params.json's texture choices differ from procedural.js");
-  for (const [id, label] of spec.options) assert.deepEqual(label, TEXTURES[id].name, `texture ${id}: egg_params.json names it differently`);
+  // vector patterns (patterns.js, Hero Patterns): the same rules; the egg offers procedural textures and patterns, both
+  // as its texture and its lower half's, under the same names, with the patterns' scales
+  const { PATTERNS, PATTERN_IDS, PATTERN_CREDIT } = await import("./shared/texture/patterns.js");
+  assert.ok(PATTERN_CREDIT.includes("CC BY 4.0") && PATTERN_CREDIT.includes("Steve Schoger"), "patterns.js: the credit");
+  for (const id of PATTERN_IDS) {
+    const h = PATTERNS[id].h;
+    for (let k = 0; k < 400; k++) {
+      const u = 7 * Math.random() - 3, v = 7 * Math.random() - 3, x = h(u, v);
+      assert.ok(x >= 0 && x <= 1, `pattern ${id}: h(${u}, ${v}) = ${x}`);
+      assert.ok(Math.abs(h(u + 1, v) - x) < 1e-6 && Math.abs(h(u, v + 1) - x) < 1e-6, `pattern ${id} does not repeat at (${u}, ${v})`);
+    }
+    let raised = 0;
+    for (let k = 0; k < 2000; k++) raised += h(Math.random(), Math.random()) > 0.5;
+    assert.ok(raised > 100 && raised < 1900, `pattern ${id}: ${raised / 20} % raised`);
+  }
+  const ALL = { ...TEXTURES, ...PATTERNS }, EPt = JSON.parse(fs.readFileSync(path.join(root, "Easter/spec/egg_params.json"), "utf8")).parameters;
+  // grey-scale maps (raster.js, maps.js): the PNG reader against PNGs written here with every colour type, several bit
+  // depths and every filter; the maps decode, fill 0..1 and tile; the egg offers them and "image" with their scales
+  const { readPNG, greyTexture } = await import("./shared/texture/raster.js");
+  const { MAPS, MAP_IDS, UPLOAD, mapTexture } = await import("./shared/texture/maps.js");
+  const zlib = await import("node:zlib");
+  const pngOf = (w, h, type, depth, rows, { palette, trns } = {}) => { // rows: per row the samples (integers)
+    const crcT = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+    const crc = (b) => { let c = 0xffffffff; for (const x of b) c = crcT[(c ^ x) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+    const chunk = (kind, data) => { const td = Buffer.concat([Buffer.from(kind), data]), o = Buffer.alloc(8 + data.length + 4); o.writeUInt32BE(data.length); td.copy(o, 4); o.writeUInt32BE(crc(td), 8 + data.length); return o; };
+    const ch = { 0: 1, 2: 3, 3: 1, 4: 2, 6: 4 }[type], stride = Math.ceil((w * ch * depth) / 8), bpp = Math.max(1, (ch * depth) >> 3);
+    const packed = rows.map((r) => { const b = Buffer.alloc(stride); r.forEach((v, i) => {
+      if (depth === 16) b.writeUInt16BE(v, 2 * i); else if (depth === 8) b[i] = v; else b[(i * depth) >> 3] |= v << (8 - depth - ((i * depth) & 7));
+    }); return b; });
+    const raw = Buffer.concat(packed.map((b, y) => { // filter = y % 5
+      const f = y % 5, up = y ? packed[y - 1] : Buffer.alloc(stride), out = Buffer.alloc(stride + 1); out[0] = f;
+      for (let x = 0; x < stride; x++) {
+        const a = x >= bpp ? b[x - bpp] : 0, c = x >= bpp ? up[x - bpp] : 0, p = a + up[x] - c;
+        const pred = [0, a, up[x], (a + up[x]) >> 1, Math.abs(p - a) <= Math.abs(p - up[x]) && Math.abs(p - a) <= Math.abs(p - c) ? a : Math.abs(p - up[x]) <= Math.abs(p - c) ? up[x] : c][f];
+        out[x + 1] = (b[x] - pred) & 255;
+      }
+      return out;
+    }));
+    const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(w); ihdr.writeUInt32BE(h, 4); ihdr[8] = depth; ihdr[9] = type;
+    return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk("IHDR", ihdr), ...(palette ? [chunk("PLTE", Buffer.from(palette))] : []),
+      ...(trns ? [chunk("tRNS", Buffer.from(trns))] : []), chunk("IDAT", zlib.deflateSync(raw)), chunk("IEND", Buffer.alloc(0))]);
+  };
+  const W = 7, H = 6, unz = (b) => new Uint8Array(zlib.inflateSync(b));
+  const grid = (f) => Array.from({ length: H }, (_, y) => Array.from({ length: W }, (_, x) => f(x, y)));
+  const lum = (r, g, b) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  const cases = [
+    ["grey 8", 0, 8, grid((x, y) => [(37 * x + 91 * y) % 256]), (v) => v[0] / 255],
+    ["grey 16", 0, 16, grid((x, y) => [(9973 * x + 4111 * y) % 65536]), (v) => v[0] / 65535],
+    ["grey 4", 0, 4, grid((x, y) => [(3 * x + 5 * y) % 16]), (v) => v[0] / 15],
+    ["grey 1", 0, 1, grid((x, y) => [(x + y) % 2]), (v) => v[0]],
+    ["RGB 8", 2, 8, grid((x, y) => [(40 * x) % 256, (70 * y) % 256, (13 * x * y) % 256]), (v) => lum(...v) / 255],
+    ["RGB 16", 2, 16, grid((x, y) => [(9000 * x) % 65536, (7000 * y) % 65536, 300 * x * y]), (v) => lum(...v) / 65535],
+    ["grey+alpha 8", 4, 8, grid((x, y) => [(50 * x) % 256, (60 * y + 30) % 256]), (v) => (v[0] / 255) * (v[1] / 255)],
+    ["RGBA 8", 6, 8, grid((x, y) => [(40 * x) % 256, (70 * y) % 256, 99, (35 * x + 20 * y) % 256]), (v) => (lum(v[0], v[1], v[2]) / 255) * (v[3] / 255)],
+  ];
+  for (const [label, type, depth, px, expect] of cases) {
+    const img = readPNG(pngOf(W, H, type, depth, px.map((r) => r.flat())), unz);
+    assert.ok(img.w === W && img.h === H, `readPNG ${label}: size`);
+    px.forEach((r, y) => r.forEach((v, x) => assert.ok(Math.abs(img.data[y * W + x] - expect(v)) < 1e-6, `readPNG ${label}: (${x}, ${y}) = ${img.data[y * W + x]}, not ${expect(v)}`)));
+  }
+  const pal = [0, 0, 0, 255, 255, 255, 255, 0, 0, 10, 200, 30];
+  const pimg = readPNG(pngOf(W, H, 3, 8, grid((x, y) => [(x + 2 * y) % 4]).map((r) => r.flat()), { palette: pal, trns: [255, 128] }), unz);
+  grid((x, y) => (x + 2 * y) % 4).forEach((r, y) => r.forEach((k, x) => {
+    const want = (lum(pal[3 * k], pal[3 * k + 1], pal[3 * k + 2]) / 255) * (k === 1 ? 128 / 255 : 1);
+    assert.ok(Math.abs(pimg.data[y * W + x] - want) < 1e-6, `readPNG palette: (${x}, ${y})`);
+  }));
+  const mirrored = greyTexture({ w: 3, h: 2, data: Float32Array.from([0, 0.2, 1, 0.4, 0.6, 0.8]) }, { mirror: true, blur: 0 });
+  for (let k = 0; k < 200; k++) { // mirrored: no step at the cell's edges
+    const v = Math.random();
+    assert.ok(Math.abs(mirrored.h(0.0001, v) - mirrored.h(0.9999, v)) < 0.01, "greyTexture mirror: a step across the cell's edge");
+  }
+  for (const id of MAP_IDS) {
+    const tex = mapTexture(id, fs.readFileSync(path.join(root, `site/shared/texture/maps/${id}.png`)), unz);
+    let lo = 1, hi = 0;
+    for (let k = 0; k < 2000; k++) {
+      const u = 5 * Math.random() - 2, v = 5 * Math.random() - 2, x = tex.h(u, v);
+      lo = Math.min(lo, x); hi = Math.max(hi, x);
+      assert.ok(Math.abs(tex.h(u + 1, v) - x) < 1e-6 && Math.abs(tex.h(u, v + 1) - x) < 1e-6, `map ${id} does not repeat at (${u}, ${v})`);
+    }
+    assert.ok(lo >= 0 && lo < 0.1 && hi <= 1 && hi > 0.9, `map ${id}: heights ${lo}..${hi}`);
+    assert.ok(fs.statSync(path.join(root, `site/shared/texture/maps/${id}.png`)).size < 300e3, `map ${id}: larger than 300 kB`);
+  }
+  const ALLm = { ...ALL, ...MAPS, image: { name: { en: "Your image", de: "Eigenes Bild" } } };
+  for (const key of ["texture", "texture2"]) {
+    assert.deepEqual(EPt[key].options.map(([id]) => id).sort(), [...TEXTURE_IDS, ...PATTERN_IDS, ...MAP_IDS, "image"].sort(), `egg_params.json's ${key} choices differ from procedural.js + patterns.js + maps.js + image`);
+    for (const [id, label] of EPt[key].options) assert.deepEqual(label, ALLm[id].name, `texture ${id}: egg_params.json names it differently`);
+  }
+  assert.deepEqual(EPt.texture.scale, { ...Object.fromEntries(PATTERN_IDS.map((id) => [id, PATTERNS[id].scale])), ...Object.fromEntries(MAP_IDS.map((id) => [id, MAPS[id].scale])), image: UPLOAD.scale },
+    "egg_params.json's texture scales differ from patterns.js / maps.js");
+  // vector shapes (vector.js): a circle's distance field is the distance to its rim; two overlapping circles (nonzero)
+  // leave no groove where they overlap; a periodic tile wraps
+  const V = await import("./shared/texture/vector.js");
+  const circle = V.parsePath(V.circlePath(0, 0, 5), 0.001);
+  assert.ok(Math.abs(Math.abs(V.polyArea(circle[0])) - 25 * Math.PI) < 0.05, "vector.js: the circle's area");
+  const R1 = V.distanceRaster(circle, { res: 0.05, band: 6 });
+  for (const [x, y, d] of [[0, 0, -5], [2, 1, Math.hypot(2, 1) - 5], [7, 0, 2], [0, -5, 0]]) {
+    assert.ok(Math.abs(V.sampleDistance(R1, x, y) - d) < 0.06, `vector.js: distance at (${x}, ${y}) is ${V.sampleDistance(R1, x, y)}, not ${d}`);
+  }
+  const two = V.parsePath(V.circlePath(0, 0, 5) + V.circlePath(6, 0, 5), 0.001), R2 = V.distanceRaster(two, { res: 0.05, band: 3 });
+  for (let x = 1; x <= 5; x += 0.25) assert.ok(V.sampleDistance(R2, x, 0) < -0.9, `vector.js: a groove at (${x}, 0) between two overlapping circles`);
+  const R3 = V.distanceRaster(V.parsePath(V.circlePath(5, 5, 2)), { res: 0.05, band: 3, period: [10, 10] });
+  assert.ok(Math.abs(V.sampleDistance(R3, 15, 25) - V.sampleDistance(R3, 5, 5)) < 1e-9 && V.sampleDistance(R3, 5, 5) < -1.9, "vector.js: the periodic tile does not wrap");
+  // motifs (motifs.js): the egg offers exactly them, side motifs and tip motifs apart, under the same names; every layer
+  // closed, inside the 0..1 levels
+  const { MOTIFS, MOTIF_IDS, motifLayers } = await import("./shared/texture/motifs.js");
+  const EPm = JSON.parse(fs.readFileSync(path.join(root, "Easter/spec/egg_params.json"), "utf8")).parameters;
+  for (const [key, tip] of [["motif", false], ["tip", true]]) {
+    const ids = EPm[key].options.map(([id]) => id).filter((id) => id !== "none");
+    assert.deepEqual(ids.sort(), MOTIF_IDS.filter((id) => !!MOTIFS[id].tip === tip).sort(), `egg_params.json's ${key} choices differ from motifs.js`);
+    for (const [id, label] of EPm[key].options) if (id !== "none") assert.deepEqual(label, MOTIFS[id].name, `motif ${id}: egg_params.json names it differently`);
+  }
+  for (const id of MOTIF_IDS) for (const l of motifLayers(id)) {
+    assert.ok(l.level > 0 && l.level <= 1 && l.polys.length > 0 && l.polys.every((p) => p.length >= 6 && p.every(Number.isFinite)), `motif ${id}: a broken layer`);
+  }
+  // fonts (fonts/): the egg offers exactly them under the same names; each one OFL with its licence shipped, every
+  // character of the set present, a capital about as tall as asked; kerning pulls "AV" together
+  const { FONTS, FONT_IDS, CHARSET } = await import("./shared/texture/fonts/fonts.js");
+  const { textShape } = await import("./shared/texture/text.js");
+  assert.deepEqual(EPm.text_font.options.map(([id]) => id).sort(), [...FONT_IDS].sort(), "egg_params.json's fonts differ from fonts.js");
+  for (const [id, label] of EPm.text_font.options) assert.deepEqual(label, FONTS[id].name, `font ${id}: egg_params.json names it differently`);
+  assert.ok(fs.readFileSync(path.join(root, "site/shared/texture/fonts/OFL.txt"), "utf8").includes("SIL OPEN FONT LICENSE"), "fonts/OFL.txt is missing");
+  for (const id of FONT_IDS) {
+    const font = JSON.parse(fs.readFileSync(path.join(root, `site/shared/texture/fonts/${id}.json`), "utf8"));
+    assert.ok(/OFL|Open Font License/i.test(font.license), `font ${id}: not under the OFL`);
+    const absent = [...CHARSET].filter((c) => c !== " " && !font.glyphs[c]);
+    assert.deepEqual(absent, [], `font ${id} lacks ${absent.join("")}`);
+    const H = textShape(font, "H", { size: 10 }), [, y0, , y1] = V.polysBox(H.polys);
+    assert.ok(Math.abs(y1 - y0 - 10) < 0.6, `font ${id}: "H" at size 10 is ${y1 - y0} mm tall`); // the script font's swashes overshoot
+    const kerned = textShape(font, "AV", { size: 10 }).width, apart = textShape(font, "A", { size: 10 }).width + textShape(font, "V", { size: 10 }).width;
+    if (id !== "pacifico") assert.ok(kerned < apart - 0.1, `font ${id}: no kerning for "AV" (${kerned} vs ${apart})`);
+  }
 });
 
 // ---------------------------------------------------------------- translations (no geometry kernel)
@@ -593,12 +738,24 @@ await step("translations", async () => {
     pout.de.forEach((s, i) => { if (s === pout.en[i]) problems.push(`plug star sheet ${i}: German = English`); });
   }
   { // Easter egg build sheets: default (fins, lid in filament 2), smooth, the largest egg and the smallest one with every
-    // fin input lowered
+    // fin input lowered; text and motifs, zones
     const { eggEnv, eggBuildSheet } = await import("../Easter/web/src/egg.js");
     const defaults = Object.fromEntries(Object.entries(eggSpec.parameters).map(([k, p]) => [k, p.default]));
     const cases = [[defaults, "Bambu Studio", true], [{ ...defaults, pattern: "smooth" }, "PrusaSlicer", false],
-      [{ ...defaults, height: 160, width: 82, fins: 60, twist: -140 }, "OrcaSlicer", false], [{ ...defaults, height: 60, fins: 60, twist: 140 }, "Bambu Studio", true]];
-    const esheets = (l) => cases.map(([inp, slicer, lid2]) => eggBuildSheet(eggEnv(eggSpec, inp), "Egg", eggSpec.printers, slicer, lid2, translator(eggStrings, l), (part) => `${part}.stl`));
+      [{ ...defaults, height: 160, width: 82, fins: 60, twist: -140 }, "OrcaSlicer", false], [{ ...defaults, height: 60, fins: 60, twist: 140 }, "Bambu Studio", true],
+      [{ ...defaults, pattern: "smooth", text: "Anna\nMax", motif: "bunny", motif_count: 2, tip: "rosette" }, "PrusaSlicer", false],
+      [{ ...defaults, pattern: "texture", tex_zone: "two", texture2: "waves", text: "Ostern", text_font: "zilla", stamp_place: "lower", motif: "chick" }, "Bambu Studio", false],
+      [{ ...defaults, pattern: "texture", tex_zone: "lid", tip: "petals" }, "OrcaSlicer", false],
+      [{ ...defaults, pattern: "texture", texture: "blossoms", tex_zone: "two", texture2: "wicker" }, "PrusaSlicer", false],
+      [{ ...defaults, pattern: "texture", texture: "image" }, "Bambu Studio", false]];
+    const option = (l, key, id) => eggSpec.parameters[key].options.find(([v]) => v === id)?.[1][l] ?? id;
+    const sheetNames = (l) => ({ motif: (id) => option(l, eggSpec.parameters.motif.options.some(([v]) => v === id) ? "motif" : "tip", id),
+      font: (id) => option(l, "text_font", id), credit: (id) => FONTS[id].credit,
+      kind: (id) => (PATTERNS[id] ? "pattern" : MAPS[id] ? "map" : id === "image" ? "image" : "procedural"), source: (id) => MAPS[id]?.source ?? id });
+    const { FONTS } = await import("./shared/texture/fonts/fonts.js");
+    const { PATTERNS } = await import("./shared/texture/patterns.js"), { MAPS } = await import("./shared/texture/maps.js");
+    const esheets = (l) => cases.map(([inp, slicer, lid2]) => eggBuildSheet(eggEnv(eggSpec, inp), "Egg", eggSpec.printers, slicer, lid2, translator(eggStrings, l),
+      (part) => `${part}.stl`, (id) => option(l, "texture", id), sheetNames(l)));
     const eout = Object.fromEntries(LANGS.map((l) => [l, esheets(l)]));
     for (const l of LANGS) eout[l].forEach((s, i) => {
       const bad = /undefined|NaN|\[object|\{\w+(?::\d)?\}|\begg\.[a-z]\w*/.exec(s);

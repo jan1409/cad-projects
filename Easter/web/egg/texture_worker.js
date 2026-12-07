@@ -3,23 +3,46 @@
 // (site/shared/texture, served as ./vendor/texture/; egg.js eggTexturedParts). One grid for both halves, so their seam
 // rows are the same points. A texture change re-skins both halves in a fraction of a second, without OpenCascade. It
 // keeps the last parts and writes their print files (STL and painted 3MF streamed into a ZIP, io.js). Pattern "facets":
-// the same, with the facet net (facets.js; egg.js eggFacetedParts) in place of the texture skin.
+// the same, with the facet net (facets.js; egg.js eggFacetedParts) in place of the texture skin. Text and motifs
+// (stamp.js, text.js, motifs.js) go onto the skin of smooth and textured eggs. Textures: procedural.js and the vector
+// patterns (patterns.js), grey-scale maps (maps.js, fetched when first used) and an uploaded image.
 // Messages in: {type: "base", occKey, lower, lid: {kept: {pos, tri}, loop}}
-//              {type: "texture", id, occKey, inputs}   (pattern "texture" or "facets")
+//              {type: "image", image: {w, h, data: Uint8Array (grey, rows top down)} | null}   (texture "image")
+//              {type: "texture", id, occKey, inputs}   (pattern "texture" or "facets", or text and motifs on a smooth egg)
 //              {type: "files", id, texId, what: "zip" | "3mf", slicer, lid2, names: {lower, lid}, stl: {lower, lid},
 //               threemf, sheet}   (names: the parts' names in the files; stl, threemf: file names inside the ZIP)
-// out: ready / textured {id, occKey, inputs, ms, amp, halves: {lower, lid: {view, volume, area, triangles}}} /
+// out: ready / textured {id, occKey, inputs, ms, amp, notes, halves: {lower, lid: {view, volume, area, triangles}}} /
 //      file {id, blob} / error {id, message}
 import * as skin from "./vendor/texture/skin.js";
 import * as join from "./vendor/texture/join.js";
-import { revolvedHeights } from "./vendor/texture/height.js";
+import { revolvedHeights, surfaceHeights } from "./vendor/texture/height.js";
 import { facetNet, facetPiece } from "./vendor/texture/facets.js";
+import { applyStamp, stampRasters, stampReach } from "./vendor/texture/stamp.js";
+import { textShape } from "./vendor/texture/text.js";
+import { MOTIFS, motifLayers } from "./vendor/texture/motifs.js";
+import { polysBox, transformPolys } from "./vendor/texture/vector.js";
+import { TEXTURES } from "./vendor/texture/procedural.js";
+import { PATTERNS } from "./vendor/texture/patterns.js";
+import { MAPS, mapTexture, imageTexture } from "./vendor/texture/maps.js";
 import { previewBuffers, previewTransfer } from "./vendor/texture/preview.js";
 import { stlChunks, threemfFiles, zipChunks } from "./vendor/texture/io.js";
 import * as fflate from "./vendor/fflate.js";
 import { eggEnv, eggTexturedParts, eggFacetedParts, printLift, liftMesh, plateObjects } from "./src/egg.js";
 
-const T = { ...skin, ...join, revolvedHeights, facetNet, facetPiece };
+const T = {
+  ...skin, ...join, revolvedHeights, surfaceHeights, facetNet, facetPiece, applyStamp, stampRasters, stampReach, textShape,
+  MOTIFS, motifLayers, polysBox, transformPolys, TEXTURES: { ...TEXTURES, ...PATTERNS },
+};
+// glyph outlines of the text stamps' fonts (vendor/texture/fonts/<id>.json), fetched when first used
+const fonts = {};
+async function fontFor(id) {
+  if (!fonts[id]) {
+    const res = await fetch(new URL(`./vendor/texture/fonts/${id}.json`, import.meta.url));
+    if (!res.ok) throw new Error(`font ${id}: ${res.status}`);
+    fonts[id] = await res.json();
+  }
+  return fonts[id];
+}
 // skin rows and columns at most this far apart (mm), in the preview and the print files alike (about 0.4 million
 // triangles per egg at 100 mm, 1 million at 160 mm; finer than a 0.4 mm nozzle draws)
 const L = 0.35;
@@ -28,19 +51,35 @@ const post = (msg, transfer = []) => self.postMessage(msg, transfer);
 const specReady = fetch(new URL("./egg_params.json", import.meta.url)).then((r) => r.json());
 specReady.then(() => post({ type: "ready" }), (err) => post({ type: "error", id: null, message: String(err?.message ?? err) }));
 
+// a grey-scale map (vendor/texture/maps/<id>.png), fetched and decoded when first used; the uploaded image comes as a
+// message
+async function textureFor(id) {
+  if (T.TEXTURES[id]) return;
+  if (id === "image") throw new Error("no image chosen yet");
+  if (!MAPS[id]) throw new Error(`unknown texture "${id}"`);
+  const res = await fetch(new URL(`./vendor/texture/maps/${id}.png`, import.meta.url));
+  if (!res.ok) throw new Error(`map ${id}: ${res.status}`);
+  T.TEXTURES[id] = mapTexture(id, new Uint8Array(await res.arrayBuffer()), fflate.unzlibSync);
+}
+
 let base = null, last = null;
 const cache = {}; // the grid of the last egg shape (eggTexturedParts)
 
 self.onmessage = async ({ data }) => {
   try {
     const spec = await specReady;
-    if (data.type === "base") {
+    if (data.type === "image") {
+      if (data.image) T.TEXTURES.image = imageTexture({ w: data.image.w, h: data.image.h, data: Float32Array.from(data.image.data, (v) => v / 255) });
+      else delete T.TEXTURES.image;
+    } else if (data.type === "base") {
       base = { occKey: data.occKey, lower: data.lower, lid: data.lid };
       last = null;
     } else if (data.type === "texture") {
       if (!base || base.occKey !== data.occKey) throw new Error("the smooth egg for these settings is missing: build it again");
       const t0 = performance.now(), env = eggEnv(spec, data.inputs);
-      const parts = env.faceted ? eggFacetedParts(T, env, base, cache) : eggTexturedParts(T, env, base, L, cache);
+      if (env.stamps?.text) await fontFor(env.stamps.font);
+      for (const z of [env.tex, env.tex2]) if (z) await textureFor(z.texture);
+      const parts = env.faceted ? eggFacetedParts(T, env, base, cache) : eggTexturedParts(T, env, base, L, cache, fonts);
       last = { id: data.id, env, parts };
       const halves = {}, transfer = [];
       for (const half of HALVES) {
@@ -48,7 +87,7 @@ self.onmessage = async ({ data }) => {
         halves[half] = { view, ...T.meshStats(m), triangles: m.tri.length / 3 };
         transfer.push(...previewTransfer(view));
       }
-      post({ type: "textured", id: data.id, occKey: data.occKey, inputs: data.inputs, ms: performance.now() - t0, amp: parts.amp ?? null, halves }, transfer);
+      post({ type: "textured", id: data.id, occKey: data.occKey, inputs: data.inputs, ms: performance.now() - t0, amp: parts.amp ?? null, notes: parts.notes ?? [], halves }, transfer);
     } else if (data.type === "files") {
       if (!last || last.id !== data.texId) throw new Error("the texture changed meanwhile: download again");
       const { env, parts } = last, { names } = data;

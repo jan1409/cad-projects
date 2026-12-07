@@ -70,9 +70,62 @@ of the corner. A ring edge (horizontal) is not a ridge: its faces carry it.
 ## Textures
 
 `procedural.js`: `TEXTURES[id] = {name: {en, de}, aspect, h(u, v)}`. Each `h` returns a value in 0..1 and repeats
-with period 1 in `u` and `v`. `aspect` is a cell's height over its width. A model's spec lists the same ids with the
-same names; `site/test.mjs` checks that. Steps that face down are allowed, because the overhang rule fills ramps
-under them. Planned additions: vector motifs (SVG to a distance field) and grey-scale maps (CC0, uploads).
+with period 1 in `u` and `v`. `aspect` is a cell's height over its width. Steps that face down are allowed, because
+the overhang rule fills ramps under them.
+
+`patterns.js`: vector patterns in the same form, from **Hero Patterns by Steve Schoger** (heropatterns.com,
+**CC BY 4.0**: credit on the page and in the build sheet, "turned into a relief"). The tile's path data is copied
+exactly from the SVGs (via the `hero-patterns` npm package's data URLs). `h` samples the tile's periodic distance
+raster through a bevel. Each pattern has a `scale`: its tile is `scale` texture sizes wide, chosen so that the
+thinnest strokes stay about 1 mm or wider at the default size of 6 mm. Only printable patterns are in the list.
+The model counts its repeats around from the scale (the egg's spec has the same `scale` table), and `wmin` grows
+with it.
+
+`height.js surfaceHeights(g, {zones, stamps, ramp}, anchor, edges, {textures})` takes several textures in **zones**:
+each covers the arc length `s0..s1` and fades in and out over `fade0` / `fade1` mm. Pass the texture table (procedural
+plus patterns) as `textures`. Order: zones, then stamps, then the ramp caps, then `raiseUnderneath` once on the sum.
+
+A model's spec lists the same ids with the same names; `site/test.mjs` checks that.
+
+## Vector shapes, text and stamps
+
+- `vector.js`: SVG path data (`M L H V C S Q T A Z`, relative and absolute) becomes closed polylines and then a
+  **signed-distance raster** (negative inside; nonzero or evenodd; optional periodic tile). The distance only counts
+  outline pieces where inside and outside differ, so overlapping sub-shapes leave no groove. `bevel(d, w)` gives the
+  profile 1 inside, 0 outside, linear over `w`.
+- `text.js textShape(font, text, {size})`: lines of text as polylines, `size` = the height of a capital in mm, with
+  the font's pair kerning, lines centred.
+- `fonts/`: glyph outlines and GPOS pair kerning, extracted once by `build_fonts.mjs` from `@fontsource` packages with
+  opentype.js. Fredoka, Pacifico and Zilla Slab, all **SIL OFL 1.1** with no Reserved Font Name; `OFL.txt` ships with
+  them. A font whose kerning sits in extension lookups (type 9, Bitter) is not read by opentype.js 1.3.4, so it was
+  replaced. The worker fetches a font's JSON when a text first needs it.
+- `motifs.js`: our own Easter motifs (bunny, chick, tulip, heart, flower; rosette and petals for a tip) as layers of
+  polylines with a level each (0..1 of the stamp's height).
+- `stamp.js`: a shape raised on a surface of revolution with a bevelled edge. On the side, its y runs up the
+  meridian and its x around the part (upright strokes stay upright); on a tip, it is laid out from above. Around
+  the shape the texture gives way to a flat **cover** margin (the texture's ground: 0, or its full height when
+  inverted), and the stamp stands on that. `stampReach` tells how much arc length a stamp needs.
+
+## Grey-scale maps and pictures
+
+- `raster.js readPNG(bytes, unzlib)`: our own PNG reader (colour types 0/2/3/4/6, 1–16 bit, every filter, not
+  interlaced; colour becomes luminance, transparency darkens). The zlib decompressor is passed in (fflate's
+  `unzlibSync`: IDAT data is zlib, not raw deflate). `greyTexture(img, {scale, blur, mirror, invert})` makes a
+  texture from a grey image: stretched to the full range, a periodic box blur (twice) against detail the mesh cannot
+  carry, bilinear and periodic; `mirror` makes the cell the image and its mirror images, so any picture tiles
+  without a seam.
+- `maps.js`: five displacement maps from **ambientCG (CC0 1.0)**, in `maps/` as 8-bit grey PNGs (≤ 512 px, halved by
+  2 × 2 means, which keeps them seamless): bark (Bark001), wicker (Wicker009A), quilted leather (Leather034C), stone
+  (Rock030), wood (Wood049, turned 90° so the grain runs along the part). Each has a `scale` (its width in texture
+  sizes); the egg's spec repeats them. The worker fetches a map when it is first used (`vendor/texture/maps/`).
+  ambientCG's knit (Fabric085) was too fine to print.
+- Uploads: the page draws the picture on a white ground (transparent parts count as white), at most `UPLOAD.size`
+  px on its longer side, turns it grey, keeps it in localStorage as a grey PNG, and sends it to the worker
+  (`imageTexture`: mirrored, `UPLOAD.scale`). Nothing leaves the browser.
+
+## Planned
+
+Two colours (T6, Prusa Core One L INDX).
 
 ## Checks
 
@@ -85,6 +138,9 @@ under them. Planned additions: vector motifs (SVG to a distance field) and grey-
 - the width, the height and the bed contact
 - with `pattern=facets`: the measured amplitude against `facetClearBound`, corner ridges (`ridgeCheck`) and the
   clearance from the smooth surface (≥ −0.001 mm, sampled every 0.5 mm)
+- with text, motifs or a tip motif (`pattern=smooth` or a texture): no stamp on the seam row; notes (moved, made
+  smaller, left out, text wraps, missing characters) are printed; `texture=patterns` runs every vector pattern,
+  `texture=maps` every map, `texture=image image=file.png` a picture as the page would use it
 
 With `--slice` it also runs PrusaSlicer's automatic supports. Only a support outside the smooth envelope counts as a
 failure. PrusaSlicer flickers at the egg's untextured, exactly-45° inner surfaces, and those supports are listed as

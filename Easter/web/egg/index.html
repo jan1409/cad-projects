@@ -125,6 +125,12 @@ input[type="color"] { width: 52px; height: 32px; padding: 2px; border: 1px solid
 .gallery button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gallery button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); color: var(--ink); }
 .gallery canvas { display: block; width: 100%; aspect-ratio: 1; border-radius: 4px; }
+.params .gallery.wide, .params textarea.wide { grid-column: 1 / -1; margin-top: -8px; }
+.params .gallery[hidden], .params textarea[hidden] { display: none; }
+.params textarea {
+  width: 100%; box-sizing: border-box; resize: vertical; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px;
+  background: var(--panel); color: var(--ink); font: 500 .95rem var(--body); line-height: 1.35;
+}
 </style>
 
 <div class="app">
@@ -146,6 +152,13 @@ input[type="color"] { width: 52px; height: 32px; padding: 2px; border: 1px solid
       <div id="gallery-row"></div>
       <div class="params" id="tex-params"></div>
       <p class="note" id="surface-note"></p>
+      <p class="note" id="tex-credit" hidden></p>
+    </section>
+
+    <section aria-labelledby="stamps-h" id="stamps">
+      <div class="label" id="stamps-h" data-i18n="egg.stamps">Text and motifs</div>
+      <div class="params" id="stamp-params"></div>
+      <p class="note" id="stamps-note"></p>
     </section>
 
     <section aria-labelledby="colours-h">
