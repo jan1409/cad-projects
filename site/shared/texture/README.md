@@ -123,9 +123,33 @@ A model's spec lists the same ids with the same names; `site/test.mjs` checks th
   px on its longer side, turns it grey, keeps it in localStorage as a grey PNG, and sends it to the worker
   (`imageTexture`: mirrored, `UPLOAD.scale`). Nothing leaves the browser.
 
-## Planned
+## Colours (multi-material printers)
 
-Two colours (T6, Prusa Core One L INDX).
+`paint.js` paints a part in several filaments for a tool changer (Prusa CORE One L INDX, XL) or one nozzle with an
+AMS or MMU. Slicers paint whole triangles (CLAUDE.md "Painted 3MF"), so every colour edge must run along triangle
+edges:
+
+- `isoSplit(mesh, c, tau, {carry, snap})` cuts a mesh along the level line `c = tau` of a field over its vertices
+  (linear along each edge). The cut points lie on the edges, so the shape does not change at all (the volume to
+  1e-12). A vertex the line passes within `snap` (a fifth of the edge) counts as on the line: no slivers. Cut points
+  are shared through an edge key, so the result is closed without welding; output triangles keep the input order
+  (`origin`), so a model can find its skin range again.
+- `paintRegions(mesh, ground, layers)` paints layers `[{c, tau, state, speck}]` in order of priority: the egg cuts
+  the ink of its text and motifs (stamp.js, at 0.5) first, then the relief's texture value before the print rules
+  (so the ramps underneath keep the ground's colour). It returns the states, `taken` (which layer painted each
+  triangle) and every field on the new vertices.
+- `dropSpecks` (a layer's `speck`, mm²): colour islands (`colourIslands`) of that layer smaller than the limit go to
+  the neighbour they share the longest edge with, and so do holes of the ground smaller than the limit of every
+  layer around them. Smallest first, so an island inside a hole goes with the hole. The egg's relief uses 0.5 mm²
+  (a 0.8 mm dot, about two lines); the wood and stone maps left hundreds of 0.05 mm² specks before (wood, lid:
+  720 islands → 306). Text and motifs keep every island (the dot on an i is about 0.6 mm²).
+- `filamentLayers(objects, {layer, first})` slices the painted plate at every layer's middle (objects in their print
+  pose, `dz`) and gives the filaments per layer as a bit mask; `colourChanges(masks)` counts the changes, starting
+  each layer with the filament the last one ended with. On the egg it matched PrusaSlicer, Bambu Studio and
+  OrcaSlicer within 4 changes (189/189, 286/286, 262/262; the page's file 365 against PrusaSlicer's 364; smooth
+  with text 107 against 103–105: it counts a few more where a colour only grazes a layer).
+- The preview groups each piece's triangles by filament (`previewBuffers(mesh, crease, states)` → `groups`), so
+  three.js draws them with one material per filament.
 
 ## Checks
 
@@ -141,6 +165,11 @@ Two colours (T6, Prusa Core One L INDX).
 - with text, motifs or a tip motif (`pattern=smooth` or a texture): no stamp on the seam row; notes (moved, made
   smaller, left out, text wraps, missing characters) are printed; `texture=patterns` runs every vector pattern,
   `texture=maps` every map, `texture=image image=file.png` a picture as the page would use it
+- with two or more filaments (`lid_filament`, `relief_filament`, `stamp_filament`, `colour_edge`): the painted halves
+  closed and with the same volume, every triangle on its side of each colour edge (but the specks), no speck left,
+  the area per filament and the estimated colour changes; `--slice-colours [slicers=prusa,bambu,orca]` slices the
+  painted 3MF (`tools/slice_paint_check.py --summary`, PrusaSlicer as a CORE One L INDX) and compares the slicer's
+  tool changes with the estimate
 
 With `--slice` it also runs PrusaSlicer's automatic supports. Only a support outside the smooth envelope counts as a
 failure. PrusaSlicer flickers at the egg's untextured, exactly-45° inner surfaces, and those supports are listed as

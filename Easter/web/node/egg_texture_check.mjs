@@ -19,18 +19,27 @@
 //     smooth envelope at its layer (when there is, a copy rotated by 5 degrees is sliced as well, and both must have
 //     some to fail). Supports inside the cavity stand under the untextured remainder's 45-degree surfaces, where
 //     PrusaSlicer flickers (see supports()): listed as notes
+//   - colours (lid_filament, relief_filament, stamp_filament, colour_edge: egg.js eggPaint): each painted half closed,
+//     with the volume of the unpainted one (the cuts lie on its triangles), every triangle on its side of each colour
+//     edge (its mean value; a vertex on the line may lie up to a fifth of its edge off it; the relief's specks under
+//     PAINT_SPECK go to their neighbours, and none may be left), the share of each filament; the colour changes the
+//     plate needs (paint.js colourChanges). --slice-colours: the painted 3MF sliced by tools/slice_paint_check.py
+//     (PrusaSlicer with the CORE One L INDX; slicers=prusa,bambu,orca for more): every filament printed, its tool
+//     changes within 5 % of the estimate (it counts a few more where a colour only grazes a layer); --out also writes the painted 3MFs (prusa, bambu)
 //   node node/egg_texture_check.mjs [height=100] [width=75] [split=42] [wall=1.6] [texture=all|patterns|maps|image|hexagons,...] [image=file.png]
 //        [tex_size=6] [tex_height=0.8] [tex_slant=0] [tex_map=uniform] [tex_invert=0] [tex_ramp=4] [L=0.35]
 //        [pattern=facets [facets=8:1,8:0,5:2r,...]] (size:depth, r: raised) [pattern=smooth] [--slice] [--out dir]
 //        [tex_zone=both|lid|lower|two texture2=ribs] [text=Anna\nAnna] [text_font=fredoka] [text_size=8] [motif=bunny]
 //        [motif_size=20] [motif_count=1] [stamp_place=lid] [stamp_pos=30] [stamp_height=0.8] [tip=rosette] [tip_size=24]
+//        [lid_filament=2] [relief_filament=2] [stamp_filament=3] [colour_edge=50] [--slice-colours [slicers=prusa,bambu,orca]]
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import opencascade from "replicad-opencascadejs";
 import * as R from "replicad";
-import { eggEnv, eggRemainder, eggTexturedParts, eggFacetedParts, eggProfile, makeHalf, printSizes, printLift, liftMesh, meshBox } from "../src/egg.js";
+import { eggEnv, eggRemainder, eggTexturedParts, eggFacetedParts, eggPaint, eggProfile, makeHalf, printSizes, printLift, liftMesh, meshBox, meshArea, plateObjects } from "../src/egg.js";
 import { inputsFrom, MESH, overhangs } from "./egg_build.mjs";
 import * as skin from "../../../site/shared/texture/skin.js";
 import * as join from "../../../site/shared/texture/join.js";
@@ -46,12 +55,14 @@ import { TEXTURES, TEXTURE_IDS } from "../../../site/shared/texture/procedural.j
 import { PATTERNS, PATTERN_IDS } from "../../../site/shared/texture/patterns.js";
 import { MAP_IDS, mapTexture, imageTexture } from "../../../site/shared/texture/maps.js";
 import { readPNG } from "../../../site/shared/texture/raster.js";
-import { unzlibSync } from "fflate";
-import { stlChunks, joinChunks } from "../../../site/shared/texture/io.js";
+import * as fflate from "fflate";
+import { stlChunks, joinChunks, threemfFiles, zipChunks } from "../../../site/shared/texture/io.js";
+import { paintRegions, filamentLayers, colourChanges, colourIslands } from "../../../site/shared/texture/paint.js";
 
+const { unzlibSync } = fflate;
 const T = {
   ...skin, ...join, revolvedHeights, surfaceHeights, facetNet, facetPiece, applyStamp, stampRasters, stampReach, textShape,
-  MOTIFS, motifLayers, polysBox, transformPolys, TEXTURES: { ...TEXTURES, ...PATTERNS },
+  MOTIFS, motifLayers, polysBox, transformPolys, paintRegions, TEXTURES: { ...TEXTURES, ...PATTERNS },
 };
 // the grey-scale maps (maps/<id>.png) and an image (image=file.png, as the page's upload: grey, mirrored)
 for (const id of MAP_IDS) T.TEXTURES[id] = mapTexture(id, fs.readFileSync(new URL(`../../../site/shared/texture/maps/${id}.png`, import.meta.url)), unzlibSync);
@@ -67,7 +78,7 @@ const L = Number(opt("L", 0.35)), out = args.includes("--out") ? args[args.index
 const faceted = opt("pattern", "texture") === "facets", smoothStamps = opt("pattern", "texture") === "smooth";
 const textures = opt("texture", "all") === "all" ? TEXTURE_IDS : opt("texture", "") === "patterns" ? PATTERN_IDS
   : opt("texture", "") === "maps" ? MAP_IDS : opt("texture", "").split(",");
-const pairs = args.filter((a) => a.includes("=") && !/^(L|texture|pattern|facets|image)=/.test(a));
+const pairs = args.filter((a) => a.includes("=") && !/^(L|texture|pattern|facets|image|slicers)=/.test(a));
 const inputs = { ...inputsFrom(pairs), pattern: "smooth" };
 const problems = [], notes = [];
 // the variants to check: textures, or facets as size:depth[r]
@@ -178,6 +189,74 @@ function clearance(m, rows, t0, t1) {
   return dmin;
 }
 
+// the halves in their colours (eggPaint): closed, the same volume, each triangle on its side of every colour edge, the
+// filaments' shares; the plate's colour changes; with --slice-colours the 3MF sliced (tools/slice_paint_check.py)
+function paintCheck(name, env, parts) {
+  const t0 = performance.now(), painted = eggPaint(T, env, parts), ms = performance.now() - t0, row = [];
+  for (const half of ["lower", "lid"]) {
+    const { mesh, states, taken, specks, layers = [] } = painted[half], c = T.meshCheck(mesh), v0 = T.meshCheck(parts[half]).volume, nt = mesh.tri.length / 3;
+    if (c.open) problems.push(`${name} ${half} painted: ${c.open} open edges`);
+    if (Math.abs(c.volume - v0) > 1e-6 * v0) problems.push(`${name} ${half} painted: the volume changed by ${(c.volume - v0).toExponential(2)} mm³`);
+    // layer k paints a triangle unless an earlier one did: above its level (mean value) it must be taken by k or before,
+    // taken by k it must lie above (but for the specks given to their neighbours); no island of a layer with a speck
+    // limit is smaller than that
+    let wrong = 0, dropped = 0;
+    layers.forEach(({ c: f, tau }, k) => {
+      for (let i = 0; i < nt; i++) {
+        if (specks?.[i]) { dropped += k === 0; continue; }
+        const m = (f[mesh.tri[3 * i]] + f[mesh.tri[3 * i + 1]] + f[mesh.tri[3 * i + 2]]) / 3, by = taken[i];
+        if ((m >= tau + 0.07 && !(by && by <= k + 1)) || (by === k + 1 && m < tau - 0.07)) wrong++;
+      }
+    });
+    if (wrong) problems.push(`${name} ${half} painted: ${wrong} triangles on the wrong side of a colour edge`);
+    if (taken) {
+      const isl = colourIslands(mesh, taken);
+      const small = isl.area.filter((a, i) => isl.layer[i] && a < (layers[isl.layer[i] - 1].speck ?? 0)).length;
+      if (small) problems.push(`${name} ${half} painted: ${small} colour specks left`);
+      if (dropped) row.push(`${half} specks: ${dropped} tri repainted, ${isl.area.length} islands`);
+    }
+    const area = {};
+    for (let i = 0; i < nt; i++) {
+      const st = (states && states[i]) || 1;
+      area[st] = (area[st] ?? 0) + meshArea({ pos: mesh.pos, tri: mesh.tri.subarray(3 * i, 3 * i + 3) });
+    }
+    const total = Object.values(area).reduce((a, b) => a + b, 0);
+    row.push(`${half} ${nt} tri (+${nt - parts[half].tri.length / 3}), ${Object.entries(area).map(([f, a]) => `F${f} ${((100 * a) / total).toFixed(1)} %`).join(" ")}`);
+  }
+  const objects = ["lower", "lid"].map((h) => ({ ...painted[h].mesh, states: painted[h].states, dz: printLift(env, h) }));
+  const est = colourChanges(filamentLayers(objects));
+  console.log(`  colours ${env.paint.filaments.join("+")} (${ms.toFixed(0)} ms): ${row.join("; ")}; about ${est.changes} changes, ${est.multi} of ${est.layers} layers multi-colour`);
+  const slicing = args.includes("--slice-colours");
+  if (!slicing && !out) return;
+  const dir = out ?? fs.mkdtempSync(path.join(os.tmpdir(), "egg-colours-"));
+  fs.mkdirSync(dir, { recursive: true });
+  const plate = plateObjects(["lower", "lid"].map((h) => ({ mesh: liftMesh(painted[h].mesh, printLift(env, h)), states: painted[h].states, name: `egg ${h}` })));
+  const file = (flavour) => {
+    const f = path.join(dir, `${name}_colours_${flavour}.3mf`);
+    fs.writeFileSync(f, joinChunks(zipChunks(fflate, threemfFiles(plate, flavour))));
+    return f;
+  };
+  const files = { prusa: file("prusa"), bambu: file("bambu") };
+  if (!slicing) return;
+  for (const slicer of opt("slicers", "prusa").split(",")) {
+    const tool = fileURLToPath(new URL("../../../tools/slice_paint_check.py", import.meta.url));
+    const cmd = [tool, "--slicer", slicer, files[slicer === "prusa" ? "prusa" : "bambu"], "--summary", ...(slicer === "prusa" ? ["--printer", "c1l-indx"] : [])];
+    let text;
+    try {
+      text = execFileSync("python", ["-I", ...cmd], { encoding: "utf8" });
+    } catch (e) {
+      problems.push(`${name}: ${slicer} could not slice the colours (${String(e.stdout || e.message).trim().split("\n").pop()})`);
+      continue;
+    }
+    const lines = text.split("\n"), sum = JSON.parse(lines.find((l) => l.startsWith("SUMMARY ")).slice(8));
+    const tools = new Set(lines.filter((l) => l.includes(" tools ")).flatMap((l) => [...l.matchAll(/T(\d+)/g)].map((m) => Number(m[1]) + 1)));
+    const missing = env.paint.filaments.filter((f) => !tools.has(f));
+    if (missing.length) problems.push(`${name}: ${slicer} prints no filament ${missing.join(", ")}`);
+    if (Math.abs(sum.tool_changes - est.changes) > Math.max(5, 0.05 * est.changes)) problems.push(`${name}: ${slicer} changes the tool ${sum.tool_changes} times, the estimate is ${est.changes}`);
+    console.log(`  ${slicer}: ${sum.tool_changes} tool changes (estimate ${est.changes}), ${sum.multi} of ${sum.layers} layers multi-colour, ${sum.time ?? "?"}, filament ${(sum.grams ?? []).map((g) => g.toFixed(1)).join(" / ")} g`);
+  }
+}
+
 const cache = {};
 for (const { name, inputs: vin } of variants) {
   const env = eggEnv(spec, vin), bound = env.fac?.amp;
@@ -270,6 +349,7 @@ for (const { name, inputs: vin } of variants) {
     }
   }
   console.log(`${name.padEnd(env.faceted ? 14 : 9)} ${summary} (${ms.toFixed(0)} ms): ${row.join("; ")}`);
+  if (env.paint.filaments.length > 1) paintCheck(name, env, parts);
 }
 if (notes.length) console.log(`NOTES:\n  ${notes.join("\n  ")}`);
 console.log(problems.length ? `PROBLEMS:\n  ${problems.join("\n  ")}` : "ok");

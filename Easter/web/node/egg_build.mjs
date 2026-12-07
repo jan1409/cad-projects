@@ -22,7 +22,7 @@ import { weld, meshStats, threemfEntries, stlBytes, paintCode } from "../src/pai
 
 const spec = JSON.parse(fs.readFileSync(new URL("../../spec/egg_params.json", import.meta.url)));
 const P = spec.parameters;
-const KEYS = Object.keys(P).filter((k) => k !== "slicer" && k !== "two_colours");
+const KEYS = Object.keys(P).filter((k) => k !== "slicer");
 export const MESH = { tolerance: 0.01, angularTolerance: 0.1 };
 const deg = Math.PI / 180;
 const LEDGE = 0.6; // mm: a down-facing ledge at most this wide prints without support (about one line)

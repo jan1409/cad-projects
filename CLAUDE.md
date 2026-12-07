@@ -15,7 +15,8 @@ Printers: Prusa XL (360 × 360 mm bed) and Bambu Lab X1C with AMS (256 mm, colou
   - `fusion_view.py` – set the Fusion camera (eye/target, `--hide`, `--show-only`, `--ortho`) and take a screenshot (`--transparent`)
   - `card_image.py` – transparent screenshot → cropped, palette-quantised site image (venv, Pillow); `threemf.py` – minimal 3MF writer
   - `slice_paint_check.py` – slices a painted 3MF with the PrusaSlicer / Bambu Studio / OrcaSlicer CLI and lists the filament per layer;
-    `--expect` a reference or `--bands`, `--gcode` reads a G-code or `.gcode.3mf`
+    `--expect` a reference or `--bands`, `--gcode` reads a G-code or `.gcode.3mf`; `--printer c1l-indx` (PrusaSlicer:
+    CORE One L INDX instead of the XL), `--summary` prints the tool changes, time and grams as JSON
 - `<Object>/` – `onshape/` (source snapshots), `reference/` (ground-truth exports), `spec/`, `fusion/cad/`, `web/`,
   `models/<slug>/` (tracked download files for the site), `export/` (git-ignored)
 - `Skadis/` – IKEA SKÅDIS accessories, hook tabs: `spec/skadis_spec.md` (grid research), `spec/*_params.json`,
@@ -44,6 +45,10 @@ Printers: Prusa XL (360 × 360 mm bed) and Bambu Lab X1C with AMS (256 mm, colou
   `egg_params.json`). Stamps never cross the seam (they shrink or are left out).
   T5: grey-scale maps from ambientCG (CC0, `site/shared/texture/maps/`) and picture uploads (stay in the browser);
   `raster.js` is our own PNG reader: pass fflate's `unzlibSync` (PNG data is zlib), not `inflateSync`.
+  T6 colours (`egg_spec.md` "Colours"; for Jan's CORE One L INDX tool changer): `site/shared/texture/paint.js` cuts the
+  mesh along the colour edges (`isoSplit`: the shape stays the same), paints lid, relief and stamps, drops relief
+  specks < 0.5 mm² and estimates the colour changes (within 4 changes of the slicers; check with
+  `egg_texture_check.mjs relief_filament=2 --slice-colours`).
 - `_input/` – design input from Jan (photos, sliced plates), git-ignored: phone photos carry GPS EXIF data
 - `Gridfinity/web/` – browser generators: Rugged Case (`app/`), boxes (`bin/`), baseplates (`baseplate/`), tool insert (`insert/`),
   label jig (`jig/`: UV printing jig for 10 label plates, xTool O1 Omni 330 × 420 mm)

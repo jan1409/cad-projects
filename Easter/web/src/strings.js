@@ -11,8 +11,21 @@ export default {
   "egg.rebuild": { en: "Build again", de: "Neu bauen" },
   "egg.building": { en: "Building…", de: "Wird gebaut…" },
   "egg.colours": { en: "Colours", de: "Farben" },
-  "egg.colourLower": { en: "Lower half", de: "Unterteil" },
-  "egg.colourLid": { en: "Lid", de: "Deckel" },
+  "egg.colourFilament": { en: "Filament {n}", de: "Filament {n}" },
+  "egg.colourOne": { en: "One colour: the 3MF is not painted.", de: "Einfarbig: Die 3MF ist nicht bemalt." },
+  "egg.colourChanges": {
+    en: "About {n} colour changes ({m} of {k} layers in more than one colour).",
+    de: "Etwa {n} Farbwechsel ({m} von {k} Schichten mehrfarbig).",
+  },
+  "egg.colourCounting": { en: "Counting the colour changes…", de: "Farbwechsel werden gezählt…" },
+  "egg.colourHint": {
+    en: "Quick on a tool changer (CORE One L INDX, XL). With one nozzle (AMS, MMU3) every change purges filament: coloured text and motifs need far fewer changes than a coloured relief.",
+    de: "Schnell auf einem Werkzeugwechsler (CORE One L INDX, XL). Mit einer Düse (AMS, MMU3) spült jeder Wechsel Filament: Farbiger Text und Motive brauchen weit weniger Wechsel als ein farbiges Relief.",
+  },
+  "egg.colourHintLid": {
+    en: "Only the lid has a colour of its own: print the halves one at a time and change the filament in between, and the print needs no colour change at all. On one plate, a tool changer (CORE One L INDX, XL) changes quickly.",
+    de: "Nur der Deckel hat eine eigene Farbe: Druckst du die Hälften einzeln und wechselst dazwischen das Filament, braucht der Druck gar keinen Farbwechsel. Auf einer Platte wechselt ein Werkzeugwechsler (CORE One L INDX, XL) schnell.",
+  },
   "egg.datasheet": { en: "Datasheet", de: "Datenblatt" },
   "egg.printFiles": { en: "Print files", de: "Druckdateien" },
   "egg.preview3d": { en: "3-D preview", de: "3D-Vorschau" },
@@ -59,7 +72,7 @@ export default {
   "egg.zipSub": { en: "both halves as STL, the 3MF for {slicer} and the build sheet", de: "beide Hälften als STL, die 3MF für {slicer} und die Bauanleitung" },
   "egg.file3mf": { en: "3MF for {slicer}", de: "3MF für {slicer}" },
   "egg.file3mfOne": { en: "both halves on one plate", de: "beide Hälften auf einer Platte" },
-  "egg.file3mfTwo": { en: "both halves, the lid in filament 2", de: "beide Hälften, der Deckel in Filament 2" },
+  "egg.file3mfPainted": { en: "both halves, painted with {n} filaments", de: "beide Hälften, bemalt mit {n} Filamenten" },
   "egg.fileSheet": { en: "Build sheet", de: "Bauanleitung" },
   "egg.sheetSub": { en: "parts, printing, closing", de: "Teile, Druck, Verschließen" },
   "egg.fileFit": { en: "Fit test (ZIP)", de: "Passprobe (ZIP)" },
@@ -136,9 +149,29 @@ export default {
   "egg.sheetParts": { en: "Parts", de: "Teile" },
   "egg.sheetPartRow": { en: "{part}: `{file}`, {x:0} mm across, {z:1} mm high as printed", de: "{part}: `{file}`, {x:0} mm breit, {z:1} mm hoch im Druck" },
   "egg.sheet3mfOne": { en: "The 3MF for {slicer} holds both halves on one plate.", de: "Die 3MF für {slicer} enthält beide Hälften auf einer Platte." },
-  "egg.sheet3mfTwo": {
-    en: "The 3MF for {slicer} holds both halves on one plate, the lid painted with filament 2.",
-    de: "Die 3MF für {slicer} enthält beide Hälften auf einer Platte, den Deckel mit Filament 2 bemalt.",
+  "egg.sheet3mfPainted": {
+    en: "The 3MF for {slicer} holds both halves on one plate, painted with {n} filaments.",
+    de: "Die 3MF für {slicer} enthält beide Hälften auf einer Platte, bemalt mit {n} Filamenten.",
+  },
+  "egg.sheetColours": { en: "Colours", de: "Farben" },
+  "egg.sheetColourGround": { en: "Ground: the lower half in filament 1, the lid in filament {lid}.", de: "Grund: das Unterteil in Filament 1, der Deckel in Filament {lid}." },
+  "egg.sheetColourGroundOne": { en: "Ground: both halves in filament 1.", de: "Grund: beide Hälften in Filament 1." },
+  "egg.sheetColourRelief": {
+    en: "The texture's raised areas (from {e:0} % of its height): filament {n}. The ramps underneath keep the ground's colour, and specks smaller than {s:1} mm² take the colour around them (too small to print).",
+    de: "Die erhabenen Stellen der Textur (ab {e:0} % ihrer Höhe): Filament {n}. Die Rampen darunter behalten die Farbe des Grunds, und Farbtupfer unter {s:1} mm² bekommen die Farbe ringsum (zu klein zum Drucken).",
+  },
+  "egg.sheetColourStamps": { en: "Text and motifs: filament {n}.", de: "Text und Motive: Filament {n}." },
+  "egg.sheetColourChanges": {
+    en: "About {n} colour changes: {m} of {k} layers hold more than one colour (with 0.2 mm layers).",
+    de: "Etwa {n} Farbwechsel: {m} von {k} Schichten haben mehr als eine Farbe (bei 0,2-mm-Schichten).",
+  },
+  "egg.sheetColourTools": {
+    en: "A tool changer (Prusa CORE One L INDX, Prusa XL) changes colours quickly with little waste. With one nozzle (Bambu AMS, Prusa MMU3) every change purges filament: coloured text and motifs need far fewer changes than a coloured relief, and a lid in its own colour needs none if you print the halves separately.",
+    de: "Ein Werkzeugwechsler (Prusa CORE One L INDX, Prusa XL) wechselt die Farbe schnell und mit wenig Abfall. Mit einer Düse (Bambu AMS, Prusa MMU3) spült jeder Wechsel Filament: Farbiger Text und Motive brauchen weit weniger Wechsel als ein farbiges Relief, und ein Deckel in eigener Farbe braucht keinen, wenn du die Hälften einzeln druckst.",
+  },
+  "egg.sheetColourSlicer": {
+    en: "In the slicer, give each filament its colour: filament n is tool (extruder) n.",
+    de: "Gib im Slicer jedem Filament seine Farbe: Filament n ist Werkzeug (Extruder) n.",
   },
   "egg.sheetPrinting": { en: "Printing", de: "Drucken" },
   "egg.sheetFitFirst": {

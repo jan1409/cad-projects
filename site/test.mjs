@@ -233,8 +233,10 @@ if (!args.includes("--skip-geometry")) {
     });
     // with text and motifs (stamp.js) and zones: the smallest egg, inverted, a second texture on the lower half, three
     // chicks around and petals on the tip, then the stamps on a smooth egg's lower half; no stamp on the seam row
+    // (and in colours: cut along the relief's and the stamps' edges, closed, the same volume, each triangle on its side)
     for (const cfg of [["texture=diamonds", "tex_invert=1", "tex_zone=two", "texture2=ribs", "text=Frohe Ostern\\nAnna", "text_font=pacifico",
-      "motif=chick", "motif_count=3", "tip=petals"], ["pattern=smooth", "text=Max", "motif=heart", "stamp_place=lower", "stamp_pos=50"]]) {
+      "motif=chick", "motif_count=3", "tip=petals", "relief_filament=2", "stamp_filament=3", "lid_filament=4"],
+    ["pattern=smooth", "text=Max", "motif=heart", "stamp_place=lower", "stamp_pos=50", "stamp_filament=2"]]) {
       await step(`geometry Easter egg stamps height=${EP.height.min} ${cfg[0]}`, () => {
         const out = execFileSync(process.execPath, [path.join(root, "Easter/web/node/egg_texture_check.mjs"), `height=${EP.height.min}`, ...cfg],
           { encoding: "utf8", maxBuffer: 1 << 26 });
@@ -470,13 +472,18 @@ await step("texture module", async () => {
   }
   for (const id of MAP_IDS) {
     const tex = mapTexture(id, fs.readFileSync(path.join(root, `site/shared/texture/maps/${id}.png`)), unz);
-    let lo = 1, hi = 0;
     for (let k = 0; k < 2000; k++) {
       const u = 5 * Math.random() - 2, v = 5 * Math.random() - 2, x = tex.h(u, v);
-      lo = Math.min(lo, x); hi = Math.max(hi, x);
+      assert.ok(x >= 0 && x <= 1, `map ${id}: height ${x} at (${u}, ${v})`);
       assert.ok(Math.abs(tex.h(u + 1, v) - x) < 1e-6 && Math.abs(tex.h(u, v + 1) - x) < 1e-6, `map ${id} does not repeat at (${u}, ${v})`);
     }
-    assert.ok(lo >= 0 && lo < 0.1 && hi <= 1 && hi > 0.9, `map ${id}: heights ${lo}..${hi}`);
+    let lo = 1, hi = 0; // the full range 0..1, at the pixels' centres
+    const [pw, ph] = tex.pixels;
+    for (let y = 0; y < ph; y++) for (let x = 0; x < pw; x++) {
+      const z = tex.h((x + 0.5) / pw, 1 - (y + 0.5) / ph);
+      lo = Math.min(lo, z); hi = Math.max(hi, z);
+    }
+    assert.ok(lo >= 0 && lo < 1e-6 && hi <= 1 && hi > 1 - 1e-6, `map ${id}: heights ${lo}..${hi}`);
     assert.ok(fs.statSync(path.join(root, `site/shared/texture/maps/${id}.png`)).size < 300e3, `map ${id}: larger than 300 kB`);
   }
   const ALLm = { ...ALL, ...MAPS, image: { name: { en: "Your image", de: "Eigenes Bild" } } };
@@ -528,6 +535,68 @@ await step("texture module", async () => {
     const kerned = textShape(font, "AV", { size: 10 }).width, apart = textShape(font, "A", { size: 10 }).width + textShape(font, "V", { size: 10 }).width;
     if (id !== "pacifico") assert.ok(kerned < apart - 0.1, `font ${id}: no kerning for "AV" (${kerned} vs ${apart})`);
   }
+  // colours (paint.js): a cut along a field's level line keeps the mesh closed with the same volume, puts every
+  // triangle on its side (a vertex on the line may lie up to a fifth of its edge off it) and the new points on the
+  // line; regions paint in order of priority; colour changes per layer
+  const Pt = await import("./shared/texture/paint.js"), J = await import("./shared/texture/join.js");
+  const sphere = (nu, nvs) => { // a UV sphere, radius 10, standing on z = 0
+    const pos = [0, 0, 0], tri = [], id = (i, j) => 1 + (i - 1) * nu + (j % nu);
+    for (let i = 1; i < nvs; i++) for (let j = 0; j < nu; j++) {
+      const th = (Math.PI * i) / nvs, ph = (2 * Math.PI * j) / nu;
+      pos.push(10 * Math.sin(th) * Math.cos(ph), 10 * Math.sin(th) * Math.sin(ph), 10 - 10 * Math.cos(th));
+    }
+    pos.push(0, 0, 20);
+    const top = pos.length / 3 - 1;
+    for (let j = 0; j < nu; j++) tri.push(0, id(1, j + 1), id(1, j), id(nvs - 1, j), id(nvs - 1, j + 1), top);
+    for (let i = 1; i < nvs - 1; i++) for (let j = 0; j < nu; j++) tri.push(id(i, j), id(i, j + 1), id(i + 1, j + 1), id(i, j), id(i + 1, j + 1), id(i + 1, j));
+    return { pos: Float64Array.from(pos), tri: Uint32Array.from(tri) };
+  };
+  const ball = sphere(48, 24), nb = ball.pos.length / 3, wavy = new Float32Array(nb), disc = new Float32Array(nb);
+  for (let v = 0; v < nb; v++) {
+    const [x, y, z] = [ball.pos[3 * v], ball.pos[3 * v + 1], ball.pos[3 * v + 2]];
+    wavy[v] = Math.sin(x / 2) * Math.cos(y / 3) + z / 20;
+    disc[v] = Math.hypot(x - 10, y, z - 10) < 5 ? 1 : 0;
+  }
+  const c0 = J.meshCheck(ball), cut = Pt.isoSplit(ball, wavy, 0.5), c1 = J.meshCheck(cut);
+  assert.ok(c0.open === 0 && c1.open === 0 && cut.tri.length > ball.tri.length + 100, `isoSplit: ${c1.open} open edges, ${cut.tri.length / 3} triangles`);
+  assert.ok(Math.abs(c1.volume - c0.volume) < 1e-9 * c0.volume, "isoSplit: the volume changed");
+  for (let v = nb; v < cut.c.length; v++) assert.equal(cut.c[v], 0.5, "isoSplit: a new point off the line");
+  for (let f = 0; f < cut.tri.length / 3; f++) {
+    const m = (cut.c[cut.tri[3 * f]] + cut.c[cut.tri[3 * f + 1]] + cut.c[cut.tri[3 * f + 2]]) / 3;
+    assert.ok(cut.side[f] ? m >= 0.5 - 0.07 : m <= 0.5 + 0.07, `isoSplit: triangle ${f} on the wrong side (mean ${m})`);
+  }
+  const reg = Pt.paintRegions(ball, 1, [{ c: disc, tau: 0.5, state: 3 }, { c: wavy, tau: 0.5, state: 2 }]);
+  assert.equal(J.meshCheck(reg).open, 0, "paintRegions: open edges");
+  for (let f = 0; f < reg.states.length; f++) {
+    assert.equal(reg.states[f], [1, 3, 2][reg.taken[f]], `paintRegions: triangle ${f} has state ${reg.states[f]}, taken by ${reg.taken[f]}`);
+    const m = (reg.fields[0][reg.tri[3 * f]] + reg.fields[0][reg.tri[3 * f + 1]] + reg.fields[0][reg.tri[3 * f + 2]]) / 3;
+    if (m >= 0.57) assert.equal(reg.taken[f], 1, "paintRegions: the first layer does not win");
+  }
+  // colour specks: a relief (speck 3 mm²) with a tiny dot, a large dot and a tiny hole in it; a stamp's tiny dot stays
+  const near = (x, y, z) => { let b = 0, d = Infinity; for (let v = 0; v < nb; v++) { const e = Math.hypot(ball.pos[3 * v] - x, ball.pos[3 * v + 1] - y, ball.pos[3 * v + 2] - z); if (e < d) { d = e; b = v; } } return b; };
+  const dot = (v, w, r) => Math.max(0, 1 - Math.hypot(ball.pos[3 * v] - ball.pos[3 * w], ball.pos[3 * v + 1] - ball.pos[3 * w + 1], ball.pos[3 * v + 2] - ball.pos[3 * w + 2]) / (2 * r));
+  const [small, big, hole, ink] = [near(10, 0, 10), near(0, 10, 10), near(0, 10 * Math.cos(0.15), 10 + 10 * Math.sin(0.15)), near(-10, 0, 10)];
+  const relief = new Float32Array(nb), stampInk = new Float32Array(nb);
+  for (let v = 0; v < nb; v++) { relief[v] = v === hole ? 0 : Math.max(dot(v, small, 0.5), dot(v, big, 4)); stampInk[v] = dot(v, ink, 0.5); }
+  const raw = Pt.paintRegions(ball, 1, [{ c: stampInk, tau: 0.5, state: 3 }, { c: relief, tau: 0.5, state: 2 }]);
+  const count = (r) => { const isl = Pt.colourIslands(r, r.taken); return [0, 1, 2].map((l) => isl.layer.filter((x) => x === l).length); };
+  assert.deepEqual(count(raw), [2, 1, 2], "colourIslands: ground, stamp and relief islands before dropSpecks");
+  const sp = Pt.paintRegions(ball, 1, [{ c: stampInk, tau: 0.5, state: 3 }, { c: relief, tau: 0.5, state: 2, speck: 3 }]);
+  assert.deepEqual(count(sp), [1, 1, 1], "dropSpecks: the relief's tiny dot and hole stay, or the stamp's dot went");
+  assert.ok(sp.specks && sp.specks.some((x) => x) && raw.specks === null, "dropSpecks: no triangles repainted");
+  for (let f = 0; f < sp.states.length; f++) assert.equal(sp.states[f], [1, 3, 2][sp.taken[f]], `dropSpecks: triangle ${f} has state ${sp.states[f]}, taken by ${sp.taken[f]}`);
+  const big1 = Pt.colourIslands(sp, sp.taken);
+  assert.ok(big1.area.every((a, i) => big1.layer[i] !== 2 || a >= 3), "dropSpecks: a relief island smaller than its speck");
+  const lidLike = Pt.colourChanges(Pt.filamentLayers([{ ...ball, states: null }, { ...ball, states: new Uint8Array(ball.tri.length / 3).fill(2), dz: 0 }]));
+  assert.deepEqual([lidLike.layers, lidLike.multi, lidLike.changes, lidLike.used], [100, 100, 100, 3], "colourChanges: two parts side by side");
+  assert.deepEqual(Pt.colourChanges(Uint32Array.from([1, 3, 3, 2, 2, 1])), { layers: 6, multi: 2, changes: 4, used: 3 }, "colourChanges: a layer starts with the last filament");
+  const lifted = Pt.filamentLayers([{ ...ball, states: null, dz: 5 }]);
+  assert.ok(lifted.length === 125 && !lifted[0] && lifted[30] === 1, "filamentLayers: dz");
+  // preview groups (preview.js): the triangles grouped per filament, all of them
+  const { previewBuffers } = await import("./shared/texture/preview.js");
+  const view = previewBuffers({ pos: reg.pos, tri: reg.tri, skin: { t0: 0, t1: reg.states.length } }, 30, reg.states);
+  assert.equal(view.smooth.groups.reduce((n, g) => n + g.count, 0), reg.tri.length, "preview: groups miss triangles");
+  assert.deepEqual(view.smooth.groups.map((g) => g.filament), [1, 2, 3], "preview: the groups' filaments");
 });
 
 // ---------------------------------------------------------------- translations (no geometry kernel)
@@ -738,23 +807,24 @@ await step("translations", async () => {
     pout.de.forEach((s, i) => { if (s === pout.en[i]) problems.push(`plug star sheet ${i}: German = English`); });
   }
   { // Easter egg build sheets: default (fins, lid in filament 2), smooth, the largest egg and the smallest one with every
-    // fin input lowered; text and motifs, zones
+    // fin input lowered; text and motifs, zones; colours (lid, relief, text and motifs, with the colour changes)
     const { eggEnv, eggBuildSheet } = await import("../Easter/web/src/egg.js");
     const defaults = Object.fromEntries(Object.entries(eggSpec.parameters).map(([k, p]) => [k, p.default]));
-    const cases = [[defaults, "Bambu Studio", true], [{ ...defaults, pattern: "smooth" }, "PrusaSlicer", false],
-      [{ ...defaults, height: 160, width: 82, fins: 60, twist: -140 }, "OrcaSlicer", false], [{ ...defaults, height: 60, fins: 60, twist: 140 }, "Bambu Studio", true],
-      [{ ...defaults, pattern: "smooth", text: "Anna\nMax", motif: "bunny", motif_count: 2, tip: "rosette" }, "PrusaSlicer", false],
-      [{ ...defaults, pattern: "texture", tex_zone: "two", texture2: "waves", text: "Ostern", text_font: "zilla", stamp_place: "lower", motif: "chick" }, "Bambu Studio", false],
-      [{ ...defaults, pattern: "texture", tex_zone: "lid", tip: "petals" }, "OrcaSlicer", false],
-      [{ ...defaults, pattern: "texture", texture: "blossoms", tex_zone: "two", texture2: "wicker" }, "PrusaSlicer", false],
-      [{ ...defaults, pattern: "texture", texture: "image" }, "Bambu Studio", false]];
+    const changes = { layers: 206, multi: 189, changes: 286, used: 7 };
+    const cases = [[{ ...defaults, lid_filament: 2 }, "Bambu Studio", { layers: 187, multi: 187, changes: 187, used: 3 }], [{ ...defaults, pattern: "smooth" }, "PrusaSlicer", null],
+      [{ ...defaults, height: 160, width: 82, fins: 60, twist: -140 }, "OrcaSlicer", null], [{ ...defaults, height: 60, fins: 60, twist: 140, lid_filament: 3 }, "Bambu Studio", null],
+      [{ ...defaults, pattern: "smooth", text: "Anna\nMax", motif: "bunny", motif_count: 2, tip: "rosette", stamp_filament: 2 }, "PrusaSlicer", changes],
+      [{ ...defaults, pattern: "texture", tex_zone: "two", texture2: "waves", text: "Ostern", text_font: "zilla", stamp_place: "lower", motif: "chick", relief_filament: 2, stamp_filament: 3, colour_edge: 35 }, "Bambu Studio", changes],
+      [{ ...defaults, pattern: "texture", tex_zone: "lid", tip: "petals", lid_filament: 2, relief_filament: 1 }, "OrcaSlicer", changes],
+      [{ ...defaults, pattern: "texture", texture: "blossoms", tex_zone: "two", texture2: "wicker" }, "PrusaSlicer", null],
+      [{ ...defaults, pattern: "texture", texture: "image" }, "Bambu Studio", null]];
     const option = (l, key, id) => eggSpec.parameters[key].options.find(([v]) => v === id)?.[1][l] ?? id;
     const sheetNames = (l) => ({ motif: (id) => option(l, eggSpec.parameters.motif.options.some(([v]) => v === id) ? "motif" : "tip", id),
       font: (id) => option(l, "text_font", id), credit: (id) => FONTS[id].credit,
       kind: (id) => (PATTERNS[id] ? "pattern" : MAPS[id] ? "map" : id === "image" ? "image" : "procedural"), source: (id) => MAPS[id]?.source ?? id });
     const { FONTS } = await import("./shared/texture/fonts/fonts.js");
     const { PATTERNS } = await import("./shared/texture/patterns.js"), { MAPS } = await import("./shared/texture/maps.js");
-    const esheets = (l) => cases.map(([inp, slicer, lid2]) => eggBuildSheet(eggEnv(eggSpec, inp), "Egg", eggSpec.printers, slicer, lid2, translator(eggStrings, l),
+    const esheets = (l) => cases.map(([inp, slicer, count]) => eggBuildSheet(eggEnv(eggSpec, inp), "Egg", eggSpec.printers, slicer, count, translator(eggStrings, l),
       (part) => `${part}.stl`, (id) => option(l, "texture", id), sheetNames(l)));
     const eout = Object.fromEntries(LANGS.map((l) => [l, esheets(l)]));
     for (const l of LANGS) eout[l].forEach((s, i) => {

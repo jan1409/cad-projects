@@ -25,19 +25,22 @@ export function stampRasters(layers, { bevel = 0.5, margin = 1, fade = 0.6 } = {
 }
 
 // stamp: {rasters (stampRasters), height (mm), place, s0 (side), turn (rad), copies}; adds to hs (stamp height 0..1 times
-// the height, max) and cover (0..1, max), both per grid vertex. Returns the rows it touches [i0, i1]
-export function applyStamp(g, stamp, hs, cover) {
+// the height, max) and cover (0..1, max), both per grid vertex; ink (optional): the shape's profile 0..1 whatever its
+// layers' levels (max), for its colour (paint.js). Returns the rows it touches [i0, i1]
+export function applyStamp(g, stamp, hs, cover, ink = null) {
   const { rows, M, n, start } = g, { rasters: S, height, place, copies = 1, turn = 0 } = stamp;
   const [bx0, by0, bx1, by1] = S.box, grow = S.margin + S.fade + 0.2;
   const x0 = bx0 - grow, x1 = bx1 + grow, y0 = by0 - grow, y1 = by1 + grow;
   let i0 = M, i1 = -1;
   const put = (p, x, y) => {
-    let h = 0;
+    let h = 0, k = 0;
     for (const { level, R } of S.layers) {
-      const v = level * bevelOf(sampleDistance(R, x, y), S.bevel);
+      const b = bevelOf(sampleDistance(R, x, y), S.bevel), v = level * b;
       if (v > h) h = v;
+      if (b > k) k = b;
     }
     if (h * height > hs[p]) hs[p] = h * height;
+    if (ink && k > ink[p]) ink[p] = k;
     const d = sampleDistance(S.cover, x, y), c = d <= S.margin ? 1 : 1 - smooth((d - S.margin) / S.fade);
     if (c > cover[p]) cover[p] = c;
   };

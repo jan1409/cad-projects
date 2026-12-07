@@ -98,8 +98,17 @@ export function eggEnv(spec, inputs) {
     N: NF, edge: (2 * Math.PI * b) / NF, depth: inputs.facet_depth, invert: Boolean(inputs.facet_invert),
     amp: inputs.facet_depth + facetClearBound(b, NF),
   } : null;
+  // colours (site/shared/texture/paint.js): filaments 1-4 for the lid's ground, the texture's raised areas and the text
+  // and motifs (0: their half's ground); edge: the share of the texture's height from which it takes its colour. The
+  // lower half's ground is filament 1. filaments: every filament the egg uses
+  const fil = (v, lo) => Math.max(lo, Math.min(4, Math.round(Number(v) || 0)));
+  const paint = {
+    lid: fil(inputs.lid_filament ?? 1, 1), relief: textured ? fil(inputs.relief_filament, 0) : 0,
+    stamps: stamps ? fil(inputs.stamp_filament, 0) : 0, edge: (inputs.colour_edge ?? 50) / 100,
+  };
+  paint.filaments = [...new Set([1, paint.lid, paint.relief, paint.stamps].filter((f) => f > 0))].sort((x, y) => x - y);
   return {
-    textured, tex, faceted, fac, zone, tex2, stamps, surfAmp, tipAmp, skinned: textured || faceted || Boolean(stamps),
+    textured, tex, faceted, fac, zone, tex2, stamps, surfAmp, tipAmp, paint, skinned: textured || faceted || Boolean(stamps),
     ...inputs, shape: s, H, k, sp, t, finned, d, b, zs, a1, a2, R0, tht, rt, zt, rf, thtc, rtc, ztc, rfc, hb, A2, B2, rb, thb,
     ro, ri, rg, A1, B1, thc, thi, dp, de, dst, zlb, hlb, rdc, phid, wf, gf, nf, nfMax, twMax, tw, rcap, xi, af, zf: s.zf,
     rim: R0 - rb - s.ce, // lid rim beside the bore chamfer
@@ -354,7 +363,7 @@ export function eggRemainder(T, env, mesh, half) {
 // T: the texture library (skin.js, height.js, join.js, stamp.js, text.js, motifs.js, vector.js); cache: an object kept
 // between calls (the grid of one egg shape, the stamps' rasters); fonts: {id: glyph data (fonts/<id>.json)} for a text.
 // One grid for both halves, so their seam rows are the same points. Returns {lower, lid: {pos, tri}, h, t, g, prof,
-// notes, placed}
+// ink, notes, placed} (t: the texture's value and ink: the stamps' shapes per grid vertex, for colours)
 export function eggTexturedParts(T, env, base, L = 0.35, cache = {}, fonts = null) {
   const key = JSON.stringify([env.H, env.k, env.sp, env.shape.aov, L]);
   if (cache.key !== key) {
@@ -373,7 +382,7 @@ export function eggTexturedParts(T, env, base, L = 0.35, cache = {}, fonts = nul
     joints: [{ loop: base.lower.loop, row: seam, facing: 1 }], fans: [{ row: 0, z: 0, facing: -1 }] });
   const lid = T.assembleRevolved({ kept: base.lid.kept, g, gpos, tri: cache.lidTri, i0: seam, i1: tip,
     joints: [{ loop: base.lid.loop, row: seam, facing: -1 }] });
-  return { lower, lid, h, t, g, prof, notes: stamps?.notes ?? [], placed: stamps?.placed ?? [] };
+  return { lower, lid, h, t, ink: stamps?.field.ink ?? null, g, prof, notes: stamps?.notes ?? [], placed: stamps?.placed ?? [] };
 }
 
 // zones of the texture (height.js surfaceHeights): different halves fade out over ZONE_FADE mm towards the seam, so
@@ -398,12 +407,12 @@ function motifMm(T, id, size) {
   const s = size / (T.MOTIFS[id].tip ? Math.max(x1 - x0, y1 - y0) : y1 - y0);
   return layers.map((l) => ({ level: l.level, polys: T.transformPolys(l.polys, [s, 0, 0, s, -s * (x0 + x1) / 2, -s * (y0 + y1) / 2]) }));
 }
-// the stamps' heights and margins on the grid: {field: {hs, cover}, notes (keys: textWraps, textMissing, stampMoved,
+// the stamps' heights and margins on the grid: {field: {hs, cover, ink}, notes (keys: textWraps, textMissing, stampMoved,
 // stampShrunk, stampTall), placed: [{what, s0, rows}]}. The text faces the front (angle 0), the motifs share the rest of the turn;
 // all of them at stamp_pos up the chosen half, moved as far as needed to keep STAMP.gap off the seam
 function eggStamps(T, env, prof, g, cache, fonts) {
   const st = env.stamps, rows = prof.rows, M = rows.s.length, sSeam = rows.s[prof.seam], sTip = rows.s[M - 1];
-  const field = { hs: new Float32Array(g.nv), cover: new Float32Array(g.nv) }, notes = new Set(), placed = [];
+  const field = { hs: new Float32Array(g.nv), cover: new Float32Array(g.nv), ink: new Float32Array(g.nv) }, notes = new Set(), placed = [];
   cache.stamps ??= new Map();
   const rasters = (key, make) => {
     if (!cache.stamps.has(key)) {
@@ -435,7 +444,7 @@ function eggStamps(T, env, prof, g, cache, fonts) {
     const [below, above] = T.stampReach(R);
     let s0 = centre;
     if (s0 - below < lo) { s0 = lo + below; notes.add("stampMoved"); } else if (s0 + above > hi) { s0 = hi - above; notes.add("stampMoved"); }
-    const at = T.applyStamp(g, { rasters: R, height: st.height, place: "side", s0, turn }, field.hs, field.cover);
+    const at = T.applyStamp(g, { rasters: R, height: st.height, place: "side", s0, turn }, field.hs, field.cover, field.ink);
     placed.push({ what, s0, rows: at });
     return s0;
   };
@@ -460,7 +469,7 @@ function eggStamps(T, env, prof, g, cache, fonts) {
   }
   if (st.tip) {
     const R = rasters(JSON.stringify(["tip", st.tip, st.tsize]), () => motifMm(T, st.tip, st.tsize));
-    placed.push({ what: st.tip, s0: sTip, rows: T.applyStamp(g, { rasters: R, height: st.height, place: "tip", turn: STAMP.front }, field.hs, field.cover) });
+    placed.push({ what: st.tip, s0: sTip, rows: T.applyStamp(g, { rasters: R, height: st.height, place: "tip", turn: STAMP.front }, field.hs, field.cover, field.ink) });
   }
   return { field, notes: [...notes], placed };
 }
@@ -485,6 +494,47 @@ export function eggFacetedParts(T, env, base, cache = {}) {
   lower.ring = { seam: Array.from(lo.last, (v) => lower.skin.v0 + v) };
   lid.ring = { seam: Array.from(up.first, (v) => lid.skin.v0 + v) };
   return { lower, lid, net, prof, amp };
+}
+
+// the halves in their colours (env.paint; T: the texture library with paint.js). The skin is cut along the edges of the
+// text and motifs (their ink at 0.5) and of the relief (the texture's value before the print rules at paint.edge), so
+// every colour edge runs along triangle edges; the cuts lie on the triangles, so the shape stays exactly the same.
+// parts: from eggTexturedParts, or any {lower, lid} (then only the grounds: lower filament 1, lid paint.lid). Returns
+// {lower, lid: {mesh, states, layers}}: states per triangle, 0 = filament 1 (null: all filament 1); a cut mesh's skin
+// range is {t0, t1} (its new vertices come last); for checks: layers, the colour edges [{c (field per vertex), tau,
+// state}], and taken, the layer that painted each triangle (plus 1; 0: the ground). The relief loses its colour specks
+// below PAINT_SPECK mm² (a 0.8 mm dot, about two lines: wood and stone maps leave hundreds of 0.05 mm²); text and motifs
+// keep theirs (the dot on an i)
+export const PAINT_SPECK = 0.5;
+export function eggPaint(T, env, parts) {
+  const P = env.paint, out = {};
+  for (const half of ["lower", "lid"]) {
+    const m = parts[half], ground = half === "lid" ? P.lid : 1, sk = m.skin, layers = [];
+    if (sk && !sk.flat && parts.g) {
+      const nv = m.pos.length / 3, first = half === "lid" ? parts.g.start[parts.prof.seam] : 0;
+      const field = (grid) => {
+        const c = new Float32Array(nv);
+        for (let v = sk.v0; v < sk.v1; v++) c[v] = grid[first + v - sk.v0];
+        return c;
+      };
+      const ink = P.stamps || ground, relief = P.relief || ground;
+      if (ink !== ground && parts.ink) layers.push({ c: field(parts.ink), tau: 0.5, state: ink });
+      if (relief !== ground && parts.t) layers.push({ c: field(parts.t), tau: P.edge, state: relief, speck: PAINT_SPECK });
+    }
+    if (!layers.length) {
+      out[half] = { mesh: m, states: ground > 1 ? new Uint8Array(m.tri.length / 3).fill(ground) : null };
+      continue;
+    }
+    const r = T.paintRegions(m, ground, layers), n = r.states.length;
+    let t0 = 0;
+    while (t0 < n && r.origin[t0] < sk.t0) t0++;
+    let t1 = t0;
+    while (t1 < n && r.origin[t1] < sk.t1) t1++;
+    for (let f = 0; f < n; f++) if (r.states[f] === 1) r.states[f] = 0;
+    out[half] = { mesh: { pos: r.pos, tri: r.tri, skin: { t0, t1 } }, states: r.states, taken: r.taken, specks: r.specks,
+      layers: layers.map((l, i) => ({ ...l, c: r.fields[i] })) };
+  }
+  return out;
 }
 
 // ---- printing and files ----
@@ -532,7 +582,7 @@ export const partGrams = ({ volume, area }, infill = 0.15) => (1.24 * (Math.min(
 
 // the objects of a 3MF (src/paint3mf.js threemfEntries): items [{mesh (as it prints), slot, name}] on a 256 mm bed (the
 // smallest printer): side by side about (128, 128), or two halves too wide for that on the diagonal (their footprints
-// are round); a part in slot n > 1 is painted all over with filament n
+// are round); a part in slot n > 1 is painted all over with filament n, or per triangle with `states` (eggPaint)
 export const BED = 256;
 export function plateObjects(items, gap = 10) {
   const boxes = items.map(({ mesh }) => meshBox(mesh)), widths = boxes.map(([lo, hi]) => hi[0] - lo[0]);
@@ -545,11 +595,11 @@ export function plateObjects(items, gap = 10) {
     let x = BED / 2 - width / 2;
     centres = widths.map((w) => { const c = [x + w / 2, BED / 2]; x += w + gap; return c; });
   }
-  return items.map(({ mesh, slot, name }, i) => {
+  return items.map(({ mesh, slot, name, states }, i) => {
     const [lo, hi] = boxes[i], [cx, cy] = centres[i];
     return {
       mesh, name, offset: [cx - (lo[0] + hi[0]) / 2, cy - (lo[1] + hi[1]) / 2, 0],
-      states: slot > 1 ? new Uint8Array(mesh.tri.length / 3).fill(slot) : null,
+      states: states ?? (slot > 1 ? new Uint8Array(mesh.tri.length / 3).fill(slot) : null),
     };
   });
 }
@@ -587,11 +637,25 @@ function eggSheetSurface(env, t, texName, names) {
   return out;
 }
 
+// build sheet lines on the colours (env.paint): which filament prints what, the colour changes (changes: paint.js
+// colourChanges of the plate, or null) and what they cost
+function eggSheetColours(env, t, changes) {
+  const P = env.paint;
+  if (P.filaments.length < 2) return [];
+  const out = ["", `## ${t("egg.sheetColours")}`, "", `- ${P.lid > 1 ? t("egg.sheetColourGround", { lid: P.lid }) : t("egg.sheetColourGroundOne")}`];
+  if (P.relief) out.push(`- ${t("egg.sheetColourRelief", { n: P.relief, e: 100 * P.edge, s: PAINT_SPECK })}`);
+  if (P.stamps) out.push(`- ${t("egg.sheetColourStamps", { n: P.stamps })}`);
+  if (changes) out.push(`- ${t("egg.sheetColourChanges", { n: changes.changes, m: changes.multi, k: changes.layers })}`);
+  out.push(`- ${t("egg.sheetColourTools")}`);
+  out.push(`- ${t("egg.sheetColourSlicer")}`);
+  return out;
+}
+
 // Markdown build sheet; title in the sheet's language; t: translator of src/strings.js; file(part): its STL name;
-// slicer: label of the slicer the 3MF is for; lid2: the lid painted with filament 2; texName(id): a texture's name in
-// the sheet's language
-export function eggBuildSheet(env, title, printers, slicer, lid2, t, file, texName = (id) => id, names = {}) {
-  const sz = printSizes(env), fit = printFit(env, printers);
+// slicer: label of the slicer the 3MF is for; changes: the colour changes of the plate (paint.js colourChanges) or
+// null; texName(id): a texture's name in the sheet's language
+export function eggBuildSheet(env, title, printers, slicer, changes, t, file, texName = (id) => id, names = {}) {
+  const sz = printSizes(env), fit = printFit(env, printers), nf = env.paint.filaments.length;
   const lines = [
     `# ${title} ${eggTag(env)}`,
     "",
@@ -607,7 +671,8 @@ export function eggBuildSheet(env, title, printers, slicer, lid2, t, file, texNa
     "",
     `- ${t("egg.sheetPartRow", { part: t(PART_KEYS.lower), file: file("lower"), x: sz.lower[0], z: sz.lower[2] })}`,
     `- ${t("egg.sheetPartRow", { part: t(PART_KEYS.lid), file: file("lid"), x: sz.lid[0], z: sz.lid[2] })}`,
-    `- ${t(lid2 ? "egg.sheet3mfTwo" : "egg.sheet3mfOne", { slicer })}`,
+    `- ${t(nf > 1 ? "egg.sheet3mfPainted" : "egg.sheet3mfOne", { slicer, n: nf })}`,
+    ...eggSheetColours(env, t, changes),
     "",
     `## ${t("egg.sheetPrinting")}`,
     "",

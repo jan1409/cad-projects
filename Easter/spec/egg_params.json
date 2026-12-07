@@ -36,7 +36,9 @@
  },
  "colors": [
   "#E8A33D",
-  "#4A8FD8"
+  "#4A8FD8",
+  "#F2EEE4",
+  "#D9534F"
  ],
  "printers": {
   "Bambu Lab X1C": [
@@ -48,6 +50,11 @@
    360,
    360,
    360
+  ],
+  "Prusa CORE One L INDX": [
+   300,
+   275,
+   330
   ]
  },
  "parameters": {
@@ -1306,17 +1313,160 @@
     "de": "mm Durchmesser"
    }
   },
-  "two_colours": {
-   "type": "bool",
-   "default": false,
+  "lid_filament": {
+   "type": "choice",
+   "default": 1,
    "label": {
-    "en": "Lid in filament 2",
-    "de": "Deckel in Filament 2"
+    "en": "Lid",
+    "de": "Deckel"
    },
    "help": {
-    "en": "for the 3MF: the lid painted with the second filament",
-    "de": "für die 3MF: der Deckel mit dem zweiten Filament bemalt"
+    "en": "its filament (the lower half: filament 1)",
+    "de": "sein Filament (das Unterteil: Filament 1)"
+   },
+   "options": [
+    [
+     1,
+     {
+      "en": "1",
+      "de": "1"
+     }
+    ],
+    [
+     2,
+     {
+      "en": "2",
+      "de": "2"
+     }
+    ],
+    [
+     3,
+     {
+      "en": "3",
+      "de": "3"
+     }
+    ],
+    [
+     4,
+     {
+      "en": "4",
+      "de": "4"
+     }
+    ]
+   ]
+  },
+  "relief_filament": {
+   "type": "choice",
+   "default": 0,
+   "label": {
+    "en": "Relief",
+    "de": "Relief"
+   },
+   "help": {
+    "en": "filament of the texture's raised areas",
+    "de": "Filament der erhabenen Stellen der Textur"
+   },
+   "options": [
+    [
+     0,
+     {
+      "en": "ground",
+      "de": "Grund"
+     }
+    ],
+    [
+     1,
+     {
+      "en": "1",
+      "de": "1"
+     }
+    ],
+    [
+     2,
+     {
+      "en": "2",
+      "de": "2"
+     }
+    ],
+    [
+     3,
+     {
+      "en": "3",
+      "de": "3"
+     }
+    ],
+    [
+     4,
+     {
+      "en": "4",
+      "de": "4"
+     }
+    ]
+   ]
+  },
+  "colour_edge": {
+   "type": "int",
+   "min": 20,
+   "max": 80,
+   "default": 50,
+   "step": 5,
+   "label": {
+    "en": "Colour edge",
+    "de": "Farbgrenze"
+   },
+   "help": {
+    "en": "% of the relief's height: above it, the relief's colour",
+    "de": "% der Reliefhöhe: darüber die Relieffarbe"
    }
+  },
+  "stamp_filament": {
+   "type": "choice",
+   "default": 0,
+   "label": {
+    "en": "Text and motifs",
+    "de": "Text und Motive"
+   },
+   "help": {
+    "en": "their filament",
+    "de": "ihr Filament"
+   },
+   "options": [
+    [
+     0,
+     {
+      "en": "ground",
+      "de": "Grund"
+     }
+    ],
+    [
+     1,
+     {
+      "en": "1",
+      "de": "1"
+     }
+    ],
+    [
+     2,
+     {
+      "en": "2",
+      "de": "2"
+     }
+    ],
+    [
+     3,
+     {
+      "en": "3",
+      "de": "3"
+     }
+    ],
+    [
+     4,
+     {
+      "en": "4",
+      "de": "4"
+     }
+    ]
+   ]
   },
   "slicer": {
    "type": "choice",

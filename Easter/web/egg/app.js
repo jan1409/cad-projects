@@ -13,6 +13,7 @@ import { TEXTURES } from "./vendor/texture/procedural.js";
 import { PATTERNS } from "./vendor/texture/patterns.js";
 import { MAPS, UPLOAD, mapTexture, imageTexture } from "./vendor/texture/maps.js";
 import { previewBuffers } from "./vendor/texture/preview.js";
+import { filamentLayers, colourChanges } from "./vendor/texture/paint.js";
 import { MOTIFS, motifLayers } from "./vendor/texture/motifs.js";
 import { distanceRaster, sampleDistance, polysBox, transformPolys, bevel } from "./vendor/texture/vector.js";
 import { FONTS } from "./vendor/texture/fonts/fonts.js";
@@ -32,8 +33,10 @@ const el = (tag, props = {}, ...children) => {
 };
 const spec = await (await fetch(new URL("./egg_params.json", import.meta.url))).json();
 const P = spec.parameters;
-const FILE_PARAMS = ["slicer", "two_colours"]; // they change the files, not the egg: they sit with the files
-const PARAMS = Object.keys(P).filter((k) => !FILE_PARAMS.includes(k));
+const FILE_PARAMS = ["slicer"]; // it changes the files, not the egg: it sits with the files
+// filaments (vendor/texture/paint.js): in the colours section; they paint the egg again, without a build
+const COLOUR_PARAMS = ["lid_filament", "relief_filament", "colour_edge", "stamp_filament"];
+const PARAMS = Object.keys(P).filter((k) => !FILE_PARAMS.includes(k) && !COLOUR_PARAMS.includes(k));
 const FIN_PARAMS = ["fins", "twist", "fin_width", "depth"]; // shown for the fins only
 // the texture's and the facets' inputs: in the surface section, shown for their pattern only; they re-skin the built
 // egg at once (the texture worker), without OpenCascade
@@ -61,6 +64,7 @@ function cleanText(p, v) {
 try {
   const saved = JSON.parse(localStorage.getItem(STORE) || "{}");
   for (const k of Object.keys(P)) if (valid(P[k], saved[k])) inputs[k] = saved[k];
+  if (saved.two_colours === true && saved.lid_filament === undefined) inputs.lid_filament = 2; // the old "lid in filament 2"
   (saved.colours ?? []).forEach((c, i) => { if (i < colours.length && /^#[0-9a-f]{6}$/i.test(c)) colours[i] = c; });
 } catch { /* storage unavailable: defaults */ }
 const save = () => { try { localStorage.setItem(STORE, JSON.stringify({ ...inputs, colours })); } catch { /* ignore */ } };
@@ -73,8 +77,10 @@ const envOf = () => eggEnv(spec, inputs);
 const occKeyOf = (inp = inputs) => JSON.stringify(PARAMS.filter((k) => !SURFACE_PARAMS.includes(k) && k !== "pattern" && (inp.pattern === "fins" || !FIN_PARAMS.includes(k)))
   .map((k) => inp[k]).concat(inp.pattern === "fins"));
 const usesImage = (inp = inputs) => inp.pattern === "texture" && (inp.texture === "image" || (inp.tex_zone === "two" && inp.texture2 === "image"));
-const texKeyOf = (inp = inputs) => JSON.stringify([inp.pattern, ...(inp.pattern === "facets" ? FACET_PARAMS
+// the texture worker's skin, and the skin in its colours
+const skinKeyOf = (inp = inputs) => JSON.stringify([inp.pattern, ...(inp.pattern === "facets" ? FACET_PARAMS
   : inp.pattern === "texture" ? [...TEX_PARAMS, ...STAMP_PARAMS] : STAMP_PARAMS).map((k) => inp[k]), usesImage(inp) ? image.version : 0]);
+const texKeyOf = (inp = inputs) => JSON.stringify([skinKeyOf(inp), ...COLOUR_PARAMS.map((k) => inp[k])]);
 const occCurrent = () => Boolean(built && built.occKey === occKeyOf());
 // where the halves and their files come from: the texture worker (texture skin, facets, stamps) or OpenCascade's halves
 function source() {
@@ -83,7 +89,22 @@ function source() {
     if (!textured || textured.occKey !== built.occKey) return null;
     return { kind: "texture", env: textured.env, halves: textured.halves, current: occCurrent() && textured.texKey === texKeyOf() };
   }
-  return { kind: "occ", env: built.env, halves: built.parts, current: occCurrent() };
+  // OpenCascade's halves: their colours (the lid's filament) apply without a build
+  return { kind: "occ", env: { ...built.env, paint: envOf().paint }, halves: built.parts, current: occCurrent() };
+}
+// colour changes of the plate (vendor/texture/paint.js), or null for one colour: the texture worker counts them on its
+// halves; OpenCascade's halves here (only the lid can have a colour of its own)
+let occCount = null;
+function changesOf(src) {
+  if (!src || src.env.paint.filaments.length < 2) return null;
+  if (src.kind === "texture") return textured.changes ?? null;
+  const key = `${built.occKey}|${src.env.paint.lid}`;
+  if (occCount?.key !== key) {
+    const lid = src.env.paint.lid, objects = HALVES.map((h) => ({ ...built.parts[h], dz: printLift(built.env, h),
+      states: h === "lid" ? new Uint8Array(built.parts[h].tri.length / 3).fill(lid) : null }));
+    occCount = { key, value: colourChanges(filamentLayers(objects)) };
+  }
+  return occCount.value;
 }
 
 // ---------- an uploaded picture (texture "image") ----------
@@ -228,7 +249,7 @@ const paramName = (key, p) => {
   labels.push(() => { text.textContent = pick(p.label); help.textContent = pick(p.help); });
   return el(p.type === "bool" ? "label" : "div", { className: "param-name", htmlFor: key, id: `${key}-name` }, text, help);
 };
-for (const key of PARAMS) {
+for (const key of [...PARAMS, ...COLOUR_PARAMS]) {
   const p = P[key];
   let control;
   if (p.type === "int") {
@@ -257,23 +278,22 @@ for (const key of PARAMS) {
   }
   const name = paramName(key, P[key]);
   if (control.classList.contains("wide")) name.classList.add("wide");
-  (STAMP_PARAMS.includes(key) ? $("stamp-params") : SURFACE_PARAMS.includes(key) ? $("tex-params") : params).append(name, control);
+  (COLOUR_PARAMS.includes(key) ? $("colour-params") : STAMP_PARAMS.includes(key) ? $("stamp-params") : SURFACE_PARAMS.includes(key) ? $("tex-params") : params)
+    .append(name, control);
 }
-// slicer and the lid's filament: in the files section (they change the 3MF, not the egg)
+// the slicer: in the files section (it changes the 3MF, not the egg)
 const slicerSeg = segment("slicer", P.slicer, (value) => { inputs.slicer = value; save(); render(); });
 const slicerLabel = el("span", { className: "param-name" });
 labels.push(() => { slicerLabel.textContent = pick(P.slicer.label); });
 $("slicer-row").append(slicerLabel, slicerSeg);
-const lid2 = el("input", { type: "checkbox", id: "two_colours" });
-lid2.addEventListener("change", () => { inputs.two_colours = lid2.checked; save(); render(); });
-$("lid2-row").append(paramName("two_colours", P.two_colours), lid2);
 
-// colours of the preview: lower half and lid
-["egg.colourLower", "egg.colourLid"].forEach((key, i) => {
-  const text = el("label", { htmlFor: `c-${i}` }), input = el("input", { type: "color", id: `c-${i}`, value: colours[i] });
-  labels.push(() => { text.textContent = t(key); });
+// colours of the preview, per filament (shown for the filaments the egg uses)
+const picks = colours.map((c, i) => {
+  const text = el("label", { htmlFor: `c-${i}` }), input = el("input", { type: "color", id: `c-${i}`, value: c });
+  labels.push(() => { text.textContent = t("egg.colourFilament", { n: i + 1 }); });
   input.addEventListener("input", () => { colours[i] = input.value; MATS[i].color.set(input.value); save(); });
   $("colours").append(text, input);
+  return [text, input];
 });
 const labelParams = () => labels.forEach((f) => f());
 
@@ -288,7 +308,7 @@ function setInput(key, value) {
     inputs[key] = Math.round(p.min + Math.round((value - p.min) / p.step) * p.step); // on the spec's grid
   }
   save();
-  if (key === "pattern" || SURFACE_PARAMS.includes(key)) { requestTexture(); showSource(); }
+  if (key === "pattern" || SURFACE_PARAMS.includes(key) || COLOUR_PARAMS.includes(key)) { requestTexture(); showSource(); }
   render();
 }
 
@@ -301,9 +321,12 @@ function render() {
     stamp_place: hasText || hasMotif, stamp_pos: hasText || hasMotif, stamp_height: hasText || hasMotif || inputs.tip !== "none",
     tip: true, tip_size: inputs.tip !== "none",
   };
-  for (const key of PARAMS) {
+  const stamped = stampable && (hasText || hasMotif || inputs.tip !== "none");
+  const shownColour = { lid_filament: null, relief_filament: texture, colour_edge: texture && inputs.relief_filament > 0, stamp_filament: stamped };
+  for (const key of [...PARAMS, ...COLOUR_PARAMS]) {
     const p = P[key], group = FIN_PARAMS.includes(key) ? finned : key === "texture2" ? texture && inputs.tex_zone === "two"
-      : TEX_PARAMS.includes(key) ? texture : FACET_PARAMS.includes(key) ? facets : STAMP_PARAMS.includes(key) ? stampable && shownStamp[key] : null;
+      : TEX_PARAMS.includes(key) ? texture : FACET_PARAMS.includes(key) ? facets : STAMP_PARAMS.includes(key) ? stampable && shownStamp[key]
+        : COLOUR_PARAMS.includes(key) ? shownColour[key] : null;
     const off = group === false;
     if (group !== null && key !== "texture") {
       $(`${key}-name`).hidden = off;
@@ -336,8 +359,13 @@ function render() {
   $("tex-credit").textContent = credits.join(" ");
   $("stamps-note").textContent = !stampable ? t("egg.stampsOff") : t(occCurrent() ? "egg.surfaceLive" : "egg.surfaceBuild");
   for (const b of slicerSeg.querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset.value === inputs.slicer));
-  lid2.checked = inputs.two_colours;
   const env = envOf(), problems = eggProblems(env), src = source();
+  // colours: a picker per filament the egg uses, and the colour changes the print needs
+  picks.forEach(([text, input], i) => { text.hidden = input.hidden = !env.paint.filaments.includes(i + 1); });
+  const changes = src?.current ? changesOf(src) : null;
+  $("colour-note").textContent = env.paint.filaments.length < 2 ? t("egg.colourOne")
+    : changes ? `${t("egg.colourChanges", { n: changes.changes, m: changes.multi, k: changes.layers })} ${t(env.paint.relief || env.paint.stamps ? "egg.colourHint" : "egg.colourHintLid")}`
+    : t("egg.colourCounting");
   if (env.faceted && src?.current) env.fac.amp = src.env.fac.amp; // measured, not the bound
   const sz = printSizes(env), fit = printFit(env, spec.printers);
   const texValue = env.textured ? t("egg.valTexture", { name: textureName(env.tex.texture), n: env.tex.N, c: env.tex.cell, a: env.tex.amp }) : "";
@@ -398,10 +426,10 @@ let writing = false; // the texture worker writes a file
 function files() {
   const src = source();
   if (!src) return [];
-  const base = baseName(src.env), slicer = slicerName();
+  const base = baseName(src.env), slicer = slicerName(), nf = src.env.paint.filaments.length;
   return [
     { key: "zip", label: t("egg.fileZip"), sub: t("egg.zipSub", { slicer }), primary: true, file: `${base}_${inputs.slicer}.zip` },
-    { key: "3mf", label: t("egg.file3mf", { slicer }), sub: t(inputs.two_colours ? "egg.file3mfTwo" : "egg.file3mfOne"), file: `${base}_${inputs.slicer}.3mf` },
+    { key: "3mf", label: t("egg.file3mf", { slicer }), sub: t(nf > 1 ? "egg.file3mfPainted" : "egg.file3mfOne", { n: nf }), file: `${base}_${inputs.slicer}.3mf` },
     { key: "md", label: t("egg.fileSheet"), sub: t("egg.sheetSub"), file: `${base}_BUILD_SHEET.md` },
     { key: "fit", label: t("egg.fileFit"), sub: t("egg.fitSub"), file: `${base}_fit_test.zip` },
   ];
@@ -418,15 +446,15 @@ function renderFiles(blocked) {
 // a part as it prints (the lower half on its foot, the lid and the rings on their rims), from the worker's egg-frame mesh
 const printed = (key) => liftMesh(built.parts[key], printLift(built.env, key));
 const partName = (key) => `${pick(spec.title)} ${t(PART_KEYS[key])}`;
-// a 3MF with the parts side by side; the lid (and its ring) painted with filament 2 when asked for
-const threemf = (keys) => zipSync(threemfEntries({
-  objects: plateObjects(keys.map((k) => ({ mesh: printed(k), slot: inputs.two_colours && k.endsWith("lid") ? 2 : 1, name: partName(k) }))),
+// a 3MF with the parts side by side; the lid (and its ring) painted with the lid's filament
+const threemf = (keys, env) => zipSync(threemfEntries({
+  objects: plateObjects(keys.map((k) => ({ mesh: printed(k), slot: k.endsWith("lid") ? env.paint.lid : 1, name: partName(k) }))),
   flavour: inputs.slicer,
 }), { level: 6 });
 async function download(f) {
   const src = source(), env = src.env, enc = (s) => new TextEncoder().encode(s), base = baseName(env);
   const stls = (keys) => Object.fromEntries(keys.map((k) => [partFile(env, k), stlBytes(printed(k), partName(k))]));
-  const sheet = () => eggBuildSheet(env, pick(spec.title), spec.printers, slicerName(), inputs.two_colours, t, (p) => partFile(env, p), textureName, sheetNames);
+  const sheet = () => eggBuildSheet(env, pick(spec.title), spec.printers, slicerName(), changesOf(src), t, (p) => partFile(env, p), textureName, sheetNames);
   let data;
   if (src.kind === "texture" && (f.key === "zip" || f.key === "3mf")) { // a million triangles: written in the texture worker
     writing = true;
@@ -434,7 +462,7 @@ async function download(f) {
     render();
     try {
       data = await textureFile({
-        what: f.key, slicer: inputs.slicer, lid2: inputs.two_colours, sheet: sheet(), threemf: `${base}_${inputs.slicer}.3mf`,
+        what: f.key, slicer: inputs.slicer, sheet: sheet(), threemf: `${base}_${inputs.slicer}.3mf`,
         names: Object.fromEntries(HALVES.map((h) => [h, partName(h)])), stl: Object.fromEntries(HALVES.map((h) => [h, partFile(env, h)])),
       });
       setStatus("egg.written", { file: f.file });
@@ -446,13 +474,13 @@ async function download(f) {
       render();
     }
   } else if (f.key === "zip") {
-    data = new Blob([zipSync({ ...stls(HALVES), [`${base}_${inputs.slicer}.3mf`]: [threemf(HALVES), { level: 0 }], "BUILD_SHEET.md": enc(sheet()) }, { level: 6 })]);
-  } else if (f.key === "3mf") data = new Blob([threemf(HALVES)], { type: "model/3mf" });
+    data = new Blob([zipSync({ ...stls(HALVES), [`${base}_${inputs.slicer}.3mf`]: [threemf(HALVES, env), { level: 0 }], "BUILD_SHEET.md": enc(sheet()) }, { level: 6 })]);
+  } else if (f.key === "3mf") data = new Blob([threemf(HALVES, env)], { type: "model/3mf" });
   else if (f.key === "md") data = new Blob([sheet()]);
   else {
     const rings = ["fit_lower", "fit_lid"];
     data = new Blob([zipSync({
-      ...stls(rings), [`${base}_fit_test_${inputs.slicer}.3mf`]: [threemf(rings), { level: 0 }], "BUILD_SHEET.md": enc(sheet()),
+      ...stls(rings), [`${base}_fit_test_${inputs.slicer}.3mf`]: [threemf(rings, env), { level: 0 }], "BUILD_SHEET.md": enc(sheet()),
     }, { level: 6 })]);
   }
   const a = el("a", { href: URL.createObjectURL(data), download: f.file });
@@ -475,32 +503,40 @@ const sun = new THREE.DirectionalLight(0xffffff, 1.8);
 sun.position.set(-300, -500, 700);
 scene.add(sun);
 const MATS = colours.map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.55, metalness: 0, side: THREE.DoubleSide }));
-const shown = { lower: null, lid: null }, shownView = { lower: null, lid: null }; // THREE.Group per half, its buffers
+// THREE.Group per half, its buffers and its ground's filament
+const shown = { lower: null, lid: null }, shownView = { lower: null, lid: null }, shownGround = { lower: 1, lid: 1 };
 // preview buffers (vendor/texture/preview.js): a smooth indexed skin plus separate triangles with normals smoothed
-// across edges under 30° (the shell reads round, the fins' sides and the bayonet's edges stay sharp)
-function objectOf(view, mat) {
+// across edges under 30° (the shell reads round, the fins' sides and the bayonet's edges stay sharp); their triangles
+// in groups per filament, one material each (MATS[filament - 1]); a view that is not painted takes its half's ground
+function objectOf(view, ground) {
   const group = new THREE.Group();
+  const add = (geo, groups) => {
+    for (const g of groups ?? [{ start: 0, count: Infinity, filament: 1 }]) geo.addGroup(g.start, g.count, (view.painted ? g.filament : ground) - 1);
+    group.add(new THREE.Mesh(geo, MATS));
+  };
   if (view.smooth) {
     const geo = new THREE.BufferGeometry();
     geo.setAttribute("position", new THREE.BufferAttribute(view.smooth.pos, 3));
     geo.setAttribute("normal", new THREE.BufferAttribute(view.smooth.nrm, 3));
     geo.setIndex(new THREE.BufferAttribute(view.smooth.idx, 1));
-    group.add(new THREE.Mesh(geo, mat));
+    add(geo, view.smooth.groups);
   }
   for (const part of [view.flat, view.crease]) { // flat: a faceted skin
     if (!part) continue;
     const geo = new THREE.BufferGeometry();
     geo.setAttribute("position", new THREE.BufferAttribute(part.pos, 3));
     geo.setAttribute("normal", new THREE.BufferAttribute(part.nrm, 3));
-    group.add(new THREE.Mesh(geo, mat));
+    add(geo, part.groups);
   }
   return group;
 }
 function showHalf(key, view) {
-  if (shownView[key] === view) return;
+  const ground = key === "lid" ? envOf().paint.lid : 1;
+  if (shownView[key] === view && shownGround[key] === ground) return;
   if (shown[key]) { scene.remove(shown[key]); shown[key].traverse((o) => o.geometry?.dispose()); }
-  shown[key] = objectOf(view, MATS[key === "lid" ? 1 : 0]);
+  shown[key] = objectOf(view, ground);
   shownView[key] = view;
+  shownGround[key] = ground;
   scene.add(shown[key]);
   explode();
 }
@@ -650,7 +686,7 @@ function requestTexture() {
   if (texInFlight) { texAgain = true; return; }
   texInFlight = { id: ++texSeq };
   setStatus(inputs.pattern === "facets" ? "egg.faceting" : inputs.pattern === "texture" ? "egg.texturing" : "egg.stamping", {}, "busy");
-  texWorker.postMessage({ type: "texture", id: texInFlight.id, occKey: built.occKey, inputs: { ...inputs } });
+  texWorker.postMessage({ type: "texture", id: texInFlight.id, occKey: built.occKey, skinKey: skinKeyOf(), inputs: { ...inputs } });
   render();
 }
 function textureFile(request) {
@@ -666,7 +702,7 @@ texWorker.onmessage = ({ data: msg }) => {
     if (built && msg.occKey === built.occKey) {
       const env = eggEnv(spec, msg.inputs);
       if (env.faceted && msg.amp !== null) env.fac.amp = msg.amp; // the true size, for the datasheet and the build sheet
-      textured = { id: msg.id, occKey: msg.occKey, texKey: texKeyOf(msg.inputs), env, halves: msg.halves, notes: msg.notes ?? [] };
+      textured = { id: msg.id, occKey: msg.occKey, texKey: texKeyOf(msg.inputs), env, halves: msg.halves, notes: msg.notes ?? [], changes: msg.changes ?? null };
       setStatus(env.faceted ? "egg.facetedIn" : env.textured ? "egg.texturedIn" : "egg.stampedIn", { s: msg.ms / 1000 });
       showSource();
     }

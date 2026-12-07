@@ -175,7 +175,7 @@ fins → hollow → pins.
 - Mesh 0.01 mm / 0.1 rad: 138 000 triangles for the default egg, 241 000 at H 160 with 60 fins.
 - Port vs geom.py (exact B-rep volumes, `VolumePropertiesGK`): smooth lower 22806.586 / lid 44402.458, fins 26882.632 /
   43494.432; vs SolidCraft (fins) 26882.613 / 43494.744 (the lid within the spline tolerance).
-- Files: STL per half (as it prints), a 3MF with both halves (the lid painted with filament 2 if asked; on a 256 mm
+- Files: STL per half (as it prints), a 3MF with both halves (painted with the filaments of "Colours", T6; on a 256 mm
   bed side by side, or diagonally when two halves are wider than 236 mm), the build sheet, and a fit-test ZIP with the
   rings cut from the egg's own halves (collar + 5 mm shell, lid rim + 3 mm above the bore).
 
@@ -297,3 +297,42 @@ multiples of 3). Collar, bayonet, bore, cavity and foot disc are not touched.
   H 60 / 100 / 160 (160 at 1.2 mm) and a picture at H 160 are closed and keep to the overhang rule. PrusaSlicer adds
   **no support on the skin**. `site/test.mjs` runs wicker and bark at H 60, the PNG reader against PNGs of every
   colour type and filter, the maps' range and tiling, and the build sheets with a map and a picture.
+
+## Colours (T6, 2026-12-07)
+
+For multi-material printers: Jan's Prusa CORE One L INDX (a tool changer: no wipe tower, a purge of about 15 mm³ and
+about 15 s per change) and the Bambu X1C with AMS. Inputs (section "Colours"): `lid_filament` (1–4: the lid's
+ground; the lower half is filament 1), `relief_filament` (ground or 1–4: the texture's raised areas), `colour_edge`
+(20–80 %: from which share of the texture's height a point counts as raised), `stamp_filament` (ground or 1–4: text
+and motifs, the tip motif too). The colour pickers show the filaments in use (four defaults in `colors`).
+
+- **Edges along the triangles:** the worker cuts the joined halves along the level lines of the stamps' ink (0.5) and
+  of the texture's value at `colour_edge` (`site/shared/texture/paint.js`, README "Colours"). The cut points lie on
+  the edges, so the shape is the same to 1e-12 of its volume. The colour field is the texture before the print rules,
+  so the ramps underneath raised areas keep the ground's colour. Multi-level motifs are inked over their whole area.
+- **Specks:** islands of the relief colour under 0.5 mm² (and holes of the ground in it) take the colour around them;
+  the wood and stone maps left hundreds of 0.05 mm² specks, text and motifs keep theirs.
+- **Colour changes:** the page slices the painted halves at every layer's middle as they print (0.2 mm) and counts
+  the changes; each layer starts with the filament the last one ended with. The estimate matched the slicers within
+  4 changes: blossoms on the lid with text, motifs and a rosette at H 70 in two filaments: PrusaSlicer, Bambu Studio,
+  OrcaSlicer 189/189; in three (text and motifs in filament 3) 286/286 (Bambu, Orca 284); wood at H 100 262/262; the
+  page's download 365 against PrusaSlicer's 364; smooth with text in filament 2 at H 70 107 against 105 (PrusaSlicer)
+  and 103 (Bambu, Orca): it counts a few more where a colour only grazes a layer.
+- **Samples at H 70** (INDX, PrusaSlicer): smooth with text and motifs 1 h 20 min, 105 changes, 27.6 + 1.2 g;
+  blossoms on the lid with text and motifs in a third filament 2 h 25 min, 286 changes; wood 3 h 24 min, 194 changes;
+  hexagons with the lid in its own colour and the relief in a third 3 h 18 min, 377 changes. The X1C with AMS takes
+  4 h 41 min to 15 h 10 min for the same files and 82–226 g of filament against 29–34 g on the INDX (the rest is
+  flushed).
+- **Cost (that egg at H 70):** CORE One L INDX 2 h 17 min with 27.0 + 4.1 g (1 h 29 min in one colour), the X1C with
+  AMS 8 h 19 min and 65.7 + 59.4 g (the flushes). So the page recommends a tool changer for a coloured relief; text
+  and motifs alone need far fewer changes, and a lid in its own colour needs none when the halves print one at a
+  time (the page says so when only the lid has a colour).
+- **Files:** the STLs stay uncut; the 3MF carries the paint for Bambu Studio / Orca (`paint_color`) or PrusaSlicer
+  (`slic3rpe:mmu_segmentation`), and the build sheet gets a section "Colours" (what prints in which filament, the
+  changes, tool changer vs one nozzle, filament n = tool n). A colour-only change repaints in the worker without a new
+  skin.
+- **Checks:** `egg_texture_check.mjs` with colour inputs (closed, same volume, every triangle on its side, no speck
+  left, area per filament, estimate) and `--slice-colours [slicers=prusa,bambu,orca]`: every filament printed, the
+  slicer's tool changes within 5 % of the estimate (`tools/slice_paint_check.py --summary`, PrusaSlicer as
+  `--printer c1l-indx`). `site/test.mjs` checks `isoSplit`, `paintRegions`, `dropSpecks`, `colourChanges`, the preview
+  groups, the build sheets with colours, and two coloured stamp eggs.

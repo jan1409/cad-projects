@@ -119,7 +119,7 @@ export function greyTexture(img, { scale = 4, blur = 1, mirror = false, invert =
   for (let i = 0; i < data.length; i++) data[i] = invert ? (hi - data[i]) / span : (data[i] - lo) / span; // full range 0..1
   const { w, h } = t;
   return {
-    name, source, scale, aspect: h / w, raster: true,
+    name, source, scale, aspect: h / w, raster: true, pixels: [w, h],
     h(u, v) {
       const x = (u - Math.floor(u)) * w - 0.5, y = (1 - (v - Math.floor(v))) * h - 0.5;
       const x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0;

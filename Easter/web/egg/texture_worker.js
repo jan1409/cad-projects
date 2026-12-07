@@ -5,14 +5,17 @@
 // keeps the last parts and writes their print files (STL and painted 3MF streamed into a ZIP, io.js). Pattern "facets":
 // the same, with the facet net (facets.js; egg.js eggFacetedParts) in place of the texture skin. Text and motifs
 // (stamp.js, text.js, motifs.js) go onto the skin of smooth and textured eggs. Textures: procedural.js and the vector
-// patterns (patterns.js), grey-scale maps (maps.js, fetched when first used) and an uploaded image.
+// patterns (patterns.js), grey-scale maps (maps.js, fetched when first used) and an uploaded image. Colours (paint.js,
+// egg.js eggPaint): the halves are cut along their colour edges and painted per triangle; a colour change alone only
+// paints again (skinKey: the page's key of everything else).
 // Messages in: {type: "base", occKey, lower, lid: {kept: {pos, tri}, loop}}
 //              {type: "image", image: {w, h, data: Uint8Array (grey, rows top down)} | null}   (texture "image")
-//              {type: "texture", id, occKey, inputs}   (pattern "texture" or "facets", or text and motifs on a smooth egg)
-//              {type: "files", id, texId, what: "zip" | "3mf", slicer, lid2, names: {lower, lid}, stl: {lower, lid},
-//               threemf, sheet}   (names: the parts' names in the files; stl, threemf: file names inside the ZIP)
-// out: ready / textured {id, occKey, inputs, ms, amp, notes, halves: {lower, lid: {view, volume, area, triangles}}} /
-//      file {id, blob} / error {id, message}
+//              {type: "texture", id, occKey, skinKey, inputs}   (pattern "texture" or "facets", or text and motifs on a
+//               smooth egg)
+//              {type: "files", id, texId, what: "zip" | "3mf", slicer, names: {lower, lid}, stl: {lower, lid}, threemf,
+//               sheet}   (names: the parts' names in the files; stl, threemf: file names inside the ZIP)
+// out: ready / textured {id, occKey, inputs, ms, amp, notes, changes (paint.js colourChanges, or null for one colour),
+//      halves: {lower, lid: {view, volume, area, triangles}}} / file {id, blob} / error {id, message}
 import * as skin from "./vendor/texture/skin.js";
 import * as join from "./vendor/texture/join.js";
 import { revolvedHeights, surfaceHeights } from "./vendor/texture/height.js";
@@ -25,13 +28,14 @@ import { TEXTURES } from "./vendor/texture/procedural.js";
 import { PATTERNS } from "./vendor/texture/patterns.js";
 import { MAPS, mapTexture, imageTexture } from "./vendor/texture/maps.js";
 import { previewBuffers, previewTransfer } from "./vendor/texture/preview.js";
+import { paintRegions, filamentLayers, colourChanges } from "./vendor/texture/paint.js";
 import { stlChunks, threemfFiles, zipChunks } from "./vendor/texture/io.js";
 import * as fflate from "./vendor/fflate.js";
-import { eggEnv, eggTexturedParts, eggFacetedParts, printLift, liftMesh, plateObjects } from "./src/egg.js";
+import { eggEnv, eggTexturedParts, eggFacetedParts, eggPaint, printLift, liftMesh, plateObjects } from "./src/egg.js";
 
 const T = {
   ...skin, ...join, revolvedHeights, surfaceHeights, facetNet, facetPiece, applyStamp, stampRasters, stampReach, textShape,
-  MOTIFS, motifLayers, polysBox, transformPolys, TEXTURES: { ...TEXTURES, ...PATTERNS },
+  MOTIFS, motifLayers, polysBox, transformPolys, paintRegions, TEXTURES: { ...TEXTURES, ...PATTERNS },
 };
 // glyph outlines of the text stamps' fonts (vendor/texture/fonts/<id>.json), fetched when first used
 const fonts = {};
@@ -77,22 +81,31 @@ self.onmessage = async ({ data }) => {
     } else if (data.type === "texture") {
       if (!base || base.occKey !== data.occKey) throw new Error("the smooth egg for these settings is missing: build it again");
       const t0 = performance.now(), env = eggEnv(spec, data.inputs);
-      if (env.stamps?.text) await fontFor(env.stamps.font);
-      for (const z of [env.tex, env.tex2]) if (z) await textureFor(z.texture);
-      const parts = env.faceted ? eggFacetedParts(T, env, base, cache) : eggTexturedParts(T, env, base, L, cache, fonts);
-      last = { id: data.id, env, parts };
+      let parts;
+      if (last && last.occKey === data.occKey && last.skinKey === data.skinKey && data.skinKey) parts = last.parts; // colours only
+      else {
+        if (env.stamps?.text) await fontFor(env.stamps.font);
+        for (const z of [env.tex, env.tex2]) if (z) await textureFor(z.texture);
+        parts = env.faceted ? eggFacetedParts(T, env, base, cache) : eggTexturedParts(T, env, base, L, cache, fonts);
+      }
+      const painted = eggPaint(T, env, parts);
+      const changes = env.paint.filaments.length > 1
+        ? colourChanges(filamentLayers(HALVES.map((h) => ({ ...painted[h].mesh, states: painted[h].states, dz: printLift(env, h) })))) : null;
+      last = { id: data.id, occKey: data.occKey, skinKey: data.skinKey, env, parts, painted };
       const halves = {}, transfer = [];
       for (const half of HALVES) {
-        const m = parts[half], view = previewBuffers(m);
-        halves[half] = { view, ...T.meshStats(m), triangles: m.tri.length / 3 };
+        const { mesh, states } = painted[half], view = previewBuffers(mesh, 30, states);
+        view.painted = Boolean(states);
+        halves[half] = { view, ...T.meshStats(parts[half]), triangles: mesh.tri.length / 3 };
         transfer.push(...previewTransfer(view));
       }
-      post({ type: "textured", id: data.id, occKey: data.occKey, inputs: data.inputs, ms: performance.now() - t0, amp: parts.amp ?? null, notes: parts.notes ?? [], halves }, transfer);
+      post({ type: "textured", id: data.id, occKey: data.occKey, inputs: data.inputs, ms: performance.now() - t0, amp: parts.amp ?? null, notes: parts.notes ?? [], changes, halves }, transfer);
     } else if (data.type === "files") {
       if (!last || last.id !== data.texId) throw new Error("the texture changed meanwhile: download again");
-      const { env, parts } = last, { names } = data;
+      const { env, parts, painted } = last, { names } = data;
+      // the STL files without the colour cuts, the 3MF painted
       const printed = Object.fromEntries(HALVES.map((h) => [h, liftMesh(parts[h], printLift(env, h))]));
-      const objects = plateObjects(HALVES.map((h) => ({ mesh: printed[h], slot: data.lid2 && h === "lid" ? 2 : 1, name: names[h] })));
+      const objects = plateObjects(HALVES.map((h) => ({ mesh: liftMesh(painted[h].mesh, printLift(env, h)), states: painted[h].states, name: names[h] })));
       const threemf = zipChunks(fflate, threemfFiles(objects, data.slicer));
       const chunks = data.what === "3mf" ? threemf : zipChunks(fflate, [
         { path: data.stl.lower, chunks: stlChunks(printed.lower, names.lower) },
