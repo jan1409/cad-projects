@@ -57,8 +57,10 @@ Printers: Prusa XL (360 × 360 mm bed) and Bambu Lab X1C with AMS (256 mm, colou
   Browser generator `web/bunny/` (two cards via `variant` egg / round; `src/bunny.js`, bayonet in `src/bayonet.js`
   shared with the egg): `node/bunny_build.mjs [--sweep]`, `node/bunny_check.mjs` (port vs SolidCraft: env numbers via
   `bunny_gen/env_json.py`, bodies by exact integrals + two-way deviation, since booleans between µm-coincident faces
-  fail), `node/bunny_card.mjs`. The overhang check skips exact 45° cones (ceiling, tail: chords tessellate to 47–50°)
-  and what lies below z 0.1 (half the first layer).
+  fail), `node/bunny_card.mjs`. The overhang check skips the tail's exact 45° cone (chords tessellate to 47–50°) and
+  what lies below z 0.1 (half the first layer). OCC meshes the lid's trimmed ceiling cone into skewed triangles up to
+  59°, and PrusaSlicer supports from 49° (threshold 40° + 1°); a finer mesh does not help, so `printMesh` flips edges
+  on 45° cones about Z (`coneFlips`, worst 45.5°).
 - `_input/` – design input from Jan (photos, sliced plates), git-ignored: phone photos carry GPS EXIF data
 - `Gridfinity/web/` – browser generators: Rugged Case (`app/`), boxes (`bin/`), baseplates (`baseplate/`), tool insert (`insert/`),
   label jig (`jig/`: UV printing jig for 10 label plates, xTool O1 Omni 330 × 420 mm)
@@ -197,6 +199,7 @@ Printers: Prusa XL (360 × 360 mm bed) and Bambu Lab X1C with AMS (256 mm, colou
 - PrusaSlicer CLI: `--merge` segfaults, so build multi-object plate 3MFs yourself (`tools/threemf.py`) and slice with `--dont-arrange`;
   boolean options are bare flags (`--no-binary-gcode` for readable G-code; the XL writes binary G-code by default).
   `--support-material --support-material-auto` + counting `;TYPE:Support material` finds overhangs. Profiles: see `Skadis/fusion/README.md`.
+  Its G-code writes extrusions as `E.0329` (no leading zero): match support moves with `/ E\.?\d/`, not `/ E\d/`.
   The profiles' organic supports shrink a small island (a cone tip hanging in a cavity) to one stub layer on the bed:
   also slice with `--support-material-style grid` and look at the support's heights (`bunny_gen/check_fit.py`).
   A support ring under one layer of a clean cone can be a slicing artifact: slice a copy with `--rotate 5` before changing the model.

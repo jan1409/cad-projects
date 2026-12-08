@@ -889,11 +889,95 @@ export function innerEarFlags(env, m) {
   return out;
 }
 
+// the unit normal of triangle a, b, c of points V ([0, 0, 0] if degenerate)
+function triNormal(V, a, b, c) {
+  const ux = V[3 * b] - V[3 * a], uy = V[3 * b + 1] - V[3 * a + 1], uz = V[3 * b + 2] - V[3 * a + 2];
+  const vx = V[3 * c] - V[3 * a], vy = V[3 * c + 1] - V[3 * a + 1], vz = V[3 * c + 2] - V[3 * a + 2];
+  const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, l = Math.hypot(nx, ny, nz);
+  return l < 1e-12 ? [0, 0, 0] : [nx / l, ny / l, nz / l];
+}
+// the down-facing lean of triangle a, b, c (degrees from vertical: 90 a ceiling, 45 a 45° overhang)
+const triLean = (V, a, b, c) => (Math.asin(Math.max(-1, Math.min(1, -triNormal(V, a, b, c)[2]))) * 180) / Math.PI;
+// the lean of edge u-v between triangles (u, v, w) and (v, u, x) as a leading corner ridge (overhang.js ridgeCheck:
+// both faces down, folded 20° or more, convex, the edge's run leading outward), else 0; x undefined: no neighbour
+function ridgeLean(V, u, v, w, x) {
+  if (x === undefined) return 0;
+  const n1 = triNormal(V, u, v, w), n2 = triNormal(V, v, u, x);
+  if (n1[2] > -1e-3 || n2[2] > -1e-3 || n1[0] * n2[0] + n1[1] * n2[1] + n1[2] * n2[2] > Math.cos((20 * Math.PI) / 180)) return 0;
+  if (n2[0] * (V[3 * w] - V[3 * u]) + n2[1] * (V[3 * w + 1] - V[3 * u + 1]) + n2[2] * (V[3 * w + 2] - V[3 * u + 2]) > -1e-9) return 0;
+  let ex = V[3 * v] - V[3 * u], ey = V[3 * v + 1] - V[3 * u + 1], ez = V[3 * v + 2] - V[3 * u + 2];
+  if (ez < 0) { ex = -ex; ey = -ey; ez = -ez; }
+  if (ez < 1e-9 * Math.hypot(ex, ey, ez)) return 0;
+  const mx = ex / ez, my = ey / ez, det = n1[0] * n2[1] - n1[1] * n2[0];
+  if (Math.abs(det) < 1e-12 || (mx * n2[1] - my * n2[0]) / det < 0 || (n1[0] * my - n1[1] * mx) / det < 0) return 0;
+  return (Math.atan(Math.hypot(mx, my)) * 180) / Math.PI;
+}
+
+// OCC tessellates a trimmed 45° cone about Z (the lid's ceiling beside the ear pockets) into skewed triangles: their
+// third corner lies beyond the opposite chord, and they lean up to 51° (59° on the smallest bunnies), where a slicer
+// supports them (PrusaSlicer from 49°, its threshold 40° + 1°). A finer mesh does not cure it. So the edge between two
+// triangles of one face whose four corners lie on one 45° cone about Z (r + z or r - z equal within 1 µm) is flipped
+// where that lowers the worst of the two triangles' leans and the leading ridges (ridgeLean) of the shared edge and
+// the four around (a flip can fold a ridge outward): the points stay, the faces keep their borders (solid.mesh() has
+// its points per face), and the cone's worst facet drops to about 45.5°. In place on m (replicad's solid.mesh() with
+// faceGroups, Z the part's axis); running it again changes nothing. Returns the number of flips
+export function coneFlips(m) {
+  const V = m.vertices, T = m.triangles;
+  const on = (q) => {
+    let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity;
+    for (const v of q) {
+      const r = Math.hypot(V[3 * v], V[3 * v + 1]), z = V[3 * v + 2];
+      a0 = Math.min(a0, r + z); a1 = Math.max(a1, r + z); b0 = Math.min(b0, r - z); b1 = Math.max(b1, r - z);
+    }
+    return a1 - a0 < 1e-3 || b1 - b0 < 1e-3;
+  };
+  let flips = 0;
+  for (const { start, count } of m.faceGroups) {
+    for (let pass = 0; pass < 30; pass++) {
+      const edge = new Map(), key = (a, b) => a * 4294967296 + b;
+      for (let k = start; k < start + count; k += 3) for (let e = 0; e < 3; e++) edge.set(key(T[k + e], T[k + (e + 1) % 3]), k);
+      const opp = (u, v) => { // the third corner of the triangle with edge u -> v
+        const t = edge.get(key(u, v));
+        return t === undefined ? undefined : [T[t], T[t + 1], T[t + 2]].find((x) => x !== u && x !== v);
+      };
+      const done = new Set();
+      let n = 0;
+      for (let k = start; k < start + count; k += 3) {
+        if (done.has(k)) continue;
+        for (let e = 0; e < 3; e++) {
+          const a = T[k + e], b = T[k + (e + 1) % 3], c = T[k + (e + 2) % 3], j = edge.get(key(b, a));
+          if (j === undefined || done.has(j)) continue;
+          const d = opp(b, a);
+          if (Math.max(triLean(V, a, b, c), triLean(V, b, a, d)) < 45.5 || edge.has(key(c, d)) || edge.has(key(d, c)) || !on([a, b, c, d])) continue;
+          const xcb = opp(c, b), xac = opp(a, c), xda = opp(d, a), xbd = opp(b, d);
+          const old = Math.max(triLean(V, a, b, c), triLean(V, b, a, d), ridgeLean(V, a, b, c, d), ridgeLean(V, b, c, a, xcb),
+            ridgeLean(V, c, a, b, xac), ridgeLean(V, a, d, b, xda), ridgeLean(V, d, b, a, xbd));
+          const nab = triNormal(V, a, b, c), nba = triNormal(V, b, a, d), s = [nab[0] + nba[0], nab[1] + nba[1], nab[2] + nba[2]];
+          if (![[c, a, d], [c, d, b]].every(([p, q, r]) => { const w = triNormal(V, p, q, r); return w[0] * s[0] + w[1] * s[1] + w[2] * s[2] > 1e-9; })) continue;
+          const neu = Math.max(triLean(V, c, a, d), triLean(V, c, d, b), ridgeLean(V, c, d, b, a), ridgeLean(V, c, a, d, xac),
+            ridgeLean(V, a, d, c, xda), ridgeLean(V, d, b, c, xbd), ridgeLean(V, b, c, d, xcb));
+          if (neu >= old - 1e-6) continue;
+          T[k] = c; T[k + 1] = a; T[k + 2] = d; T[j] = c; T[j + 1] = d; T[j + 2] = b;
+          edge.delete(key(a, b)); edge.delete(key(b, a));
+          for (const [p, q, t] of [[c, a, k], [a, d, k], [d, c, k], [c, d, j], [d, b, j], [b, c, j]]) edge.set(key(p, q), t);
+          done.add(k); done.add(j); n++;
+          break;
+        }
+      }
+      flips += n;
+      if (!n) break;
+    }
+  }
+  return flips;
+}
+
 // a part's mesh as it prints: replicad's mesh m of the part's solid (build frame) welded (as src/paint3mf.js weld,
 // degenerate triangles dropped), moved into its print pose (the print face exactly on z = 0); an ear's inner-ear flag
-// per triangle carried along. Returns {mesh: {pos, tri}, inner: Uint8Array | null}
+// per triangle carried along; the 45° cones of the other parts flipped first (coneFlips, in place on m). Returns
+// {mesh: {pos, tri}, inner: Uint8Array | null}
 export function printMesh(env, part, m) {
   const flags = part === "ear_right" || part === "ear_left" ? innerEarFlags(env, m) : null;
+  if (!flags) coneFlips(m);
   const map = new Map(), pos = [], remap = new Int32Array(m.vertices.length / 3), dz = printLift(env, part);
   for (let i = 0; i < remap.length; i++) {
     const x = m.vertices[3 * i], y = m.vertices[3 * i + 1], z = m.vertices[3 * i + 2];

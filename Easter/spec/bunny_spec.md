@@ -592,13 +592,32 @@ Checks:
   within 256 mm; no overhang patch beyond 47° wider than 0.6 mm; no leading ridge beyond 47° (`ridgeCheck`); the inner
   ears painted; the 3MF reads back (objects, triangles, paint codes); the plate on its bed without overlaps. 11 of 11
   pass. Two rules came out of it:
-  - Triangles on an exact 45° cone are left out of the overhang check: the head's ceiling cone and the cone under the
-    tail. Chords of an unevenly tessellated cone lean 47–50° (round H 220, belly 65: 47.7° at the tail cone's foot).
+  - Triangles on the exact 45° cone under the tail are left out of the overhang check: chords of an unevenly
+    tessellated cone lean 47–50° (round H 220, belly 65: 47.7° at the cone's foot). The head's ceiling cone was left
+    out as well until 2026-12-08 (see "Ceiling cone" below).
   - What lies wholly below half the first layer (z < 0.1 mm) counts as on the bed. The head can bulge 0.04–0.08 mm
     into an ear's back face near the root (round H 220, spacing 20, splay 25: a ridge at 84.5° 0.08 mm above the bed);
     the slicer's first slice is solid there.
   PrusaSlicer (XL, 0.20 STRUCTURAL) on both of these cases' parts: organic supports 0; grid supports only under the
-  detent bumps.
+  detent bumps. (Not so for the browser lids at the default sizes: see "Ceiling cone".)
+- **Ceiling cone (fix, 2026-12-08):** read correctly (PrusaSlicer writes `E.0329`; the egg's texture check read only E
+  values with a leading digit), PrusaSlicer's automatic supports (the profile's style, snug) filled the inside of the
+  browser lids at the default sizes: egg 254 support lines, round 31, a column at r 17–24.5 mm up to the ceiling cone.
+  The SolidCraft lid slices with none. OCC meshes the ceiling cone, trimmed beside the ear pockets, into skewed
+  triangles (the third corner beyond the opposite chord): up to 49.8° at the defaults, 59.3° on the smallest round
+  bunny, where PrusaSlicer supports from 49° (`support_material_threshold` 40° above the horizontal, + 1°). A finer
+  mesh does not cure it (round: 51.0° at angular tolerance 0.03). So `printMesh` flips edges (`coneFlips`): between two
+  triangles of one B-rep face whose four corners lie on one 45° cone about Z, where that lowers the worst of the two
+  leans and of the leading ridges of the five edges involved (without the ridges, two H 100 bunnies got a 47.1° /
+  47.4° ridge). The points stay, the faces keep their borders, the volume changes by 0.006 %; the worst facet is
+  45.5°, both default lids slice with 0 supports in the snug, grid and organic styles, and the sweep passes 11 of 11
+  with the ceiling cone counted. Every part of six of its bunnies (both defaults, both styles at H 100 and H 220)
+  slices with 0 supports, but one fit part: the head cap of the smallest egg bunny's fit test gets a needle of support
+  (snug and grid, 134 lines; organic none) under the ceiling cone's apex. The last hole under the apex (radius
+  0.05 mm) is closed by `slice_closing_radius` (0.049), so the layer above bridges the hole below it, 0.25 mm in
+  radius, past the 0.23 mm the threshold allows. It depends on the layer phase only: a first layer 0.05 mm thicker, or
+  a closing radius of 0.01, gives 0 supports, and a print without supports bridges the 0.5 mm hole. A slicing
+  artifact, left as it is.
 - **`npm test`:** both default bunnies, the smallest egg bunny with both ears folded at 60°, the largest round bunny
   with a right fold; the bunny texts in both languages, the build sheet for 6 settings in both languages.
 - **In the browser** (headless Chrome against the built site): both cards build, the preview opens, every download

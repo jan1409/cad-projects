@@ -3,10 +3,10 @@
 //     closed and its volume within 0.2 % of the exact B-rep volume; every part lies on z = 0 in its print pose and fits
 //     the X1C's 256 mm build volume; the lower part is zs + hc tall, the lid H - zs
 //   - overhangs as printed (egg_build.mjs's rule): no down-facing patch wider than one line (LEDGE: the detent bumps)
-//     leans more than aov + 2°, except triangles on the lid's 45° ceiling cone (r + z = z_ap: an exact cone, whose apex
-//     and whose slivers beside the boss blocks tessellate into 47-50° facets; check_print.py allows the apex); no
-//     convex ridge that leads outward as a corner
-//     leans more than aov + 2° (site/shared/texture/overhang.js ridgeCheck: a folded ear's tip, bunny_spec.md "Fold")
+//     leans more than aov + 2°, except triangles on the 45° cone under the tail ball (an exact cone about its own axis,
+//     whose chords tessellate into 47-50° facets; the lid's ceiling cone counts: printMesh flips its skewed triangles,
+//     bunny.js coneFlips); no convex ridge that leads outward as a corner leans more than aov + 2°
+//     (site/shared/texture/overhang.js ridgeCheck: a folded ear's tip, bunny_spec.md "Fold")
 //   - the 3MF reads back: four objects, the painted triangles as the colours ask (default here: lid 2, ears 3, inner
 //     ear 4), all parts apart on the plate's bed
 //   node node/bunny_build.mjs [variant=round] [height=100] [fold=both] [...] [--out dir]
@@ -20,7 +20,7 @@ import opencascade from "replicad-opencascadejs";
 import * as R from "replicad";
 import { zipSync, unzipSync, strFromU8 } from "fflate";
 import { bunnyEnv, bunnyTag, bunnyProblems, bunnyNotes, bunnyPaint, makeLower, makeLid, makeEar, lidOuter, fitPart, printMesh, partStates,
-  plateObjects, meshBox, fitCapZ, printLift, PARTS, FIT_PARTS } from "../src/bunny.js";
+  plateObjects, meshBox, printLift, PARTS, FIT_PARTS } from "../src/bunny.js";
 import { meshStats, threemfEntries, stlBytes, paintCode } from "../src/paint3mf.js";
 import { exactVolume } from "../src/occ.js";
 import { overhangs, MESH } from "./egg_build.mjs";
@@ -51,11 +51,11 @@ export function bunnyInputs(pairs) {
 // head can bulge a few hundredths of a millimetre into an ear's back face near the root, a scoop no slicer sees
 const BED_Z = 0.1;
 
-// the mesh without the triangles on exact 45° cones, in the print poses: the lid's ceiling cone (lid, head cap) and the
-// cone under the tail ball. Their B-rep faces lean 45° exactly, but chords of an unevenly tessellated cone reach 47–50°
+// the mesh without the triangles on the exact 45° cone under the tail ball, in the print pose: its B-rep face leans 45°
+// exactly, but chords of an unevenly tessellated cone reach 47–50°. (The lid's ceiling cone, a cone about Z, is not
+// left out: printMesh flips its skewed triangles, bunny.js coneFlips, and its facets lean 45.5° at most)
 function offCone(env, part, w) {
   const cones = []; // on a cone: |hypot(x - cx, y - cy) + k z + c| < 0.02
-  if (part === "lid" || part === "fit_head") cones.push({ cy: 0, k: 1, c: (part === "lid" ? env.zs : fitCapZ(env)) - env.z_ap });
   if (env.tail && env.tail_part === part) {
     const dz = -printLift(env, part), tip = env.tail_c[2] - env.tail_rr * Math.SQRT2; // apex down
     cones.push({ cy: env.tail_c[1], k: -1, c: tip - dz });

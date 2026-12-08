@@ -159,7 +159,7 @@ function supports(mesh, name, rBase, rotate = 0) {
   for (const ln of text.split("\n")) {
     if (ln.startsWith(";Z:")) z = Number(ln.slice(3));
     else if (ln.startsWith(";TYPE:")) { inSupport = ln.startsWith(";TYPE:Support material"); if (inSupport) lines++; }
-    else if (inSupport && ln.startsWith("G1 ") && / E\d/.test(ln)) {
+    else if (inSupport && ln.startsWith("G1 ") && / E\.?\d/.test(ln)) { // extrusions (PrusaSlicer writes E.0329)
       const x = / X(-?[\d.]+)/.exec(ln), y = / Y(-?[\d.]+)/.exec(ln);
       if (!x || !y) continue;
       const r = Math.hypot(Number(x[1]) - 180, Number(y[1]) - 180);
