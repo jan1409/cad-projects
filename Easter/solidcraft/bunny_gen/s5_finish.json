@@ -1,0 +1,333 @@
+{
+ "commands": [
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Unterteil"
+    ],
+    "color": "#e8a33d"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Deckel"
+    ],
+    "color": "#4a8fd8"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Ohr_rechts",
+     "Ohr_links"
+    ],
+    "color": "#f2b8c6"
+   }
+  },
+  {
+   "command": "body.print_face",
+   "params": {
+    "body": "Unterteil",
+    "point": [
+     5.377429,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "command": "body.print_face",
+   "params": {
+    "body": "Deckel",
+    "point": [
+     36.770788,
+     0,
+     60.0
+    ]
+   }
+  },
+  {
+   "command": "body.print_face",
+   "params": {
+    "body": "Ohr_rechts",
+    "point": [
+     27.755292,
+     4.084363,
+     154.552523
+    ]
+   }
+  },
+  {
+   "command": "body.print_face",
+   "params": {
+    "body": "Ohr_links",
+    "point": [
+     -27.755292,
+     4.084363,
+     154.552523
+    ]
+   }
+  },
+  {
+   "command": "config.configure",
+   "params": {
+    "params": [
+     "k",
+     "s",
+     "kn",
+     "rb",
+     "er0",
+     "ez0",
+     "ear_at",
+     "ear_sink",
+     "tshift",
+     "u0",
+     "u_top",
+     "u_tin",
+     "u_tout",
+     "tail_y",
+     "tail_zc",
+     "bpsi_r",
+     "blat_r",
+     "bhalf_r",
+     "brin_r",
+     "bra_r",
+     "bza_r",
+     "bpsi_l",
+     "blat_l",
+     "bhalf_l",
+     "brin_l",
+     "bra_l",
+     "bza_l"
+    ],
+    "features": [
+     "LidOutEi",
+     "LidShapeEi",
+     "LidInnerEi",
+     "LidCavityEi",
+     "LidOutKugel",
+     "LidShapeKugel",
+     "LidInnerKugel",
+     "LidCavityKugel",
+     "ShoulderSk",
+     "Shoulder45",
+     "FootBall_rechts",
+     "FootScale_rechts",
+     "FootPlace_rechts",
+     "FootBall_links",
+     "FootScale_links",
+     "FootPlace_links",
+     "FeetCut",
+     "FeetJoin",
+     "FoldIn_rechts",
+     "RecessStop_rechts",
+     "FoldCopy_rechts",
+     "FoldBase_rechts",
+     "FoldTipCut_rechts",
+     "Bend_rechts",
+     "FoldTip_rechts",
+     "BendFootSk_rechts",
+     "BendFootPrism_rechts",
+     "BendSlab_rechts",
+     "BendFoot_rechts",
+     "FoldJoin_rechts",
+     "FoldOut_rechts",
+     "BendFaceSk_rechts",
+     "SlabFaceSk_rechts",
+     "FoldIn_links",
+     "RecessStop_links",
+     "FoldCopy_links",
+     "FoldBase_links",
+     "FoldTipCut_links",
+     "Bend_links",
+     "FoldTip_links",
+     "BendFootSk_links",
+     "BendFootPrism_links",
+     "BendSlab_links",
+     "BendFoot_links",
+     "FoldJoin_links",
+     "FoldOut_links",
+     "BendFaceSk_links",
+     "SlabFaceSk_links"
+    ]
+   }
+  },
+  {
+   "command": "config.row",
+   "params": {
+    "name": "Default",
+    "rename": "Ei-Hase",
+    "values": {
+     "k": "0.5",
+     "s": "0.4",
+     "kn": "0.45",
+     "rb": "rbE",
+     "er0": "b*sin(ear_at)",
+     "ez0": "zs + a2*cos(ear_at)",
+     "ear_at": "38 deg",
+     "ear_sink": "11.2799 mm",
+     "tshift": "1.7 mm",
+     "u0": "5.13887 mm",
+     "u_top": "-9.38554 mm",
+     "u_tin": "-9.22736 mm",
+     "u_tout": "1.17736 mm",
+     "tail_y": "31.6312 mm",
+     "tail_zc": "40.5 mm",
+     "bpsi_r": "-1.01362 deg",
+     "blat_r": "0.038232 mm",
+     "bhalf_r": "3.99015 mm",
+     "brin_r": "15.9836 mm",
+     "bra_r": "33.3124 mm",
+     "bza_r": "94.7499 mm",
+     "bpsi_l": "-178.986 deg",
+     "blat_l": "-0.038232 mm",
+     "bhalf_l": "3.99015 mm",
+     "brin_l": "15.9836 mm",
+     "bra_l": "33.3124 mm",
+     "bza_l": "94.7499 mm",
+     "LidOutEi": false,
+     "LidShapeEi": false,
+     "LidInnerEi": false,
+     "LidCavityEi": false,
+     "LidOutKugel": true,
+     "LidShapeKugel": true,
+     "LidInnerKugel": true,
+     "LidCavityKugel": true,
+     "ShoulderSk": true,
+     "Shoulder45": true,
+     "FootBall_rechts": false,
+     "FootScale_rechts": false,
+     "FootPlace_rechts": false,
+     "FootBall_links": false,
+     "FootScale_links": false,
+     "FootPlace_links": false,
+     "FeetCut": false,
+     "FeetJoin": false,
+     "FoldIn_rechts": true,
+     "RecessStop_rechts": true,
+     "FoldCopy_rechts": true,
+     "FoldBase_rechts": true,
+     "FoldTipCut_rechts": true,
+     "Bend_rechts": true,
+     "FoldTip_rechts": true,
+     "BendFootSk_rechts": true,
+     "BendFootPrism_rechts": true,
+     "BendSlab_rechts": true,
+     "BendFoot_rechts": true,
+     "FoldJoin_rechts": true,
+     "FoldOut_rechts": true,
+     "BendFaceSk_rechts": true,
+     "SlabFaceSk_rechts": true,
+     "FoldIn_links": false,
+     "RecessStop_links": false,
+     "FoldCopy_links": false,
+     "FoldBase_links": false,
+     "FoldTipCut_links": false,
+     "Bend_links": false,
+     "FoldTip_links": false,
+     "BendFootSk_links": false,
+     "BendFootPrism_links": false,
+     "BendSlab_links": false,
+     "BendFoot_links": false,
+     "FoldJoin_links": false,
+     "FoldOut_links": false,
+     "BendFaceSk_links": false,
+     "SlabFaceSk_links": false
+    }
+   }
+  },
+  {
+   "command": "config.row",
+   "params": {
+    "name": "Kugelkopf",
+    "values": {
+     "k": "0.55",
+     "s": "0.33",
+     "kn": "0.45",
+     "rb": "rbK",
+     "er0": "rH*sin(ear_at)",
+     "ez0": "zE + a3*cos(ear_at)",
+     "ear_at": "28 deg",
+     "ear_sink": "4.30127 mm",
+     "tshift": "0 mm",
+     "u0": "3.69891 mm",
+     "u_top": "-2.68127 mm",
+     "u_tin": "-2.63369 mm",
+     "u_tout": "0.678891 mm",
+     "tail_y": "35.6654 mm",
+     "tail_zc": "38.425 mm",
+     "bpsi_r": "0.03285 deg",
+     "blat_r": "0.011994 mm",
+     "bhalf_r": "3.89841 mm",
+     "brin_r": "8.49473 mm",
+     "bra_r": "24.728 mm",
+     "bza_r": "112.894 mm",
+     "bpsi_l": "179.967 deg",
+     "blat_l": "-0.011994 mm",
+     "bhalf_l": "3.89841 mm",
+     "brin_l": "8.49473 mm",
+     "bra_l": "24.728 mm",
+     "bza_l": "112.894 mm",
+     "LidOutEi": true,
+     "LidShapeEi": true,
+     "LidInnerEi": true,
+     "LidCavityEi": true,
+     "LidOutKugel": false,
+     "LidShapeKugel": false,
+     "LidInnerKugel": false,
+     "LidCavityKugel": false,
+     "ShoulderSk": false,
+     "Shoulder45": false,
+     "FootBall_rechts": true,
+     "FootScale_rechts": true,
+     "FootPlace_rechts": true,
+     "FootBall_links": true,
+     "FootScale_links": true,
+     "FootPlace_links": true,
+     "FeetCut": true,
+     "FeetJoin": true,
+     "FoldIn_rechts": true,
+     "RecessStop_rechts": true,
+     "FoldCopy_rechts": true,
+     "FoldBase_rechts": true,
+     "FoldTipCut_rechts": true,
+     "Bend_rechts": true,
+     "FoldTip_rechts": true,
+     "BendFootSk_rechts": true,
+     "BendFootPrism_rechts": true,
+     "BendSlab_rechts": true,
+     "BendFoot_rechts": true,
+     "FoldJoin_rechts": true,
+     "FoldOut_rechts": true,
+     "BendFaceSk_rechts": true,
+     "SlabFaceSk_rechts": true,
+     "FoldIn_links": true,
+     "RecessStop_links": true,
+     "FoldCopy_links": true,
+     "FoldBase_links": true,
+     "FoldTipCut_links": true,
+     "Bend_links": true,
+     "FoldTip_links": true,
+     "BendFootSk_links": true,
+     "BendFootPrism_links": true,
+     "BendSlab_links": true,
+     "BendFoot_links": true,
+     "FoldJoin_links": true,
+     "FoldOut_links": true,
+     "BendFaceSk_links": true,
+     "SlabFaceSk_links": true
+    }
+   }
+  },
+  {
+   "command": "config.activate",
+   "params": {
+    "row": "Ei-Hase"
+   }
+  }
+ ]
+}

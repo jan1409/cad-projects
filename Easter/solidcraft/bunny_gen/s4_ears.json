@@ -1,0 +1,1726 @@
+{
+ "commands": [
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      "-(-et/2)",
+      0
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "EarSk_rechts"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-ewb/2",
+      "-ear_sink"
+     ],
+     [
+      "ewb/2",
+      "-ear_sink"
+     ],
+     [
+      "ewb/2",
+      "0 mm"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.equation_curve",
+   "params": {
+    "x": "ewb/2 + (eW - ewb)/2*sin(pi/2*t/evc rad)",
+    "y": "t",
+    "start": "0 mm",
+    "end": "evc",
+    "tolerance": 0.001,
+    "variable_unit": "range"
+   }
+  },
+  {
+   "command": "sketch.equation_curve",
+   "params": {
+    "x": "eW/2*sin(t rad)^ear_tip",
+    "y": "evc + (eL - evc)*cos(t rad)",
+    "start": "90 deg",
+    "end": 0,
+    "tolerance": 0.001
+   }
+  },
+  {
+   "command": "sketch.equation_curve",
+   "params": {
+    "x": "-eW/2*sin(t rad)^ear_tip",
+    "y": "evc + (eL - evc)*cos(t rad)",
+    "start": 0,
+    "end": "90 deg",
+    "tolerance": 0.001
+   }
+  },
+  {
+   "command": "sketch.equation_curve",
+   "params": {
+    "x": "-(ewb/2 + (eW - ewb)/2*sin(pi/2*t/evc rad))",
+    "y": "t",
+    "start": "evc",
+    "end": "0 mm",
+    "tolerance": 0.001,
+    "variable_unit": "range"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-ewb/2",
+      "0 mm"
+     ],
+     [
+      "-ewb/2",
+      "-ear_sink"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "EarSk_rechts",
+    "distance": "et",
+    "direction": "positive",
+    "name": "Ear_rechts",
+    "body_name": "Ohr_rechts",
+    "operation": "new"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      "-(et/2)",
+      0
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "InnerEarSk_rechts"
+   }
+  },
+  {
+   "command": "sketch.equation_curve",
+   "params": {
+    "x": "ewb/2 + (eW - ewb)/2*sin(pi/2*t/evc rad)",
+    "y": "t",
+    "start": "0 mm",
+    "end": "evc",
+    "tolerance": 0.001,
+    "variable_unit": "range",
+    "construction": true
+   }
+  },
+  {
+   "command": "sketch.equation_curve",
+   "params": {
+    "x": "eW/2*sin(t rad)^ear_tip",
+    "y": "evc + (eL - evc)*cos(t rad)",
+    "start": "90 deg",
+    "end": 0,
+    "tolerance": 0.001,
+    "construction": true
+   }
+  },
+  {
+   "command": "sketch.equation_curve",
+   "params": {
+    "x": "-eW/2*sin(t rad)^ear_tip",
+    "y": "evc + (eL - evc)*cos(t rad)",
+    "start": 0,
+    "end": "90 deg",
+    "tolerance": 0.001,
+    "construction": true
+   }
+  },
+  {
+   "command": "sketch.equation_curve",
+   "params": {
+    "x": "-(ewb/2 + (eW - ewb)/2*sin(pi/2*t/evc rad))",
+    "y": "t",
+    "start": "evc",
+    "end": "0 mm",
+    "tolerance": 0.001,
+    "variable_unit": "range",
+    "construction": true
+   }
+  },
+  {
+   "command": "sketch.offset",
+   "params": {
+    "curves": [
+     "s1",
+     "s2",
+     "s3",
+     "s4"
+    ],
+    "distance": "ear_rim",
+    "side": [
+     0,
+     30
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "s8.end",
+     "s5.start"
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "InnerEarSk_rechts",
+    "distance": "ear_rec + 1 mm",
+    "direction": "positive",
+    "start_offset": "-1*ear_rec",
+    "name": "InnerEarTool_rechts",
+    "body_name": "Innenohr_rechts",
+    "operation": "new"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "2*eW",
+    "width": "4*et",
+    "height": "0.12*eL + ear_sink + 5 mm",
+    "center": [
+     0,
+     0,
+     "(0.12*eL - ear_sink - 5 mm)/2"
+    ],
+    "operation": "cut",
+    "targets": [
+     "Innenohr_rechts"
+    ],
+    "name": "InnerEarFloor_rechts"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Ohr_rechts",
+     "Innenohr_rechts"
+    ],
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "angle": "1*fold_tilt",
+    "name": "FoldIn_rechts"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "4*(eL + eW)",
+    "width": "4*(eL + eW)",
+    "height": "2*(eL + eW)",
+    "center": [
+     0,
+     0,
+     "fold_v*cos(fold_tilt) - ear_rim + eL + eW"
+    ],
+    "operation": "cut",
+    "targets": [
+     "Innenohr_rechts"
+    ],
+    "name": "RecessStop_rechts"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Ohr_rechts",
+    "tools": [
+     "Innenohr_rechts"
+    ],
+    "operation": "cut",
+    "name": "InnerEar_rechts"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Ohr_rechts"
+    ],
+    "copy": true,
+    "translate": [
+     "0 mm",
+     "0 mm",
+     "0 mm"
+    ],
+    "body_name": "Spitze_rechts",
+    "name": "FoldCopy_rechts"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "4*(eL + eW)",
+    "width": "4*(eL + eW)",
+    "height": "2*(eL + eW)",
+    "center": [
+     0,
+     0,
+     "fold_v*cos(fold_tilt) + eL + eW"
+    ],
+    "operation": "cut",
+    "targets": [
+     "Ohr_rechts"
+    ],
+    "name": "FoldBase_rechts"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "4*(eL + eW)",
+    "width": "4*(eL + eW)",
+    "height": "2*(eL + eW)",
+    "center": [
+     0,
+     0,
+     "fold_v*cos(fold_tilt) - eL - eW"
+    ],
+    "operation": "cut",
+    "targets": [
+     "Spitze_rechts"
+    ],
+    "name": "FoldTipCut_rechts"
+   }
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "face": [
+     26.251339,
+     0,
+     26.251339
+    ],
+    "face_body": "Ohr_rechts",
+    "axis": {
+     "origin": [
+      0,
+      "-wa",
+      "fold_v*cos(fold_tilt)"
+     ],
+     "dir": [
+      1,
+      0,
+      0
+     ]
+    },
+    "angle": "fold_ang",
+    "operation": "new",
+    "body_name": "Knick_rechts",
+    "name": "Bend_rechts"
+   }
+  },
+  {
+   "command": "timeline.rename",
+   "params": {
+    "feature": "Sketch1",
+    "name": "BendFaceSk_rechts"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Spitze_rechts"
+    ],
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "origin": [
+     0,
+     "-wa",
+     "fold_v*cos(fold_tilt)"
+    ],
+    "angle": "fold_ang",
+    "name": "FoldTip_rechts"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      "fold_v*cos(fold_tilt)"
+     ],
+     "x_dir": [
+      0,
+      0,
+      1
+     ],
+     "y_dir": [
+      0,
+      -1,
+      0
+     ]
+    },
+    "name": "BendFootSk_rechts"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-0.3 mm",
+      "-et/2"
+     ],
+     [
+      "(sqrt(2) - 1)*Ro",
+      "-et/2"
+     ],
+     [
+      "Ro/sqrt(2)",
+      "wa - Ro/sqrt(2)"
+     ],
+     [
+      "(Ro - 0.3 mm)/sqrt(2)",
+      "wa - (Ro - 0.3 mm)/sqrt(2)"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "(Ro - 0.3 mm)/sqrt(2)",
+     "wa - (Ro - 0.3 mm)/sqrt(2)"
+    ],
+    "through": [
+     "(Ro - 0.3 mm)*sin(22.5 deg)",
+     "wa - (Ro - 0.3 mm)*cos(22.5 deg)"
+    ],
+    "end": [
+     "0 mm",
+     "wa - (Ro - 0.3 mm)"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "0 mm",
+      "wa - (Ro - 0.3 mm)"
+     ],
+     [
+      "-0.3 mm",
+      "wa - (Ro - 0.3 mm)"
+     ],
+     [
+      "-0.3 mm",
+      "-et/2"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "BendFootSk_rechts",
+    "distance": "4*(eL + eW)",
+    "direction": "symmetric",
+    "operation": "new",
+    "body_name": "Fussknick_rechts",
+    "name": "BendFootPrism_rechts"
+   }
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "face": [
+     26.251339,
+     0,
+     26.251339
+    ],
+    "face_body": "Ohr_rechts",
+    "distance": "2*Ro",
+    "direction": "symmetric",
+    "operation": "new",
+    "body_name": "Platte_rechts",
+    "name": "BendSlab_rechts"
+   }
+  },
+  {
+   "command": "timeline.rename",
+   "params": {
+    "feature": "Sketch1",
+    "name": "SlabFaceSk_rechts"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Fussknick_rechts",
+    "tools": [
+     "Platte_rechts"
+    ],
+    "operation": "intersect",
+    "name": "BendFoot_rechts"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Ohr_rechts",
+    "tools": [
+     "Knick_rechts",
+     "Spitze_rechts",
+     "Fussknick_rechts"
+    ],
+    "operation": "join",
+    "name": "FoldJoin_rechts"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Ohr_rechts"
+    ],
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "angle": "-1*fold_tilt",
+    "name": "FoldOut_rechts"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      "-(-et/2)",
+      0
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "TongueSk_rechts"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(-tshift + -thw)*ca + (u_tin)*da",
+      "(-tshift + -thw)*cv + (u_tin)*dv"
+     ],
+     [
+      "(-tshift + thw)*ca + (u_tout)*da",
+      "(-tshift + thw)*cv + (u_tout)*dv"
+     ],
+     [
+      "(-tshift + thw)*ca + (ucat + tg)*da",
+      "(-tshift + thw)*cv + (ucat + tg)*dv"
+     ],
+     [
+      "(-tshift + thw + bd)*ca + (ucat + tg + bd)*da",
+      "(-tshift + thw + bd)*cv + (ucat + tg + bd)*dv"
+     ],
+     [
+      "(-tshift + thw + bd)*ca + (ucat + tg + bd + bl)*da",
+      "(-tshift + thw + bd)*cv + (ucat + tg + bd + bl)*dv"
+     ],
+     [
+      "(-tshift + thw)*ca + (uend + tg)*da",
+      "(-tshift + thw)*cv + (uend + tg)*dv"
+     ],
+     [
+      "(-tshift + sw/2)*ca + (uend + tg)*da",
+      "(-tshift + sw/2)*cv + (uend + tg)*dv"
+     ],
+     [
+      "(-tshift + sw/2)*ca + (u0)*da",
+      "(-tshift + sw/2)*cv + (u0)*dv"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "(-tshift + sw/2)*ca + (u0)*da",
+     "(-tshift + sw/2)*cv + (u0)*dv"
+    ],
+    "through": [
+     "(-tshift)*ca + (u0 - sw/2)*da",
+     "(-tshift)*cv + (u0 - sw/2)*dv"
+    ],
+    "end": [
+     "(-tshift - sw/2)*ca + (u0)*da",
+     "(-tshift - sw/2)*cv + (u0)*dv"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(-tshift + -(sw/2))*ca + (u0)*da",
+      "(-tshift + -(sw/2))*cv + (u0)*dv"
+     ],
+     [
+      "(-tshift + -(sw/2))*ca + (uend + tg)*da",
+      "(-tshift + -(sw/2))*cv + (uend + tg)*dv"
+     ],
+     [
+      "(-tshift + -(thw))*ca + (uend + tg)*da",
+      "(-tshift + -(thw))*cv + (uend + tg)*dv"
+     ],
+     [
+      "(-tshift + -(thw + bd))*ca + (ucat + tg + bd + bl)*da",
+      "(-tshift + -(thw + bd))*cv + (ucat + tg + bd + bl)*dv"
+     ],
+     [
+      "(-tshift + -(thw + bd))*ca + (ucat + tg + bd)*da",
+      "(-tshift + -(thw + bd))*cv + (ucat + tg + bd)*dv"
+     ],
+     [
+      "(-tshift + -(thw))*ca + (ucat + tg)*da",
+      "(-tshift + -(thw))*cv + (ucat + tg)*dv"
+     ],
+     [
+      "(-tshift + -thw)*ca + (u_tin)*da",
+      "(-tshift + -thw)*cv + (u_tin)*dv"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "TongueSk_rechts",
+    "distance": "tk",
+    "direction": "positive",
+    "name": "Tongue_rechts",
+    "body_name": "Zunge_rechts",
+    "operation": "new"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      "-(pw0)",
+      0
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "PocketSk_rechts"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(-tshift + wf)*ca + (u_top)*da",
+      "(-tshift + wf)*cv + (u_top)*dv"
+     ],
+     [
+      "(-tshift + wf)*ca + (ucat + pocket_play)*da",
+      "(-tshift + wf)*cv + (ucat + pocket_play)*dv"
+     ],
+     [
+      "(-tshift + wf + bd)*ca + (ucat + pocket_play + bd)*da",
+      "(-tshift + wf + bd)*cv + (ucat + pocket_play + bd)*dv"
+     ],
+     [
+      "(-tshift + wf + bd)*ca + (uend + pocket_play)*da",
+      "(-tshift + wf + bd)*cv + (uend + pocket_play)*dv"
+     ],
+     [
+      "(-tshift - (wf + bd))*ca + (uend + pocket_play)*da",
+      "(-tshift - (wf + bd))*cv + (uend + pocket_play)*dv"
+     ],
+     [
+      "(-tshift - (wf + bd))*ca + (ucat + pocket_play + bd)*da",
+      "(-tshift - (wf + bd))*cv + (ucat + pocket_play + bd)*dv"
+     ],
+     [
+      "(-tshift - (wf))*ca + (ucat + pocket_play)*da",
+      "(-tshift - (wf))*cv + (ucat + pocket_play)*dv"
+     ],
+     [
+      "(-tshift - (wf))*ca + (u_top)*da",
+      "(-tshift - (wf))*cv + (u_top)*dv"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "PocketSk_rechts",
+    "distance": "pw1 - pw0",
+    "direction": "positive",
+    "name": "PocketTool_rechts",
+    "body_name": "Tasche_rechts",
+    "operation": "new"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Ohr_rechts",
+     "Zunge_rechts",
+     "Tasche_rechts"
+    ],
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "angle": "1*ear_turn",
+    "name": "EarTurn_rechts"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Ohr_rechts",
+     "Zunge_rechts",
+     "Tasche_rechts"
+    ],
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "angle": "-ear_lean",
+    "name": "EarLean_rechts"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Ohr_rechts",
+     "Zunge_rechts",
+     "Tasche_rechts"
+    ],
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "angle": "1*ear_splay",
+    "name": "EarSplay_rechts"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Ohr_rechts",
+     "Zunge_rechts",
+     "Tasche_rechts"
+    ],
+    "translate": [
+     "1*er0",
+     "0 mm",
+     "ez0"
+    ],
+    "name": "EarPlace_rechts"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Ohr_rechts",
+    "tools": [
+     "Kopfhuelle"
+    ],
+    "operation": "cut",
+    "keep_tools": true,
+    "name": "EarTrim_rechts"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Ohr_rechts",
+    "tools": [
+     "Zunge_rechts"
+    ],
+    "operation": "join",
+    "name": "TongueJoin_rechts"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      "-(-et/2)",
+      0
+     ],
+     "x_dir": [
+      -1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "EarSk_links"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-ewb/2",
+      "-ear_sink"
+     ],
+     [
+      "ewb/2",
+      "-ear_sink"
+     ],
+     [
+      "ewb/2",
+      "0 mm"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.equation_curve",
+   "params": {
+    "x": "ewb/2 + (eW - ewb)/2*sin(pi/2*t/evc rad)",
+    "y": "t",
+    "start": "0 mm",
+    "end": "evc",
+    "tolerance": 0.001,
+    "variable_unit": "range"
+   }
+  },
+  {
+   "command": "sketch.equation_curve",
+   "params": {
+    "x": "eW/2*sin(t rad)^ear_tip",
+    "y": "evc + (eL - evc)*cos(t rad)",
+    "start": "90 deg",
+    "end": 0,
+    "tolerance": 0.001
+   }
+  },
+  {
+   "command": "sketch.equation_curve",
+   "params": {
+    "x": "-eW/2*sin(t rad)^ear_tip",
+    "y": "evc + (eL - evc)*cos(t rad)",
+    "start": 0,
+    "end": "90 deg",
+    "tolerance": 0.001
+   }
+  },
+  {
+   "command": "sketch.equation_curve",
+   "params": {
+    "x": "-(ewb/2 + (eW - ewb)/2*sin(pi/2*t/evc rad))",
+    "y": "t",
+    "start": "evc",
+    "end": "0 mm",
+    "tolerance": 0.001,
+    "variable_unit": "range"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-ewb/2",
+      "0 mm"
+     ],
+     [
+      "-ewb/2",
+      "-ear_sink"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "EarSk_links",
+    "distance": "et",
+    "direction": "negative",
+    "name": "Ear_links",
+    "body_name": "Ohr_links",
+    "operation": "new"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      "-(et/2)",
+      0
+     ],
+     "x_dir": [
+      -1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "InnerEarSk_links"
+   }
+  },
+  {
+   "command": "sketch.equation_curve",
+   "params": {
+    "x": "ewb/2 + (eW - ewb)/2*sin(pi/2*t/evc rad)",
+    "y": "t",
+    "start": "0 mm",
+    "end": "evc",
+    "tolerance": 0.001,
+    "variable_unit": "range",
+    "construction": true
+   }
+  },
+  {
+   "command": "sketch.equation_curve",
+   "params": {
+    "x": "eW/2*sin(t rad)^ear_tip",
+    "y": "evc + (eL - evc)*cos(t rad)",
+    "start": "90 deg",
+    "end": 0,
+    "tolerance": 0.001,
+    "construction": true
+   }
+  },
+  {
+   "command": "sketch.equation_curve",
+   "params": {
+    "x": "-eW/2*sin(t rad)^ear_tip",
+    "y": "evc + (eL - evc)*cos(t rad)",
+    "start": 0,
+    "end": "90 deg",
+    "tolerance": 0.001,
+    "construction": true
+   }
+  },
+  {
+   "command": "sketch.equation_curve",
+   "params": {
+    "x": "-(ewb/2 + (eW - ewb)/2*sin(pi/2*t/evc rad))",
+    "y": "t",
+    "start": "evc",
+    "end": "0 mm",
+    "tolerance": 0.001,
+    "variable_unit": "range",
+    "construction": true
+   }
+  },
+  {
+   "command": "sketch.offset",
+   "params": {
+    "curves": [
+     "s1",
+     "s2",
+     "s3",
+     "s4"
+    ],
+    "distance": "ear_rim",
+    "side": [
+     0,
+     30
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "s8.end",
+     "s5.start"
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "InnerEarSk_links",
+    "distance": "ear_rec + 1 mm",
+    "direction": "negative",
+    "start_offset": "1*ear_rec",
+    "name": "InnerEarTool_links",
+    "body_name": "Innenohr_links",
+    "operation": "new"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "2*eW",
+    "width": "4*et",
+    "height": "0.12*eL + ear_sink + 5 mm",
+    "center": [
+     0,
+     0,
+     "(0.12*eL - ear_sink - 5 mm)/2"
+    ],
+    "operation": "cut",
+    "targets": [
+     "Innenohr_links"
+    ],
+    "name": "InnerEarFloor_links"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Ohr_links",
+     "Innenohr_links"
+    ],
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "angle": "-1*fold_tilt",
+    "name": "FoldIn_links"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "4*(eL + eW)",
+    "width": "4*(eL + eW)",
+    "height": "2*(eL + eW)",
+    "center": [
+     0,
+     0,
+     "fold_v*cos(fold_tilt) - ear_rim + eL + eW"
+    ],
+    "operation": "cut",
+    "targets": [
+     "Innenohr_links"
+    ],
+    "name": "RecessStop_links"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Ohr_links",
+    "tools": [
+     "Innenohr_links"
+    ],
+    "operation": "cut",
+    "name": "InnerEar_links"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Ohr_links"
+    ],
+    "copy": true,
+    "translate": [
+     "0 mm",
+     "0 mm",
+     "0 mm"
+    ],
+    "body_name": "Spitze_links",
+    "name": "FoldCopy_links"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "4*(eL + eW)",
+    "width": "4*(eL + eW)",
+    "height": "2*(eL + eW)",
+    "center": [
+     0,
+     0,
+     "fold_v*cos(fold_tilt) + eL + eW"
+    ],
+    "operation": "cut",
+    "targets": [
+     "Ohr_links"
+    ],
+    "name": "FoldBase_links"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "4*(eL + eW)",
+    "width": "4*(eL + eW)",
+    "height": "2*(eL + eW)",
+    "center": [
+     0,
+     0,
+     "fold_v*cos(fold_tilt) - eL - eW"
+    ],
+    "operation": "cut",
+    "targets": [
+     "Spitze_links"
+    ],
+    "name": "FoldTipCut_links"
+   }
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "face": [
+     -26.251339,
+     0,
+     26.251339
+    ],
+    "face_body": "Ohr_links",
+    "axis": {
+     "origin": [
+      0,
+      "-wa",
+      "fold_v*cos(fold_tilt)"
+     ],
+     "dir": [
+      1,
+      0,
+      0
+     ]
+    },
+    "angle": "fold_ang",
+    "operation": "new",
+    "body_name": "Knick_links",
+    "name": "Bend_links"
+   }
+  },
+  {
+   "command": "timeline.rename",
+   "params": {
+    "feature": "Sketch1",
+    "name": "BendFaceSk_links"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Spitze_links"
+    ],
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "origin": [
+     0,
+     "-wa",
+     "fold_v*cos(fold_tilt)"
+    ],
+    "angle": "fold_ang",
+    "name": "FoldTip_links"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      "fold_v*cos(fold_tilt)"
+     ],
+     "x_dir": [
+      0,
+      0,
+      1
+     ],
+     "y_dir": [
+      0,
+      -1,
+      0
+     ]
+    },
+    "name": "BendFootSk_links"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-0.3 mm",
+      "-et/2"
+     ],
+     [
+      "(sqrt(2) - 1)*Ro",
+      "-et/2"
+     ],
+     [
+      "Ro/sqrt(2)",
+      "wa - Ro/sqrt(2)"
+     ],
+     [
+      "(Ro - 0.3 mm)/sqrt(2)",
+      "wa - (Ro - 0.3 mm)/sqrt(2)"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "(Ro - 0.3 mm)/sqrt(2)",
+     "wa - (Ro - 0.3 mm)/sqrt(2)"
+    ],
+    "through": [
+     "(Ro - 0.3 mm)*sin(22.5 deg)",
+     "wa - (Ro - 0.3 mm)*cos(22.5 deg)"
+    ],
+    "end": [
+     "0 mm",
+     "wa - (Ro - 0.3 mm)"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "0 mm",
+      "wa - (Ro - 0.3 mm)"
+     ],
+     [
+      "-0.3 mm",
+      "wa - (Ro - 0.3 mm)"
+     ],
+     [
+      "-0.3 mm",
+      "-et/2"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "BendFootSk_links",
+    "distance": "4*(eL + eW)",
+    "direction": "symmetric",
+    "operation": "new",
+    "body_name": "Fussknick_links",
+    "name": "BendFootPrism_links"
+   }
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "face": [
+     -26.251339,
+     0,
+     26.251339
+    ],
+    "face_body": "Ohr_links",
+    "distance": "2*Ro",
+    "direction": "symmetric",
+    "operation": "new",
+    "body_name": "Platte_links",
+    "name": "BendSlab_links"
+   }
+  },
+  {
+   "command": "timeline.rename",
+   "params": {
+    "feature": "Sketch1",
+    "name": "SlabFaceSk_links"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Fussknick_links",
+    "tools": [
+     "Platte_links"
+    ],
+    "operation": "intersect",
+    "name": "BendFoot_links"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Ohr_links",
+    "tools": [
+     "Knick_links",
+     "Spitze_links",
+     "Fussknick_links"
+    ],
+    "operation": "join",
+    "name": "FoldJoin_links"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Ohr_links"
+    ],
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "angle": "1*fold_tilt",
+    "name": "FoldOut_links"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      "-(-et/2)",
+      0
+     ],
+     "x_dir": [
+      -1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "TongueSk_links"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(-tshift + -thw)*ca + (u_tin)*da",
+      "(-tshift + -thw)*cv + (u_tin)*dv"
+     ],
+     [
+      "(-tshift + thw)*ca + (u_tout)*da",
+      "(-tshift + thw)*cv + (u_tout)*dv"
+     ],
+     [
+      "(-tshift + thw)*ca + (ucat + tg)*da",
+      "(-tshift + thw)*cv + (ucat + tg)*dv"
+     ],
+     [
+      "(-tshift + thw + bd)*ca + (ucat + tg + bd)*da",
+      "(-tshift + thw + bd)*cv + (ucat + tg + bd)*dv"
+     ],
+     [
+      "(-tshift + thw + bd)*ca + (ucat + tg + bd + bl)*da",
+      "(-tshift + thw + bd)*cv + (ucat + tg + bd + bl)*dv"
+     ],
+     [
+      "(-tshift + thw)*ca + (uend + tg)*da",
+      "(-tshift + thw)*cv + (uend + tg)*dv"
+     ],
+     [
+      "(-tshift + sw/2)*ca + (uend + tg)*da",
+      "(-tshift + sw/2)*cv + (uend + tg)*dv"
+     ],
+     [
+      "(-tshift + sw/2)*ca + (u0)*da",
+      "(-tshift + sw/2)*cv + (u0)*dv"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "(-tshift + sw/2)*ca + (u0)*da",
+     "(-tshift + sw/2)*cv + (u0)*dv"
+    ],
+    "through": [
+     "(-tshift)*ca + (u0 - sw/2)*da",
+     "(-tshift)*cv + (u0 - sw/2)*dv"
+    ],
+    "end": [
+     "(-tshift - sw/2)*ca + (u0)*da",
+     "(-tshift - sw/2)*cv + (u0)*dv"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(-tshift + -(sw/2))*ca + (u0)*da",
+      "(-tshift + -(sw/2))*cv + (u0)*dv"
+     ],
+     [
+      "(-tshift + -(sw/2))*ca + (uend + tg)*da",
+      "(-tshift + -(sw/2))*cv + (uend + tg)*dv"
+     ],
+     [
+      "(-tshift + -(thw))*ca + (uend + tg)*da",
+      "(-tshift + -(thw))*cv + (uend + tg)*dv"
+     ],
+     [
+      "(-tshift + -(thw + bd))*ca + (ucat + tg + bd + bl)*da",
+      "(-tshift + -(thw + bd))*cv + (ucat + tg + bd + bl)*dv"
+     ],
+     [
+      "(-tshift + -(thw + bd))*ca + (ucat + tg + bd)*da",
+      "(-tshift + -(thw + bd))*cv + (ucat + tg + bd)*dv"
+     ],
+     [
+      "(-tshift + -(thw))*ca + (ucat + tg)*da",
+      "(-tshift + -(thw))*cv + (ucat + tg)*dv"
+     ],
+     [
+      "(-tshift + -thw)*ca + (u_tin)*da",
+      "(-tshift + -thw)*cv + (u_tin)*dv"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "TongueSk_links",
+    "distance": "tk",
+    "direction": "negative",
+    "name": "Tongue_links",
+    "body_name": "Zunge_links",
+    "operation": "new"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      "-(pw0)",
+      0
+     ],
+     "x_dir": [
+      -1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "PocketSk_links"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(-tshift + wf)*ca + (u_top)*da",
+      "(-tshift + wf)*cv + (u_top)*dv"
+     ],
+     [
+      "(-tshift + wf)*ca + (ucat + pocket_play)*da",
+      "(-tshift + wf)*cv + (ucat + pocket_play)*dv"
+     ],
+     [
+      "(-tshift + wf + bd)*ca + (ucat + pocket_play + bd)*da",
+      "(-tshift + wf + bd)*cv + (ucat + pocket_play + bd)*dv"
+     ],
+     [
+      "(-tshift + wf + bd)*ca + (uend + pocket_play)*da",
+      "(-tshift + wf + bd)*cv + (uend + pocket_play)*dv"
+     ],
+     [
+      "(-tshift - (wf + bd))*ca + (uend + pocket_play)*da",
+      "(-tshift - (wf + bd))*cv + (uend + pocket_play)*dv"
+     ],
+     [
+      "(-tshift - (wf + bd))*ca + (ucat + pocket_play + bd)*da",
+      "(-tshift - (wf + bd))*cv + (ucat + pocket_play + bd)*dv"
+     ],
+     [
+      "(-tshift - (wf))*ca + (ucat + pocket_play)*da",
+      "(-tshift - (wf))*cv + (ucat + pocket_play)*dv"
+     ],
+     [
+      "(-tshift - (wf))*ca + (u_top)*da",
+      "(-tshift - (wf))*cv + (u_top)*dv"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "PocketSk_links",
+    "distance": "pw1 - pw0",
+    "direction": "negative",
+    "name": "PocketTool_links",
+    "body_name": "Tasche_links",
+    "operation": "new"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Ohr_links",
+     "Zunge_links",
+     "Tasche_links"
+    ],
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "angle": "-1*ear_turn",
+    "name": "EarTurn_links"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Ohr_links",
+     "Zunge_links",
+     "Tasche_links"
+    ],
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "angle": "-ear_lean",
+    "name": "EarLean_links"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Ohr_links",
+     "Zunge_links",
+     "Tasche_links"
+    ],
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "angle": "-1*ear_splay",
+    "name": "EarSplay_links"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Ohr_links",
+     "Zunge_links",
+     "Tasche_links"
+    ],
+    "translate": [
+     "-1*er0",
+     "0 mm",
+     "ez0"
+    ],
+    "name": "EarPlace_links"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Ohr_links",
+    "tools": [
+     "Kopfhuelle"
+    ],
+    "operation": "cut",
+    "keep_tools": false,
+    "name": "EarTrim_links"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Ohr_links",
+    "tools": [
+     "Zunge_links"
+    ],
+    "operation": "join",
+    "name": "TongueJoin_links"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Deckel",
+    "tools": [
+     "Tasche_rechts",
+     "Tasche_links"
+    ],
+    "operation": "cut",
+    "name": "Pockets"
+   }
+  }
+ ]
+}

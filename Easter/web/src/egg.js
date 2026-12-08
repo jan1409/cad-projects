@@ -6,7 +6,10 @@
 // Frame: egg axis = Z, foot on z = 0, the lid modelled closed (pin 1 at phi = 0). Print poses: the lower half as
 // modelled (on its foot), the lid on its rim (translated by -zs).
 // Spec: Easter/spec/egg_params.json, equations: Easter/spec/egg_spec.md. Runs in the page's worker and in Node
-// (replicad passed in as R).
+// (replicad passed in as R). The bayonet is src/bayonet.js (shared with the bunny), the OpenCascade helpers src/occ.js.
+import { fuse, cut, common, revolve, pt } from "./occ.js";
+import { bayonetSizes, collar, grooves, boreProfile, pins, pinAngles } from "./bayonet.js";
+
 const deg = Math.PI / 180;
 
 // most a facet vertex moves out beyond facet_depth to keep the faces' chord sag outside the smooth egg (mm): 4 times
@@ -32,13 +35,10 @@ export function eggEnv(spec, inputs) {
   // bayonet
   const hb = s.hc + s.cz, A2 = a2 - t, B2 = R0 - t;
   const rb = B2 * Math.sqrt(1 - (hb / A2) ** 2), thb = Math.acos(-hb / A2);
-  const ro = rb - s.cr, ri = ro - s.tc, rg = rb - s.hp - s.cg;
+  const { ro, ri, rg, dp, de, dst, zlb, hlb, rdc, phid } = bayonetSizes(s, zs, rb); // dp, de, dst in radians
   const A1 = a1 - t, B1 = R0 - t;
   const thc = Math.atan(A1 / B1) + Math.asin((ri - s.hw) / Math.hypot(A1, B1));
   const thi = 2 * Math.atan(A2 / B2);
-  const dp = s.wp / 2 / rb, de = (s.wp / 2 + s.cs) / ro, dst = s.cs / ro; // radians
-  const zlb = zs + s.zp - s.hpz / 2 + s.cg - s.cz, hlb = s.hpz - 2 * s.cg + 2 * s.cz;
-  const rdc = rb - s.hp + s.di - s.rd, phid = dp + (s.rd + s.dg) / rdc;
   // fins: at most cap_max of the core radius for the cap. Twist rate tau = tw / H: the fin side faces lean atan(r tau),
   // at most aov at the widest point (r = b); the leading edge of a fin on the lower half (its descending side face
   // meets the envelope, whose slope dr/dz is 1 on the foot cone) leans atan(sqrt(slope^2 + (r tau)^2)), at most acl:
@@ -131,55 +131,12 @@ export function eggNotes(env) {
 
 // ---- geometry ----
 
-// raw OpenCascade booleans, without replicad's UnifySameDomain clean-up: on the twisted fins the clean-up costs as much
-// as the boolean itself (Node, default egg: 7 s instead of 16 s per half); the faces stay split, which the mesh ignores.
-// The arguments are kept (clone nothing).
-function bop(R, cls, a, b) {
-  const oc = R.getOC(), op = new oc[cls](), la = new oc.NCollection_List_TopoDS_Shape(), lb = new oc.NCollection_List_TopoDS_Shape();
-  const range = new oc.Message_ProgressRange();
-  la.Append(a.wrapped);
-  lb.Append(b.wrapped);
-  op.SetArguments(la);
-  op.SetTools(lb);
-  op.SetUseOBB(true);
-  op.Build(range);
-  const failed = op.HasErrors() || !op.IsDone();
-  const shape = failed ? null : R.cast(op.Shape());
-  for (const o of [op, la, lb, range]) o.delete();
-  if (!shape) throw new Error(`${cls.slice(11)} failed`);
-  return shape;
-}
-const fuse = (R, a, b) => bop(R, "BRepAlgoAPI_Fuse", a, b);
-const cut = (R, a, b) => bop(R, "BRepAlgoAPI_Cut", a, b);
-const common = (R, a, b) => bop(R, "BRepAlgoAPI_Common", a, b);
-// disjoint tools in one boolean
-const group = (R, shapes) => R.makeCompound(shapes);
-
-// an r-z profile revolved about Z: start point, then segments [r, z] (line) or [[r, z], B, A] (arc of the ellipse with
-// semi-axes B (radial) and A (axial) centred on the split plane, counter-clockwise in the r-z plane, under 180°)
-const ARC_SWEEP = true;
-function profile(R, start, segs) {
-  let pen = R.draw(start);
-  for (const sg of segs) pen = typeof sg[0] === "number" ? pen.lineTo(sg) : pen.ellipseTo(sg[0], sg[1], sg[2], 0, false, ARC_SWEEP);
-  return pen.close().sketchOnPlane("XZ");
-}
-const revolve = (R, start, segs) => profile(R, start, segs).revolve([0, 0, 1]);
-// the profile revolved from angle a0 to a1 (radians, a1 - a0 < 180°) about Z
-function sector(R, start, segs, a0, a1) {
-  const A = (a1 - a0) / deg;
-  const solid = profile(R, start, segs).revolve([0, 0, 1], { angle: A });
-  const bb = solid.boundingBox.bounds;
-  const ccw = bb[1][1] > -bb[0][1]; // which way the revolve turned
-  return solid.rotate((ccw ? a0 : a1) / deg, [0, 0, 0], [0, 0, 1]);
-}
-const turned = (shape, a) => (a === 0 ? shape : shape.clone().rotate(a / deg, [0, 0, 0], [0, 0, 1]));
-const pt = (r, a) => [r * Math.cos(a), r * Math.sin(a)];
 
 // lower core: ellipse (R0, a1) with its foot cone; the collar on top
 function lowerCore(R, env) {
-  const { zs, a1, R0, rfc, rtc, ztc, ri, ro, shape: s } = env, hc = s.hc;
+  const { zs, a1, R0, rfc, rtc, ztc } = env;
   const body = revolve(R, [0, zs], [[0, 0], [rfc, 0], [rtc, ztc], [[R0, zs], R0, a1]]);
-  return fuse(R, body, revolve(R, [ri, zs - 0.5], [[ro, zs - 0.5], [ro, zs + hc - s.cc], [ro - s.cc, zs + hc], [ri, zs + hc]]));
+  return fuse(R, body, collar(R, env));
 }
 // lid core: ellipse (R0, a2)
 const lidCore = (R, env) => revolve(R, [0, env.H], [[0, env.zs], [env.R0, env.zs], [[0, env.H], env.R0, env.a2]]);
@@ -209,20 +166,8 @@ export function makeFinStar(R, env) {
 // fins' cap column inside the core); the bayonet lies above the split, the fins below it
 export function makeLower(R, env, star = null) {
   const s = env.shape, zs = env.zs, hc = s.hc;
-  let body = lowerCore(R, env);
-  // bayonet: leg (the pin's profile grown by the clearances, out to ro + 1) from the end stop to beyond the entry slot,
-  // entry slot from the groove floor up through the collar top, detent bump on the groove floor; np of each
-  const { rg, rb, ro, dp, dst, de, zlb, hlb, rdc, phid } = env;
-  const lock = s.lock * deg, zp = zs + s.zp, K = ro + 1 - rb + s.hp;
-  const leg = sector(R, [rg, zp - s.hpz / 2 + s.cg - s.cz], [[rg, zp + s.hpz / 2 - s.cg + s.cz], [ro + 1, zp + s.hpz / 2 + K + s.cz],
-    [ro + 1, zp - s.hpz / 2 - K - s.cz]], -(dp + dst), lock + de);
-  const slot = R.draw(pt(rg, lock - de)).lineTo(pt(ro + 1, lock - de)).threePointsArcTo(pt(ro + 1, lock + de), pt(ro + 1, lock))
-    .lineTo(pt(rg, lock + de)).threePointsArcTo(pt(rg, lock - de), pt(rg, lock)).close().sketchOnPlane("XY", zlb).extrude(zs + hc + 1 - zlb);
-  const bump = R.makeCylinder(s.rd, hlb, [rdc * Math.cos(phid), rdc * Math.sin(phid), zlb], [0, 0, 1]);
-  const turns = Array.from({ length: s.np }, (_, i) => (i * 2 * Math.PI) / s.np);
-  body = cut(R, body, group(R, turns.map((a) => turned(leg, a))));
-  body = cut(R, body, group(R, turns.map((a) => turned(slot, a))));
-  body = fuse(R, body, group(R, turns.map((a) => turned(bump, a))));
+  // bayonet (src/bayonet.js): np L-grooves with their entry slots and detent bumps
+  let body = grooves(R, lowerCore(R, env), env, pinAngles(s));
   if (env.finned) body = fuse(R, body, common(R, lowerEnvelope(R, env), star));
   // cavity: ellipse (B1, A1) from the bottom pole to thc, then 45° to the collar's inner wall, open at the top
   const { B1, A1, thc, ri } = env;
@@ -232,17 +177,14 @@ export function makeLower(R, env, star = null) {
 
 // the lid (frame of the egg, closed). star: as for makeLower
 export function makeLid(R, env, star = null) {
-  const s = env.shape, { zs, A2, B2, thi, rb, hb } = env;
+  const s = env.shape, { zs, A2, B2, thi } = env;
   let body = lidCore(R, env);
   if (env.finned) body = fuse(R, body, common(R, upperEnvelope(R, env), star));
   // hollow: bore with the entry chamfer, cavity ellipse (B2, A2) from the bore top to thi, 45° cone to the apex
   const q = [B2 * Math.sin(thi), zs - A2 * Math.cos(thi)];
-  body = cut(R, body, revolve(R, q, [[0, zs + A2], [0, zs - 1], [rb + s.ce + 1, zs - 1], [rb, zs + s.ce], [rb, zs + hb], [q, B2, A2]]));
-  // pins: a trapezoid with 45° flanks, rooted pr inside the wall, over 2·dp about phi = 0; np of them
-  const zp = zs + s.zp, { dp } = env;
-  const pin = sector(R, [rb + s.pr, zp - s.hpz / 2 - s.hp - s.pr], [[rb - s.hp, zp - s.hpz / 2], [rb - s.hp, zp + s.hpz / 2],
-    [rb + s.pr, zp + s.hpz / 2 + s.hp + s.pr]], -dp, dp);
-  return fuse(R, body, group(R, Array.from({ length: s.np }, (_, i) => turned(pin, (i * 2 * Math.PI) / s.np))));
+  body = cut(R, body, revolve(R, q, [[0, zs + A2], ...boreProfile(env), [q, B2, A2]]));
+  // np pins (src/bayonet.js)
+  return pins(R, body, env, pinAngles(s));
 }
 
 // one half ("lower" | "lid") in the frame of the egg, with its own fin solid (the page builds the halves in two workers)

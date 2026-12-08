@@ -1,0 +1,942 @@
+{
+ "commands": [
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      0
+     ],
+     "x_dir": [
+      1.0,
+      0.0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "LowerOut"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "0 mm",
+      "zs"
+     ],
+     [
+      "0 mm",
+      "0 mm"
+     ],
+     [
+      "rf",
+      "0 mm"
+     ],
+     [
+      "rt",
+      "zt"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.equation_curve",
+   "params": {
+    "x": "b*sin(t rad)",
+    "y": "zs - a1*cos(t rad)",
+    "start": "tht",
+    "end": "90 deg",
+    "tolerance": 0.001
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "b",
+      "zs"
+     ],
+     [
+      "0 mm",
+      "zs"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "sketch": "LowerOut",
+    "axis": "y",
+    "name": "LowerRevolve",
+    "body_name": "Unterteil",
+    "operation": "new"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      0
+     ],
+     "x_dir": [
+      1.0,
+      0.0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "Collar"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "ri",
+      "zs - 0.5 mm"
+     ],
+     [
+      "ro",
+      "zs - 0.5 mm"
+     ],
+     [
+      "ro",
+      "zs + hc - cc"
+     ],
+     [
+      "ro - cc",
+      "zs + hc"
+     ],
+     [
+      "ri",
+      "zs + hc"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "sketch": "Collar",
+    "axis": "y",
+    "name": "CollarRevolve",
+    "operation": "join",
+    "targets": [
+     "Unterteil"
+    ]
+   }
+  },
+  {
+   "command": "solid.sphere",
+   "params": {
+    "radius": "fax",
+    "operation": "new",
+    "body_name": "Fuss_rechts",
+    "name": "FootBall_rechts"
+   }
+  },
+  {
+   "command": "solid.scale",
+   "params": {
+    "bodies": [
+     "Fuss_rechts"
+    ],
+    "factors": [
+     1,
+     "fay/fax",
+     "faz/fax"
+    ],
+    "origin": [
+     0,
+     0,
+     0
+    ],
+    "name": "FootScale_rechts"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Fuss_rechts"
+    ],
+    "translate": [
+     "1*fx",
+     "-fy",
+     "0 mm"
+    ],
+    "name": "FootPlace_rechts"
+   }
+  },
+  {
+   "command": "solid.sphere",
+   "params": {
+    "radius": "fax",
+    "operation": "new",
+    "body_name": "Fuss_links",
+    "name": "FootBall_links"
+   }
+  },
+  {
+   "command": "solid.scale",
+   "params": {
+    "bodies": [
+     "Fuss_links"
+    ],
+    "factors": [
+     1,
+     "fay/fax",
+     "faz/fax"
+    ],
+    "origin": [
+     0,
+     0,
+     0
+    ],
+    "name": "FootScale_links"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Fuss_links"
+    ],
+    "translate": [
+     "-1*fx",
+     "-fy",
+     "0 mm"
+    ],
+    "name": "FootPlace_links"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "4*b",
+    "width": "4*b",
+    "height": "b",
+    "center": [
+     0,
+     0,
+     "-b/2"
+    ],
+    "operation": "cut",
+    "targets": [
+     "Fuss_rechts",
+     "Fuss_links"
+    ],
+    "name": "FeetCut"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Unterteil",
+    "tools": [
+     "Fuss_rechts",
+     "Fuss_links"
+    ],
+    "operation": "join",
+    "name": "FeetJoin"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      "tail_y",
+      "tail_zc"
+     ],
+     "x_dir": [
+      0,
+      1,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "TailSk"
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "0 mm",
+     "trr"
+    ],
+    "through": [
+     "trr",
+     "0 mm"
+    ],
+    "end": [
+     "trr/sqrt(2)",
+     "-trr/sqrt(2)"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "trr/sqrt(2)",
+      "-trr/sqrt(2)"
+     ],
+     [
+      "0 mm",
+      "-trr*sqrt(2)"
+     ],
+     [
+      "0 mm",
+      "trr"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "sketch": "TailSk",
+    "axis": "y",
+    "name": "Tail",
+    "operation": "join",
+    "targets": [
+     "Unterteil"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      0
+     ],
+     "x_dir": [
+      1.0,
+      0.0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "LowerCavity"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "B1*sin(thc)",
+      "zs - A1*cos(thc)"
+     ],
+     [
+      "ri",
+      "zs - hw"
+     ],
+     [
+      "ri",
+      "zs + hc + 1 mm"
+     ],
+     [
+      "0 mm",
+      "zs + hc + 1 mm"
+     ],
+     [
+      "0 mm",
+      "zs - A1"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.equation_curve",
+   "params": {
+    "x": "B1*sin(t rad)",
+    "y": "zs - A1*cos(t rad)",
+    "start": 0,
+    "end": "thc",
+    "tolerance": 0.001
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "sketch": "LowerCavity",
+    "axis": "y",
+    "name": "LowerHollow",
+    "operation": "cut",
+    "targets": [
+     "Unterteil"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      0
+     ],
+     "x_dir": [
+      1.0,
+      0.0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "LegSk1"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "rg",
+      "zs + zp - hpz/2 + cg - cz"
+     ],
+     [
+      "rg",
+      "zs + zp + hpz/2 - cg + cz"
+     ],
+     [
+      "ro + 1 mm",
+      "zs + zp + hpz/2 + (ro + 1 mm - rb + hp) + cz"
+     ],
+     [
+      "ro + 1 mm",
+      "zs + zp - hpz/2 - (ro + 1 mm - rb + hp) - cz"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "sketch": "LegSk1",
+    "axis": "y",
+    "angle": "dp + dst",
+    "angle2": "lock + de",
+    "name": "Leg1",
+    "operation": "cut",
+    "targets": [
+     "Unterteil"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "name": "SlotSk1",
+    "offset": "zlb"
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "(rg)*cos(0 deg + lock - de)",
+     "(rg)*sin(0 deg + lock - de)"
+    ],
+    "through": [
+     "(rg)*cos(0 deg + lock)",
+     "(rg)*sin(0 deg + lock)"
+    ],
+    "end": [
+     "(rg)*cos(0 deg + lock + de)",
+     "(rg)*sin(0 deg + lock + de)"
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "(ro + 1 mm)*cos(0 deg + lock - de)",
+     "(ro + 1 mm)*sin(0 deg + lock - de)"
+    ],
+    "through": [
+     "(ro + 1 mm)*cos(0 deg + lock)",
+     "(ro + 1 mm)*sin(0 deg + lock)"
+    ],
+    "end": [
+     "(ro + 1 mm)*cos(0 deg + lock + de)",
+     "(ro + 1 mm)*sin(0 deg + lock + de)"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(rg)*cos(0 deg + lock - de)",
+      "(rg)*sin(0 deg + lock - de)"
+     ],
+     [
+      "(ro + 1 mm)*cos(0 deg + lock - de)",
+      "(ro + 1 mm)*sin(0 deg + lock - de)"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(rg)*cos(0 deg + lock + de)",
+      "(rg)*sin(0 deg + lock + de)"
+     ],
+     [
+      "(ro + 1 mm)*cos(0 deg + lock + de)",
+      "(ro + 1 mm)*sin(0 deg + lock + de)"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "SlotSk1",
+    "distance": "zs + hc + 1 mm - zlb",
+    "name": "Slot1",
+    "operation": "cut",
+    "targets": [
+     "Unterteil"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "rd",
+    "height": "hlb",
+    "base": [
+     "rdc*cos(0 deg + phid)",
+     "rdc*sin(0 deg + phid)",
+     "zlb"
+    ],
+    "operation": "join",
+    "targets": [
+     "Unterteil"
+    ],
+    "name": "Detent1"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      0
+     ],
+     "x_dir": [
+      -0.342020143326,
+      0.939692620786,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "LegSk2"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "rg",
+      "zs + zp - hpz/2 + cg - cz"
+     ],
+     [
+      "rg",
+      "zs + zp + hpz/2 - cg + cz"
+     ],
+     [
+      "ro + 1 mm",
+      "zs + zp + hpz/2 + (ro + 1 mm - rb + hp) + cz"
+     ],
+     [
+      "ro + 1 mm",
+      "zs + zp - hpz/2 - (ro + 1 mm - rb + hp) - cz"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "sketch": "LegSk2",
+    "axis": "y",
+    "angle": "dp + dst",
+    "angle2": "lock + de",
+    "name": "Leg2",
+    "operation": "cut",
+    "targets": [
+     "Unterteil"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "name": "SlotSk2",
+    "offset": "zlb"
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "(rg)*cos(110 deg + lock - de)",
+     "(rg)*sin(110 deg + lock - de)"
+    ],
+    "through": [
+     "(rg)*cos(110 deg + lock)",
+     "(rg)*sin(110 deg + lock)"
+    ],
+    "end": [
+     "(rg)*cos(110 deg + lock + de)",
+     "(rg)*sin(110 deg + lock + de)"
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "(ro + 1 mm)*cos(110 deg + lock - de)",
+     "(ro + 1 mm)*sin(110 deg + lock - de)"
+    ],
+    "through": [
+     "(ro + 1 mm)*cos(110 deg + lock)",
+     "(ro + 1 mm)*sin(110 deg + lock)"
+    ],
+    "end": [
+     "(ro + 1 mm)*cos(110 deg + lock + de)",
+     "(ro + 1 mm)*sin(110 deg + lock + de)"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(rg)*cos(110 deg + lock - de)",
+      "(rg)*sin(110 deg + lock - de)"
+     ],
+     [
+      "(ro + 1 mm)*cos(110 deg + lock - de)",
+      "(ro + 1 mm)*sin(110 deg + lock - de)"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(rg)*cos(110 deg + lock + de)",
+      "(rg)*sin(110 deg + lock + de)"
+     ],
+     [
+      "(ro + 1 mm)*cos(110 deg + lock + de)",
+      "(ro + 1 mm)*sin(110 deg + lock + de)"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "SlotSk2",
+    "distance": "zs + hc + 1 mm - zlb",
+    "name": "Slot2",
+    "operation": "cut",
+    "targets": [
+     "Unterteil"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "rd",
+    "height": "hlb",
+    "base": [
+     "rdc*cos(110 deg + phid)",
+     "rdc*sin(110 deg + phid)",
+     "zlb"
+    ],
+    "operation": "join",
+    "targets": [
+     "Unterteil"
+    ],
+    "name": "Detent2"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      0
+     ],
+     "x_dir": [
+      -0.573576436351,
+      -0.819152044289,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "LegSk3"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "rg",
+      "zs + zp - hpz/2 + cg - cz"
+     ],
+     [
+      "rg",
+      "zs + zp + hpz/2 - cg + cz"
+     ],
+     [
+      "ro + 1 mm",
+      "zs + zp + hpz/2 + (ro + 1 mm - rb + hp) + cz"
+     ],
+     [
+      "ro + 1 mm",
+      "zs + zp - hpz/2 - (ro + 1 mm - rb + hp) - cz"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "sketch": "LegSk3",
+    "axis": "y",
+    "angle": "dp + dst",
+    "angle2": "lock + de",
+    "name": "Leg3",
+    "operation": "cut",
+    "targets": [
+     "Unterteil"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "name": "SlotSk3",
+    "offset": "zlb"
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "(rg)*cos(235 deg + lock - de)",
+     "(rg)*sin(235 deg + lock - de)"
+    ],
+    "through": [
+     "(rg)*cos(235 deg + lock)",
+     "(rg)*sin(235 deg + lock)"
+    ],
+    "end": [
+     "(rg)*cos(235 deg + lock + de)",
+     "(rg)*sin(235 deg + lock + de)"
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "(ro + 1 mm)*cos(235 deg + lock - de)",
+     "(ro + 1 mm)*sin(235 deg + lock - de)"
+    ],
+    "through": [
+     "(ro + 1 mm)*cos(235 deg + lock)",
+     "(ro + 1 mm)*sin(235 deg + lock)"
+    ],
+    "end": [
+     "(ro + 1 mm)*cos(235 deg + lock + de)",
+     "(ro + 1 mm)*sin(235 deg + lock + de)"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(rg)*cos(235 deg + lock - de)",
+      "(rg)*sin(235 deg + lock - de)"
+     ],
+     [
+      "(ro + 1 mm)*cos(235 deg + lock - de)",
+      "(ro + 1 mm)*sin(235 deg + lock - de)"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(rg)*cos(235 deg + lock + de)",
+      "(rg)*sin(235 deg + lock + de)"
+     ],
+     [
+      "(ro + 1 mm)*cos(235 deg + lock + de)",
+      "(ro + 1 mm)*sin(235 deg + lock + de)"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "SlotSk3",
+    "distance": "zs + hc + 1 mm - zlb",
+    "name": "Slot3",
+    "operation": "cut",
+    "targets": [
+     "Unterteil"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "rd",
+    "height": "hlb",
+    "base": [
+     "rdc*cos(235 deg + phid)",
+     "rdc*sin(235 deg + phid)",
+     "zlb"
+    ],
+    "operation": "join",
+    "targets": [
+     "Unterteil"
+    ],
+    "name": "Detent3"
+   }
+  }
+ ]
+}

@@ -255,5 +255,43 @@
       { "en": "Bayonet with a detent, fit tested in PLA", "de": "Bajonett mit Rastung, Passung in PLA getestet" },
       { "en": "STL per half, 3MF, build sheet, fit test", "de": "STL je Hälfte, 3MF, Bauanleitung, Passprobe" }
     ]
+  },
+  {
+    "id": "easter-bunny-egg",
+    "section": "easter",
+    "title": { "en": "Parametric Easter Bunny (egg body)", "de": "Parametrischer Osterhase (Ei-Körper)" },
+    "summary": {
+      "en": "A slender bunny on an egg body that opens with the egg's bayonet, with feet, a round tail and plug-in ears, one of them folded. Choose the size, the shape and the ears; every part prints without supports.",
+      "de": "Ein schlanker Hase mit Ei-Körper, der sich mit dem Bajonett des Ostereis öffnet, mit Füßen, rundem Schwanz und Steckohren, eins davon geknickt. Wähl Größe, Form und Ohren; jedes Teil druckt ohne Stützen."
+    },
+    "variant": "egg",
+    "app": "../Easter/web/bunny",
+    "modules": "../Easter/web/src",
+    "spec": "../Easter/spec/bunny_params.json",
+    "image": "../Easter/web/bunny/card_egg.png",
+    "facts": [
+      { "en": "{height.min}–{height.max} mm tall, ears plugged in, straight or folded", "de": "{height.min}–{height.max} mm hoch, Ohren gesteckt, gerade oder geknickt" },
+      { "en": "Keyed bayonet and ear plugs, fit tested in PLA", "de": "Kodiertes Bajonett und Steckohren, in PLA getestet" },
+      { "en": "STL per part, 3MF, build sheet, fit test", "de": "STL je Teil, 3MF, Bauanleitung, Passprobe" }
+    ]
+  },
+  {
+    "id": "easter-bunny-round",
+    "section": "easter",
+    "title": { "en": "Parametric Easter Bunny (round head)", "de": "Parametrischer Osterhase (Kugelkopf)" },
+    "summary": {
+      "en": "A bunny with a round head on a neck and belly, opened at the belly with the egg's bayonet, with plug-in ears and a round tail. Choose the size, belly, neck and head; every part prints without supports.",
+      "de": "Ein Hase mit Kugelkopf auf Hals und Bauch, am Bauch mit dem Bajonett des Ostereis zu öffnen, mit Steckohren und rundem Schwanz. Wähl Größe, Bauch, Hals und Kopf; jedes Teil druckt ohne Stützen."
+    },
+    "variant": "round",
+    "app": "../Easter/web/bunny",
+    "modules": "../Easter/web/src",
+    "spec": "../Easter/spec/bunny_params.json",
+    "image": "../Easter/web/bunny/card_round.png",
+    "facts": [
+      { "en": "{height.min}–{height.max} mm tall, ears plugged in, straight or folded", "de": "{height.min}–{height.max} mm hoch, Ohren gesteckt, gerade oder geknickt" },
+      { "en": "Keyed bayonet and ear plugs, fit tested in PLA", "de": "Kodiertes Bajonett und Steckohren, in PLA getestet" },
+      { "en": "STL per part, 3MF, build sheet, fit test", "de": "STL je Teil, 3MF, Bauanleitung, Passprobe" }
+    ]
   }
 ]

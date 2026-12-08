@@ -49,12 +49,12 @@ const exactVolume = (oc, solid) => {
 
 // down-facing triangles of a mesh (as it prints) that lean more than lim degrees from vertical, off the bed, grouped
 // into patches (sharing a vertex); a patch counts when it is wider than LEDGE: its extent in x-y across its long axis
-export function overhangs(mesh, lim) {
+export function overhangs(mesh, lim, zBed = 0) {
   const { pos, tri } = mesh, nt = tri.length / 3, smin = -Math.sin(lim * deg), bad = [];
   let worst = 0;
   for (let f = 0; f < nt; f++) {
     const [p, q, r] = [3 * tri[3 * f], 3 * tri[3 * f + 1], 3 * tri[3 * f + 2]];
-    if (Math.max(pos[p + 2], pos[q + 2], pos[r + 2]) < 1e-6) continue; // on the bed
+    if (Math.max(pos[p + 2], pos[q + 2], pos[r + 2]) < zBed + 1e-6) continue; // on the bed
     const ux = pos[q] - pos[p], uy = pos[q + 1] - pos[p + 1], uz = pos[q + 2] - pos[p + 2];
     const vx = pos[r] - pos[p], vy = pos[r + 1] - pos[p + 1], vz = pos[r + 2] - pos[p + 2];
     const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, len = Math.hypot(nx, ny, nz);
@@ -201,7 +201,8 @@ async function one(args) {
 }
 
 const args = process.argv.slice(2);
-if (args[0] === "--sweep") {
+const main = process.argv[1] === fileURLToPath(import.meta.url); // (bunny_build.mjs imports the checks)
+if (main && args[0] === "--sweep") {
   // corners of the range: size, width, split, wall, fin count (clamped at the top), twist both ways and straight
   const configs = [
     [],
@@ -234,6 +235,6 @@ if (args[0] === "--sweep") {
   fs.writeFileSync(outFile, `# Easter egg sweep\n\n${configs.length} configurations, ${failures} problem(s).\n\n${rows.join("\n")}\n`);
   console.log(`done: ${configs.length} configurations, ${failures} problem(s)`);
   process.exitCode = failures ? 1 : 0;
-} else if (process.argv[1] === fileURLToPath(import.meta.url)) {
+} else if (main) {
   await one(args);
 }

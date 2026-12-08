@@ -1,0 +1,952 @@
+{
+ "commands": [
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "b + 2 mm",
+    "height": "H - zs + 3 mm",
+    "base": [
+     0,
+     0,
+     "zs"
+    ],
+    "operation": "new",
+    "body_name": "Deckel",
+    "name": "LidBlank"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      0
+     ],
+     "x_dir": [
+      1.0,
+      0.0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "LidOutEi"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "0 mm",
+      "H"
+     ],
+     [
+      "0 mm",
+      "zs - 1 mm"
+     ],
+     [
+      "b",
+      "zs - 1 mm"
+     ],
+     [
+      "b",
+      "zs"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.equation_curve",
+   "params": {
+    "x": "b*sin(t rad)",
+    "y": "zs - a2*cos(t rad)",
+    "start": "90 deg",
+    "end": "180 deg",
+    "tolerance": 0.001
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "sketch": "LidOutEi",
+    "axis": "y",
+    "name": "LidShapeEi",
+    "operation": "intersect",
+    "targets": [
+     "Deckel"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      0
+     ],
+     "x_dir": [
+      1.0,
+      0.0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "LidOutKugel"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "0 mm",
+      "H"
+     ],
+     [
+      "0 mm",
+      "zs - 1 mm"
+     ],
+     [
+      "b",
+      "zs - 1 mm"
+     ],
+     [
+      "b",
+      "zs"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.equation_curve",
+   "params": {
+    "x": "rN + dS*(1 + cos(t*180 deg))/2",
+    "y": "zs + hs*t",
+    "start": 0,
+    "end": 1,
+    "tolerance": 0.001
+   }
+  },
+  {
+   "command": "sketch.equation_curve",
+   "params": {
+    "x": "rH + (rN - rH)*(1 + cos(t*180 deg))/2",
+    "y": "zN + hf*t",
+    "start": 0,
+    "end": 1,
+    "tolerance": 0.001
+   }
+  },
+  {
+   "command": "sketch.equation_curve",
+   "params": {
+    "x": "rH*sin(t rad)",
+    "y": "zE - a3*cos(t rad)",
+    "start": "90 deg",
+    "end": "180 deg",
+    "tolerance": 0.001
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "sketch": "LidOutKugel",
+    "axis": "y",
+    "name": "LidShapeKugel",
+    "operation": "intersect",
+    "targets": [
+     "Deckel"
+    ]
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Deckel"
+    ],
+    "copy": true,
+    "translate": [
+     "0 mm",
+     "0 mm",
+     "0 mm"
+    ],
+    "name": "HeadCopy",
+    "body_name": "Kopfhuelle"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "b + 2 mm",
+    "height": "H - zs + 5 mm",
+    "base": [
+     0,
+     0,
+     "zs - 2 mm"
+    ],
+    "operation": "new",
+    "body_name": "Hohlraum",
+    "name": "CavityBlank"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      0
+     ],
+     "x_dir": [
+      1.0,
+      0.0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "LidInnerEi"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "0 mm",
+      "zs - 1 mm"
+     ],
+     [
+      "rb + ce + 1 mm",
+      "zs - 1 mm"
+     ],
+     [
+      "rb",
+      "zs + ce"
+     ],
+     [
+      "rb",
+      "zb"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.equation_curve",
+   "params": {
+    "x": "B2*sin(t rad)",
+    "y": "zs - A2*cos(t rad)",
+    "start": "thb",
+    "end": "180 deg",
+    "tolerance": 0.001
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "0 mm",
+      "zs + A2"
+     ],
+     [
+      "0 mm",
+      "zs - 1 mm"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "sketch": "LidInnerEi",
+    "axis": "y",
+    "name": "LidCavityEi",
+    "operation": "intersect",
+    "targets": [
+     "Hohlraum"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      0
+     ],
+     "x_dir": [
+      1.0,
+      0.0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "LidInnerKugel"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "0 mm",
+      "zs - 1 mm"
+     ],
+     [
+      "rb + ce + 1 mm",
+      "zs - 1 mm"
+     ],
+     [
+      "rb",
+      "zs + ce"
+     ],
+     [
+      "rb",
+      "zb"
+     ],
+     [
+      "rS1",
+      "zb + 0.5 mm"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.equation_curve",
+   "params": {
+    "x": "rN + dS*(1 + cos(t*180 deg))/2 - tr",
+    "y": "zs + hs*t",
+    "start": "ub1",
+    "end": 1,
+    "tolerance": 0.001
+   }
+  },
+  {
+   "command": "sketch.equation_curve",
+   "params": {
+    "x": "rH + (rN - rH)*(1 + cos(t*180 deg))/2 - tr",
+    "y": "zN + hf*t",
+    "start": 0,
+    "end": 1,
+    "tolerance": 0.001
+   }
+  },
+  {
+   "command": "sketch.equation_curve",
+   "params": {
+    "x": "rHc*sin(t rad)",
+    "y": "zE - A3c*cos(t rad)",
+    "start": "90 deg",
+    "end": "180 deg",
+    "tolerance": 0.001
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "0 mm",
+      "zE + A3c"
+     ],
+     [
+      "0 mm",
+      "zs - 1 mm"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "sketch": "LidInnerKugel",
+    "axis": "y",
+    "name": "LidCavityKugel",
+    "operation": "intersect",
+    "targets": [
+     "Hohlraum"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      0
+     ],
+     "x_dir": [
+      1.0,
+      0.0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "ShoulderSk"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "rc2 - zs - hs*u2",
+      "zs + hs*u2"
+     ],
+     [
+      "max(b + 5 mm, rc2 - zs + 3 mm)",
+      "zs + hs*u2"
+     ],
+     [
+      "max(b + 5 mm, rc2 - zs + 3 mm)",
+      "zs - 2 mm"
+     ],
+     [
+      "rc2 - zs + 2 mm",
+      "zs - 2 mm"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "sketch": "ShoulderSk",
+    "axis": "y",
+    "name": "Shoulder45",
+    "operation": "cut",
+    "targets": [
+     "Hohlraum"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      0
+     ],
+     "x_dir": [
+      1.0,
+      0.0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "CeilingSk"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "0 mm",
+      "z_ap"
+     ],
+     [
+      "0 mm",
+      "H + 5 mm"
+     ],
+     [
+      "b + 5 mm",
+      "H + 5 mm"
+     ],
+     [
+      "b + 5 mm",
+      "z_ap - b - 5 mm"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "sketch": "CeilingSk",
+    "axis": "y",
+    "name": "Ceiling45",
+    "operation": "cut",
+    "targets": [
+     "Hohlraum"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      0
+     ],
+     "x_dir": [
+      1.0,
+      0.0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "BossSk_rechts"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "brin_r",
+      "btop"
+     ],
+     [
+      "brin_r",
+      "bzi_r"
+     ],
+     [
+      "bra_r",
+      "bza_r"
+     ],
+     [
+      "brout",
+      "bza_r"
+     ],
+     [
+      "brout",
+      "btop"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "BossSk_rechts",
+    "distance": "2*bhalf_r",
+    "direction": "symmetric",
+    "name": "Boss_rechts",
+    "body_name": "Konsole_rechts",
+    "operation": "new"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Konsole_rechts"
+    ],
+    "translate": [
+     "0 mm",
+     "blat_r",
+     "0 mm"
+    ],
+    "name": "BossLat_rechts"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Konsole_rechts"
+    ],
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "angle": "bpsi_r",
+    "name": "BossTurn_rechts"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      0
+     ],
+     "x_dir": [
+      1.0,
+      0.0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "BossSk_links"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "brin_l",
+      "btop"
+     ],
+     [
+      "brin_l",
+      "bzi_l"
+     ],
+     [
+      "bra_l",
+      "bza_l"
+     ],
+     [
+      "brout",
+      "bza_l"
+     ],
+     [
+      "brout",
+      "btop"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "BossSk_links",
+    "distance": "2*bhalf_l",
+    "direction": "symmetric",
+    "name": "Boss_links",
+    "body_name": "Konsole_links",
+    "operation": "new"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Konsole_links"
+    ],
+    "translate": [
+     "0 mm",
+     "blat_l",
+     "0 mm"
+    ],
+    "name": "BossLat_links"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Konsole_links"
+    ],
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "angle": "bpsi_l",
+    "name": "BossTurn_links"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Hohlraum",
+    "tools": [
+     "Konsole_rechts",
+     "Konsole_links"
+    ],
+    "operation": "cut",
+    "name": "CavityMinusBosses"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Deckel",
+    "tools": [
+     "Hohlraum"
+    ],
+    "operation": "cut",
+    "name": "LidHollow"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      0
+     ],
+     "x_dir": [
+      1.0,
+      0.0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "PinSk1"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "rb + pr",
+      "zs + zp - hpz/2 - hp - pr"
+     ],
+     [
+      "rb - hp",
+      "zs + zp - hpz/2"
+     ],
+     [
+      "rb - hp",
+      "zs + zp + hpz/2"
+     ],
+     [
+      "rb + pr",
+      "zs + zp + hpz/2 + hp + pr"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "sketch": "PinSk1",
+    "axis": "y",
+    "angle": "2*dp",
+    "direction": "symmetric",
+    "name": "Pin1",
+    "operation": "join",
+    "targets": [
+     "Deckel"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      0
+     ],
+     "x_dir": [
+      -0.342020143326,
+      0.939692620786,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "PinSk2"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "rb + pr",
+      "zs + zp - hpz/2 - hp - pr"
+     ],
+     [
+      "rb - hp",
+      "zs + zp - hpz/2"
+     ],
+     [
+      "rb - hp",
+      "zs + zp + hpz/2"
+     ],
+     [
+      "rb + pr",
+      "zs + zp + hpz/2 + hp + pr"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "sketch": "PinSk2",
+    "axis": "y",
+    "angle": "2*dp",
+    "direction": "symmetric",
+    "name": "Pin2",
+    "operation": "join",
+    "targets": [
+     "Deckel"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      0
+     ],
+     "x_dir": [
+      -0.573576436351,
+      -0.819152044289,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "PinSk3"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "rb + pr",
+      "zs + zp - hpz/2 - hp - pr"
+     ],
+     [
+      "rb - hp",
+      "zs + zp - hpz/2"
+     ],
+     [
+      "rb - hp",
+      "zs + zp + hpz/2"
+     ],
+     [
+      "rb + pr",
+      "zs + zp + hpz/2 + hp + pr"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "sketch": "PinSk3",
+    "axis": "y",
+    "angle": "2*dp",
+    "direction": "symmetric",
+    "name": "Pin3",
+    "operation": "join",
+    "targets": [
+     "Deckel"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,72 @@
+# bunny_gen: numbers and sheets of the parametric Easter bunny
+
+Phases H0 (equations, checks and silhouette sheets), H1 (fit test, `gen_fit.py` / `check_fit.py`) and H2 (SolidCraft
+master, `gen.py` / `check_sc.py` / `check_print.py`, built like `../egg_gen/`), 2026-12-07. The browser generator (H3, `Easter/web/bunny/`)
+is checked against this folder's numbers and `check_print.py`'s STEPs (`Easter/web/node/bunny_check.mjs`).
+
+Equations, print rules and check results are in `Easter/spec/bunny_spec.md`; the page parameters in
+`Easter/spec/bunny_params.json`. The scripts use the venv: shapely and matplotlib, plus Pillow for the photos on the
+sheets.
+
+| Script | Writes | What |
+|---|---|---|
+| `geom.py` | – | parameters (`DEFAULTS`, `STYLE`), derived sizes (`derive`), r-z profiles, ears (frame, fold, tongue, pockets, bosses), feet, tail, checks and Pappus volumes |
+| `silhouettes.py` | `Easter/export/bunny_h0/bunny_silhouette_{egg,round,range}.png` | one sheet per style, plus the shape ranges |
+| `gen_fit.py` | `Easter/export/fit_test_bunny/`: laid STLs, `assembled/` (STLs, STEP), `fit_test_bunny.sc`, `measure.json` | H1 fit test built headless in SolidCraft (~16 s): the egg lid at H 100 with both pockets (lp 12 right, 10 left), the keyed ring, six ear stubs (ear_fit 0.10 / 0.15 / 0.20, 1 / 2 / 3 notches) |
+| `check_fit.py` | `Easter_bunny_fit_test_plate.3mf`, `fit_test_sections.png` | checks of the fit test (~30 s, exit code 1 on a failure): an independent manifold3d model from `geom.py` against SolidCraft's volumes and meshes, the ears seated and pulled out, the bayonet dropped in all pin positions, overhang patches, the plate sliced in PrusaSlicer with organic and grid supports |
+| `gen.py` | `s1_params.json` … `s5_finish.json`, `all.json` | the H2 master as solidcraft-cli commands: parameters (primary, fitted, derived), lower part, lid, ears (fold, tongue, pockets), print faces, colours, the rows "Ei-Hase" / "Kugelkopf"; `--params style=round H=120` prints a params file for other values |
+| `env_json.py` | – | `geom.derive` as JSON for one or more cases (`'{"case": {geom params}}'`): the reference of `Easter/web/node/bunny_check.mjs` step 1 (the browser port's `bunnyEnv`) |
+| `ref.py` | – | independent manifold3d model of the four bodies from `geom.py` (area-true revolves, the ear outline, fold with bend and foot, tongue) |
+| `check_sc.py` | `Easter/solidcraft/easter_bunny.sc` (and `Easter_bunny_v1.sc` if missing) | builds the master (~22 s) and holds its bodies against `ref.py` over 32 parameter sets in both rows (~45 s each; `--quick` defaults only, `--no-build`) |
+| `check_print.py` | `Easter/export/bunny_h2/<case>/`: laid STLs, `assembled/` (STLs, STEP), plate 3MF | 9 cases (rows at H 100 / 150 / 220, fold 45° / 135°, steep shoulder): watertight, laid on the bed, ≤ 256 mm, overhang patches, PrusaSlicer organic and grid supports; at the defaults and folds also the ears seated / pulled out and the keyed bayonet (`--no-slice`, `--no-export`, case names) |
+
+`python geom.py` prints a report:
+
+- sizes, ear placement and tongue;
+- the checks: leans, walls, clamps;
+- the volumes of the bodies of revolution;
+- problems.
+
+`silhouettes.py` draws front and side views, a half section coloured by lean in the print pose, the sizes
+H 100 / 150 / 220 side by side, the ear in its print pose and the folded ear across its fold line. The reference
+photos from `_input/easter/` go on the sheets as well. They are other makers' photos, so the sheets stay in the
+git-ignored `export/` and are never published.
+
+```
+B=Easter/solidcraft/bunny_gen   # from the repo root
+.venv/Scripts/python.exe $B/geom.py style=round H=150 kn=0.4
+.venv/Scripts/python.exe $B/silhouettes.py            # style=egg|round|both, out=<dir>
+.venv/Scripts/python.exe $B/gen_fit.py && .venv/Scripts/python.exe $B/check_fit.py   # --no-slice skips PrusaSlicer
+.venv/Scripts/python.exe $B/check_sc.py && .venv/Scripts/python.exe $B/check_print.py  # H2 master
+```
+
+`check_sc.py` copies the snapshot to Jan's master only while `D:\CreativeProjects\Solidcraft_Models\Easter_bunny_v1.sc`
+does not exist. After that, copy it over by hand, and only after asking: Jan may have changed his file.
+
+Rules the code keeps:
+
+- Every profile piece is closed-form, and the pieces meet at vertical tangents: belly, neck, head equator. `gen.py`
+  must build the same curves as SolidCraft equation curves.
+- Three clamps instead of errors. Each records what it changed, and the page will say so:
+  - the opening is ≥ 30 mm: the egg body widens `k`, the round head widens its neck `kn`. The round head's neck
+    also widens while its shoulder leans more than 60° (`clamp_why` says which limit acted);
+  - the ear root moves toward the pole until the pocket walls are ≥ 1.2 mm, the pockets 1.2 mm apart, the
+    pocket's mouth covered by the ear's root (`mouth_room` ≥ 0.5) and the boss blocks 1 mm over the collar
+    (`boss_clear`);
+  - the tail moves onto the lid when the lower part is too flat.
+- The pocket has the fixed play `pocket_play`; `ear_fit` changes the tongue only (`tongue_outline`). The boss round a
+  pocket is a block from the pocket into the lid wall with a 45° underside rising from the wall (`bosses`), never a
+  shape hanging from the ceiling: printed on its rim, its lowest point would be an island.
+- PrusaSlicer's organic supports shrink a small island to one stub layer on the bed. `check_fit.py` therefore also
+  slices with grid supports and allows them only under the ring's detent bumps (0.5 mm wide, as the egg's).
+- `checks` tests every boundary face of both half sections in the print pose (`face_leans`). Run the parameter
+  grid after every change to the profile; it must report 0 problems. The grid is in the spec under "Checks".
+- `python -I` cannot import `geom` from here: the scripts put their own folder on `sys.path`.
+- Master (`gen.py`): the fitted numbers are row values, so a check set rebuilds with `gen.params_for` (primary values
+  plus the fitted ones geom.py finds for them). The fold, the feet and the tail's part stay as the row has them; sets
+  that would put the tail on the lid are skipped (the master always joins it to the lower part).
+- Face picks (bend, slab, print faces) are points at the egg row's defaults; SolidCraft follows the faces by name
+  after that. Print faces hold in both rows: the lid's rim is the blank cylinder's face, and a folded ear's tip comes
+  from a copy, so the base's back face keeps the plain name `F…:start`.
+- A folded ear's inner ear ends `ear_rim` short of the fold line (in the risen tip its end wall would overhang), and
+  the 45° foot under the bend spans the whole oblique chord.

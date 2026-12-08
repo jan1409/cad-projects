@@ -1,0 +1,293 @@
+"""Print and assembly checks of the SolidCraft master (Easter/solidcraft/easter_bunny.sc, built by check_sc.py).
+
+For every case (a configuration row and parameter values) solidcraft-cli rebuilds the master and exports each body
+twice: laid on its print face (body.print_face) and as assembled, plus an assembled STEP, into
+Easter/export/bunny_h2/<case>/. Then:
+
+1. Meshes: every body closed (watertight), the laid ones on the bed (z 0), no part larger than the X1C's 256 mm build
+   volume; the laid volume equals the assembled one (within 1e-5 of it: the tessellations differ).
+2. Overhangs: check_fit.py's rule on the laid STLs: down-facing triangles off the bed leaning more than aov + 2 deg,
+   grouped into patches; a patch wider than 0.6 mm (one line) fails. Except the apex of the lid's 45 deg ceiling cone:
+   an exact 45 deg cone whose tip tessellates into 47-50 deg facets within 1 mm of the axis (0.75 mm wide at round
+   H 220; the slicer leaves it alone, as on the fit test). And the ridge rule (site/shared/texture/overhang.js
+   ridgeCheck): no convex edge between two down-facing faces that leads outward as a corner and leans more than
+   aov + 2 deg (a folded ear's tip, bunny_spec.md "Fold").
+3. PrusaSlicer (XL, 0.20 mm STRUCTURAL) on one plate per case: automatic organic supports, none at all; grid supports
+   only under the lower part's detent bumps (0.5 mm wide flat undersides, as the egg's and the fit test's): between
+   the split and the bump, from the bump out to the outer wall, within 12 deg of it.
+4. Assembly (the rows' defaults): each ear seated in its pocket without overlap, pulled out along its tongue it meets
+   the lid with its two barbs only; the keyed bayonet: the lid locked on the lower part without overlap, lowered from
+   above in its entry position it drops onto the collar, turned by 110 / 125 / 235 / 250 deg a pin meets the collar.
+
+  .venv/Scripts/python.exe check_print.py [--no-slice] [--no-export] [case ...]
+"""
+import json
+import math
+import os
+import re
+import subprocess
+import sys
+
+import manifold3d as mf
+import numpy as np
+import trimesh
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.normpath(os.path.join(HERE, "..", "..", ".."))
+sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import geom  # noqa: E402
+import gen  # noqa: E402
+from check_fit import LEDGE, PRUSA, PRUSA_ARGS, overhang_patches, support_moves, barb_overlap  # noqa: E402
+from threemf import write_3mf  # noqa: E402
+
+CLI = r"C:\Program Files\SolidCraft\solidcraft-cli.exe"
+SC = os.path.normpath(os.path.join(HERE, "..", "easter_bunny.sc"))
+OUT = os.path.join(ROOT, "Easter", "export", "bunny_h2")
+BODIES = ("Unterteil", "Deckel", "Ohr_rechts", "Ohr_links")
+BED = 256.0
+CASES = {
+    "egg": ("Ei-Hase", {}),
+    "egg_H100": ("Ei-Hase", {"H": 100}),
+    "egg_H220": ("Ei-Hase", {"H": 220}),
+    "egg_fold60": ("Ei-Hase", {"fold_ang": 60.0, "fold_at": 0.40}),
+    "egg_fold90_75": ("Ei-Hase", {"fold_ang": 90.0, "fold_at": 0.75}),
+    "round": ("Kugelkopf", {}),
+    "round_H100": ("Kugelkopf", {"H": 100}),
+    "round_H220": ("Kugelkopf", {"H": 220}),
+    "round_steep": ("Kugelkopf", {"kb": 0.65, "sr": 0.40, "kn": 0.35}),
+}
+ASSEMBLY = ("egg", "round", "egg_fold60", "egg_fold90_75")
+fails = []
+
+
+def check(ok, msg):
+    print(("  ok   " if ok else "  FAIL ") + msg)
+    if not ok:
+        fails.append(msg)
+
+
+def cli(args):
+    r = subprocess.run([CLI] + args, capture_output=True, text=True)
+    if r.returncode:
+        raise SystemExit(f"solidcraft-cli {args[0]}: {r.stderr[-3000:]}")
+    return r.stdout
+
+
+def export(case, row, p):
+    """Rebuild the master with the case's values and export it: laid and assembled STLs, assembled STEP."""
+    d = os.path.join(OUT, case)
+    os.makedirs(os.path.join(d, "assembled"), exist_ok=True)
+    g, params = gen.params_for({**gen.ROWS[row], **p})
+    cmds = [{"command": "config.activate", "params": {"row": row}},
+            {"command": "parameters.change", "params": {"changes": params}}]
+    for b in BODIES:
+        cmds.append({"command": "file.export_stl", "params": {"path": os.path.join(d, f"{b}.stl"), "bodies": [b],
+                                                              "quality": "fine", "lay_on_print_faces": True}})
+        cmds.append({"command": "file.export_stl", "params": {"path": os.path.join(d, "assembled", f"{b}.stl"),
+                                                              "bodies": [b], "quality": "fine"}})
+    cmds.append({"command": "file.export", "params": {"path": os.path.join(d, "assembled", f"bunny_{case}.step")}})
+    sp, res = os.path.join(d, "_export.json"), os.path.join(d, "_export_result.json")
+    json.dump({"commands": cmds}, open(sp, "w"), indent=1)
+    cli(["run", sp, "--in", SC, "--quiet", "--results", "--json-out", res])
+    out = json.load(open(res))
+    items = out if isinstance(out, list) else out.get("results", [])
+    warn = [w for x in items if isinstance(x, dict) for w in (x.get("result") or x).get("warnings", []) or []
+            if "print face" in w or "as it lies" in w]           # (the mesher's triangle-shape notes are left out)
+    os.remove(sp)
+    return g, warn
+
+
+def load(case, name, assembled=False):
+    return trimesh.load_mesh(os.path.join(OUT, case, "assembled" if assembled else "", f"{name}.stl"))
+
+
+def to_mf(t):
+    return mf.Manifold(mf.Mesh(np.asarray(t.vertices, np.float32), np.asarray(t.faces, np.uint32)))
+
+
+def vol(m):
+    return m.volume() if hasattr(m, "volume") and callable(m.volume) else float(m)
+
+
+def meshes(case, g):
+    print(" 1. meshes")
+    for b in BODIES:
+        m, a = load(case, b), load(case, b, True)
+        ok = m.is_watertight and a.is_watertight and abs(m.bounds[0][2]) < 1e-3 and             abs(m.volume - a.volume) < 0.05 + 1e-5 * a.volume
+        big = max(m.extents)
+        check(ok and big < BED, f"{b:10s} laid {np.round(m.extents, 1)} mm, {m.volume:9.1f} mm3 (assembled "
+                                f"{a.volume:9.1f}), watertight {m.is_watertight}/{a.is_watertight}, bed z "
+                                f"{m.bounds[0][2]:+.4f}")
+
+
+def ridges(m, limit):
+    """Port of site/shared/texture/overhang.js ridgeCheck: convex edges (fold >= 20 deg, >= 0.05 mm) between two
+    down-facing faces, off the bed, that lead outward as a corner (the edge's run per layer lies in the cone of the two
+    faces' horizontal normals) and lean more than `limit` deg off vertical: (count, worst deg, length mm)."""
+    n = m.face_normals
+    fa, ea = m.face_adjacency, m.face_adjacency_edges
+    nf, ng = n[fa[:, 0]], n[fa[:, 1]]
+    ok = (nf[:, 2] < -1e-3) & (ng[:, 2] < -1e-3) & ((nf * ng).sum(1) <= math.cos(math.radians(20)))
+    ok &= m.face_adjacency_convex
+    pu, pv = m.vertices[ea[:, 0]], m.vertices[ea[:, 1]]
+    e = pv - pu
+    el = np.linalg.norm(e, axis=1)
+    ok &= (el >= 0.05) & (np.maximum(pu[:, 2], pv[:, 2]) > m.bounds[0][2] + 1e-6)
+    e = np.where(e[:, 2:3] < 0, -e, e)
+    ok &= e[:, 2] > 1e-9 * el
+    ez = np.where(ok, e[:, 2], 1.0)
+    mx, my = e[:, 0] / ez, e[:, 1] / ez
+    run = np.hypot(mx, my)
+    ok &= run > math.tan(math.radians(limit))
+    det = nf[:, 0] * ng[:, 1] - nf[:, 1] * ng[:, 0]
+    ok &= np.abs(det) >= 1e-12
+    det = np.where(np.abs(det) < 1e-12, 1.0, det)
+    a = (mx * ng[:, 1] - my * ng[:, 0]) / det
+    b = (nf[:, 0] * my - nf[:, 1] * mx) / det
+    ok &= (a >= 0) & (b >= 0)
+    if not ok.any():
+        return 0, 0.0, 0.0
+    return int(ok.sum()), math.degrees(math.atan(run[ok].max())), float(el[ok].sum())
+
+
+def overhangs(case, g):
+    lim = g["aov"] + 2.0
+    print(f" 2. overhangs (laid STLs, beyond {lim:g} deg)")
+    apex = g["z_ap"] - g["zs"]                     # the lid's ceiling cone tip, laid on its rim
+    for b in BODIES:
+        m = load(case, b)
+        wide, npatch, worst = overhang_patches(m, lim)
+        tip = [w for w in wide if b == "Deckel" and apex - 1.5 <= w[1] <= apex]
+        wide = [w for w in wide if w not in tip]
+        nr, rworst, rlen = ridges(m, lim)
+        check(not wide and not nr,
+              f"{b:10s} steepest {worst:5.1f} deg; {npatch} patch(es), {len(wide)} wider than {LEDGE} mm"
+              f"{' ' + str([(round(float(w), 2), round(float(z), 1)) for w, z in wide[:6]]) if wide else ''}"
+              f"{f' (+ the ceiling cone tip, {tip[0][0]:.2f} mm)' if tip else ''}; "
+              f"ridges beyond {lim:g} deg: {nr}{f' (worst {rworst:.1f}, {rlen:.1f} mm)' if nr else ''}")
+
+
+def plate(case, g, slice_it=True):
+    print(" 3. PrusaSlicer")
+    objs, x, axis = [], 10.0, None
+    for b in BODIES:
+        m = load(case, b)
+        if b == "Unterteil":            # the laid lower part only moves (its print face is its foot): find its axis
+            a = load(case, b, True)
+            shift = m.bounds[0] - a.bounds[0]
+        lo, hi = m.bounds
+        m.apply_translation([x - lo[0], 180 - (lo[1] + hi[1]) / 2, -lo[2]])
+        if b == "Unterteil":
+            axis = np.array([x - lo[0] + shift[0], 180 - (lo[1] + hi[1]) / 2 + shift[1]])
+        x += m.extents[0] + 8.0
+        objs.append((b, m.vertices, m.faces))
+    if x > 350:
+        print(f"  (plate {x:.0f} mm long: sliced as it is, PrusaSlicer reports parts outside the bed)")
+    path = os.path.join(OUT, case, f"bunny_{case}_plate.3mf")
+    write_3mf(path, objs, title=f"Easter bunny {case}")
+    if not slice_it:
+        return
+    gc = os.path.join(OUT, case, "_plate.gcode")
+    for style in ("default", "grid"):
+        extra = [] if style == "default" else ["--support-material-style", "grid"]
+        r = subprocess.run([PRUSA, *PRUSA_ARGS, "--support-material", "--support-material-auto", "--no-binary-gcode",
+                            *extra, "--dont-arrange", "--export-gcode", "-o", gc, path], capture_output=True, text=True)
+        if r.returncode:
+            check(False, f"PrusaSlicer: {r.stderr[-800:]}")
+            return
+        txt = open(gc, encoding="utf-8", errors="replace").read()
+        os.remove(gc)
+        if style == "default":
+            sup = txt.count(";TYPE:Support material")
+            tm = re.search(r"; estimated printing time \(normal mode\) = (.*)", txt)
+            gr = re.search(r"; total filament used \[g\] = ([\d.]+)", txt)
+            check(sup == 0, f"organic supports: {sup} support sections; {tm.group(1) if tm else '?'}, "
+                            f"{gr.group(1) if gr else '?'} g PLA")
+            continue
+        bad, det = [], 0
+        dets = [math.radians(al) + g["phid"] for al in g["pins"]]
+        for z, px, py in support_moves(txt):
+            d = math.hypot(px - axis[0], py - axis[1])
+            ang = math.atan2(py - axis[1], px - axis[0])
+            off = min(abs(math.remainder(ang - a, 2 * math.pi)) for a in dets)
+            # under a detent bump: its height band, from the bump out to the outer wall, within 12 deg of it (the
+            # grid's footprint round the bump's support reaches the pin's angle on small bunnies: phid 9.9 deg at H 100)
+            if g["zs"] - 0.01 <= z <= g["zlb"] + 0.01 and g["rdc"] - g["rd"] - 1 <= d <= g["b"] + 1                     and off <= math.radians(12):
+                det += 1
+            else:
+                bad.append((round(z, 2), round(px, 1), round(py, 1)))
+        check(not bad, f"grid supports: {det} moves under the detent bumps (allowed), {len(bad)} elsewhere"
+                       f"{' ' + str(bad[:6]) if bad else ''}")
+
+
+def rotz(m, deg):
+    return m.rotate([0, 0, deg])
+
+
+def assembly(case, g):
+    print(" 4. assembly")
+    lid = to_mf(load(case, "Deckel", True))
+    low = to_mf(load(case, "Unterteil", True))
+    for s in (1, -1):
+        name = f"Ohr_{gen.SN[s]}"
+        ear = to_mf(load(case, name, True))
+        seated = vol(ear ^ lid)
+        _, (da, dv), _ = g["pocket"][s]
+        o, ea, ev, ew = geom.ear_frame(g, s)
+        D = np.asarray(ea) * da + np.asarray(ev) * dv
+        worst, at, u = 0.0, 0.0, 0.0
+        while u <= g["uend"] + 1.0:
+            v = vol(ear.translate(list(-u * D)) ^ lid)
+            if v > worst:
+                worst, at = v, u
+            u += 0.1
+        want = 2 * barb_overlap(g["ear_fit"]) * g["tk"]
+        check(seated < 0.5 and abs(worst - want) < 0.15 * want + 0.3,
+              f"{name:10s} seated overlap {seated:.3f} mm3; pulled out: largest overlap {worst:.2f} mm3 at {at:.1f} mm "
+              f"(two barbs: {want:.2f})")
+    both = vol(to_mf(load(case, "Ohr_rechts", True)) ^ to_mf(load(case, "Ohr_links", True)))
+    check(both < 0.01, f"ears apart: overlap {both:.3f} mm3")
+    locked = vol(lid ^ low)
+    check(locked < 0.5, f"bayonet locked: lid / lower part overlap {locked:.3f} mm3")
+
+    def drop(turn):
+        m = rotz(lid, turn)
+        worst, at, dz = 0.0, 0.0, 0.0
+        while dz <= g["hc"] + 1.0:
+            v = vol(m.translate([0, 0, dz]) ^ low)
+            if v > worst:
+                worst, at = v, dz
+            dz += 0.25
+        return worst, at
+    lock = g["lock"]
+    for extra in (0, 110, 125, 235, 250):
+        v, at = drop(lock + extra)
+        if extra == 0:
+            check(v < 0.5, f"bayonet entry position: largest overlap on the way down {v:.3f} mm3")
+        else:
+            check(v > 5.0, f"bayonet +{extra}: overlap {v:.1f} mm3, {at:.2f} mm above the seat (cannot drop)")
+
+
+def main():
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    cases = args or list(CASES)
+    for case in cases:
+        row, p = CASES[case]
+        print(f"{case}: {row} {json.dumps(p)}")
+        if "--no-export" in sys.argv:
+            g = geom.derive({**gen.ROWS[row], **p})
+        else:
+            g, warn = export(case, row, p)
+            check(not warn, f"export warnings: {warn}" if warn else "export: every body laid on its print face")
+        meshes(case, g)
+        overhangs(case, g)
+        plate(case, g, "--no-slice" not in sys.argv)
+        if case in ASSEMBLY:
+            assembly(case, g)
+    print("all ok" if not fails else f"{len(fails)} FAIL")
+    return 1 if fails else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

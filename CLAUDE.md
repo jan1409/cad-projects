@@ -49,6 +49,16 @@ Printers: Prusa XL (360 × 360 mm bed) and Bambu Lab X1C with AMS (256 mm, colou
   mesh along the colour edges (`isoSplit`: the shape stays the same), paints lid, relief and stamps, drops relief
   specks < 0.5 mm² and estimates the colour changes (within 4 changes of the slicers; check with
   `egg_texture_check.mjs relief_filament=2 --slice-colours`).
+  Bunny (`spec/bunny_spec.md`, `spec/bunny_params.json`; styles egg / round): opens with the egg's bayonet, keyed
+  (pins 0/110/235°); flat-printed ears plug in with the plug star's barbed tongue (fit test: ear_fit 0.15, lp 10).
+  Master `Easter_bunny_v1.sc` (snapshot `solidcraft/easter_bunny.sc`, rows "Ei-Hase" / "Kugelkopf"), built and
+  checked by `solidcraft/bunny_gen/` (README: `gen.py`, `check_sc.py` against the manifold3d model `ref.py`,
+  `check_print.py` laid exports, overhangs, PrusaSlicer, assembly).
+  Browser generator `web/bunny/` (two cards via `variant` egg / round; `src/bunny.js`, bayonet in `src/bayonet.js`
+  shared with the egg): `node/bunny_build.mjs [--sweep]`, `node/bunny_check.mjs` (port vs SolidCraft: env numbers via
+  `bunny_gen/env_json.py`, bodies by exact integrals + two-way deviation, since booleans between µm-coincident faces
+  fail), `node/bunny_card.mjs`. The overhang check skips exact 45° cones (ceiling, tail: chords tessellate to 47–50°)
+  and what lies below z 0.1 (half the first layer).
 - `_input/` – design input from Jan (photos, sliced plates), git-ignored: phone photos carry GPS EXIF data
 - `Gridfinity/web/` – browser generators: Rugged Case (`app/`), boxes (`bin/`), baseplates (`baseplate/`), tool insert (`insert/`),
   label jig (`jig/`: UV printing jig for 10 label plates, xTool O1 Omni 330 × 420 mm)
@@ -89,6 +99,11 @@ Printers: Prusa XL (360 × 360 mm bed) and Bambu Lab X1C with AMS (256 mm, colou
   `eval` measures, `script` dumps the timeline, `render ... --transparent` makes card images. `.sc` is a ZIP with `document.json`.
 - Constraint-solved sketch fillets start from the saved solution and can flip on another parameter path (v2 tree:
   H 120 → 168 → 235 differs from 120 → 235). New sketches: points as closed-form expressions (`tree_sc_v3.mjs`).
+- Scripted builds (bunny master): rotation axes (`solid.move`, revolve `dir`) and the `solid.scale` origin must be
+  numbers (angles may be expressions). A revolve/extrude of a body face makes a hidden sketch with the first free
+  default name (`Sketch1`): rename it and suppress it with its feature. `split_body` keeps the name on the +normal
+  side ("Name (1)" for the other); a repeated `body_name` is renamed silently. `body.print_face` is one per body for
+  all rows: pick a face whose persistent name exists in every row (a face split in two gets a `#[…]` suffix).
 - Variants of one design are configuration rows (`config.row` / `config.activate`, they work headless too); new rows can
   be scripted onto Jan's file with `timeline.add` + commands (`Christmas/web/node/tree_sc_v3.mjs`), leaving his file as it is.
 - Browser generators port the `.sc` equations to replicad and are checked against `solidcraft-cli` STEPs with exact
@@ -182,5 +197,7 @@ Printers: Prusa XL (360 × 360 mm bed) and Bambu Lab X1C with AMS (256 mm, colou
 - PrusaSlicer CLI: `--merge` segfaults, so build multi-object plate 3MFs yourself (`tools/threemf.py`) and slice with `--dont-arrange`;
   boolean options are bare flags (`--no-binary-gcode` for readable G-code; the XL writes binary G-code by default).
   `--support-material --support-material-auto` + counting `;TYPE:Support material` finds overhangs. Profiles: see `Skadis/fusion/README.md`.
+  The profiles' organic supports shrink a small island (a cone tip hanging in a cavity) to one stub layer on the bed:
+  also slice with `--support-material-style grid` and look at the support's heights (`bunny_gen/check_fit.py`).
   A support ring under one layer of a clean cone can be a slicing artifact: slice a copy with `--rotate 5` before changing the model.
 - Validate every generated part against the references (`stl_check.py`, or trimesh volume/bbox diffs) before calling it done.

@@ -1,0 +1,796 @@
+"""Numbers of the parametric Easter bunny: parameters, derived sizes, r-z profiles, ear placement, checks, volumes.
+
+Two body styles, both solids of revolution about Z with the foot on z = 0, split at the widest point z = zs (the
+belly), opened by the Easter egg's bayonet (Easter/spec/egg_spec.md):
+
+- "egg":   the egg's profile, slender: 45 deg foot cone, lower half-ellipse, upper half-ellipse to the pole.
+- "round": foot cone, lower half-ellipse up to the belly (split), a cosine shoulder in to the neck, a cosine flare out
+           to the head's equator (its lean capped by aon), a quarter-ellipse to the pole.
+
+Every piece meets the next at a vertical tangent, so the outline is C1 and every point is a closed-form expression of
+the parameters (SolidCraft equation curves, no constraint solving). Frame: front = -Y, ears at +-X, lid modelled
+closed and locked. Spec: Easter/spec/bunny_spec.md. Run: .venv/Scripts/python.exe geom.py [style=round] [H=150] [...]
+"""
+import math
+import sys
+
+from shapely.geometry import LineString, Polygon
+from shapely.geometry.polygon import orient
+from shapely.ops import unary_union
+
+# shared with the egg (Easter/solidcraft/egg_gen/geom.py): bayonet constants, tested in the egg's fit test
+BAYONET = {
+    "hc": 8.0, "tc": 2.6, "cr": 0.25, "cz": 0.3, "cg": 0.3, "cs": 0.3, "hp": 1.0, "hpz": 1.6, "wp": 6.0, "zp": 3.5,
+    "lock": 40.0, "di": 0.2, "rd": 0.8, "dg": 0.1, "hw": 1.0, "ce": 0.5, "cc": 0.6, "pr": 0.3,
+}
+DEFAULTS = {
+    "style": "egg",
+    "H": 150.0,      # body height without the ears
+    "t": 1.8,        # wall
+    "aov": 45.0,     # foot cone: overhang from vertical, deg
+    "min_wall": 1.2,
+    "min_open": 30.0,  # least opening (2 ri); below it the egg body widens (k) and the round head's neck widens (kn)
+    "max_shoulder": 60.0,  # round head: steepest shoulder (lean from vertical, deg); steeper, the neck widens (kn)
+    # keyed bayonet: pins at uneven angles, so the lid locks in one position only (ears to the front)
+    "pins": (0.0, 110.0, 235.0),
+    # egg style
+    "k": 0.50,       # width / height
+    "s": 0.40,       # split (widest point) / H
+    # round style
+    "kb": 0.55,      # belly diameter / H
+    "sr": 0.33,      # split (belly) / H
+    "kn": 0.45,      # neck diameter / belly diameter
+    "kh": 0.72,      # head diameter / belly diameter
+    "eh": 1.00,      # head top height / head radius (1: round)
+    "aon": 40.0,     # max lean of the head's underside (the lid prints standing on its rim), deg
+    # ears (both styles)
+    "ear_len": 0.45,   # / H
+    "ear_w": 0.38,     # widest / length (at least ear_wmin)
+    "ear_wmin": 12.0,  # least ear width, mm: the tongue is 6.2 mm wide, its pocket's mouth must stay under the root
+    "ear_c": 0.42,     # widest point along the length, fraction
+    "ear_base": 0.55,  # width at the root / widest (at least the pocket's mouth + 3 mm)
+    "ear_tip": 1.5,    # tip: half-width ~ sin^p (1 round, 1.5 medium, 2 pointed)
+    "ear_t": 4.0,      # thickness
+    "ear_rim": 2.5,    # inner-ear rim
+    "ear_rec": 1.0,    # inner-ear recess depth
+    "ear_at": None,    # root: angle from the head's top pole along the head ellipse, deg (None: style default)
+    "ear_splay": 12.0,  # outward tilt in the front plane, deg
+    "ear_lean": 5.0,    # backward tilt, deg
+    "ear_turn": 10.0,   # turn of the front face outward about the ear's axis, deg
+    "fold": None,       # folded ear seen from the front: none / left / right / both (None: style default)
+    "fold_at": 0.55,    # fold line along the length, fraction
+    "fold_ang": 120.0,  # 60..120: printed flat, the tip rises at this angle (corner ridges, bunny_spec.md "Fold")
+    "fold_tilt": 45.0,  # fold line tilted in the ear plane, rising outward, deg
+    "fold_r": 1.5,      # inner bend radius
+    # ear tongue: the plug star's barbed tongue (Christmas/spec/plugstar_spec.md); it points straight down in the lid's
+    # print pose (body -Z projected into the ear plane), so the pocket stands vertical and both 45 deg catch shoulders
+    # print without support. The pocket in the head has the fixed play pocket_play; ear_fit, the play per side the user
+    # picks, changes the tongue only (it grows by pocket_play - ear_fit), so another fit means new ears, not a new lid
+    "tk": 3.0, "wt": 6.2, "sw": 2.2, "bd": 0.8, "bl": 0.8, "lp": 10.0, "ear_fit": 0.15, "pocket_play": 0.15,
+    "pocket_wall": 1.2,
+    "boss_gap": 1.0,    # least gap between a boss block and the lower part's collar top (zs + hc), at radii <= ro
+    # feet (fractions of the belly radius b), tail
+    "feet": None,       # None: style default (egg on, round off)
+    "foot_ax": 0.30, "foot_ay": 0.38, "foot_az": 0.32, "foot_x": 0.42, "foot_y": 0.55,
+    "tail": True,
+    "tail_r": 0.22,     # / b
+    "tail_z": 0.27,     # / H, wanted height; it moves off the seam band, onto the lid where the lower part is too flat
+}
+STYLE = {
+    "egg": {"ear_at": 38.0, "fold": "left", "feet": True},
+    "round": {"ear_at": 28.0, "fold": "none", "feet": False},
+}
+N_ARC = 2000
+
+
+def cosine(r0, z0, r1, z1, u):
+    """Cosine blend from (r0, z0) to (r1, z1), vertical tangent at both ends: point and derivative at u in [0, 1]."""
+    d, h = r0 - r1, z1 - z0
+    return (r1 + d * (1 + math.cos(math.pi * u)) / 2, z0 + h * u, -d * math.pi / 2 * math.sin(math.pi * u), h)
+
+
+def body(q, k_or_kn):
+    """Body profile and the lid bore radius rb for one value of the clamped parameter (egg: k, round: kn)."""
+    H, t = q["H"], q["t"]
+    ta = math.tan(math.radians(q["aov"]))
+    g = {}
+    if q["style"] == "egg":
+        b, zs = k_or_kn * H / 2, q["s"] * H
+        g.update(k=k_or_kn, rH=b, a3=H - zs, zE=zs)
+    else:
+        b, zs = q["kb"] * H / 2, q["sr"] * H
+        rN = k_or_kn * b
+        rH = max(q["kh"] * b, rN + 0.1 * b)                                 # the head is >= 10 % wider than the neck
+        a3 = q["eh"] * rH
+        zE = H - a3
+        hf = (rH - rN) * math.pi / (2 * math.tan(math.radians(q["aon"])))  # flare height: max lean exactly aon
+        zN = zE - hf
+        hs = zN - zs
+        g.update(kn=k_or_kn, rN=rN, rH=rH, a3=a3, zE=zE, hf=hf, zN=zN, hs=hs)
+        g["shoulder_lean"] = math.degrees(math.atan((b - rN) * math.pi / (2 * hs))) if hs > 0 else 90.0
+    g["b"], g["zs"], g["a1"] = b, zs, zs
+    # foot cone (as the egg): tangent to the lower ellipse where it leans aov
+    g["tht"] = tht = math.atan(b / (zs * ta))
+    g["rt"] = b * math.sin(tht)
+    g["zt"] = zs - zs * math.cos(tht)
+    g["rf"] = g["rt"] - g["zt"] * ta
+    # lower cavity: ellipse (A1, B1), 45 deg chamfer to the collar opening (egg: thc)
+    g["A1"], g["B1"] = zs - t, b - t
+    # bayonet radius: lid bore
+    g["hb"] = hb = q["hc"] + q["cz"]
+    g["zb"] = zs + hb
+    if q["style"] == "egg":
+        g["A2"], g["B2"] = A2, B2 = H - zs - t, b - t
+        g["rb"] = B2 * math.sqrt(1 - (hb / A2) ** 2)                  # bore top on the cavity ellipse (egg)
+        return g
+    if hs <= hb + 1:
+        g["rb"], g["u2"] = 0.0, None                                 # no shoulder left: the clamp widens the neck
+        g["tr"] = t
+        return g
+    # shoulder and flare offset radially by tr (a function of z, so no loops where the shoulder is steep); the normal
+    # wall stays >= t up to 45 deg lean, steeper stretches get the 45 deg shadow (thicker, hidden)
+    g["tr"] = tr = t / math.cos(math.radians(min(45.0, max(g["shoulder_lean"], q["aon"]))))
+    rb = cosine(b, zs, rN, zN, hb / hs)[0] - tr
+    # a shoulder steeper than 45 deg: going down from the neck the cavity follows the 45 deg line through the point u2
+    # where the slope first reaches 45 deg (closed form); the bore must stay inside that line too
+    d = b - rN
+    g["u2"] = None
+    if math.pi * d / (2 * hs) > 1:
+        g["u2"] = u2 = 1 - math.asin(2 * hs / (math.pi * d)) / math.pi
+        r2, z2, _, _ = cosine(b, zs, rN, zN, u2)
+        g["p2"] = (r2 - tr, z2)
+        rb = min(rb, r2 - tr + z2 - g["zb"])
+    g["rb"] = rb
+    return g
+
+
+def derive(p=None):
+    q = dict(DEFAULTS)
+    q.update(BAYONET)
+    q.update(p or {})
+    st = STYLE[q["style"]]
+    for key in ("ear_at", "fold", "feet"):
+        if q.get(key) is None:
+            q[key] = st[key]
+    g = dict(q)
+    H, t = q["H"], q["t"]
+    # the opening (2 ri = 2 (rb - cr - tc)) must reach min_open: the egg body widens, the round head's neck widens
+    # (a big head on a thin neck leaves a short, nearly flat shoulder and a tiny bore), in 0.005 steps. The round head's
+    # shoulder may lean at most max_shoulder: a big head on a thin neck above a high, wide belly is a flat ledge
+    # otherwise (Jan, H0: "too extreme"). Widening the neck both shortens the step and lengthens the shoulder.
+    key, top = ("k", 0.80) if q["style"] == "egg" else ("kn", q["kh"] - 0.1)
+    val = q[key]
+    why = []
+    while True:
+        bg = body(q, val)
+        small = 2 * (bg["rb"] - q["cr"] - q["tc"]) < q["min_open"] - 1e-9
+        steep = q["style"] == "round" and bg["shoulder_lean"] > q["max_shoulder"] + 1e-9
+        if not (small or steep) or val >= top:
+            break
+        why += [w for w, c in (("opening", small), ("shoulder", steep)) if c and w not in why]
+        val = min(top, val + 0.005)
+    g.update(bg)
+    g[key + "_wanted"], g["clamped"] = q[key], (key if val > q[key] + 1e-9 else None)
+    g["clamp_why"] = why
+    A1, B1, rb, zs, b = g["A1"], g["B1"], g["rb"], g["zs"], g["b"]
+    g["ro"] = ro = rb - q["cr"]
+    g["ri"] = ri = ro - q["tc"]
+    g["rg"] = rb - q["hp"] - q["cg"]
+    g["thc"] = math.atan(A1 / B1) + math.asin((ri - q["hw"]) / math.hypot(A1, B1))
+    g["dp"] = q["wp"] / 2 / rb
+    g["de"] = (q["wp"] / 2 + q["cs"]) / ro
+    g["dst"] = q["cs"] / ro
+    g["zlb"] = zs + q["zp"] - q["hpz"] / 2 + q["cg"] - q["cz"]
+    g["hlb"] = q["hpz"] - 2 * q["cg"] + 2 * q["cz"]
+    g["rdc"] = rb - q["hp"] + q["di"] - q["rd"]
+    g["phid"] = g["dp"] + (q["rd"] + q["dg"]) / g["rdc"]
+    g["rim"] = b - rb - q["ce"]
+    g["z_ap"] = H - t                                               # lid ceiling: 45 deg cone to (0, H - t), as the egg
+    # keyed pins: each leg spans -(dp + dst) .. lock + de from its pin; the gap between neighbouring legs (arc at ro)
+    ang = sorted(q["pins"])
+    span = math.degrees(g["dp"] + g["dst"]) + q["lock"] + math.degrees(g["de"])
+    gaps = [(ang[(i + 1) % len(ang)] - ang[i]) % 360 for i in range(len(ang))]
+    g["leg_span"] = span
+    g["leg_wall"] = min(math.radians(x - span) * ro for x in gaps)  # material between two legs at the collar outside
+    # the ear root moves toward the pole (1 deg steps) until the pocket walls pass and the ear's root covers the pocket's
+    # mouth (on steep flanks the vertical tongue meets the head at a grazing angle), as the egg clamps its twist
+    # ... and the boss blocks clear the collar (short, wide lids: the cavity is a 45 deg cone almost down to the bore,
+    # and a block's 45 deg underside, parallel to it, meets the wall only near the bayonet)
+    g["ear_at_wanted"] = q["ear_at"]
+    while True:
+        ears(g)
+        ok = (g["pocket_side_wall"] >= g["pocket_wall"] - 1e-9 and g["pocket_gap"] >= g["pocket_wall"]
+              and g["mouth_room"] >= 0.5)
+        if ok:
+            bosses(g)
+            ok = g["boss_clear"] >= g["boss_gap"] - 1e-9
+        if ok or g["ear_at"] <= 12:
+            break
+        g["ear_at"] -= 1.0
+    if not ok and g.get("boss_at") != g["ear_at"]:
+        bosses(g)
+    feet_tail(g)
+    return g
+
+
+# ---------------------------------------------------------------------------------------------------------- profile
+
+def r_out(g, z):
+    """Outer radius at height z (0 above the top)."""
+    if z <= 0:
+        return g["rf"]
+    if z >= g["H"]:
+        return 0.0
+    if z < g["zt"]:
+        return g["rf"] + z * math.tan(math.radians(g["aov"]))
+    if z <= g["zs"]:
+        u = (z - g["zs"]) / g["a1"]
+        return g["b"] * math.sqrt(max(0.0, 1 - u * u))
+    if g["style"] == "egg" or z >= g["zE"]:
+        u = (z - g["zE"]) / g["a3"]
+        return g["rH"] * math.sqrt(max(0.0, 1 - u * u))
+    if z <= g["zN"]:
+        return cosine(g["b"], g["zs"], g["rN"], g["zN"], (z - g["zs"]) / g["hs"])[0]
+    return cosine(g["rN"], g["zN"], g["rH"], g["zE"], (z - g["zN"]) / g["hf"])[0]
+
+
+def inside(g, p):
+    x, y, z = p
+    return 0 < z < g["H"] and math.hypot(x, y) < r_out(g, z)
+
+
+def ellipse(B, A, zc, th0, th1, n=N_ARC):
+    """(r, z) = (B sin th, zc - A cos th), th from th0 to th1 (radians; th = 0 at the bottom pole)."""
+    return [(B * math.sin(th0 + (th1 - th0) * i / n), zc - A * math.cos(th0 + (th1 - th0) * i / n)) for i in range(n + 1)]
+
+
+def cos_pts(r0, z0, r1, z1, u0=0.0, u1=1.0, off=0.0, n=N_ARC):
+    """Cosine blend sampled from u0 to u1, offset inward by off along the normal."""
+    pts = []
+    for i in range(n + 1):
+        r, z, dr, dz = cosine(r0, z0, r1, z1, u0 + (u1 - u0) * i / n)
+        m = math.hypot(dr, dz)
+        pts.append((r - off * dz / m, z + off * dr / m))
+    return pts
+
+
+def outline(g):
+    """The outer profile from the foot (r_f, 0) to the top pole: list of (r, z), and the split's index."""
+    zs, b = g["zs"], g["b"]
+    pts = [(g["rf"], 0.0)] + ellipse(b, g["a1"], zs, g["tht"], math.pi / 2)
+    seam = len(pts) - 1
+    if g["style"] == "egg":
+        pts += ellipse(b, g["a3"], zs, math.pi / 2, math.pi)[1:]
+    else:
+        pts += cos_pts(b, zs, g["rN"], g["zN"])[1:]
+        pts += cos_pts(g["rN"], g["zN"], g["rH"], g["zE"])[1:]
+        pts += ellipse(g["rH"], g["a3"], g["zE"], math.pi / 2, math.pi)[1:]
+    return pts, seam
+
+
+def lid_cavity_full(g):
+    """Lid cavity before the ceiling cone: bore entry chamfer, bore, then the inner wall up to the top."""
+    zs, t, rb = g["zs"], g["t"], g["rb"]
+    pts = [(0, zs - 1), (rb + g["ce"] + 1, zs - 1), (rb, zs + g["ce"]), (rb, g["zb"])]
+    if g["style"] == "egg":
+        thb = math.acos(-g["hb"] / g["A2"])
+        pts += ellipse(g["B2"], g["A2"], zs, thb, math.pi)[1:]
+    else:
+        tr = g["tr"]
+        pts += [(r - tr, z) for r, z in cos_pts(g["b"], zs, g["rN"], g["zN"], g["hb"] / g["hs"], 1.0)[1:]]
+        pts += [(r - tr, z) for r, z in cos_pts(g["rN"], g["zN"], g["rH"], g["zE"])[1:]]
+        pts += ellipse(g["rH"] - tr, g["a3"] - t, g["zE"], math.pi / 2, math.pi)[1:]
+    return pts
+
+
+def shadow45(pts):
+    """A cavity wall printed growing up may narrow at most 45 deg: r(z) <= r(z') + (z' - z) for every z' above z.
+    Walks the polyline from the top down carrying m = min(r' + z') over the points above (bunny_spec.md: SolidCraft and
+    replicad cut the same with a cone through the point where the steep stretch ends)."""
+    out, m = [], math.inf
+    for r, z in reversed(pts):
+        r = min(r, m - z)
+        m = min(m, r + z)
+        out.append((r, z))
+    return list(reversed(out))
+
+
+def sections(g):
+    zs, H = g["zs"], g["H"]
+    out, seam = outline(g)
+    S = {}
+    S["outer_lower"] = Polygon([(0, zs), (0, 0)] + out[:seam + 1])
+    S["collar"] = Polygon([(g["ri"], zs - 0.5), (g["ro"], zs - 0.5), (g["ro"], zs + g["hc"] - g["cc"]),
+                           (g["ro"] - g["cc"], zs + g["hc"]), (g["ri"], zs + g["hc"])])
+    S["cavity_lower"] = Polygon(ellipse(g["B1"], g["A1"], zs, 0, g["thc"]) +
+                                [(g["ri"], zs - g["hw"]), (g["ri"], zs + g["hc"] + 1), (0, zs + g["hc"] + 1)])
+    S["lower"] = unary_union([S["outer_lower"], S["collar"]]).difference(S["cavity_lower"])
+    S["outer_upper"] = Polygon([(0, H), (0, zs)] + out[seam:])
+    cav = lid_cavity_full(g)
+    full = Polygon(cav[:3] + shadow45(cav[3:]) + [(0, H)])
+    cone = Polygon([(0, g["z_ap"]), (0, zs - 2), (g["z_ap"] - zs + 2, zs - 2)])   # below z = z_ap - r
+    S["lid_inner"] = full.intersection(cone)
+    S["lid"] = S["outer_upper"].difference(S["lid_inner"])
+    return S
+
+
+# ---------------------------------------------------------------------------------------------------------- ears
+
+def ear_half_width(g, v):
+    """Half-width of the ear outline at v (v from the root, 0, to the tip, L); the root width continues below 0."""
+    L, W, wb = g["ear_L"], g["ear_W"], g["ear_wb"]
+    vc = g["ear_c"] * L
+    if v <= 0:
+        return wb / 2
+    if v <= vc:
+        return wb / 2 + (W - wb) / 2 * math.sin(math.pi / 2 * v / vc)
+    if v >= L:
+        return 0.0
+    # upper part: v = vc + A cos(tau), a = W/2 sin(tau)^p, tau from pi/2 (widest) to 0 (tip)
+    tau = math.acos((v - vc) / (L - vc))
+    return W / 2 * math.sin(tau) ** g["ear_tip"]
+
+
+def ear_outline(g, sink=None, n=300):
+    """Closed ear outline in (a, v), from the root line v = -sink up to the tip."""
+    L, W = g["ear_L"], g["ear_W"]
+    vc, A = g["ear_c"] * L, (1 - g["ear_c"]) * L
+    sink = g["ear_sink"] if sink is None else sink
+    right = [(g["ear_wb"] / 2, -sink)]
+    right += [(ear_half_width(g, vc * i / n), vc * i / n) for i in range(n + 1)]
+    right += [(W / 2 * math.sin(tau) ** g["ear_tip"], vc + A * math.cos(tau))
+              for tau in (math.pi / 2 * (1 - i / n) for i in range(1, n + 1))]
+    left = [(-a, v) for a, v in reversed(right[:-1])]
+    return right + left
+
+
+def ear_frame(g, side):
+    """Origin (root point on the head) and unit axes (ea across/outward, ev along, ew out of the front face) of one
+    ear in the body frame. side +1: the ear on +X (seen from the front at -Y: right), -1: on -X."""
+    gam = math.radians(g["ear_at"])
+    r0, z0 = g["rH"] * math.sin(gam), g["zE"] + g["a3"] * math.cos(gam)
+    o = (side * r0, 0.0, z0)
+    ps, ln, tu = (math.radians(g[k]) for k in ("ear_splay", "ear_lean", "ear_turn"))
+
+    def rot(v):
+        x, y, z = v
+        x, y = x * math.cos(tu) - y * math.sin(tu), x * math.sin(tu) + y * math.cos(tu)   # turn about z (own axis)
+        y, z = y * math.cos(ln) + z * math.sin(ln), -y * math.sin(ln) + z * math.cos(ln)  # lean: top to +y (back)
+        x, z = x * math.cos(ps) + z * math.sin(ps), -x * math.sin(ps) + z * math.cos(ps)  # splay: top outward
+        return (x, y, z)
+    ea, ev, ew = rot((1, 0, 0)), rot((0, 0, 1)), rot((0, -1, 0))
+    if side < 0:  # mirror in X
+        ea, ev, ew = ((-ea[0], ea[1], ea[2]), (-ev[0], ev[1], ev[2]), (-ew[0], ew[1], ew[2]))
+    return o, ea, ev, ew
+
+
+def to_body(frame, a, v, w):
+    o, ea, ev, ew = frame
+    return tuple(o[i] + a * ea[i] + v * ev[i] + w * ew[i] for i in range(3))
+
+
+def fold_map(g, a, v, w):
+    """Ear-local point after the fold. The fold line passes (0, fold_v) in the ear plane, rising outward at
+    fold_tilt; the tip turns toward the front face (+w) about an axis fold_r above the front face."""
+    bt = math.radians(g["fold_tilt"])
+    d = (math.cos(bt), math.sin(bt))                 # line direction in (a, v)
+    nperp = (-math.sin(bt), math.cos(bt))            # toward the tip
+    v0 = g["fold_v"]
+    s = a * nperp[0] + (v - v0) * nperp[1]           # distance beyond the line
+    if s <= 0:
+        return a, v, w
+    along = a * d[0] + (v - v0) * d[1]
+    wa = g["ear_t"] / 2 + g["fold_r"]                # axis height (ear mid-plane at w = 0)
+    ph = math.radians(g["fold_ang"])
+    rw = w - wa
+    s2 = s * math.cos(ph) - rw * math.sin(ph)
+    w2 = s * math.sin(ph) + rw * math.cos(ph) + wa
+    return along * d[0] + s2 * nperp[0], v0 + along * d[1] + s2 * nperp[1], w2
+
+
+def entry_depth(g, frame, a0, v0, w, da, dv, reach=60.0):
+    """Distance along the in-plane direction (da, dv) from (a0, v0, w) until the point is inside the head."""
+    if inside(g, to_body(frame, a0, v0, w)):
+        return 0.0
+    lo, hi = 0.0, None
+    for i in range(1, 601):
+        lam = reach * i / 600
+        if inside(g, to_body(frame, a0 + da * lam, v0 + dv * lam, w)):
+            hi = lam
+            break
+        lo = lam
+    if hi is None:
+        return reach
+    for _ in range(40):
+        mid = (lo + hi) / 2
+        lo, hi = (lo, mid) if inside(g, to_body(frame, a0 + da * mid, v0 + dv * mid, w)) else (mid, hi)
+    return hi
+
+
+def surface_dist(g, p):
+    """Distance from p to the outer surface in its r-z half-plane (positive inside)."""
+    if "_prof" not in g:
+        g["_prof"] = outline(g)[0][::4] + [(0.0, g["H"])]
+    x, y, z = p
+    r = math.hypot(x, y)
+    best = None
+    pts = g["_prof"]
+    for (r0, z0), (r1, z1) in zip(pts, pts[1:]):
+        dr, dz = r1 - r0, z1 - z0
+        L2 = dr * dr + dz * dz
+        s = 0.0 if L2 == 0 else max(0.0, min(1.0, ((r - r0) * dr + (z - z0) * dz) / L2))
+        d = math.hypot(r - r0 - s * dr, z - z0 - s * dz)
+        best = d if best is None else min(best, d)
+    return best if inside(g, p) else -best
+
+
+def pocket_samples(g, fr, d, c, shift, u_from, n=10):
+    """Points on the pocket's side edges from depth u_from to its end: the channel (half-width wf) down to the catch,
+    then the chamber (wf + bd) behind the 45 deg shoulder."""
+    (da, dv), (ca, cv) = d, c
+    wf, bd, fit = g["wf"], g["bd"], g["pocket_play"]
+    w0, w1 = g["pocket_w"]
+    u_end = g["uend"] + fit
+    out = []
+    for i in range(n + 1):
+        u = u_from + (u_end - u_from) * i / n
+        hw = wf + max(0.0, min(bd, u - g["ucat"] - fit))
+        for sgn in (-1, 1):
+            cc = -shift + sgn * hw
+            for w in (w0, w1):
+                out.append(to_body(fr, cc * ca + u * da, cc * cv + u * dv, w))
+    return out
+
+
+def ears(g):
+    H, fit = g["H"], g["pocket_play"]                      # the pocket's play; the tongue carries ear_fit
+    g["ear_L"] = L = g["ear_len"] * H
+    g["ear_W"] = W = max(g["ear_w"] * L, g["ear_wmin"])
+    g["wf"] = wf = g["wt"] / 2 + fit
+    g["ear_wb"] = wb = max(g["ear_base"] * W, 2 * wf + 3.0)
+    g["fold_v"] = g["fold_at"] * L
+    te = g["ear_t"]
+    w0, w1 = -te / 2 - fit, -te / 2 + g["tk"] + fit        # pocket thickness; the tongue lies flush with the back face
+    g["pocket_w"] = (w0, w1)
+    g["pocket"] = {}
+    sinks = []
+    frames = {}
+    for side in (1, -1):
+        fr = ear_frame(g, side)
+        o, ea, ev, ew = fr
+        da, dv = -ea[2], -ev[2]                             # body -Z projected into the ear plane
+        m = math.hypot(da, dv)
+        da, dv = da / m, dv / m
+        frames[side] = (fr, (da, dv), (-dv, da))            # across: +c outward
+        sinks.append(max(entry_depth(g, fr, sg * wb / 2, 0.0, w, 0.0, -1.0)
+                         for sg in (-1, 1) for w in (-te / 2, te / 2)) + 1.0)
+    g["ear_sink"] = max(sinks)
+    # the tongue shifts inward (toward the head axis) until the wall beside its prongs is >= pocket_wall; it must stay
+    # inside the ear's root width
+    max_shift = max(0.0, wb / 2 - wf - 0.5)
+    best = None
+    for k in range(0, int(max_shift * 10) + 1):
+        shift = k / 10
+        u0 = 0.0
+        for side in (1, -1):
+            fr, d, c = frames[side]
+            u0 = max(u0, max(entry_depth(g, fr, (-shift + sg * wf) * c[0], (-shift + sg * wf) * c[1], w, *d)
+                             for sg in (-1, 1) for w in (w0, w1)) + 1.5)
+        g["u0"], g["ucat"] = u0, u0 + g["lp"]
+        g["uend"] = g["ucat"] + g["bd"] + g["bl"] + g["bd"] * math.sqrt(3)
+        # the mouth (covered by the ear's root) has no wall, as every pocket: measure from 3 mm below the surface
+        wall = min(surface_dist(g, p) for side in (1, -1) for p in pocket_samples(g, *frames[side], shift, u0 + 1.5))
+        if best is None or wall > best[1]:
+            best = (shift, wall, u0)
+        if wall >= g["pocket_wall"]:
+            best = (shift, wall, u0)
+            break
+    shift, wall, u0 = best
+    g["tongue_shift"], g["pocket_side_wall"], g["u0"] = shift, wall, u0
+    g["ucat"] = u0 + g["lp"]
+    g["uend"] = g["ucat"] + g["bd"] + g["bl"] + g["bd"] * math.sqrt(3)
+    for side in (1, -1):
+        g["pocket"][side] = frames[side]
+    # the two pockets must stay pocket_wall apart (round heads with ears close to the pole)
+    pl = pocket_samples(g, *frames[1], shift, 0.0, n=6)
+    pr = pocket_samples(g, *frames[-1], shift, 0.0, n=6)
+    g["pocket_gap"] = min(math.dist(a, b) for a in pl for b in pr)
+    # where the pocket's corners and the tongue's corners leave the head surface (u < 0: above the root point). The
+    # tongue meets a steep head flank at a grazing angle, so its inner corner (toward the axis) leaves the head much
+    # higher up than its outer one: 13 mm apart on a slender egg with 24 deg splay
+    wtop = g["wt"] / 2 + g["pocket_play"] - 0.10            # the widest tongue: ear_fit 0.10
+    fr, d, c = frames[1]                                    # both sides are mirror images
+    mouth = [(sg, exit_u(g, fr, d, c, -shift + sg * wf, w)) for sg in (-1, 1) for w in (w0, w1)]
+    tops = {sg: min(exit_u(g, fr, d, c, -shift + sg * wtop, w) for w in (-te / 2, -te / 2 + g["tk"])) - 1.0
+            for sg in (-1, 1)}
+    g["u_top"] = min(u for _, u in mouth) - 1.0             # the pocket's flat top, above the head everywhere
+    g["u_tin"], g["u_tout"] = tops[-1], tops[1]             # the tongue's top edge, 1 mm above the surface at each side
+    # the ear's root must cover the pocket's mouth, and the tongue's top must lie inside the ear (0.5 mm in)
+    da, dv = d
+    ca, cv = c
+    room = []
+    for cc, u in [(-shift + sg * wf, u) for sg, u in mouth] + [(-shift + sg * wtop, tops[sg]) for sg in (-1, 1)]:
+        a, v = cc * ca + u * da, cc * cv + u * dv
+        room.append(ear_half_width(g, v) - abs(a) if v >= -g["ear_sink"] else -1.0)
+    g["mouth_room"] = min(room)
+
+
+def lid_r_cav(g, z, inner=None):
+    """Radius of the lid's cavity (print-ready: 45 deg shadow and ceiling cone) at height z; 0 where there is none."""
+    inner = sections(g)["lid_inner"] if inner is None else inner
+    cut = inner.intersection(LineString([(0, z), (g["b"] + 10, z)]))
+    return 0.0 if cut.is_empty else cut.bounds[2]
+
+
+def bosses(g):
+    """The material round each ear pocket inside the hollow head: a block that reaches from the pocket out into the
+    lid wall, with vertical sides and an underside that is a 45 deg plane rising from the wall towards the axis. Printed
+    on the rim it grows out of the wall layer by layer; a boss hanging from the ceiling would start as an island in
+    mid-air (its cone tip got PrusaSlicer support in the H1 fit test).
+
+    In the vertical plane through the axis along `dir` (rho along dir, z up), shifted by `lat` across it, the block is
+    (rho_in, top) - (rho_in, z_in) - (rho_a, z_a) - (rho_out, z_a) - (rho_out, top), extruded 2 half across. Its
+    lowest edge (rho_a, z_a) lies 0.5 mm inside the wall; every pocket point keeps pocket_wall above the 45 deg face.
+    boss_clear: the least gap between the underside and the collar top (zs + hc) at radii <= ro."""
+    inner = sections(g)["lid_inner"]
+    wall, top = g["pocket_wall"], g["H"] + 2.0
+    g["boss"] = {}
+    low = None
+    for side in (1, -1):
+        fr, d, c = g["pocket"][side]
+        deep = pocket_samples(g, fr, d, c, g["tongue_shift"], g["u0"], n=4)
+        pts = pocket_samples(g, fr, d, c, g["tongue_shift"], 0.0, n=16)
+        cx = sum(p[0] for p in deep) / len(deep)
+        cy = sum(p[1] for p in deep) / len(deep)
+        m = math.hypot(cx, cy)
+        ux, uy = cx / m, cy / m                             # radial direction of the pocket
+        rho = [p[0] * ux + p[1] * uy for p in pts]
+        lat = [-p[0] * uy + p[1] * ux for p in pts]         # across: dir turned +90 deg about Z
+        lo, hi = min(lat) - wall, max(lat) + wall
+        rho_in = min(rho) - wall
+        lim = min(p[2] - math.sqrt(2) * wall + r for p, r in zip(pts, rho))   # z_a + rho_a <= lim
+
+        def short(z):
+            return z + lid_r_cav(g, z, inner) + 0.5 <= lim
+        z = min(p[2] for p in pts)                          # the highest z_a that fits: walk down, then bisect
+        while not short(z) and z > g["zs"]:
+            z -= 0.25
+        a, b = z, z + 0.25
+        for _ in range(30):
+            mid = (a + b) / 2
+            a, b = (mid, b) if short(mid) else (a, mid)
+        z_a = a
+        rho_a = lid_r_cav(g, z_a, inner) + 0.5
+        g["boss"][side] = {"dir": (ux, uy), "lat": (lo + hi) / 2, "half": (hi - lo) / 2, "rho_in": rho_in,
+                           "z_in": z_a + rho_a - rho_in, "rho_a": rho_a, "z_a": z_a, "rho_out": g["b"] + 5.0,
+                           "top": top}
+        low = z_a if low is None else min(low, z_a)
+        # the underside is lowest at the wall and rises inward: over the collar (r <= ro) it is lowest at ro
+        clear = z_a + max(0.0, rho_a - g["ro"]) - (g["zs"] + g["hc"])
+        g["boss_clear"] = clear if side == 1 else min(g["boss_clear"], clear)
+    g["boss_low"] = low
+    g["boss_at"] = g["ear_at"]
+
+
+def boss_outline(bo):
+    """The boss block's outline in its plane: (rho, z)."""
+    return [(bo["rho_in"], bo["top"]), (bo["rho_in"], bo["z_in"]), (bo["rho_a"], bo["z_a"]), (bo["rho_out"], bo["z_a"]),
+            (bo["rho_out"], bo["top"])]
+
+
+def exit_u(g, fr, d, c, cc, w):
+    """u at which the line (cc, w) along the tongue axis leaves the head going up (from the tongue's end, inside)."""
+    (da, dv), (ca, cv) = d, c
+
+    def ins(u):
+        return inside(g, to_body(fr, cc * ca + u * da, cc * cv + u * dv, w))
+    lo = g["uend"]
+    hi = lo - 0.25
+    while ins(hi) and hi > -80:
+        lo, hi = hi, hi - 0.25
+    for _ in range(30):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if ins(mid) else (lo, mid)
+    return hi
+
+
+def tongue_outline(g, fit=None):
+    """Tongue outline in (c, u), c across from the tongue's centre line (+ outward), u along the tongue into the head:
+    a closed polyline from the top inner corner around the outer prong to the slit, and back from the slit around the
+    inner prong; the slit's round end is the arc from (sw/2, u0) through (0, u0 - sw/2) to (-sw/2, u0), between the
+    returned `right` (ends at (sw/2, u0)) and `left` (starts at (-sw/2, u0)). The top edge is slanted, 1 mm above the
+    head surface at each side. The plug star's tongue grown by pocket_play - fit per side: the catch face stays on the
+    pocket shoulder's line, the end stops `fit` short of the pocket's end."""
+    fit = g["ear_fit"] if fit is None else fit
+    gr = g["pocket_play"] - fit
+    hw, bd, bl, s2 = g["wt"] / 2 + gr, g["bd"], g["bl"], g["sw"] / 2
+    uc, ue = g["ucat"] + gr, g["uend"] + gr
+    prong = [(hw, uc), (hw + bd, uc + bd), (hw + bd, uc + bd + bl), (hw, ue), (s2, ue), (s2, g["u0"])]
+    right = [(-hw, g["u_tin"]), (hw, g["u_tout"])] + prong
+    left = [(-c, u) for c, u in reversed(prong)] + [(-hw, g["u_tin"])]
+    return right, left
+
+
+def pocket_outline(g):
+    """Right half of the pocket outline in (c, u), from the mouth down to the floor (left half: c -> -c)."""
+    pp, wf, bd = g["pocket_play"], g["wf"], g["bd"]
+    uc, ue = g["ucat"] + pp, g["uend"] + pp
+    return [(wf, g["u_top"]), (wf, uc), (wf + bd, uc + bd), (wf + bd, ue)]
+
+
+# ---------------------------------------------------------------------------------------------------------- feet, tail
+
+def tail_entry(g, rt, yc, zc):
+    """Height where the 45 deg cone under the tail ball (apex down, tangent to the ball) enters the body, or None if
+    it reaches its apex outside."""
+    y0, z0 = yc + rt / math.sqrt(2), zc - rt / math.sqrt(2)
+    for i in range(401):
+        dz = rt / math.sqrt(2) * i / 400
+        if y0 - dz <= r_out(g, z0 - dz):
+            return z0 - dz
+    return None
+
+
+def tail_fit(g, rt, zc, floor):
+    """Smallest sink (fraction of rt, >= 0.2) for which the cone enters the body above z = floor; None if > 1."""
+    def ok(k):
+        e = tail_entry(g, rt, r_out(g, zc) - k * rt, zc)
+        return e is not None and e >= floor
+    if ok(0.2):
+        return 0.2
+    if not ok(1.0):
+        return None
+    lo, hi = 0.2, 1.0
+    for _ in range(30):
+        mid = (lo + hi) / 2
+        lo, hi = (lo, mid) if ok(mid) else (mid, hi)
+    return hi
+
+
+def feet_tail(g):
+    b, zs = g["b"], g["zs"]
+    g["foot"] = {k: g["foot_" + k] * b for k in ("ax", "ay", "az", "x", "y")}
+    rt = g["tail_r"] * b
+    # wanted height tail_z * H; the ball keeps 2 mm off the seam: on the lower part its top stays below zs - 2, on the
+    # lid its cone enters the body above zs + 1. The ball sinks into the body just as far as its 45 deg cone needs.
+    want = g["tail_z"] * g["H"]
+    low = (min(want, zs - 2 - rt), -1e9)
+    lid = (max(want, zs + 1 + 1.2 * rt), zs + 1)
+    cands = []
+    for part, (zc, floor) in (("lower", low), ("lid", lid)):
+        if zc - rt < 1 or zc + rt > g["zE"]:
+            continue
+        k = tail_fit(g, rt, zc, floor)
+        if k is not None:
+            cands.append((abs(zc - want) + (40 if k > 0.6 else 0), part, zc, k))
+    if not cands:
+        g["tail_ok"], g["tail_part"], g["tail_c"], g["tail_rr"], g["tail_sink"] = False, None, (0, 0, 0), rt, 0
+        return
+    _, part, zc, k = min(cands)
+    sink = k + 0.05
+    g["tail_part"], g["tail_c"], g["tail_rr"], g["tail_sink"] = part, (0.0, r_out(g, zc) - sink * rt, zc), rt, sink
+    g["tail_ok"] = sink <= 0.7                          # beyond that the ball hardly shows: the page says so
+
+
+# ---------------------------------------------------------------------------------------------------------- checks
+
+def face_leans(poly, beds=()):
+    """[(lean, (p, q))] for every boundary segment of a half-section polygon that prints standing as it is: the lean
+    from vertical of a downward-facing face (90 = flat ceiling; 0 for vertical and upward faces). Horizontal faces at a
+    bed height are skipped, so is the axis."""
+    res = []
+    for pg in getattr(poly, "geoms", [poly]):
+        if pg.is_empty:
+            continue
+        pg = orient(pg, 1.0)                              # exterior CCW: the outward normal of (dx, dz) is (dz, -dx)
+        for ring in [pg.exterior] + list(pg.interiors):
+            c = list(ring.coords)
+            for p, q in zip(c, c[1:]):
+                dx, dz = q[0] - p[0], q[1] - p[1]
+                L = math.hypot(dx, dz)
+                if L < 1e-9 or max(p[0], q[0]) < 1e-6:
+                    continue
+                if abs(dz) < 1e-9 and dx > 0 and any(abs(p[1] - b) < 1e-6 for b in beds):
+                    continue
+                res.append((math.degrees(math.asin(min(1.0, dx / L))) if dx > 0 else 0.0, (p, q)))
+    return res
+
+
+def leans(pts, outward):
+    """Max lean from vertical (deg) of a polyline that prints growing up: outward=True for an outer surface (it
+    overhangs where it widens going up), False for a cavity wall (it overhangs where it narrows going up)."""
+    worst = 0.0
+    for (r0, z0), (r1, z1) in zip(pts, pts[1:]):
+        dz, dr = z1 - z0, r1 - r0
+        if dz <= 1e-12:
+            continue
+        grow = dr if outward else -dr
+        if grow > 0:
+            worst = max(worst, math.degrees(math.atan2(grow, dz)))
+    return worst
+
+
+def checks(g):
+    out, seam = outline(g)
+    cav = lid_cavity_full(g)
+    lid_in = [(r, z) for r, z in shadow45(cav[3:]) if z <= g["z_ap"] - r + 1e-9]
+    res = {
+        "lower outside (print up)": leans(out[1:seam + 1], True),
+        "lid outside (print on rim)": leans(out[seam:], True),
+        "lid cavity (print on rim)": leans(lid_in, False),
+        "lid rim wall": g["rim"],
+        "pocket side wall": g["pocket_side_wall"],
+        "leg wall (keyed pins)": g["leg_wall"],
+        "boss over the collar": g["boss_clear"],
+        "tongue shift": g["tongue_shift"],
+        "gap between pockets": g["pocket_gap"],
+        "mouth covered by the ear": g["mouth_room"],
+        "ear root used / wanted": g["ear_at"] - g["ear_at_wanted"],
+    }
+    if g["style"] == "round":
+        res["shoulder lean"] = g["shoulder_lean"]
+    S = sections(g)
+    res["lower section (all faces)"] = max(a for a, _ in face_leans(S["lower"], (0.0,)))
+    res["lid section (all faces)"] = max(a for a, _ in face_leans(S["lid"], (g["zs"],)))
+    probs = []
+    if max(res["lower section (all faces)"], res["lid section (all faces)"]) > 45.05:
+        probs.append("section overhang")
+    if res["lid outside (print on rim)"] > 45.05:
+        probs.append("head underside")
+    if g["rim"] < g["min_wall"]:
+        probs.append("rim")
+    if 2 * g["ri"] < g["min_open"] - 1e-6:
+        probs.append("opening")
+    if g["style"] == "round" and g["shoulder_lean"] > g["max_shoulder"] + 0.05:
+        probs.append("shoulder")
+    if g["pocket_side_wall"] < g["pocket_wall"] - 1e-9 or g["pocket_gap"] < g["pocket_wall"]:
+        probs.append("pocket")
+    if g["mouth_room"] < 0.5 - 1e-9:
+        probs.append("mouth")
+    if g["boss_clear"] < g["boss_gap"] - 1e-9:
+        probs.append("boss")
+    if not g["tail_ok"]:
+        probs.append("tail sunk")
+    return res, probs
+
+
+def rev(poly, angle=2 * math.pi):
+    return 0.0 if poly.is_empty else poly.area * poly.centroid.x * angle
+
+
+def volumes(g):
+    """Bodies of revolution only (without bayonet grooves, pins, ears, pockets, bosses, feet, tail)."""
+    S = sections(g)
+    return {"lower_body": rev(S["lower"]), "lid_body": rev(S["lid"])}, S
+
+
+def report(g):
+    V, _ = volumes(g)
+    res, probs = checks(g)
+    st = g["style"]
+    print(f"{st}  H {g['H']:g}  belly D {2 * g['b']:.1f}  split {g['zs']:.1f}  foot D {2 * g['rf']:.1f}  "
+          f"opening D {2 * g['ri']:.1f}  rb {g['rb']:.3f}")
+    if g["clamped"]:
+        print(f"  clamp ({' + '.join(g['clamp_why'])}): {g['clamped']} {g[g['clamped'] + '_wanted']:.3f} -> "
+              f"{g[g['clamped']]:.3f}")
+    if st == "round":
+        print(f"  neck D {2 * g['rN']:.1f} at {g['zN']:.1f}  head D {2 * g['rH']:.1f} at {g['zE']:.1f}  "
+              f"flare h {g['hf']:.1f}  shoulder h {g['hs']:.1f}")
+    print(f"  ears L {g['ear_L']:.1f} W {g['ear_W']:.1f} root {g['ear_wb']:.1f}  at {g['ear_at']:g} deg  sink "
+          f"{g['ear_sink']:.1f}  tongue {g['uend']:.1f} (prongs from {g['u0']:.1f})")
+    bo = g["boss"][1]
+    print(f"  boss {bo['rho_in']:.1f}..{bo['rho_a']:.1f} x {2 * bo['half']:.1f}, 45 deg from z {bo['z_a']:.1f} to "
+          f"{bo['z_in']:.1f}  tail r {g['tail_rr']:.1f} at z "
+          f"{g['tail_c'][2]:.1f} ({g['tail_part']}) sunk {g['tail_sink']:.2f} r")
+    for k, v in res.items():
+        print(f"  {k:28s} {v:8.2f}")
+    for k, v in V.items():
+        print(f"  {k:12s} {v:14.1f} mm3")
+    print("  problems:", ", ".join(probs) or "none")
+    return V, probs
+
+
+if __name__ == "__main__":
+    args = dict((a.split("=") + [""])[:2] for a in sys.argv[1:])
+    p = {k: (v if k in ("style", "fold") else float(v)) for k, v in args.items()}
+    report(derive(p))

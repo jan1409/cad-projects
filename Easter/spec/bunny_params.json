@@ -1,0 +1,747 @@
+{
+ "name": "easter_bunny",
+ "units": "mm",
+ "source": "Phase H0 (2026-12-07): numbers from Easter/solidcraft/bunny_gen/geom.py; the SolidCraft master (Easter_bunny_v1.sc, rows Ei-Hase / Kugelkopf) follows in H2. Equations and checks: bunny_spec.md",
+ "title": {
+  "en": "Parametric Easter Bunny",
+  "de": "Parametrischer Osterhase"
+ },
+ "shape": {
+  "_comment": "Constants that do not scale with the bunny. The bayonet is the Easter egg's (egg_params.json, same names and the values of Jan's fit test 2026-12-05: cr 0.25, di 0.2), with keyed pins: pin angles 0/110/235 deg instead of 0/120/240, so the lid locks in one position only (face and feet to the front). aov foot cone lean, aon max lean of the round head's underside (the lid prints standing on its rim). Ear tongue = the plug star's barbed tongue (Christmas/spec/plugstar_spec.md): tk thickness, wt width, sw slit, bd barb depth, bl barb land, lp prong length to the catch (H1 fit test: 10 and 12 both work, 10 needs less depth), pocket_play the pocket's play per side (fixed, the plug star's), ear_fit the ear's play per side: the tongue grows by pocket_play - ear_fit (fit test H1, printed 2026-12-07: 0.15 seats and holds best, does not loosen when the head is turned by an ear; 0.10 / 0.20 work too), pocket_wall least wall beside the pocket; the boss round each pocket is a block from the pocket into the lid wall with a 45 deg underside rising from the wall; boss_gap least gap between a block and the collar top (zs + hc), the ears move toward the pole until it is reached. ear_wmin least ear width (narrower ears leave the pocket mouth uncovered); ear_c the widest point along the ear (fraction of its length), ear_base the root width / the widest (at least the pocket's mouth + 3 mm). fold_r inner bend radius of a folded ear. Checks: min_wall (lid rim b - rb - ce), every face of both half sections <= 45 deg in its print pose, pocket walls, tail sink <= 0.7 r. min_open least opening 2 ri: the egg body widens (k), the round head's neck widens (kn) until it is reached. max_shoulder steepest shoulder of the round head (deg from vertical, Jan's H0 checkpoint): steeper, the neck widens (kn) as well.",
+  "aov": 45,
+  "aon_max": 45,
+  "hc": 8,
+  "tc": 2.6,
+  "cr": 0.25,
+  "di": 0.2,
+  "cz": 0.3,
+  "cg": 0.3,
+  "cs": 0.3,
+  "hp": 1.0,
+  "hpz": 1.6,
+  "wp": 6,
+  "zp": 3.5,
+  "lock": 40,
+  "pins": [
+   0,
+   110,
+   235
+  ],
+  "rd": 0.8,
+  "dg": 0.1,
+  "hw": 1.0,
+  "ce": 0.5,
+  "cc": 0.6,
+  "pr": 0.3,
+  "tk": 3.0,
+  "wt": 6.2,
+  "sw": 2.2,
+  "bd": 0.8,
+  "bl": 0.8,
+  "lp": 10,
+  "pocket_play": 0.15,
+  "pocket_wall": 1.2,
+  "boss_gap": 1.0,
+  "ear_wmin": 12,
+  "ear_c": 0.42,
+  "ear_base": 0.55,
+  "ear_t": 4.0,
+  "ear_rim": 2.5,
+  "ear_lean": 5,
+  "ear_turn": 10,
+  "fold_tilt": 45,
+  "fold_r": 1.5,
+  "foot": {
+   "ax": 0.3,
+   "ay": 0.38,
+   "az": 0.32,
+   "x": 0.42,
+   "y": 0.55,
+   "_comment": "fractions of the belly radius b"
+  },
+  "tail_r": 0.22,
+  "tail_z": 0.27,
+  "min_wall": 1.2,
+  "min_open": 30,
+  "max_shoulder": 60
+ },
+ "colors": [
+  "#E8D6B0",
+  "#F2B8C6",
+  "#8A6A55",
+  "#F2EEE4"
+ ],
+ "printers": {
+  "Bambu Lab X1C": [
+   256,
+   256,
+   256
+  ],
+  "Prusa XL": [
+   360,
+   360,
+   360
+  ],
+  "Prusa CORE One L INDX": [
+   300,
+   275,
+   330
+  ]
+ },
+ "variants": {
+  "egg": {
+   "title": {
+    "en": "Parametric Easter Bunny (egg body)",
+    "de": "Parametrischer Osterhase (Ei-Körper)"
+   },
+   "defaults": {
+    "style": "egg",
+    "ear_spacing": 38,
+    "fold": "left",
+    "feet": true
+   }
+  },
+  "round": {
+   "title": {
+    "en": "Parametric Easter Bunny (round head)",
+    "de": "Parametrischer Osterhase (Kugelkopf)"
+   },
+   "defaults": {
+    "style": "round",
+    "ear_spacing": 28,
+    "fold": "none",
+    "feet": false
+   }
+  }
+ },
+ "parameters": {
+  "style": {
+   "type": "choice",
+   "default": "egg",
+   "options": [
+    [
+     "egg",
+     {
+      "en": "Egg body",
+      "de": "Ei-Körper"
+     }
+    ],
+    [
+     "round",
+     {
+      "en": "Round head",
+      "de": "Kugelkopf"
+     }
+    ]
+   ],
+   "label": {
+    "en": "Shape",
+    "de": "Form"
+   },
+   "help": {
+    "en": "egg body: the Easter egg's profile; round head: belly, neck and a round head",
+    "de": "Ei-Körper: das Profil des Ostereis; Kugelkopf: Bauch, Hals und runder Kopf"
+   }
+  },
+  "height": {
+   "type": "int",
+   "min": 100,
+   "max": 220,
+   "default": 150,
+   "step": 5,
+   "label": {
+    "en": "Height",
+    "de": "Höhe"
+   },
+   "help": {
+    "en": "mm, the closed body standing on its foot, without the ears",
+    "de": "mm, der geschlossene Körper auf seinem Fuß, ohne Ohren"
+   }
+  },
+  "wall": {
+   "type": "choice",
+   "default": 1.8,
+   "options": [
+    [
+     1.8,
+     {
+      "en": "1.8 mm (4 lines)",
+      "de": "1,8 mm (4 Linien)"
+     }
+    ],
+    [
+     2.0,
+     {
+      "en": "2.0 mm (5 lines)",
+      "de": "2,0 mm (5 Linien)"
+     }
+    ],
+    [
+     2.4,
+     {
+      "en": "2.4 mm (6 lines)",
+      "de": "2,4 mm (6 Linien)"
+     }
+    ]
+   ],
+   "label": {
+    "en": "Wall",
+    "de": "Wand"
+   },
+   "help": {
+    "en": "1.6 mm leaves the lid rim of slender bunnies under 1.2 mm",
+    "de": "Bei 1,6 mm bliebe der Deckelrand schlanker Hasen unter 1,2 mm"
+   }
+  },
+  "width": {
+   "type": "int",
+   "min": 40,
+   "max": 65,
+   "default": 50,
+   "step": 1,
+   "style": "egg",
+   "label": {
+    "en": "Width",
+    "de": "Breite"
+   },
+   "help": {
+    "en": "% of the height",
+    "de": "% der Höhe"
+   }
+  },
+  "split": {
+   "type": "int",
+   "min": 35,
+   "max": 45,
+   "default": 40,
+   "step": 1,
+   "style": "egg",
+   "label": {
+    "en": "Widest point (opening)",
+    "de": "Breiteste Stelle (Öffnung)"
+   },
+   "help": {
+    "en": "% of the height",
+    "de": "% der Höhe"
+   }
+  },
+  "belly": {
+   "type": "int",
+   "min": 45,
+   "max": 65,
+   "default": 55,
+   "step": 1,
+   "style": "round",
+   "label": {
+    "en": "Belly",
+    "de": "Bauch"
+   },
+   "help": {
+    "en": "diameter, % of the height",
+    "de": "Durchmesser, % der Höhe"
+   }
+  },
+  "belly_at": {
+   "type": "int",
+   "min": 28,
+   "max": 38,
+   "default": 33,
+   "step": 1,
+   "style": "round",
+   "label": {
+    "en": "Belly height (opening)",
+    "de": "Bauchhöhe (Öffnung)"
+   },
+   "help": {
+    "en": "% of the height",
+    "de": "% der Höhe"
+   }
+  },
+  "neck": {
+   "type": "int",
+   "min": 35,
+   "max": 60,
+   "default": 45,
+   "step": 1,
+   "style": "round",
+   "label": {
+    "en": "Neck",
+    "de": "Hals"
+   },
+   "help": {
+    "en": "diameter, % of the belly",
+    "de": "Durchmesser, % des Bauchs"
+   }
+  },
+  "head": {
+   "type": "int",
+   "min": 60,
+   "max": 85,
+   "default": 72,
+   "step": 1,
+   "style": "round",
+   "label": {
+    "en": "Head",
+    "de": "Kopf"
+   },
+   "help": {
+    "en": "diameter, % of the belly",
+    "de": "Durchmesser, % des Bauchs"
+   }
+  },
+  "head_top": {
+   "type": "int",
+   "min": 85,
+   "max": 115,
+   "default": 100,
+   "step": 5,
+   "style": "round",
+   "label": {
+    "en": "Head top",
+    "de": "Kopfoberteil"
+   },
+   "help": {
+    "en": "height above the head's widest point, % of its radius (100: round)",
+    "de": "Höhe über der breitesten Kopfstelle, % des Radius (100: rund)"
+   }
+  },
+  "chin": {
+   "type": "int",
+   "min": 30,
+   "max": 45,
+   "default": 40,
+   "step": 1,
+   "style": "round",
+   "label": {
+    "en": "Chin slope",
+    "de": "Kinnschräge"
+   },
+   "help": {
+    "en": "deg from vertical; the lid prints standing, so the head's underside stays at 45 deg or less",
+    "de": "Grad zur Senkrechten; der Deckel druckt stehend, darum bleibt die Kopfunterseite bei höchstens 45°"
+   }
+  },
+  "ear_length": {
+   "type": "int",
+   "min": 30,
+   "max": 60,
+   "default": 45,
+   "step": 1,
+   "label": {
+    "en": "Ear length",
+    "de": "Ohrlänge"
+   },
+   "help": {
+    "en": "% of the height",
+    "de": "% der Höhe"
+   }
+  },
+  "ear_width": {
+   "type": "int",
+   "min": 30,
+   "max": 45,
+   "default": 38,
+   "step": 1,
+   "label": {
+    "en": "Ear width",
+    "de": "Ohrbreite"
+   },
+   "help": {
+    "en": "% of the ear length",
+    "de": "% der Ohrlänge"
+   }
+  },
+  "ear_tip": {
+   "type": "choice",
+   "default": 1.5,
+   "options": [
+    [
+     1.0,
+     {
+      "en": "Round",
+      "de": "Rund"
+     }
+    ],
+    [
+     1.5,
+     {
+      "en": "Medium",
+      "de": "Mittel"
+     }
+    ],
+    [
+     2.0,
+     {
+      "en": "Pointed",
+      "de": "Spitz"
+     }
+    ]
+   ],
+   "label": {
+    "en": "Ear tip",
+    "de": "Ohrspitze"
+   },
+   "help": {
+    "en": "how the ear narrows to its tip",
+    "de": "wie das Ohr zur Spitze hin schmaler wird"
+   }
+  },
+  "ear_spacing": {
+   "type": "int",
+   "min": 20,
+   "max": 45,
+   "default": 38,
+   "step": 1,
+   "label": {
+    "en": "Ear spacing",
+    "de": "Ohrabstand"
+   },
+   "help": {
+    "en": "deg from the top of the head; small bunnies move the ears closer together until the plug pockets have their walls",
+    "de": "Grad vom Scheitel; bei kleinen Hasen rücken die Ohren zusammen, bis die Steckschlitze ihre Wände haben"
+   }
+  },
+  "ear_splay": {
+   "type": "int",
+   "min": 0,
+   "max": 25,
+   "default": 12,
+   "step": 1,
+   "label": {
+    "en": "Ear splay",
+    "de": "Ohrspreizung"
+   },
+   "help": {
+    "en": "deg outward",
+    "de": "Grad nach außen"
+   }
+  },
+  "fold": {
+   "type": "choice",
+   "default": "left",
+   "options": [
+    [
+     "none",
+     {
+      "en": "None",
+      "de": "Keins"
+     }
+    ],
+    [
+     "left",
+     {
+      "en": "Left",
+      "de": "Links"
+     }
+    ],
+    [
+     "right",
+     {
+      "en": "Right",
+      "de": "Rechts"
+     }
+    ],
+    [
+     "both",
+     {
+      "en": "Both",
+      "de": "Beide"
+     }
+    ]
+   ],
+   "label": {
+    "en": "Folded ear",
+    "de": "Knickohr"
+   },
+   "help": {
+    "en": "seen from the front",
+    "de": "von vorn gesehen"
+   }
+  },
+  "fold_at": {
+   "type": "int",
+   "min": 40,
+   "max": 75,
+   "default": 55,
+   "step": 5,
+   "label": {
+    "en": "Fold at",
+    "de": "Knick bei"
+   },
+   "help": {
+    "en": "% of the ear length",
+    "de": "% der Ohrlänge"
+   }
+  },
+  "fold_angle": {
+   "type": "int",
+   "min": 60,
+   "max": 120,
+   "default": 120,
+   "step": 5,
+   "label": {
+    "en": "Fold angle",
+    "de": "Knickwinkel"
+   },
+   "help": {
+    "en": "deg; printed flat, the tip rises at this angle (60 to 120 deg print without support)",
+    "de": "Grad; flach gedruckt steigt die Spitze in diesem Winkel (60° bis 120° drucken ohne Stützen)"
+   }
+  },
+  "inner_ear": {
+   "type": "choice",
+   "default": 1.0,
+   "options": [
+    [
+     0,
+     {
+      "en": "Flat",
+      "de": "Flach"
+     }
+    ],
+    [
+     1.0,
+     {
+      "en": "Recessed 1 mm",
+      "de": "1 mm vertieft"
+     }
+    ]
+   ],
+   "label": {
+    "en": "Inner ear",
+    "de": "Innenohr"
+   },
+   "help": {
+    "en": "a recess in the ear's front face, the rim 2.5 mm wide; it can take a colour of its own",
+    "de": "eine Vertiefung in der Vorderseite des Ohrs mit 2,5 mm Rand; sie kann eine eigene Farbe bekommen"
+   }
+  },
+  "ear_fit": {
+   "type": "choice",
+   "default": 0.15,
+   "options": [
+    [
+     0.1,
+     {
+      "en": "Tight (0.10)",
+      "de": "Fest (0,10)"
+     }
+    ],
+    [
+     0.15,
+     {
+      "en": "Normal (0.15)",
+      "de": "Normal (0,15)"
+     }
+    ],
+    [
+     0.2,
+     {
+      "en": "Loose (0.20)",
+      "de": "Locker (0,20)"
+     }
+    ]
+   ],
+   "label": {
+    "en": "Ear fit",
+    "de": "Ohr-Passung"
+   },
+   "help": {
+    "en": "play of the ear tongue per side, mm; it changes the ears only, so a printed head takes ears of any fit (fit test: 0.15 holds best, 0.10 and 0.20 work too)",
+    "de": "Spiel der Ohrzunge je Seite, mm; es ändert nur die Ohren, ein gedruckter Kopf nimmt also Ohren jeder Passung (Passprobe: 0,15 hält am besten, 0,10 und 0,20 gehen auch)"
+   }
+  },
+  "feet": {
+   "type": "bool",
+   "default": true,
+   "label": {
+    "en": "Feet",
+    "de": "Füße"
+   },
+   "help": {
+    "en": "two half ellipsoids at the front of the lower part",
+    "de": "zwei halbe Ellipsoide vorn am Unterteil"
+   }
+  },
+  "tail": {
+   "type": "bool",
+   "default": true,
+   "label": {
+    "en": "Tail",
+    "de": "Puschelschwanz"
+   },
+   "help": {
+    "en": "a ball on a 45° cone at the back, so that it prints without supports; on a low lower part it moves to the head",
+    "de": "eine Kugel auf einem 45°-Kegel hinten, damit sie ohne Stützen druckt; bei einem niedrigen Unterteil wandert sie an den Kopf"
+   }
+  },
+  "lid_filament": {
+   "type": "choice",
+   "default": 1,
+   "label": {
+    "en": "Head",
+    "de": "Kopf"
+   },
+   "help": {
+    "en": "its filament (the lower part: filament 1)",
+    "de": "sein Filament (das Unterteil: Filament 1)"
+   },
+   "options": [
+    [
+     1,
+     {
+      "en": "1",
+      "de": "1"
+     }
+    ],
+    [
+     2,
+     {
+      "en": "2",
+      "de": "2"
+     }
+    ],
+    [
+     3,
+     {
+      "en": "3",
+      "de": "3"
+     }
+    ],
+    [
+     4,
+     {
+      "en": "4",
+      "de": "4"
+     }
+    ]
+   ]
+  },
+  "ear_filament": {
+   "type": "choice",
+   "default": 1,
+   "label": {
+    "en": "Ears",
+    "de": "Ohren"
+   },
+   "help": {
+    "en": "their filament: separate objects, so no colour changes",
+    "de": "ihr Filament: eigene Objekte, also ohne Farbwechsel"
+   },
+   "options": [
+    [
+     1,
+     {
+      "en": "1",
+      "de": "1"
+     }
+    ],
+    [
+     2,
+     {
+      "en": "2",
+      "de": "2"
+     }
+    ],
+    [
+     3,
+     {
+      "en": "3",
+      "de": "3"
+     }
+    ],
+    [
+     4,
+     {
+      "en": "4",
+      "de": "4"
+     }
+    ]
+   ]
+  },
+  "inner_filament": {
+   "type": "choice",
+   "default": 0,
+   "label": {
+    "en": "Inner ear",
+    "de": "Innenohr"
+   },
+   "help": {
+    "en": "filament of the recess (it changes only in the ears' top layers)",
+    "de": "Filament der Vertiefung (gewechselt wird nur in den obersten Schichten der Ohren)"
+   },
+   "options": [
+    [
+     0,
+     {
+      "en": "as the ear",
+      "de": "wie das Ohr"
+     }
+    ],
+    [
+     1,
+     {
+      "en": "1",
+      "de": "1"
+     }
+    ],
+    [
+     2,
+     {
+      "en": "2",
+      "de": "2"
+     }
+    ],
+    [
+     3,
+     {
+      "en": "3",
+      "de": "3"
+     }
+    ],
+    [
+     4,
+     {
+      "en": "4",
+      "de": "4"
+     }
+    ]
+   ]
+  },
+  "slicer": {
+   "type": "choice",
+   "default": "bambu",
+   "label": {
+    "en": "Slicer",
+    "de": "Slicer"
+   },
+   "help": {
+    "en": "the 3MF is made for it",
+    "de": "die 3MF wird dafür gemacht"
+   },
+   "options": [
+    [
+     "bambu",
+     {
+      "en": "Bambu Studio",
+      "de": "Bambu Studio"
+     }
+    ],
+    [
+     "orca",
+     {
+      "en": "OrcaSlicer",
+      "de": "OrcaSlicer"
+     }
+    ],
+    [
+     "prusa",
+     {
+      "en": "PrusaSlicer",
+      "de": "PrusaSlicer"
+     }
+    ]
+   ]
+  }
+ }
+}

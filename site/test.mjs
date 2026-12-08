@@ -1,8 +1,8 @@
 // Site checks, run by CI before every release (npm test):
 //   geometry  smallest, default and largest case, boxes and baseplates build with watertight parts
 //             (Gridfinity/web/node/sweep.mjs --one, bin_build.mjs, plate_build.mjs); tool inserts from fixture tools
-//             (insert_build.mjs), boxes stack on each other (stack_fit.mjs); the Christmas generators and the Easter
-//             egg (Christmas/web/node/*_build.mjs, Easter/web/node/egg_build.mjs)
+//             (insert_build.mjs), boxes stack on each other (stack_fit.mjs); the Christmas generators, the Easter
+//             egg and the bunnies (Christmas/web/node/*_build.mjs, Easter/web/node/egg_build.mjs, bunny_build.mjs)
 //   tracing   tools on synthetic photos of a sheet are traced to within the limits of trace_check.mjs
 //   layout    baseplate fitting and splitting (pieces fit the bed and add up, rotations dedupe)
 //   registry  models.json and sections.json fit together; download models list existing, valid, unique files
@@ -241,6 +241,24 @@ if (!args.includes("--skip-geometry")) {
         const out = execFileSync(process.execPath, [path.join(root, "Easter/web/node/egg_texture_check.mjs"), `height=${EP.height.min}`, ...cfg],
           { encoding: "utf8", maxBuffer: 1 << 26 });
         assert.ok(out.trim().endsWith("ok"), out);
+      });
+    }
+  }
+  // Easter bunnies: both default bunnies, the smallest egg bunny with both ears folded at the lowest angle, the largest
+  // round bunny; every part and fit part closed, mesh volume = B-rep volume, on z = 0 and as tall as computed, no
+  // overhang beyond 47° and no ridge leading outwards, the inner ears painted, the 3MF reads back, the plate fits its
+  // bed (Easter/web/node/bunny_build.mjs; the whole range: --sweep)
+  {
+    const BP = JSON.parse(fs.readFileSync(path.join(root, "Easter/spec/bunny_params.json"), "utf8")).parameters;
+    const cfgs = [["variant=egg"], ["variant=round"],
+      ["variant=egg", `height=${BP.height.min}`, `width=${BP.width.min}`, `split=${BP.split.min}`, "fold=both", `fold_angle=${BP.fold_angle.min}`],
+      ["variant=round", `height=${BP.height.max}`, `belly=${BP.belly.max}`, `belly_at=${BP.belly_at.max}`, `neck=${BP.neck.max}`, `head=${BP.head.max}`,
+        `head_top=${BP.head_top.max}`, `chin=${BP.chin.max}`, "fold=right"]];
+    for (const cfg of cfgs) {
+      await step(`geometry Easter bunny ${cfg.join(" ")}`, () => {
+        const out = execFileSync(process.execPath, [path.join(root, "Easter/web/node/bunny_build.mjs"), ...cfg], { encoding: "utf8", maxBuffer: 1 << 26 });
+        const row = out.split("\n").find((l) => l.startsWith("|"));
+        assert.ok(row?.endsWith("| ok |"), row ?? out);
       });
     }
   }
@@ -698,10 +716,18 @@ await step("translations", async () => {
     text(p.help, `egg_params.json ${k} help`);
     for (const [o, label] of p.options ?? []) text(label, `egg_params.json ${k} option ${o}`);
   }
+  const bunnySpec = JSON.parse(fs.readFileSync(path.join(root, "Easter/spec/bunny_params.json"), "utf8"));
+  text(bunnySpec.title, "bunny_params.json title");
+  for (const [k, v] of Object.entries(bunnySpec.variants)) text(v.title, `bunny_params.json variant ${k} title`);
+  for (const [k, p] of Object.entries(bunnySpec.parameters)) {
+    text(p.label, `bunny_params.json ${k} label`);
+    text(p.help, `bunny_params.json ${k} help`);
+    for (const [o, label] of p.options ?? []) text(label, `bunny_params.json ${k} option ${o}`);
+  }
   // keys are only written as literals: "ns.key" in the code, data-i18n="key" and data-i18n-attr="attr:key;…" in pages
   const keysIn = (rel) => {
     const s = fs.readFileSync(path.join(root, rel), "utf8"), keys = new Set();
-    for (const m of s.matchAll(/["'](?:site|portal|update|common|case|box|plate|tool|jig|sheet|dl|tree|star|plugstar|corestar|egg)\.[A-Za-z]\w*["']/g)) keys.add(m[0].slice(1, -1));
+    for (const m of s.matchAll(/["'](?:site|portal|update|common|case|box|plate|tool|jig|sheet|dl|tree|star|plugstar|corestar|egg|bunny)\.[A-Za-z]\w*["']/g)) keys.add(m[0].slice(1, -1));
     for (const [, attr] of s.matchAll(/data-i18n-attr="([^"]+)"/g)) for (const pair of attr.split(";")) keys.add(pair.split(":")[1].trim());
     return [...keys].filter((k) => !/\.(m?js|json|html|css|md|png)$/.test(k)); // not file names like "portal.js"
   };
@@ -713,7 +739,8 @@ await step("translations", async () => {
     dl: files("site/download", /^(index\.html|.*\.js)$/).filter((f) => !f.endsWith("strings.js")),
     tree: [...files("Christmas/web/tree", /^(index\.html|.*\.js)$/), ...files("Christmas/web/star", /^(index\.html|.*\.js)$/), ...files("Christmas/web/plugstar", /^(index\.html|.*\.js)$/), ...files("Christmas/web/corestar", /^(index\.html|.*\.js)$/),
       ...files("Christmas/web/src", /\.js$/).filter((f) => !f.endsWith("strings.js"))], // the Christmas pages' texts
-    egg: [...files("Easter/web/egg", /^(index\.html|.*\.js)$/), ...files("Easter/web/src", /\.js$/).filter((f) => !f.endsWith("strings.js"))],
+    egg: [...files("Easter/web/egg", /^(index\.html|.*\.js)$/), ...files("Easter/web/bunny", /^(index\.html|.*\.js)$/),
+      ...files("Easter/web/src", /\.js$/).filter((f) => !f.endsWith("strings.js"))], // the egg's and the bunnies' texts
     site: ["site/build.mjs"], // the nav bar
   };
   const used = new Set();
@@ -832,6 +859,29 @@ await step("translations", async () => {
       if (bad) problems.push(`egg sheet ${i} (${l}): "${bad[0]}"`);
     });
     eout.de.forEach((s, i) => { if (s === eout.en[i]) problems.push(`egg sheet ${i}: German = English`); });
+  }
+  { // Easter bunny build sheets: both default bunnies (one colour), the smallest egg bunny with both ears folded and
+    // every colour set (lid, ears, inner ears), a flat round bunny whose tail moves to the head, the largest one (plate
+    // on the 360 mm bed, too big for the smaller printers), the ears moved up
+    const { bunnyEnv, bunnyBuildSheet, bunnyPaint, bunnySizes } = await import("../Easter/web/src/bunny.js");
+    const P = bunnySpec.parameters, base = Object.fromEntries(Object.entries(P).map(([k, p]) => [k, p.default]));
+    const of = (v, extra = {}) => ({ ...base, ...bunnySpec.variants[v].defaults, ...extra });
+    const cases = [[of("egg"), "Bambu Studio", 256], [of("round"), "PrusaSlicer", 256],
+      [of("egg", { height: P.height.min, width: P.width.min, split: P.split.min, fold: "both", fold_angle: P.fold_angle.min, lid_filament: 2, ear_filament: 3, inner_filament: 4 }), "OrcaSlicer", 256],
+      [of("round", { belly_at: P.belly_at.min, height: P.height.min, tail: true }), "Bambu Studio", 256],
+      [of("round", { height: P.height.max, belly: P.belly.max, head: P.head.max, fold: "right", ear_filament: 2 }), "PrusaSlicer", 360],
+      [of("egg", { height: P.height.min, ear_spacing: P.ear_spacing.max, ear_splay: P.ear_splay.max, fold: "none" }), "OrcaSlicer", 256]];
+    const bsheets = (l) => cases.map(([inp, slicer, bed]) => {
+      const env = bunnyEnv(bunnySpec, inp), sz = bunnySizes(env);
+      const sizes = { lower: sz.lower, lid: sz.lid, ear_right: sz.ear, ear_left: sz.ear };
+      return bunnyBuildSheet(env, bunnyPaint(env, inp), "Bunny", bunnySpec.printers, slicer, sizes, bed, translator(eggStrings, l), (part) => `${part}.stl`);
+    });
+    const bout = Object.fromEntries(LANGS.map((l) => [l, bsheets(l)]));
+    for (const l of LANGS) bout[l].forEach((s, i) => {
+      const bad = /undefined|NaN|\[object|\{\w+(?::\d)?\}|\bbunny\.[a-z]\w*/.exec(s);
+      if (bad) problems.push(`bunny sheet ${i} (${l}): "${bad[0]}"`);
+    });
+    bout.de.forEach((s, i) => { if (s === bout.en[i]) problems.push(`bunny sheet ${i}: German = English`); });
   }
   for (const m of dls) { // build sheets of the download pages
     const sh = Object.fromEntries(LANGS.map((l) => [l, downloadSheet(m, translator(dlStrings, l))]));
