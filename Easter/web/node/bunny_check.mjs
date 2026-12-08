@@ -23,8 +23,8 @@ function compare(prefix, py, js, bad) {
     const w = js?.[k], name = prefix + k;
     if (w === undefined) continue;
     if (typeof v === "number" && typeof w === "number") { n++; if (!near(v, w)) bad.push(`${name}: geom ${v} js ${w}`); }
-    else if (Array.isArray(v) && Array.isArray(w)) { n++; if (v.length !== w.length || v.some((x, i) => !near(x, w[i]))) bad.push(`${name}: geom ${v} js ${w}`); }
-    else if (v && typeof v === "object" && w && typeof w === "object") n += compare(name + ".", v, w, bad);
+    else if (Array.isArray(v) && Array.isArray(w) && v.length !== w.length) { n++; bad.push(`${name}: geom ${v.length} values, js ${w.length}`); }
+    else if (v && typeof v === "object" && w && typeof w === "object") n += compare(name + ".", v, w, bad); // (arrays too)
     else if (v !== null && typeof v !== "object") { n++; if (v !== w) bad.push(`${name}: geom ${v} js ${w}`); }
   }
   return n;

@@ -7,7 +7,7 @@
   "de": "Parametrischer Osterhase"
  },
  "shape": {
-  "_comment": "Constants that do not scale with the bunny. The bayonet is the Easter egg's (egg_params.json, same names and the values of Jan's fit test 2026-12-05: cr 0.25, di 0.2), with keyed pins: pin angles 0/110/235 deg instead of 0/120/240, so the lid locks in one position only (face and feet to the front). aov foot cone lean, aon max lean of the round head's underside (the lid prints standing on its rim). Ear tongue = the plug star's barbed tongue (Christmas/spec/plugstar_spec.md): tk thickness, wt width, sw slit, bd barb depth, bl barb land, lp prong length to the catch (H1 fit test: 10 and 12 both work, 10 needs less depth), pocket_play the pocket's play per side (fixed, the plug star's), ear_fit the ear's play per side: the tongue grows by pocket_play - ear_fit (fit test H1, printed 2026-12-07: 0.15 seats and holds best, does not loosen when the head is turned by an ear; 0.10 / 0.20 work too), pocket_wall least wall beside the pocket; the boss round each pocket is a block from the pocket into the lid wall with a 45 deg underside rising from the wall; boss_gap least gap between a block and the collar top (zs + hc), the ears move toward the pole until it is reached. ear_wmin least ear width (narrower ears leave the pocket mouth uncovered); ear_c the widest point along the ear (fraction of its length), ear_base the root width / the widest (at least the pocket's mouth + 3 mm). fold_r inner bend radius of a folded ear. Checks: min_wall (lid rim b - rb - ce), every face of both half sections <= 45 deg in its print pose, pocket walls, tail sink <= 0.7 r. min_open least opening 2 ri: the egg body widens (k), the round head's neck widens (kn) until it is reached. max_shoulder steepest shoulder of the round head (deg from vertical, Jan's H0 checkpoint): steeper, the neck widens (kn) as well.",
+  "_comment": "Constants that do not scale with the bunny. The bayonet is the Easter egg's (egg_params.json, same names and the values of Jan's fit test 2026-12-05: cr 0.25, di 0.2), with keyed pins: pin angles 0/110/235 deg instead of 0/120/240, so the lid locks in one position only (face and feet to the front). aov foot cone lean, aon max lean of the round head's underside (the lid prints standing on its rim). Ear tongue = the plug star's barbed tongue (Christmas/spec/plugstar_spec.md): tk thickness, wt width, sw slit, bd barb depth, bl barb land, lp prong length to the catch (H1 fit test: 10 and 12 both work, 10 needs less depth), pocket_play the pocket's play per side (fixed, the plug star's), ear_fit the ear's play per side: the tongue grows by pocket_play - ear_fit (fit test H1, printed 2026-12-07: 0.15 seats and holds best, does not loosen when the head is turned by an ear; 0.10 / 0.20 work too), pocket_wall least wall beside the pocket; the boss round each pocket is a block from the pocket into the lid wall with a 45 deg underside rising from the wall; boss_gap least gap between a block and the collar top (zs + hc), the ears move toward the pole until it is reached. ear_wmin least ear width (narrower ears leave the pocket mouth uncovered); Ear B (bunny_spec.md \"Ears\"): ear_c the widest point along the ear (fraction of its length), ear_base the root width / the widest (at least the pocket's mouth + 3 mm + the back chamfer at both sides, at most the width; it widens up to 0.65 of the width where the mouth needs it), ear_neck the lower part's half-width ~ sin^neck, ear_curve the axis bends outward (cx = ear_curve v^2 / L), ear_asym the outer side is that much wider than the middle, the inner side narrower; ear_er front edge round, ear_ec back edge chamfer 45 deg along the outline, not on the root sides (both at most 0.6 of the tip's radius). dish: the inner ear, a drafted dish in the front face (depth = the parameter inner_ear), see its comment. fold_tilt the fold line rises outward in the ear plane, fold_r inner bend radius of a folded ear, fold_collar no back chamfer this far to each side of the fold line (a band with upright flanks in the cut face). Checks: min_wall (lid rim b - rb - ce), every face of both half sections <= 45 deg in its print pose, pocket walls, tail sink <= 0.7 r. min_open least opening 2 ri: the egg body widens (k), the round head's neck widens (kn) until it is reached. max_shoulder steepest shoulder of the round head (deg from vertical, Jan's H0 checkpoint): steeper, the neck widens (kn) as well.",
   "aov": 45,
   "aon_max": 45,
   "hc": 8,
@@ -43,14 +43,30 @@
   "pocket_wall": 1.2,
   "boss_gap": 1.0,
   "ear_wmin": 12,
-  "ear_c": 0.42,
-  "ear_base": 0.55,
+  "ear_c": 0.5,
+  "ear_base": 0.46,
+  "ear_neck": 1.25,
+  "ear_curve": 0.07,
+  "ear_asym": 0.06,
   "ear_t": 4.0,
-  "ear_rim": 2.5,
+  "ear_er": 2.0,
+  "ear_ec": 1.5,
+  "ear_root_plain": 0.5,
+  "dish": {
+   "rim": 3.5,
+   "rc": 7.0,
+   "al": 25,
+   "rf": 4.0,
+   "rr": 5.0,
+   "v0": 0.12,
+   "rimf": 2.0,
+   "rcf": 5.0,
+   "_comment": "rim between the outline and the dish's top edge, rc least half-width at its ends, al wall angle from the front face (deg), rf floor round (SolidCraft refuses 5), rr rim round, v0 the dish starts at this fraction of the length at the earliest; a folded ear's dish ends rimf short of the fold line, with corners of radius rcf. Narrow ears: rc, depth and rounds shrink by kappa = (W - 2 rim - 2) / (2 rc) <= 1, no dish below kappa 0.4"
+  },
   "ear_lean": 5,
   "ear_turn": 10,
-  "fold_tilt": 45,
-  "fold_r": 1.5,
+  "fold_tilt": 35,
+  "fold_r": 6.0,
   "foot": {
    "ax": 0.3,
    "ay": 0.38,
@@ -98,7 +114,13 @@
     "style": "egg",
     "ear_spacing": 38,
     "fold": "left",
-    "feet": true
+    "feet": true,
+    "pattern": "texture",
+    "texture": "ridges",
+    "texture2": "diamonds",
+    "tex_zone": "two",
+    "tex_size": 4,
+    "tex_height": 1.0
    }
   },
   "round": {
@@ -110,7 +132,12 @@
     "style": "round",
     "ear_spacing": 28,
     "fold": "none",
-    "feet": false
+    "feet": false,
+    "pattern": "texture",
+    "texture": "grooves",
+    "tex_zone": "both",
+    "tex_size": 6,
+    "tex_height": 1.2
    }
   }
  },
@@ -351,41 +378,6 @@
     "de": "% der Ohrlänge"
    }
   },
-  "ear_tip": {
-   "type": "choice",
-   "default": 1.5,
-   "options": [
-    [
-     1.0,
-     {
-      "en": "Round",
-      "de": "Rund"
-     }
-    ],
-    [
-     1.5,
-     {
-      "en": "Medium",
-      "de": "Mittel"
-     }
-    ],
-    [
-     2.0,
-     {
-      "en": "Pointed",
-      "de": "Spitz"
-     }
-    ]
-   ],
-   "label": {
-    "en": "Ear tip",
-    "de": "Ohrspitze"
-   },
-   "help": {
-    "en": "how the ear narrows to its tip",
-    "de": "wie das Ohr zur Spitze hin schmaler wird"
-   }
-  },
   "ear_spacing": {
    "type": "int",
    "min": 20,
@@ -490,7 +482,7 @@
   },
   "inner_ear": {
    "type": "choice",
-   "default": 1.0,
+   "default": 1.4,
    "options": [
     [
      0,
@@ -500,10 +492,10 @@
      }
     ],
     [
-     1.0,
+     1.4,
      {
-      "en": "Recessed 1 mm",
-      "de": "1 mm vertieft"
+      "en": "Dish 1.4 mm",
+      "de": "Mulde 1,4 mm"
      }
     ]
    ],
@@ -512,8 +504,8 @@
     "de": "Innenohr"
    },
    "help": {
-    "en": "a recess in the ear's front face, the rim 2.5 mm wide; it can take a colour of its own",
-    "de": "eine Vertiefung in der Vorderseite des Ohrs mit 2,5 mm Rand; sie kann eine eigene Farbe bekommen"
+    "en": "a dish with sloping walls in the ear's front face, 3.5 mm inside the outline (smaller and shallower on narrow ears); it can take a colour of its own",
+    "de": "eine Mulde mit schrägen Wänden in der Vorderseite des Ohrs, 3,5 mm innerhalb des Umrisses (bei schmalen Ohren kleiner und flacher); sie kann eine eigene Farbe bekommen"
    }
   },
   "ear_fit": {
@@ -574,6 +566,898 @@
     "en": "a ball on a 45° cone at the back, so that it prints without supports; on a low lower part it moves to the head",
     "de": "eine Kugel auf einem 45°-Kegel hinten, damit sie ohne Stützen druckt; bei einem niedrigen Unterteil wandert sie an den Kopf"
    }
+  },
+  "pattern": {
+   "type": "choice",
+   "default": "texture",
+   "label": {
+    "en": "Surface",
+    "de": "Oberfläche"
+   },
+   "help": {
+    "en": "smooth or a texture from the gallery; text and a face go on both",
+    "de": "glatt oder eine Textur aus der Galerie; Text und ein Gesicht gibt es auf beiden"
+   },
+   "options": [
+    [
+     "smooth",
+     {
+      "en": "Smooth",
+      "de": "Glatt"
+     }
+    ],
+    [
+     "texture",
+     {
+      "en": "Texture",
+      "de": "Textur"
+     }
+    ]
+   ]
+  },
+  "texture": {
+   "type": "choice",
+   "ui": "gallery",
+   "default": "grooves",
+   "label": {
+    "en": "Texture",
+    "de": "Textur"
+   },
+   "help": {
+    "en": "the relief on the outside; it keeps off the feet, the tail and the ears' seats; ribs and grooves stay full height on the head's underside, other textures get flatter there; the patterns after Hero Patterns by Steve Schoger (heropatterns.com, CC BY 4.0), turned into reliefs; height maps from ambientCG (CC0); or your own picture (bright = raised)",
+    "de": "das Relief außen; es hält Abstand von den Füßen, dem Schwanz und den Ohrsitzen; Rippen und Rillen behalten an der Kopfunterseite ihre volle Höhe, andere Texturen werden dort flacher; die Muster nach Hero Patterns von Steve Schoger (heropatterns.com, CC BY 4.0), als Relief umgesetzt; Höhenkarten von ambientCG (CC0); oder ein eigenes Bild (hell = erhaben)"
+   },
+   "options": [
+    [
+     "hexagons",
+     {
+      "en": "Honeycomb",
+      "de": "Waben"
+     }
+    ],
+    [
+     "diamonds",
+     {
+      "en": "Diamonds",
+      "de": "Rauten"
+     }
+    ],
+    [
+     "scales",
+     {
+      "en": "Scales",
+      "de": "Schuppen"
+     }
+    ],
+    [
+     "dimples",
+     {
+      "en": "Studs",
+      "de": "Noppen"
+     }
+    ],
+    [
+     "ribs",
+     {
+      "en": "Ribs",
+      "de": "Riffel"
+     }
+    ],
+    [
+     "grooves",
+     {
+      "en": "U-grooves",
+      "de": "U-Rillen"
+     }
+    ],
+    [
+     "ridges",
+     {
+      "en": "Sharp ribs",
+      "de": "Scharfe Rippen"
+     }
+    ],
+    [
+     "waves",
+     {
+      "en": "Waves",
+      "de": "Wellen"
+     }
+    ],
+    [
+     "basket",
+     {
+      "en": "Basket",
+      "de": "Korbgeflecht"
+     }
+    ],
+    [
+     "bricks",
+     {
+      "en": "Bricks",
+      "de": "Ziegel"
+     }
+    ],
+    [
+     "polka",
+     {
+      "en": "Polka dots",
+      "de": "Tupfen"
+     }
+    ],
+    [
+     "starlets",
+     {
+      "en": "Little stars",
+      "de": "Sternchen"
+     }
+    ],
+    [
+     "blossoms",
+     {
+      "en": "Circle blossoms",
+      "de": "Kreisblüten"
+     }
+    ],
+    [
+     "houndstooth",
+     {
+      "en": "Houndstooth",
+      "de": "Hahnentritt"
+     }
+    ],
+    [
+     "arches",
+     {
+      "en": "Arches",
+      "de": "Bögen"
+     }
+    ],
+    [
+     "checkers",
+     {
+      "en": "Circle checks",
+      "de": "Kreiskaros"
+     }
+    ],
+    [
+     "crosses",
+     {
+      "en": "Crosses",
+      "de": "Kreuze"
+     }
+    ],
+    [
+     "stepwaves",
+     {
+      "en": "Step waves",
+      "de": "Stufenwellen"
+     }
+    ],
+    [
+     "moroccan",
+     {
+      "en": "Moroccan",
+      "de": "Marokko"
+     }
+    ],
+    [
+     "tictactoe",
+     {
+      "en": "Tic-tac-toe",
+      "de": "Tic-Tac-Toe"
+     }
+    ],
+    [
+     "clouds",
+     {
+      "en": "Clouds",
+      "de": "Wolken"
+     }
+    ],
+    [
+     "bark",
+     {
+      "en": "Bark",
+      "de": "Rinde"
+     }
+    ],
+    [
+     "wicker",
+     {
+      "en": "Wicker",
+      "de": "Weidenkorb"
+     }
+    ],
+    [
+     "quilted",
+     {
+      "en": "Quilted",
+      "de": "Steppleder"
+     }
+    ],
+    [
+     "stone",
+     {
+      "en": "Stone",
+      "de": "Stein"
+     }
+    ],
+    [
+     "wood",
+     {
+      "en": "Wood grain",
+      "de": "Holz"
+     }
+    ],
+    [
+     "image",
+     {
+      "en": "Your image",
+      "de": "Eigenes Bild"
+     }
+    ]
+   ],
+   "scale": {
+    "polka": 2,
+    "starlets": 2,
+    "blossoms": 2,
+    "houndstooth": 2,
+    "arches": 2,
+    "checkers": 2.5,
+    "crosses": 2,
+    "stepwaves": 1.5,
+    "moroccan": 3,
+    "tictactoe": 5,
+    "clouds": 3,
+    "bark": 4,
+    "wicker": 8,
+    "quilted": 7,
+    "stone": 5,
+    "wood": 7,
+    "image": 6
+   }
+  },
+  "tex_size": {
+   "type": "int",
+   "min": 3,
+   "max": 20,
+   "default": 6,
+   "step": 1,
+   "label": {
+    "en": "Cell size",
+    "de": "Zellgröße"
+   },
+   "help": {
+    "en": "mm, about this wide around the belly (the round head's head only: around the head)",
+    "de": "mm, etwa so breit am Bauch (nur Kopf beim Kugelkopf: am Kopf)"
+   }
+  },
+  "tex_height": {
+   "type": "choice",
+   "default": 1.2,
+   "label": {
+    "en": "Relief height",
+    "de": "Reliefhöhe"
+   },
+   "help": {
+    "en": "mm the texture stands out",
+    "de": "mm, so weit steht die Textur vor"
+   },
+   "options": [
+    [
+     0.4,
+     {
+      "en": "0.4",
+      "de": "0,4"
+     }
+    ],
+    [
+     0.6,
+     {
+      "en": "0.6",
+      "de": "0,6"
+     }
+    ],
+    [
+     0.8,
+     {
+      "en": "0.8",
+      "de": "0,8"
+     }
+    ],
+    [
+     1.0,
+     {
+      "en": "1",
+      "de": "1"
+     }
+    ],
+    [
+     1.2,
+     {
+      "en": "1.2",
+      "de": "1,2"
+     }
+    ],
+    [
+     1.5,
+     {
+      "en": "1.5",
+      "de": "1,5"
+     }
+    ],
+    [
+     2.0,
+     {
+      "en": "2",
+      "de": "2"
+     }
+    ]
+   ]
+  },
+  "tex_slant": {
+   "type": "choice",
+   "default": 0,
+   "label": {
+    "en": "Slant",
+    "de": "Neigung"
+   },
+   "help": {
+    "en": "degrees the cells lean: spirals around the bunny",
+    "de": "Grad, um die sich die Zellen neigen: Spiralen um den Hasen"
+   },
+   "options": [
+    [
+     -40,
+     {
+      "en": "−40°",
+      "de": "−40°"
+     }
+    ],
+    [
+     -20,
+     {
+      "en": "−20°",
+      "de": "−20°"
+     }
+    ],
+    [
+     0,
+     {
+      "en": "0°",
+      "de": "0°"
+     }
+    ],
+    [
+     20,
+     {
+      "en": "20°",
+      "de": "20°"
+     }
+    ],
+    [
+     40,
+     {
+      "en": "40°",
+      "de": "40°"
+     }
+    ]
+   ]
+  },
+  "tex_map": {
+   "type": "choice",
+   "default": "uniform",
+   "label": {
+    "en": "Cells",
+    "de": "Zellen"
+   },
+   "help": {
+    "en": "even rows: the cells narrow towards the ends; square: they keep their shape and shrink",
+    "de": "gleiche Reihen: die Zellen werden zu den Enden schmaler; quadratisch: sie behalten ihre Form und werden kleiner"
+   },
+   "options": [
+    [
+     "uniform",
+     {
+      "en": "Even rows",
+      "de": "Gleiche Reihen"
+     }
+    ],
+    [
+     "conformal",
+     {
+      "en": "Square",
+      "de": "Quadratisch"
+     }
+    ]
+   ]
+  },
+  "tex_invert": {
+   "type": "bool",
+   "default": false,
+   "label": {
+    "en": "Invert",
+    "de": "Umkehren"
+   },
+   "help": {
+    "en": "raised parts become recessed",
+    "de": "erhabene Stellen werden vertieft"
+   }
+  },
+  "tex_ramp": {
+   "type": "choice",
+   "default": 4,
+   "label": {
+    "en": "Ramps",
+    "de": "Rampen"
+   },
+   "help": {
+    "en": "mm: below raised parts the texture grows 45° ramps so it prints without supports; where they would get taller, the relief gets flatter",
+    "de": "mm: unter erhabenen Stellen wachsen 45°-Rampen, damit ohne Stützen gedruckt wird; wo sie höher würden, wird das Relief flacher"
+   },
+   "options": [
+    [
+     2,
+     {
+      "en": "2 mm",
+      "de": "2 mm"
+     }
+    ],
+    [
+     4,
+     {
+      "en": "4 mm",
+      "de": "4 mm"
+     }
+    ],
+    [
+     8,
+     {
+      "en": "8 mm",
+      "de": "8 mm"
+     }
+    ],
+    [
+     0,
+     {
+      "en": "no limit",
+      "de": "ohne Grenze"
+     }
+    ]
+   ]
+  },
+  "tex_zone": {
+   "type": "choice",
+   "default": "both",
+   "label": {
+    "en": "Where",
+    "de": "Wo"
+   },
+   "help": {
+    "en": "the texture on the whole bunny (it runs on across the seam: the lid closes in one position only), on the head or the lower part only, or a second texture on the lower part; different parts fade out towards the seam",
+    "de": "die Textur auf dem ganzen Hasen (sie läuft über die Naht weiter: der Kopf schließt nur in einer Stellung), nur auf dem Kopf oder dem Unterteil oder eine zweite Textur auf dem Unterteil; verschiedene Teile laufen zur Naht hin aus"
+   },
+   "options": [
+    [
+     "both",
+     {
+      "en": "Whole bunny",
+      "de": "Ganzer Hase"
+     }
+    ],
+    [
+     "lid",
+     {
+      "en": "Head only",
+      "de": "Nur Kopf"
+     }
+    ],
+    [
+     "lower",
+     {
+      "en": "Lower part only",
+      "de": "Nur Unterteil"
+     }
+    ],
+    [
+     "two",
+     {
+      "en": "Two textures",
+      "de": "Zwei Texturen"
+     }
+    ]
+   ]
+  },
+  "texture2": {
+   "type": "choice",
+   "ui": "gallery",
+   "default": "diamonds",
+   "label": {
+    "en": "Texture of the lower part",
+    "de": "Textur des Unterteils"
+   },
+   "help": {
+    "en": "the lower part's texture, with the same size and height",
+    "de": "die Textur des Unterteils, mit gleicher Größe und Höhe"
+   },
+   "options": [
+    [
+     "hexagons",
+     {
+      "en": "Honeycomb",
+      "de": "Waben"
+     }
+    ],
+    [
+     "diamonds",
+     {
+      "en": "Diamonds",
+      "de": "Rauten"
+     }
+    ],
+    [
+     "scales",
+     {
+      "en": "Scales",
+      "de": "Schuppen"
+     }
+    ],
+    [
+     "dimples",
+     {
+      "en": "Studs",
+      "de": "Noppen"
+     }
+    ],
+    [
+     "ribs",
+     {
+      "en": "Ribs",
+      "de": "Riffel"
+     }
+    ],
+    [
+     "grooves",
+     {
+      "en": "U-grooves",
+      "de": "U-Rillen"
+     }
+    ],
+    [
+     "ridges",
+     {
+      "en": "Sharp ribs",
+      "de": "Scharfe Rippen"
+     }
+    ],
+    [
+     "waves",
+     {
+      "en": "Waves",
+      "de": "Wellen"
+     }
+    ],
+    [
+     "basket",
+     {
+      "en": "Basket",
+      "de": "Korbgeflecht"
+     }
+    ],
+    [
+     "bricks",
+     {
+      "en": "Bricks",
+      "de": "Ziegel"
+     }
+    ],
+    [
+     "polka",
+     {
+      "en": "Polka dots",
+      "de": "Tupfen"
+     }
+    ],
+    [
+     "starlets",
+     {
+      "en": "Little stars",
+      "de": "Sternchen"
+     }
+    ],
+    [
+     "blossoms",
+     {
+      "en": "Circle blossoms",
+      "de": "Kreisblüten"
+     }
+    ],
+    [
+     "houndstooth",
+     {
+      "en": "Houndstooth",
+      "de": "Hahnentritt"
+     }
+    ],
+    [
+     "arches",
+     {
+      "en": "Arches",
+      "de": "Bögen"
+     }
+    ],
+    [
+     "checkers",
+     {
+      "en": "Circle checks",
+      "de": "Kreiskaros"
+     }
+    ],
+    [
+     "crosses",
+     {
+      "en": "Crosses",
+      "de": "Kreuze"
+     }
+    ],
+    [
+     "stepwaves",
+     {
+      "en": "Step waves",
+      "de": "Stufenwellen"
+     }
+    ],
+    [
+     "moroccan",
+     {
+      "en": "Moroccan",
+      "de": "Marokko"
+     }
+    ],
+    [
+     "tictactoe",
+     {
+      "en": "Tic-tac-toe",
+      "de": "Tic-Tac-Toe"
+     }
+    ],
+    [
+     "clouds",
+     {
+      "en": "Clouds",
+      "de": "Wolken"
+     }
+    ],
+    [
+     "bark",
+     {
+      "en": "Bark",
+      "de": "Rinde"
+     }
+    ],
+    [
+     "wicker",
+     {
+      "en": "Wicker",
+      "de": "Weidenkorb"
+     }
+    ],
+    [
+     "quilted",
+     {
+      "en": "Quilted",
+      "de": "Steppleder"
+     }
+    ],
+    [
+     "stone",
+     {
+      "en": "Stone",
+      "de": "Stein"
+     }
+    ],
+    [
+     "wood",
+     {
+      "en": "Wood grain",
+      "de": "Holz"
+     }
+    ],
+    [
+     "image",
+     {
+      "en": "Your image",
+      "de": "Eigenes Bild"
+     }
+    ]
+   ]
+  },
+  "text": {
+   "type": "text",
+   "default": "",
+   "maxLength": 60,
+   "maxLines": 3,
+   "label": {
+    "en": "Text",
+    "de": "Text"
+   },
+   "help": {
+    "en": "a name or a saying, raised on the belly's front; Enter starts a new line (up to 3)",
+    "de": "ein Name oder ein Spruch, erhaben vorn auf dem Bauch; Enter beginnt eine neue Zeile (bis zu 3)"
+   }
+  },
+  "text_font": {
+   "type": "choice",
+   "default": "fredoka",
+   "label": {
+    "en": "Font",
+    "de": "Schrift"
+   },
+   "help": {
+    "en": "open fonts (SIL Open Font License)",
+    "de": "freie Schriften (SIL Open Font License)"
+   },
+   "options": [
+    [
+     "fredoka",
+     {
+      "en": "Rounded",
+      "de": "Rund"
+     }
+    ],
+    [
+     "pacifico",
+     {
+      "en": "Script",
+      "de": "Schreibschrift"
+     }
+    ],
+    [
+     "zilla",
+     {
+      "en": "Serif",
+      "de": "Serifen"
+     }
+    ]
+   ]
+  },
+  "text_size": {
+   "type": "int",
+   "min": 4,
+   "max": 20,
+   "default": 8,
+   "step": 1,
+   "label": {
+    "en": "Letter height",
+    "de": "Buchstabenhöhe"
+   },
+   "help": {
+    "en": "mm, the capitals",
+    "de": "mm, die Großbuchstaben"
+   }
+  },
+  "text_pos": {
+   "type": "int",
+   "min": 0,
+   "max": 100,
+   "default": 40,
+   "step": 5,
+   "label": {
+    "en": "Text height",
+    "de": "Texthöhe"
+   },
+   "help": {
+    "en": "%, from under the seam (0) down to the feet or the foot (100)",
+    "de": "%, von unter der Naht (0) hinab zu den Füßen oder zum Fuß (100)"
+   }
+  },
+  "face": {
+   "type": "choice",
+   "ui": "gallery",
+   "default": "none",
+   "label": {
+    "en": "Face",
+    "de": "Gesicht"
+   },
+   "help": {
+    "en": "raised on the head's front (never on the 45° underside)",
+    "de": "erhaben vorn am Kopf (nie an der 45°-Unterseite)"
+   },
+   "options": [
+    [
+     "none",
+     {
+      "en": "None",
+      "de": "Keins"
+     }
+    ],
+    [
+     "face_eyes",
+     {
+      "en": "Eyes and nose",
+      "de": "Augen und Nase"
+     }
+    ],
+    [
+     "face_mouth",
+     {
+      "en": "Eyes, nose and mouth",
+      "de": "Augen, Nase und Mund"
+     }
+    ],
+    [
+     "face_sleepy",
+     {
+      "en": "Closed eyes",
+      "de": "Geschlossene Augen"
+     }
+    ]
+   ]
+  },
+  "face_size": {
+   "type": "int",
+   "min": 60,
+   "max": 140,
+   "default": 100,
+   "step": 10,
+   "label": {
+    "en": "Face size",
+    "de": "Gesichtsgröße"
+   },
+   "help": {
+    "en": "%, 100: as wide across the eyes as the round head's radius (the egg body: 0.7 of its radius)",
+    "de": "%, 100: über die Augen so breit wie der Radius des Kugelkopfs (beim Ei-Körper 0,7 seines Radius)"
+   }
+  },
+  "stamp_height": {
+   "type": "choice",
+   "default": 0.8,
+   "label": {
+    "en": "Relief",
+    "de": "Relief"
+   },
+   "help": {
+    "en": "mm, how far text and face stand out",
+    "de": "mm, so weit stehen Text und Gesicht heraus"
+   },
+   "options": [
+    [
+     0.6,
+     {
+      "en": "0.6",
+      "de": "0,6"
+     }
+    ],
+    [
+     0.8,
+     {
+      "en": "0.8",
+      "de": "0,8"
+     }
+    ],
+    [
+     1,
+     {
+      "en": "1.0",
+      "de": "1,0"
+     }
+    ],
+    [
+     1.2,
+     {
+      "en": "1.2",
+      "de": "1,2"
+     }
+    ],
+    [
+     1.5,
+     {
+      "en": "1.5",
+      "de": "1,5"
+     }
+    ]
+   ]
   },
   "lid_filament": {
    "type": "choice",
@@ -676,6 +1560,119 @@
      {
       "en": "as the ear",
       "de": "wie das Ohr"
+     }
+    ],
+    [
+     1,
+     {
+      "en": "1",
+      "de": "1"
+     }
+    ],
+    [
+     2,
+     {
+      "en": "2",
+      "de": "2"
+     }
+    ],
+    [
+     3,
+     {
+      "en": "3",
+      "de": "3"
+     }
+    ],
+    [
+     4,
+     {
+      "en": "4",
+      "de": "4"
+     }
+    ]
+   ]
+  },
+  "relief_filament": {
+   "type": "choice",
+   "default": 0,
+   "label": {
+    "en": "Relief",
+    "de": "Relief"
+   },
+   "help": {
+    "en": "filament of the texture's raised areas",
+    "de": "Filament der erhabenen Stellen der Textur"
+   },
+   "options": [
+    [
+     0,
+     {
+      "en": "ground",
+      "de": "Grund"
+     }
+    ],
+    [
+     1,
+     {
+      "en": "1",
+      "de": "1"
+     }
+    ],
+    [
+     2,
+     {
+      "en": "2",
+      "de": "2"
+     }
+    ],
+    [
+     3,
+     {
+      "en": "3",
+      "de": "3"
+     }
+    ],
+    [
+     4,
+     {
+      "en": "4",
+      "de": "4"
+     }
+    ]
+   ]
+  },
+  "colour_edge": {
+   "type": "int",
+   "min": 20,
+   "max": 80,
+   "default": 50,
+   "step": 5,
+   "label": {
+    "en": "Colour edge",
+    "de": "Farbgrenze"
+   },
+   "help": {
+    "en": "% of the relief's height: above it, the relief's colour",
+    "de": "% der Reliefhöhe: darüber die Relieffarbe"
+   }
+  },
+  "stamp_filament": {
+   "type": "choice",
+   "default": 0,
+   "label": {
+    "en": "Text and face",
+    "de": "Text und Gesicht"
+   },
+   "help": {
+    "en": "their filament",
+    "de": "ihr Filament"
+   },
+   "options": [
+    [
+     0,
+     {
+      "en": "ground",
+      "de": "Grund"
      }
     ],
     [

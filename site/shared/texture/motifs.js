@@ -1,7 +1,8 @@
 // Motifs for stamps: our own drawings, made of ellipses, circles and polygons (bold silhouettes, as relief prints best).
-// A motif is {name: {en, de}, tip (true: made for the lid's tip, round), layers: [{polys, level}]}: closed polylines in
-// motif units, y up, filled by the non-zero rule (counter-clockwise adds, clockwise cuts a hole: an eye), each layer
-// raised to `level` (0..1 of the stamp's height; the highest layer wins). stamp.js scales a motif to its size in mm.
+// A motif is {name: {en, de}, tip (true: made for the lid's tip, round), face (true: a bunny's face, the nose at 0, 0),
+// layers: [{polys, level}]}: closed polylines in motif units, y up, filled by the non-zero rule (counter-clockwise adds,
+// clockwise cuts a hole: an eye), each layer raised to `level` (0..1 of the stamp's height; the highest layer wins).
+// stamp.js scales a motif to its size in mm.
 const TAU = 2 * Math.PI, deg = Math.PI / 180;
 
 // an ellipse as a polyline, counter-clockwise (cw: clockwise, a hole), rotated by rot degrees
@@ -135,6 +136,29 @@ export const MOTIFS = {
     ],
   },
 };
+// a stroke along a circular arc (centre cx, cy, radius r, from angle a0 to a1 in degrees, width w) with round ends
+export function arcStroke(cx, cy, r, a0, a1, w, n = 24) {
+  const pts = [], at = (q, a) => [cx + q * Math.cos(a * deg), cy + q * Math.sin(a * deg)];
+  for (let k = 0; k <= n; k++) pts.push(at(r + w / 2, a0 + ((a1 - a0) * k) / n));
+  const e1 = at(r, a1), e0 = at(r, a0), s = Math.sign(a1 - a0) || 1;
+  for (let k = 1; k < 12; k++) { const a = a1 + s * (180 * k) / 12; pts.push([e1[0] + (w / 2) * Math.cos(a * deg), e1[1] + (w / 2) * Math.sin(a * deg)]); }
+  for (let k = n; k >= 0; k--) pts.push(at(r - w / 2, a0 + ((a1 - a0) * k) / n));
+  for (let k = 1; k < 12; k++) { const a = a0 + 180 - s * (180 * k) / 12; pts.push([e0[0] + (w / 2) * Math.cos(a * deg), e0[1] + (w / 2) * Math.sin(a * deg)]); }
+  return polygon(pts);
+}
+// the parts of the bunny faces (motif units: the nose in the middle at 0, 0, the eyes 53 across)
+const face = {
+  eyes: () => [ellipse(-20, 16, 6.5, 8.5), ellipse(20, 16, 6.5, 8.5)],
+  closed: () => [arcStroke(-20, 19, 6.5, 200, 340, 2.6), arcStroke(20, 19, 6.5, 200, 340, 2.6)],
+  nose: () => [polygon([[-5, 2.5], [5, 2.5], [0, -3.5]]), ellipse(-5, 2.5, 2.4), ellipse(5, 2.5, 2.4), ellipse(0, -3.5, 2.4)],
+  mouth: () => [polygon([[-1.2, -4], [1.2, -4], [1.2, -9.5], [-1.2, -9.5]]), arcStroke(-4.6, -9.5, 4.6, 0, -180, 2.4), arcStroke(4.6, -9.5, 4.6, -180, 0, 2.4)],
+};
+for (const [id, name, parts] of [
+  ["face_eyes", { en: "Eyes and nose", de: "Augen und Nase" }, ["eyes", "nose"]],
+  ["face_mouth", { en: "Eyes, nose and mouth", de: "Augen, Nase und Mund" }, ["eyes", "nose", "mouth"]],
+  ["face_sleepy", { en: "Closed eyes", de: "Geschlossene Augen" }, ["closed", "nose", "mouth"]],
+]) MOTIFS[id] = { name, face: true, layers: () => [{ level: 1, polys: parts.flatMap((k) => face[k]()) }] };
+
 // a leaf traced clockwise (a groove inside a filled shape)
 function reverseLeaf(a, b, w) {
   const p = leaf(a, b, w), q = new Float64Array(p.length);

@@ -9,10 +9,12 @@
     "egg:check": "node node/egg_check.mjs",
     "bunny": "node node/bunny_build.mjs",
     "bunny:sweep": "node node/bunny_build.mjs --sweep",
-    "bunny:check": "node node/bunny_check.mjs"
+    "bunny:check": "node node/bunny_check.mjs",
+    "bunny:texture": "node node/bunny_texture_check.mjs"
   },
   "dependencies": {
     "fflate": "0.8.2",
+    "manifold-3d": "3.2.1",
     "replicad": "1.1.0",
     "replicad-opencascadejs": "1.1.0",
     "three": "0.160.0"

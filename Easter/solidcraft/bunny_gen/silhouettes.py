@@ -33,12 +33,29 @@ def folded(g, side):
     return f == "both" or (f == "left" and side < 0) or (f == "right" and side > 0)
 
 
+def dish_poly(g, side):
+    """The dish's top outline in (a, v) as geom.ear_shape gives it (a folded ear's corners drawn as the clip rimf short
+    of the fold line), or None (no dish)."""
+    kind = g["dish_kind"][side]
+    if not kind:
+        return None
+    d, rim, n = g["dish"], g["dish_rim"], 60
+    vs = [d["vb"] + (d["vt"] - d["vb"]) * i / n for i in range(n + 1)]
+    pts = [geom.ear_off(g, 1, v, rim) for v in vs] + [geom.bezier(d["top"], i / n) for i in range(1, n)]
+    pts += [geom.ear_off(g, -1, v, rim) for v in reversed(vs)] + [geom.bezier(d["bottom"], i / n) for i in range(1, n)]
+    poly = Polygon(pts).buffer(0)
+    if kind == "corner":
+        y = -d["rimf"]
+        poly = poly.intersection(Polygon([geom.from_fold(g, x, yy) for x, yy in ((-400, y), (400, y), (400, -400),
+                                                                                 (-400, -400))]))
+    return poly
+
+
 def ear_polys(g, side, w):
     """The ear's face at w (ear-local) in body coordinates: [(part, [(x, y, z)...])], part 'base' / 'tip'; the
     inner-ear recess outlines likewise ('in')."""
     out2d = Polygon(geom.ear_outline(g))
-    rec = out2d.buffer(-g["ear_rim"], join_style=1).intersection(
-        Polygon([(-99, 0.12 * g["ear_L"]), (99, 0.12 * g["ear_L"]), (99, 999), (-99, 999)]))
+    rec = dish_poly(g, side)
     fr = geom.ear_frame(g, side)
     res = []
     if folded(g, side):
@@ -50,10 +67,11 @@ def ear_polys(g, side, w):
         nperp = (-math.sin(bt), math.cos(bt))
         beyond = Polygon([p0, p1, (p1[0] + nperp[0] * big, p1[1] + nperp[1] * big),
                           (p0[0] + nperp[0] * big, p0[1] + nperp[1] * big)])
-        parts = [("base", out2d.difference(beyond)), ("tip", out2d.intersection(beyond)),
-                 ("in", rec.difference(beyond.buffer(g["ear_rim"])))]
+        parts = [("base", out2d.difference(beyond)), ("tip", out2d.intersection(beyond))]
     else:
-        parts = [("base", out2d), ("in", rec)]
+        parts = [("base", out2d)]
+    if rec is not None:
+        parts.append(("in", rec))
     for name, poly in parts:
         geoms = getattr(poly, "geoms", [poly])
         for pg in geoms:
@@ -172,9 +190,8 @@ def ear_print(ax, g):
     the lid's frame; on the right a side view of the folded ear across its fold line."""
     out2d = Polygon(geom.ear_outline(g))
     ax.add_patch(MPoly(list(out2d.exterior.coords), fc=C_EAR, ec="#8a6a55", lw=0.8, zorder=2))
-    rec = out2d.buffer(-g["ear_rim"], join_style=1).intersection(
-        Polygon([(-99, 0.12 * g["ear_L"]), (99, 0.12 * g["ear_L"]), (99, 999), (-99, 999)]))
-    for pg in getattr(rec, "geoms", [rec]):
+    rec = dish_poly(g, 1)
+    for pg in getattr(rec, "geoms", [rec]) if rec is not None else []:
         ax.add_patch(MPoly(list(pg.exterior.coords), fc=C_IN, ec="#8a6a55", lw=0.6, zorder=3))
     # head surface across the root (side +1) and the tongue
     fr, (da, dv), (ca, cv) = g["pocket"][1]
@@ -315,8 +332,8 @@ def sheet(style, out_dir):
 
 RANGE = [
     ("egg", [({"k": 0.40}, "Breite 40 %"), ({}, "Standard"), ({"k": 0.65}, "Breite 65 %"), ({"s": 0.35}, "Teilung 35 %"),
-             ({"s": 0.45}, "Teilung 45 %"), ({"ear_len": 0.30, "ear_tip": 1.0}, "Ohren 30 %, rund"),
-             ({"ear_len": 0.60, "ear_tip": 2.0, "ear_w": 0.30}, "Ohren 60 %, spitz"), ({"fold": "both"}, "Knick beidseits")]),
+             ({"s": 0.45}, "Teilung 45 %"), ({"ear_len": 0.30}, "Ohren 30 %"),
+             ({"ear_len": 0.60, "ear_w": 0.30}, "Ohren 60 %, schmal"), ({"fold": "both"}, "Knick beidseits")]),
     ("round", [({"kb": 0.45}, "Bauch 45 %"), ({}, "Standard"), ({"kb": 0.65}, "Bauch 65 %"), ({"kn": 0.35}, "Hals 35 %"),
                ({"kn": 0.60}, "Hals 60 %"), ({"kh": 0.60}, "Kopf 60 %"), ({"kh": 0.85}, "Kopf 85 %"),
                ({"eh": 1.15, "aon": 30}, "Kopf hoch, Kinn 30°"), ({"kh": 0.85, "kn": 0.35, "sr": 0.38, "kb": 0.65},

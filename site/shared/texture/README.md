@@ -1,7 +1,8 @@
 # Surface textures for the browser generators
 
 A texture skin for parametric models: a height field laid onto a model's outer surface, made printable without
-supports, then joined to the rest of the model's OpenCascade mesh. The Easter egg (`Easter/web/`) uses it first.
+supports, then joined to the rest of the model's OpenCascade mesh. The Easter egg (`Easter/web/`) uses it first, the
+Easter bunny (`Easter/web/src/bunny_skin.js`) second.
 The code is our own: no code or images from other texture tools.
 
 The modules are plain JavaScript on typed arrays. They run in a page's workers and in Node. `site/build.mjs` serves
@@ -13,10 +14,19 @@ import `vendor/` themselves.
 
 1. **Profile.** The model samples its meridian at most `L` mm apart, as rows `{r, z, s, nr, nz, dr, dz}`: radius,
    height, arc length, the outward normal, and the direction a height moves a point. The egg's version is
-   `egg.js eggProfile`.
+   `egg.js eggProfile`, the bunny's `bunny_skin.js bunnyProfile` (its meridian's pieces meet with vertical tangents;
+   heights move radially, blending to the normal only on the head). The two stay apart: no shared profile module.
 2. **Grid** (`skin.js`). `ringGrid(rows, L)` places `nEq = 3·m·2^q` columns where the part is widest. Rows that get
    narrower halve their column count, at most once per row, through 2:1 transition strips. A row with `r = 0` is a
    pole. `gridTriangles` gives a watertight mesh with 3-fold symmetry and no welding.
+   - Pass `keep: texturedRows(rows, zones)` (`height.js`), as the egg and the bunny do, and the textured rows keep all
+     `nEq` columns. Halving happens only where the texture has faded out (cells under `wmin`).
+   - Why: a texture has `N` cells around at every row, so its cells narrow with the radius. Halving under the texture
+     samples each cell with half the points. The ribs then came out offset along the ring where the count changed
+     (13 to 6.5 points per rib, Jan's screenshots, 2026-12-08).
+   - The cost is more triangles: the default bunnies went from 0.55 to 0.69 M (egg body) and from 0.53 to 0.77 M
+     (round head) skin triangles.
+   - The callers' grid caches key on `keepKey(keep)`.
 3. **Heights** (`height.js`). `revolvedHeights(g, layer, anchor, edges)` samples a texture at `u = θ·N/2π`, where `N`
    is the number of cells around (a multiple of 3). The row coordinate `v` comes from the arc length: "uniform" gives
    rows of equal height, "conformal" gives square cells that shrink toward the ends. Then the print rules apply,
@@ -41,6 +51,21 @@ import `vendor/` themselves.
 7. **Preview** (`preview.js`). The skin is sent as one indexed, smooth piece. The rest is sent as separate triangles,
    with normals averaged only across edges under 30°. A facet skin (`skin.flat`) is sent flat-shaded (crease 0.5°).
    All buffers are transferable.
+
+## Attachments (mesh booleans)
+
+`join.js` zips the skin only to flat rings. What breaks the skin's rings (the bunny's feet, tail and ear pockets) comes
+on afterwards by mesh booleans with manifold-3d 3.2.1 (Apache-2.0; `site/build.mjs` ships `vendor/manifold.js`,
+`manifold.wasm` and its licence). The texture worker fetches the wasm itself and passes it in as `wasmBinary` (a module
+worker is neither of Emscripten's web nor worker environments), then hands `{Manifold, Mesh}` to the model as `MF`.
+
+- The skin's vertex fields ride along as properties: the texture's value, the stamps' ink and a skin flag. A
+  triangle with the flag on all three corners is skin, for the smooth preview and the colours.
+- Added solids are first trimmed by an inward offset of the outer surface (by the wall minus 0.4 mm), so they cannot
+  fill the cavity and no faces of the two meshes coincide.
+- manifold keeps float32 points: the model snaps the bed and the split plane back to their exact heights.
+- The H4a spike: about 430 000 triangles per part, closed, the properties kept; both bunny parts with their booleans
+  take about 2–3 s in a worker.
 
 ## Facets (a structure, not a texture)
 
@@ -83,7 +108,9 @@ with it.
 
 `height.js surfaceHeights(g, {zones, stamps, ramp}, anchor, edges, {textures})` takes several textures in **zones**:
 each covers the arc length `s0..s1` and fades in and out over `fade0` / `fade1` mm. Pass the texture table (procedural
-plus patterns) as `textures`. Order: zones, then stamps, then the ramp caps, then `raiseUnderneath` once on the sum.
+plus patterns) as `textures`. Order: zones, then the `mask`, then stamps, then the ramp caps, then `raiseUnderneath`
+once on the sum. `mask` (optional, 0..1 per grid vertex) scales the texture down where something sits on the surface:
+the bunny's keep-outs around its feet, tail and ears (flat within 0.6 mm, the full texture 2.5 mm further out).
 
 A model's spec lists the same ids with the same names; `site/test.mjs` checks that.
 
@@ -152,6 +179,10 @@ edges:
   three.js draws them with one material per filament.
 
 ## Checks
+
+`Easter/web/node/bunny_texture_check.mjs` runs the bunny's version of the checks below: the untextured skin with its
+attachments within 0.2 % of the B-rep, the keep-outs flat, the ears clear of the relief by 0.2 mm, the seam outlines
+equal, overhangs and ridges as printed, `--slice` and `--slice-colours` (see `Easter/spec/bunny_spec.md` "Surfaces").
 
 `Easter/web/node/egg_texture_check.mjs` checks:
 

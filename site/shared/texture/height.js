@@ -44,8 +44,23 @@ function zoneRows(g, z, anchor, B, textures) {
   return { tex, v, a, shear: tex.aspect * Math.tan(((z.slant ?? 0) * Math.PI) / 180) };
 }
 
-// surf: {zones: [{texture, N, slant, amp, invert, map, ramp, wmin, s0, s1, fade0, fade1}], stamps: {hs, cover} (per
-// vertex: stamp height in mm and margin 0..1, from stamp.js applyStamp; optional), ramp (cap for the stamps, mm)};
+// the rows that carry some texture of the zones (Uint8Array, 1 = textured): inside a zone's s0..s1 where its cells are
+// wider than wmin (zoneRows' fade, before the ramp caps), for skin.js ringGrid's keep. rows: the grid's meridian rows
+export function texturedRows(rows, zones, textures = TEXTURES) {
+  const M = rows.r.length, out = new Uint8Array(M);
+  for (const z of zones ?? []) {
+    const tex = textures[z.texture];
+    if (!tex) throw new Error(`unknown texture "${z.texture}"`);
+    if (!(z.amp > 0)) continue;
+    const wmin = z.wmin ?? 1.5 * (tex.scale ?? 1), s0 = z.s0 ?? -Infinity, s1 = z.s1 ?? Infinity;
+    for (let i = 0; i < M; i++) if (rows.s[i] >= s0 && rows.s[i] <= s1 && (TAU * rows.r[i]) / z.N > wmin) out[i] = 1;
+  }
+  return out;
+}
+
+// surf: {zones: [{texture, N, slant, amp, invert, map, ramp, wmin, s0, s1, fade0, fade1}], mask (optional, per vertex
+// 0..1: the textures' share, 0 in a keep-out), stamps: {hs, cover} (per vertex: stamp height in mm and margin 0..1, from
+// stamp.js applyStamp; optional), ramp (cap for the stamps, mm)};
 // anchor: row index; edges: crossEdges(g, tri) of the whole skin; textures: the texture table (default procedural.js,
 // pass more for vector or image textures). Returns {h (mm, after the print rules), t (texture value 0..1 before them,
 // for colours), B}
@@ -62,6 +77,10 @@ export function surfaceHeights(g, surf, anchor, edges, { limit = 44, textures = 
       t[p] = Math.max(t[p], y * (ai / Math.max(1e-9, z.amp)));
       if (ground && z.invert) ground[p] += ai;
     }
+  }
+  if (surf.mask) { // keep-outs: the texture fades to nothing where something sits on the surface (a bunny's feet, ears)
+    const m = surf.mask;
+    for (let p = 0; p < nv; p++) if (m[p] < 1) { h[p] *= m[p]; t[p] *= m[p]; if (ground) ground[p] *= m[p]; }
   }
   if (surf.stamps) {
     const { hs, cover } = surf.stamps, caps = Number.isFinite(surf.ramp) ? rampCaps(g, B, surf.ramp) : null;

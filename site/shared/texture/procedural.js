@@ -22,6 +22,19 @@ export const TEXTURES = {
     name: { en: "Ribs", de: "Riffel" }, aspect: 1,
     h: (u) => 0.5 + 0.5 * Math.cos(2 * Math.PI * u),
   },
+  // U-grooves: flat lands with round-bottomed grooves (40 % of the cell), deepest in the middle (the bunny's deep ribs)
+  grooves: {
+    name: { en: "U-grooves", de: "U-Rillen" }, aspect: 1,
+    h(u) {
+      const x = (frac(u) - 0.5) / 0.2;
+      return Math.abs(x) >= 1 ? 1 : 1 - Math.sqrt(1 - x * x);
+    },
+  },
+  // sharp ribs: a pointed crest between hollow flanks (vertical; slant turns them into spirals)
+  ridges: {
+    name: { en: "Sharp ribs", de: "Scharfe Rippen" }, aspect: 1,
+    h: (u) => tri(u) ** 1.6,
+  },
   // horizontal waves with a sideways swing
   waves: {
     name: { en: "Waves", de: "Wellen" }, aspect: 0.5,

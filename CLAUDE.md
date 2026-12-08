@@ -59,8 +59,21 @@ Printers: Prusa XL (360 × 360 mm bed) and Bambu Lab X1C with AMS (256 mm, colou
   `bunny_gen/env_json.py`, bodies by exact integrals + two-way deviation, since booleans between µm-coincident faces
   fail), `node/bunny_card.mjs`. The overhang check skips the tail's exact 45° cone (chords tessellate to 47–50°) and
   what lies below z 0.1 (half the first layer). OCC meshes the lid's trimmed ceiling cone into skewed triangles up to
-  59°, and PrusaSlicer supports from 49° (threshold 40° + 1°); a finer mesh does not help, so `printMesh` flips edges
-  on 45° cones about Z (`coneFlips`, worst 45.5°).
+  59°, and PrusaSlicer supports from 49° (threshold 40° + 1°); a finer mesh does not help, so `printMesh` (and, for
+  surfaces, `bunnyRemainder`) flips edges on 45° cones about Z (`coneFlips`, worst 45.5°).
+  Ear B (`bunny_spec.md` "Ears": organic outline, drafted dish, fold tilted 35°): the port builds the outline from
+  B-spline rails through the same parameters (ruled lofts). The back chamfer stops `ear_root_plain` 0.5 mm above
+  v = 0: where it met the trim face at an angle, the corner leaned 62° (`ridgeCheck`), and PrusaSlicer supported it.
+  The fold's bend is a plain section (chord ± 0.05 mm) revolved, in the master and the port alike. The master's dish
+  has no rounds (SolidCraft 0.58 refuses them over the range; the generator keeps them): the checks against it build
+  the port's ears with `makeEar(…, { dishRounds: false })`.
+  Repro and issue text for SolidCraft: `Easter/export/solidcraft_issue/` (spec: "Dish in the master").
+  Surfaces (H4, `bunny_spec.md` "Surfaces"): `src/bunny_skin.js` puts the egg's texture skin, a text on the belly and a
+  face (motifs `face_*`) on the plain parts (`makeLower` / `makeLid` with `plain`); feet, tail and ear pockets come on by
+  manifold-3d mesh booleans in `bunny/texture_worker.js` (`vendor/manifold.js`: pass the wasm in as `wasmBinary`, a
+  module worker is no Emscripten environment), with keep-outs around them (`height.js` `mask`). Smooth bunnies stay
+  OCC B-reps; between smooth and a surface the page builds again. Checks: `node/bunny_texture_check.mjs [variant=…]
+  [text=… face=… relief_filament=2] [--slice] [--slice-colours]`.
 - `_input/` – design input from Jan (photos, sliced plates), git-ignored: phone photos carry GPS EXIF data
 - `Gridfinity/web/` – browser generators: Rugged Case (`app/`), boxes (`bin/`), baseplates (`baseplate/`), tool insert (`insert/`),
   label jig (`jig/`: UV printing jig for 10 label plates, xTool O1 Omni 330 × 420 mm)
@@ -101,6 +114,15 @@ Printers: Prusa XL (360 × 360 mm bed) and Bambu Lab X1C with AMS (256 mm, colou
   `eval` measures, `script` dumps the timeline, `render ... --transparent` makes card images. `.sc` is a ZIP with `document.json`.
 - Constraint-solved sketch fillets start from the saved solution and can flip on another parameter path (v2 tree:
   H 120 → 168 → 235 differs from 120 → 235). New sketches: points as closed-form expressions (`tree_sc_v3.mjs`).
+- `--params-file` / `--param` set the values one by one, each a rebuild: for many values use one `parameters.change`
+  (`eval script.json --in design.sc`; a bunny set: 5 min instead of 44). An equation curve is fitted with control
+  points once; after a parameter change a tapered cut of it keeps its first build's faces (241 instead of a fresh
+  176), and fillets on it can fail where a fresh build passes. A sketch linked to a body face (what a revolve or
+  extrude of a face makes) keeps its first-build outline through a parameter change: build such profiles from
+  parameters. Pick every edge of a round or chamfer: chains through (nearly) tangent joints come and go with the
+  values. A taper cut of a profile with a kink of 1e-3° (a tangent joint placed from 6-digit fitted numbers)
+  leaves a face of no width, and the STL is non-manifold: construct tangencies exactly (e.g. a common tangent from
+  the arcs' centres). Test a master at both ends of the range through a parameter change, not only fresh builds.
 - Scripted builds (bunny master): rotation axes (`solid.move`, revolve `dir`) and the `solid.scale` origin must be
   numbers (angles may be expressions). A revolve/extrude of a body face makes a hidden sketch with the first free
   default name (`Sketch1`): rename it and suppress it with its feature. `split_body` keeps the name on the +normal

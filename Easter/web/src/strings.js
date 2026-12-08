@@ -450,6 +450,10 @@ export default {
     en: "In the slicer, give each filament its colour: filament n is tool (extruder) n. Printed one part at a time, the parts need no colour change but the inner ears.",
     de: "Gib im Slicer jedem Filament seine Farbe: Filament n ist Werkzeug (Extruder) n. Druckst du die Teile einzeln, braucht außer den Innenohren keins einen Farbwechsel.",
   },
+  "bunny.sheetColourSlicerSurface": {
+    en: "In the slicer, give each filament its colour: filament n is tool (extruder) n. A tool changer (Prusa CORE One L INDX, Prusa XL) changes colours quickly with little waste; with one nozzle (Bambu AMS, Prusa MMU3) every change purges filament, and a coloured text or face needs far fewer changes than a coloured relief.",
+    de: "Gib im Slicer jedem Filament seine Farbe: Filament n ist Werkzeug (Extruder) n. Ein Werkzeugwechsler (Prusa CORE One L INDX, Prusa XL) wechselt die Farbe schnell und mit wenig Abfall; mit einer Düse (Bambu AMS, Prusa MMU3) spült jeder Wechsel Filament, und farbiger Text oder ein farbiges Gesicht brauchen weit weniger Wechsel als ein farbiges Relief.",
+  },
   "bunny.sheetPrinting": { en: "Printing", de: "Drucken" },
   "bunny.sheetFitFirst": {
     en: "Print the fit test first: the collar ring and the head ring test the bayonet (the ring should slide on without wobbling, click and turn easily), the head cap and the two ear stubs test the ear plugs (a stub should click into its pocket and hold).",
@@ -486,5 +490,119 @@ export default {
   "bunny.sheetClose3": {
     en: "To open, turn it back counter-clockwise and lift it off. Hold the head, not the ears.",
     de: "Zum Öffnen drehst du ihn gegen den Uhrzeigersinn zurück und hebst ihn ab. Fass dabei den Kopf, nicht die Ohren.",
+  },
+  // ---------- bunny: surfaces (textures, text, face)
+  "bunny.surface": { en: "Surface", de: "Oberfläche" },
+  "bunny.surfaceLive": { en: "Changes here apply at once, without building again.", de: "Änderungen hier wirken sofort, ohne neu zu bauen." },
+  "bunny.surfaceBuild": {
+    en: "Build the bunny first; after that, the surface follows every change here at once. Between smooth and a surface (texture, text or face) it builds again.",
+    de: "Bau zuerst den Hasen; danach folgt die Oberfläche jeder Änderung hier sofort. Zwischen glatt und einer Oberfläche (Textur, Text oder Gesicht) baut er neu.",
+  },
+  "bunny.stamps": { en: "Text and face", de: "Text und Gesicht" },
+  "bunny.stampsNote": {
+    en: "The text sits on the belly, the face on the head, both at the front: the head closes in one position only.",
+    de: "Der Text sitzt auf dem Bauch, das Gesicht am Kopf, beide vorn: Der Kopf schließt nur in einer Stellung.",
+  },
+  "bunny.texturing": { en: "Applying the surface…", de: "Die Oberfläche wird aufgebracht…" },
+  "bunny.texturedIn": { en: "Surface applied in {s:1} s", de: "Oberfläche in {s:1} s aufgebracht" },
+  "bunny.writing": { en: "Writing {file}…", de: "{file} wird geschrieben…" },
+  "bunny.written": { en: "{file} is ready", de: "{file} ist fertig" },
+  "bunny.colourCounting": { en: "Counting the colour changes…", de: "Farbwechsel werden gezählt…" },
+  "bunny.colourHintSurface": {
+    en: "Quick on a tool changer (CORE One L INDX, XL). With one nozzle (AMS, MMU3) every change purges filament: a coloured text or face needs far fewer changes than a coloured relief.",
+    de: "Schnell auf einem Werkzeugwechsler (CORE One L INDX, XL). Mit einer Düse (AMS, MMU3) spült jeder Wechsel Filament: Farbiger Text oder ein farbiges Gesicht brauchen weit weniger Wechsel als ein farbiges Relief.",
+  },
+  "bunny.rowSurface": { en: "Surface", de: "Oberfläche" },
+  "bunny.valSmooth": { en: "smooth", de: "glatt" },
+  "bunny.valTexture": { en: "{name}, {n} cells around ({c:1} mm), {a:1} mm relief", de: "{name}, {n} Zellen ringsum ({c:1} mm), {a:1} mm Relief" },
+  "bunny.valZoneLid": { en: "{pattern}, head only", de: "{pattern}, nur Kopf" },
+  "bunny.valZoneLower": { en: "{pattern}, lower part only", de: "{pattern}, nur Unterteil" },
+  "bunny.valZoneTwo": { en: "{pattern}; lower part: {name}", de: "{pattern}; Unterteil: {name}" },
+  "bunny.rowStamps": { en: "Decoration", de: "Verzierung" },
+  "bunny.valText": { en: "text \"{text}\"", de: "Text „{text}“" },
+  "bunny.textWraps": { en: "The text runs halfway around the belly: make it shorter or smaller", de: "Der Text reicht halb um den Bauch: kürzer oder kleiner machen" },
+  "bunny.textMissing": { en: "Some characters are not in the font and are left out", de: "Einige Zeichen fehlen in der Schrift und werden weggelassen" },
+  "bunny.stampMoved": { en: "Text moved up to stay clear of the feet", de: "Text hochgesetzt, damit er von den Füßen wegbleibt" },
+  "bunny.stampTall": { en: "The text does not fit on the belly and was left out", de: "Der Text passt nicht auf den Bauch und wurde weggelassen" },
+  "bunny.stampShrunk": { en: "Text made smaller to fit on the belly", de: "Text verkleinert, damit er auf den Bauch passt" },
+  "bunny.patternCredit": {
+    en: "Patterns after Hero Patterns by Steve Schoger (heropatterns.com, CC BY 4.0), turned into reliefs.",
+    de: "Muster nach Hero Patterns von Steve Schoger (heropatterns.com, CC BY 4.0), als Relief umgesetzt.",
+  },
+  "bunny.mapCredit": { en: "Height maps from ambientCG (ambientcg.com, CC0).", de: "Höhenkarten von ambientCG (ambientcg.com, CC0)." },
+  "bunny.imageHelp": {
+    en: "Your picture: bright parts are raised (\"Invert\" turns that round); it is mirrored, so it tiles without a seam. It stays in your browser. Click the tile again for another picture.",
+    de: "Dein Bild: helle Stellen werden erhaben („Umkehren“ dreht das um); es wird gespiegelt, damit es nahtlos kachelt. Es bleibt in deinem Browser. Klick die Kachel noch einmal für ein anderes Bild.",
+  },
+  "bunny.imageNone": { en: "Choose a picture: click the tile \"Your image\".", de: "Wähle ein Bild: klick auf die Kachel „Eigenes Bild“." },
+  "bunny.imageTooBig": { en: "The picture is too large ({mb:1} MB; at most {max} MB).", de: "Das Bild ist zu groß ({mb:1} MB; höchstens {max} MB)." },
+  "bunny.imageFailed": { en: "The picture could not be read: {error}", de: "Das Bild ließ sich nicht lesen: {error}" },
+  // ---------- bunny: build sheet, surfaces
+  "bunny.sheetSmooth": { en: "Surface: smooth.", de: "Oberfläche: glatt." },
+  "bunny.sheetTexture": {
+    en: "Surface: texture \"{name}\", {n} cells around ({c:1} mm wide), {a:1} mm relief, slanted by {s}°.",
+    de: "Oberfläche: Textur „{name}“, {n} Zellen ringsum ({c:1} mm breit), {a:1} mm Relief, um {s}° geneigt.",
+  },
+  "bunny.sheetZoneLid": { en: "The texture covers the head only; it fades out towards the seam.", de: "Die Textur liegt nur auf dem Kopf; sie läuft zur Naht hin aus." },
+  "bunny.sheetZoneLower": { en: "The texture covers the lower part only; it fades out towards the seam.", de: "Die Textur liegt nur auf dem Unterteil; sie läuft zur Naht hin aus." },
+  "bunny.sheetZoneTwo": {
+    en: "The lower part carries the texture \"{name}\" ({n} cells around) instead; both fade out towards the seam.",
+    de: "Das Unterteil trägt stattdessen die Textur „{name}“ ({n} Zellen ringsum); beide laufen zur Naht hin aus.",
+  },
+  "bunny.sheetZoneBoth": {
+    en: "The texture runs on across the seam: it matches when the head is locked (it closes in one position only).",
+    de: "Die Textur läuft über die Naht weiter: Sie passt, wenn der Kopf eingerastet ist (er schließt nur in einer Stellung).",
+  },
+  "bunny.sheetKeepOutAll": {
+    en: "Around the feet, the tail and the ears the surface stays smooth, so that they sit flat.",
+    de: "Um Füße, Schwanz und Ohren bleibt die Oberfläche glatt, damit sie flach aufsitzen.",
+  },
+  "bunny.sheetKeepOutFeet": {
+    en: "Around the feet and the ears the surface stays smooth, so that they sit flat.",
+    de: "Um Füße und Ohren bleibt die Oberfläche glatt, damit sie flach aufsitzen.",
+  },
+  "bunny.sheetKeepOutTail": {
+    en: "Around the tail and the ears the surface stays smooth, so that they sit flat.",
+    de: "Um Schwanz und Ohren bleibt die Oberfläche glatt, damit sie flach aufsitzen.",
+  },
+  "bunny.sheetKeepOutEars": {
+    en: "Around the ears the surface stays smooth, so that they sit flat.",
+    de: "Um die Ohren bleibt die Oberfläche glatt, damit sie flach aufsitzen.",
+  },
+  "bunny.sheetText": { en: "Text \"{text}\" in {font}, capitals {size} mm high, on the belly at the front.", de: "Text „{text}“ in {font}, Großbuchstaben {size} mm hoch, vorn auf dem Bauch." },
+  "bunny.sheetFace": { en: "Face: {name}, {w:0} mm across the eyes, on the head at the front.", de: "Gesicht: {name}, {w:0} mm über die Augen, vorn am Kopf." },
+  "bunny.sheetRelief": {
+    en: "Text and face stand out {a:1} mm, with a flat margin around them; they keep off the seam.",
+    de: "Text und Gesicht stehen {a:1} mm heraus, mit einem glatten Rand drumherum; sie bleiben weg von der Naht.",
+  },
+  "bunny.sheetFontCredit": { en: "Font: {credit}.", de: "Schrift: {credit}." },
+  "bunny.sheetPatternCredit": {
+    en: "Pattern {names}: after Hero Patterns by Steve Schoger (heropatterns.com), CC BY 4.0, turned into a relief.",
+    de: "Muster {names}: nach Hero Patterns von Steve Schoger (heropatterns.com), CC BY 4.0, als Relief umgesetzt.",
+  },
+  "bunny.sheetMapCredit": {
+    en: "Height map {names}: {sources} from ambientCG (ambientcg.com), CC0.",
+    de: "Höhenkarte {names}: {sources} von ambientCG (ambientcg.com), CC0.",
+  },
+  "bunny.sheetImage": {
+    en: "The texture is your own picture: bright parts raised, mirrored so that it tiles without a seam.",
+    de: "Die Textur ist dein eigenes Bild: helle Stellen erhaben, gespiegelt, damit es nahtlos kachelt.",
+  },
+  "bunny.sheetTexRamps": {
+    en: "Under raised parts, ramps of at most 44° fill in the overhang; where a ramp would get longer than {r} mm, the relief is lower.",
+    de: "Unter erhabenen Stellen füllen Rampen von höchstens 44° den Überhang; wo eine Rampe länger als {r} mm würde, ist das Relief flacher.",
+  },
+  "bunny.sheetTexRampsFree": {
+    en: "Under raised parts, ramps of at most 44° fill in the overhang, however long they get.",
+    de: "Unter erhabenen Stellen füllen Rampen von höchstens 44° den Überhang, egal wie lang sie werden.",
+  },
+  "bunny.sheetColourRelief": {
+    en: "The texture's raised areas (from {e:0} % of its height): filament {n}. The ramps underneath keep the ground's colour, and specks smaller than {s:1} mm² take the colour around them (too small to print).",
+    de: "Die erhabenen Stellen der Textur (ab {e:0} % ihrer Höhe): Filament {n}. Die Rampen darunter behalten die Farbe des Grunds, und Farbtupfer unter {s:1} mm² bekommen die Farbe ringsum (zu klein zum Drucken).",
+  },
+  "bunny.sheetColourStamps": { en: "Text and face: filament {n}.", de: "Text und Gesicht: Filament {n}." },
+  "bunny.sheetColourChanges": {
+    en: "About {n} colour changes: {m} of {k} layers hold more than one colour (with 0.2 mm layers).",
+    de: "Etwa {n} Farbwechsel: {m} von {k} Schichten haben mehr als eine Farbe (bei 0,2-mm-Schichten).",
   },
 };

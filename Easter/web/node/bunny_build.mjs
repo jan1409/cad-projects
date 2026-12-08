@@ -20,7 +20,7 @@ import opencascade from "replicad-opencascadejs";
 import * as R from "replicad";
 import { zipSync, unzipSync, strFromU8 } from "fflate";
 import { bunnyEnv, bunnyTag, bunnyProblems, bunnyNotes, bunnyPaint, makeLower, makeLid, makeEar, lidOuter, fitPart, printMesh, partStates,
-  plateObjects, meshBox, printLift, PARTS, FIT_PARTS } from "../src/bunny.js";
+  plateObjects, meshBox, printLift, sideOf, PARTS, FIT_PARTS } from "../src/bunny.js";
 import { meshStats, threemfEntries, stlBytes, paintCode } from "../src/paint3mf.js";
 import { exactVolume } from "../src/occ.js";
 import { overhangs, MESH } from "./egg_build.mjs";
@@ -41,7 +41,8 @@ export function bunnyInputs(pairs) {
     if (k === "variant") continue;
     if (!KEYS.includes(k)) throw new Error(`unknown parameter ${k}`);
     const d = P[k];
-    inputs[k] = d.type === "bool" ? v === "true" || v === "1" : d.type === "choice" && typeof d.default === "string" ? v : Number(v);
+    inputs[k] = d.type === "bool" ? v === "true" || v === "1" : d.type === "text" ? v.replaceAll("\\n", "\n")
+      : d.type === "choice" && typeof d.default === "string" ? v : Number(v);
     if (d.type === "choice" && !d.options.some(([o]) => o === inputs[k])) throw new Error(`${k}=${v} is not one of ${d.options.map(([o]) => o)}`);
   }
   return inputs;
@@ -49,12 +50,12 @@ export function bunnyInputs(pairs) {
 
 // what lies wholly below half the 0.2 mm first layer prints from the bed (the slicer's first slice is solid there): the
 // head can bulge a few hundredths of a millimetre into an ear's back face near the root, a scoop no slicer sees
-const BED_Z = 0.1;
+export const BED_Z = 0.1;
 
 // the mesh without the triangles on the exact 45° cone under the tail ball, in the print pose: its B-rep face leans 45°
 // exactly, but chords of an unevenly tessellated cone reach 47–50°. (The lid's ceiling cone, a cone about Z, is not
 // left out: printMesh flips its skewed triangles, bunny.js coneFlips, and its facets lean 45.5° at most)
-function offCone(env, part, w) {
+export function offCone(env, part, w) {
   const cones = []; // on a cone: |hypot(x - cx, y - cy) + k z + c| < 0.02
   if (env.tail && env.tail_part === part) {
     const dz = -printLift(env, part), tip = env.tail_c[2] - env.tail_rr * Math.SQRT2; // apex down
@@ -101,7 +102,7 @@ async function one(args) {
     for (const part of [...PARTS, ...FIT_PARTS]) {
       const s = built[part], pm = printMesh(env, part, s.mesh(MESH)), w = pm.mesh;
       pm.states = partStates(part, w.tri.length / 3, pm.inner, paint);
-      if (part.startsWith("ear_") && env.ear_rec > 0 && !pm.inner) bad.push(`${part}: no inner ear found`);
+      if (part.startsWith("ear_") && env.dish_kind[sideOf(part)] && !pm.inner) bad.push(`${part}: no inner ear found`);
       const st = meshStats(w), vol = exactVolume(R, s);
       meshes[part] = pm;
       if (st.open) bad.push(`${part}: ${st.open} open edges`);
@@ -151,7 +152,8 @@ async function one(args) {
     }
     if (bad.length) result = bad.join("; ");
   } catch (e) {
-    result = `FAILED: ${e.message}`;
+    result = `FAILED: ${e?.message ?? `OCC exception ${e}`}`;
+    if (process.env.BUNNY_DEBUG) console.error(e?.stack ?? e);
   }
   console.log(`| ${tag} | ${cells.join(" | ")} | ${((Date.now() - t0) / 1000).toFixed(1)} | ${result} |`);
 }
@@ -162,8 +164,8 @@ if (main && args[0] === "--sweep") {
   const configs = [
     ["variant=egg"],
     ["variant=round"],
-    ["variant=egg", "height=100", "width=40", "split=35", "ear_length=30", "ear_width=30", "ear_tip=2", "fold=both", "fold_at=40", "fold_angle=60"],
-    ["variant=egg", "height=220", "width=65", "split=45", "wall=2.4", "ear_length=60", "ear_width=45", "ear_tip=1", "ear_splay=0", "fold=right", "fold_at=75", "fold_angle=120"],
+    ["variant=egg", "height=100", "width=40", "split=35", "ear_length=30", "ear_width=30", "fold=both", "fold_at=40", "fold_angle=60"],
+    ["variant=egg", "height=220", "width=65", "split=45", "wall=2.4", "ear_length=60", "ear_width=45", "ear_splay=0", "fold=right", "fold_at=75", "fold_angle=120"],
     ["variant=egg", "height=100", "width=65", "split=45", "ear_spacing=45", "ear_splay=25", "fold=none", "feet=false", "tail=false", "inner_ear=0"],
     ["variant=egg", "height=220", "width=40", "split=35", "ear_spacing=20", "fold=left", "fold_angle=90", "ear_fit=0.1"],
     ["variant=round", "height=100", "belly=45", "belly_at=28", "neck=35", "head=60", "head_top=85", "chin=30", "ear_length=30", "fold=both", "fold_angle=60"],

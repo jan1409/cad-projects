@@ -43,7 +43,7 @@ import { eggEnv, eggRemainder, eggTexturedParts, eggFacetedParts, eggPaint, eggP
 import { inputsFrom, MESH, overhangs } from "./egg_build.mjs";
 import * as skin from "../../../site/shared/texture/skin.js";
 import * as join from "../../../site/shared/texture/join.js";
-import { revolvedHeights, surfaceHeights } from "../../../site/shared/texture/height.js";
+import { revolvedHeights, surfaceHeights, texturedRows } from "../../../site/shared/texture/height.js";
 import { applyStamp, stampRasters, stampReach } from "../../../site/shared/texture/stamp.js";
 import { textShape } from "../../../site/shared/texture/text.js";
 import { MOTIFS, motifLayers } from "../../../site/shared/texture/motifs.js";
@@ -61,7 +61,7 @@ import { paintRegions, filamentLayers, colourChanges, colourIslands } from "../.
 
 const { unzlibSync } = fflate;
 const T = {
-  ...skin, ...join, revolvedHeights, surfaceHeights, facetNet, facetPiece, applyStamp, stampRasters, stampReach, textShape,
+  ...skin, ...join, revolvedHeights, surfaceHeights, texturedRows, facetNet, facetPiece, applyStamp, stampRasters, stampReach, textShape,
   MOTIFS, motifLayers, polysBox, transformPolys, paintRegions, TEXTURES: { ...TEXTURES, ...PATTERNS },
 };
 // the grey-scale maps (maps/<id>.png) and an image (image=file.png, as the page's upload: grey, mirrored)

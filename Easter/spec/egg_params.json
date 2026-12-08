@@ -329,6 +329,20 @@
      }
     ],
     [
+     "grooves",
+     {
+      "en": "U-grooves",
+      "de": "U-Rillen"
+     }
+    ],
+    [
+     "ridges",
+     {
+      "en": "Sharp ribs",
+      "de": "Scharfe Rippen"
+     }
+    ],
+    [
      "waves",
      {
       "en": "Waves",
@@ -779,6 +793,20 @@
      {
       "en": "Ribs",
       "de": "Riffel"
+     }
+    ],
+    [
+     "grooves",
+     {
+      "en": "U-grooves",
+      "de": "U-Rillen"
+     }
+    ],
+    [
+     "ridges",
+     {
+      "en": "Sharp ribs",
+      "de": "Scharfe Rippen"
      }
     ],
     [

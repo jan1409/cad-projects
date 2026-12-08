@@ -9,7 +9,7 @@
 // back: x = side * across, y = along from the root, z = out of the back face) and turned into place by earToBody.
 // Spec: Easter/spec/bunny_params.json, equations and rules: Easter/spec/bunny_spec.md. Runs in the page's workers and in
 // Node (replicad passed in as R).
-import { fuse, cut, common, group, outline, revolve, hermite, smoothThrough } from "./occ.js";
+import { fuse, cut, common, group, outline, revolve, hermite } from "./occ.js";
 import { bayonetSizes, collar, grooves, boreProfile, pins, pinAngles } from "./bayonet.js";
 
 const DEG = Math.PI / 180, RAD = 180 / Math.PI; // as Python's math.radians / math.degrees
@@ -29,8 +29,9 @@ export function bunnyParams(spec, inputs) {
     kb: inputs.belly / 100, sr: inputs.belly_at / 100, kn: inputs.neck / 100, kh: inputs.head / 100, eh: inputs.head_top / 100,
     aon: inputs.chin,
     ear_len: inputs.ear_length / 100, ear_w: inputs.ear_width / 100, ear_wmin: s.ear_wmin, ear_c: s.ear_c, ear_base: s.ear_base,
-    ear_tip: inputs.ear_tip, ear_t: s.ear_t, ear_rim: s.ear_rim, ear_rec: inputs.inner_ear, ear_at: inputs.ear_spacing,
-    ear_splay: inputs.ear_splay, ear_lean: s.ear_lean, ear_turn: s.ear_turn,
+    ear_neck: s.ear_neck, ear_curve: s.ear_curve, ear_asym: s.ear_asym, ear_t: s.ear_t, ear_er: s.ear_er, ear_ec: s.ear_ec, ear_root_plain: s.ear_root_plain,
+    ear_dish: inputs.inner_ear, ...Object.fromEntries(Object.entries(s.dish).filter(([k]) => k[0] !== "_").map(([k, v]) => [`dish_${k}`, v])),
+    ear_at: inputs.ear_spacing, ear_splay: inputs.ear_splay, ear_lean: s.ear_lean, ear_turn: s.ear_turn,
     fold: inputs.fold, fold_at: inputs.fold_at / 100, fold_ang: inputs.fold_angle, fold_tilt: s.fold_tilt, fold_r: s.fold_r,
     tk: s.tk, wt: s.wt, sw: s.sw, bd: s.bd, bl: s.bl, lp: s.lp, ear_fit: inputs.ear_fit, pocket_play: s.pocket_play,
     pocket_wall: s.pocket_wall, boss_gap: s.boss_gap,
@@ -40,7 +41,7 @@ export function bunnyParams(spec, inputs) {
 }
 
 // cosine blend from (r0, z0) to (r1, z1), vertical tangent at both ends: [r, z, dr/du, dz/du] at u in [0, 1]
-function cosine(r0, z0, r1, z1, u) {
+export function cosine(r0, z0, r1, z1, u) {
   const d = r0 - r1, h = z1 - z0;
   return [r1 + (d * (1 + Math.cos(Math.PI * u))) / 2, z0 + h * u, ((-d * Math.PI) / 2) * Math.sin(Math.PI * u), h];
 }
@@ -171,14 +172,133 @@ function lidRCav(g, z) {
 
 // ---- ears ----
 
-// half-width of the ear outline at v (v from the root, 0, to the tip, L); the root width continues below 0
-function earHalfWidth(g, v) {
+// ear B (bunny_spec.md "Ears"), in the ear's own frame (a outward for both ears, v along from the root): side s (+1
+// outer, -1 inner) at a = cx(v) + s k_s h(v), cx = ear_curve v² / L, k_s = 1 + s ear_asym
+// h: the half-width before the curve and the asymmetry, the lower part (sin^neck from wb/2 at the root to W/2 at vc)
+// and the upper half-ellipse (W/2 at vc to 0 at L) spliced at vc, where both are flat; below 0: wb/2 (geom.ear_h)
+export function earH(g, v) {
   const L = g.ear_L, W = g.ear_W, wb = g.ear_wb, vc = g.ear_c * L;
   if (v <= 0) return wb / 2;
-  if (v <= vc) return wb / 2 + ((W - wb) / 2) * Math.sin(((Math.PI / 2) * v) / vc);
-  if (v >= L) return 0;
-  const tau = Math.acos((v - vc) / (L - vc)); // upper part: v = vc + A cos(tau), a = W/2 sin(tau)^p
-  return (W / 2) * Math.sin(tau) ** g.ear_tip;
+  const u = Math.min(v, vc), w = Math.max(v, vc), q = (w - vc) / (L - vc);
+  return wb / 2 + ((W - wb) / 2) * Math.sin(((Math.PI / 2) * u) / vc) ** g.ear_neck + (W / 2) * Math.sqrt(Math.max(0, 1 - q * q)) - W / 2;
+}
+function earDH(g, v) {
+  const L = g.ear_L, W = g.ear_W, wb = g.ear_wb, vc = g.ear_c * L, A = (1 - g.ear_c) * L;
+  if (v <= 0) return 0;
+  const u = Math.min(v, vc), w = Math.max(v, vc), x = ((Math.PI / 2) * u) / vc, sx = Math.sin(x);
+  const dlow = ((W - wb) / 2) * g.ear_neck * (sx > 0 ? sx ** (g.ear_neck - 1) : 0) * Math.cos(x) * (Math.PI / (2 * vc));
+  const q = (w - vc) / A;
+  return dlow + (q === 0 ? 0 : (-W / 2) * q / (A * Math.sqrt(1 - q * q)));
+}
+const earK = (g, s) => 1 + s * g.ear_asym;
+export const earSide = (g, s, v) => (g.ear_curve * Math.max(0, v) ** 2) / g.ear_L + s * earK(g, s) * earH(g, v);
+const earSideD = (g, s, v) => (2 * g.ear_curve * Math.max(0, v)) / g.ear_L + s * earK(g, s) * earDH(g, v);
+// the point of side s at v moved d inward (toward the ear's middle), along the side's normal: [a, v]
+function earOff(g, s, v, d) {
+  const tx = earSideD(g, s, v), n = Math.hypot(tx, 1);
+  return [earSide(g, s, v) - (s * d) / n, v + (s * d * tx) / n];
+}
+// the upper part of side s by tau (pi/2 at vc, 0 at the tip): [a, v]
+function earUp(g, s, tau) {
+  const L = g.ear_L, vc = g.ear_c * L, v = vc + (1 - g.ear_c) * L * Math.cos(tau);
+  return [(g.ear_curve * v * v) / L + s * earK(g, s) * (g.ear_W / 2) * Math.sin(tau), v];
+}
+// how far the outline moves in at w (ear mid-plane w = 0): the back chamfer up to ec from the back face, the front
+// round within er of the front face
+function earInset(g, w) {
+  const te = g.ear_t, ec = g.ear_ec, er = g.ear_er;
+  w = Math.max(-te / 2, Math.min(te / 2, w));
+  const z = w + te / 2;
+  if (z < ec) return ec - z;
+  const y = w - (te / 2 - er);
+  return y > 0 ? er - Math.sqrt(Math.max(0, er * er - y * y)) : 0;
+}
+// f crosses zero once in [lo, hi]: bisection (geom._root)
+function root(f, lo, hi, n = 80) {
+  let flo = f(lo);
+  for (let i = 0; i < n; i++) {
+    const m = (lo + hi) / 2, fm = f(m);
+    if (fm > 0 === flo > 0) { lo = m; flo = fm; } else hi = m;
+  }
+  return (lo + hi) / 2;
+}
+// ear plane <-> fold frame: x' along the fold line (rising outward at fold_tilt through (0, fold_v)), y' beyond it
+function toFold(g, a, v) {
+  const bt = g.fold_tilt * DEG;
+  return [a * Math.cos(bt) + (v - g.fold_v) * Math.sin(bt), -a * Math.sin(bt) + (v - g.fold_v) * Math.cos(bt)];
+}
+function fromFold(g, x, y) {
+  const bt = g.fold_tilt * DEG;
+  return [x * Math.cos(bt) - y * Math.sin(bt), g.fold_v + x * Math.sin(bt) + y * Math.cos(bt)];
+}
+// cubic from q0 leaving along the unit t0 to q1, arriving against the unit t1 (control length 2/3 of the chord)
+// control length 2/3 of the chord; short (the top cap): 2/3 of the chord / (1 + max(0, cos(phi/2) - cos(CAP_PHI/2))),
+// phi the cap's turn (geom.bezier_cap)
+const CAP_PHI = 145;
+function bezierCap(q0, t0, q1, t1, short = false) {
+  const c2 = short ? Math.sqrt(Math.max(0, (1 - (t0[0] * t1[0] + t0[1] * t1[1])) / 2)) : 0;
+  const k = ((2 / 3) * Math.hypot(q1[0] - q0[0], q1[1] - q0[1])) / (1 + Math.max(0, c2 - Math.cos((CAP_PHI / 2) * DEG)));
+  return [q0, [q0[0] + k * t0[0], q0[1] + k * t0[1]], [q1[0] + k * t1[0], q1[1] + k * t1[1]], q1];
+}
+const bezier = (c, x) => [0, 1].map((i) => (1 - x) ** 3 * c[0][i] + 3 * (1 - x) ** 2 * x * c[1][i] + 3 * (1 - x) * x * x * c[2][i] + x ** 3 * c[3][i]);
+const bezierD = (c, x) => [0, 1].map((i) => 3 * ((1 - x) ** 2 * (c[1][i] - c[0][i]) + 2 * (1 - x) * x * (c[2][i] - c[1][i]) + x * x * (c[3][i] - c[2][i])));
+// ear B's derived sizes (geom.ear_shape): edge round and chamfer, the fold's chord, the dish (kappa, ends vb / vt, the
+// folded ear's corners) and the dish each ear gets (dish_kind: "straight", "corner" or null)
+function earShape(g) {
+  const L = g.ear_L, W = g.ear_W, te = g.ear_t, vc = g.ear_c * L, A = (1 - g.ear_c) * L;
+  const rho = (g.ear_rho = ((1 - g.ear_asym) * W / 2) ** 2 / A);
+  g.ear_er = Math.min(g.ear_er, te / 2, 0.6 * rho);
+  g.ear_ec = Math.min(g.ear_ec, 0.6 * rho);
+  const fy = (s) => (v) => toFold(g, earSide(g, s, v), v)[1];
+  const v1 = root(fy(1), 0, 0.98 * L), v0 = root(fy(-1), 0, 0.98 * L);
+  g.fold_l1 = toFold(g, earSide(g, 1, v1), v1)[0];
+  g.fold_l0 = toFold(g, earSide(g, -1, v0), v0)[0];
+  const rim = g.dish_rim, kap = Math.min(1, (W - 2 * rim - 2) / (2 * g.dish_rc));
+  const d = { kappa: kap, rim, rc: g.dish_rc * kap, dd: g.ear_dish * kap, rf: g.dish_rf * kap, rr: g.dish_rr * kap, rcf: g.dish_rcf * kap, rimf: g.dish_rimf };
+  d.ins = d.dd / Math.tan(g.dish_al * DEG);
+  g.dish = d;
+  g.dish_kind = { 1: null, [-1]: null };
+  if (g.ear_dish <= 0 || kap < 0.4) { g.dish_why = g.ear_dish <= 0 ? "flat" : "narrow"; return; }
+  g.dish_why = null;
+  const dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+  const width = (v) => dist(earOff(g, 1, v, rim), earOff(g, -1, v, rim)) - 2 * d.rc;
+  const vLo = g.dish_v0 * L;
+  d.vb = width(vLo) >= 0 ? vLo : root(width, vLo, vc);
+  d.vt = width(0.98 * L) >= 0 ? 0.98 * L : root(width, vc, 0.98 * L);
+  const unit = (t) => [t[0] / Math.hypot(...t), t[1] / Math.hypot(...t)], tan = (s, v) => unit([earSideD(g, s, v), 1]), neg = (t) => [-t[0], -t[1]];
+  d.bottom = bezierCap(earOff(g, -1, d.vb, rim), neg(tan(-1, d.vb)), earOff(g, 1, d.vb, rim), neg(tan(1, d.vb)));
+  d.top = bezierCap(earOff(g, 1, d.vt, rim), tan(1, d.vt), earOff(g, -1, d.vt, rim), tan(-1, d.vt), true);
+  // a folded ear's dish ends rimf short of the fold line: two arcs (radius rcf) into a straight run parallel to it,
+  // each arc's centre on its side's offset by rim + rcf, rim + rcf short of the line; unless the straight top keeps
+  // rimf from the line anyway
+  let clear = -Infinity;
+  for (let i = 0; i <= 200; i++) clear = Math.max(clear, toFold(g, ...bezier(d.top, i / 200))[1]);
+  let corner = null;
+  if (clear > -d.rimf) {
+    const { rcf, rimf } = d, cen = {};
+    for (const s of [1, -1]) {
+      const f = (v) => toFold(g, ...earOff(g, s, v, rim + rcf))[1] + rimf + rcf;
+      cen[s] = f(d.vb + 0.5) >= 0 ? null : root(f, d.vb, 0.97 * L);
+    }
+    if (cen[1] !== null && cen[-1] !== null) {
+      const CR = earOff(g, 1, cen[1], rim + rcf), CL = earOff(g, -1, cen[-1], rim + rcf), run = toFold(g, ...CR)[0] - toFold(g, ...CL)[0];
+      corner = {
+        vr: cen[1], vl: cen[-1], cr: CR, cl: CL, run, er: fromFold(g, toFold(g, ...CR)[0], -rimf), el: fromFold(g, toFold(g, ...CL)[0], -rimf),
+        sr: earOff(g, 1, cen[1], rim), sl: earOff(g, -1, cen[-1], rim),
+      };
+      if (run < 0.5) corner = null;
+    }
+    d.corner = corner;
+    d.corner_needed = true;
+  } else {
+    d.corner = null;
+    d.corner_needed = false;
+  }
+  for (const s of [1, -1]) {
+    const folded = g.fold === "both" || g.fold === (s < 0 ? "left" : "right");
+    if (!folded || !d.corner_needed) g.dish_kind[s] = "straight";
+    else if (corner !== null) g.dish_kind[s] = "corner";
+  }
 }
 // root point on the head and the unit axes (ea across/outward, ev along, ew out of the front face) of one ear
 export function earFrame(g, side) {
@@ -252,23 +372,26 @@ function exitU(g, fr, [da, dv], [ca, cv], cc, w) {
 function ears(g) {
   const H = g.H, fit = g.pocket_play, te = g.ear_t;
   const L = (g.ear_L = g.ear_len * H), W = (g.ear_W = Math.max(g.ear_w * L, g.ear_wmin));
-  const wf = (g.wf = g.wt / 2 + fit), wb = (g.ear_wb = Math.max(g.ear_base * W, 2 * wf + 3));
+  const wf = (g.wf = g.wt / 2 + fit);
+  // the root: ear_base of the width, at least the pocket's mouth + 3 mm + the back chamfer at both sides (it widens
+  // further below where the mouth needs it), at most the width (wider, sin^neck bends the lower part inward at v = 0
+  // without bound, and no round fits there)
+  const ec = Math.min(g.ear_ec, (0.6 * ((1 - g.ear_asym) * W / 2) ** 2) / ((1 - g.ear_c) * L));
+  const wb = (g.ear_wb0 = Math.min(W, Math.max(g.ear_base * W, 2 * wf + 3 + 2 * ec)));
+  g.ear_wb = wb;
   g.fold_v = g.fold_at * L;
+  earShape(g);
   const w0 = -te / 2 - fit, w1 = -te / 2 + g.tk + fit; // the tongue lies flush with the back face
   g.pocket_w = [w0, w1];
   g.pocket = {};
-  const sinks = [], frames = {};
+  const frames = {};
   for (const side of [1, -1]) {
     const fr = earFrame(g, side);
     let da = -fr.ea[2], dv = -fr.ev[2]; // body -Z projected into the ear plane
     const m = Math.hypot(da, dv);
     da /= m; dv /= m;
     frames[side] = [fr, [da, dv], [-dv, da]]; // across: +c outward
-    let deep = 0;
-    for (const sg of [-1, 1]) for (const w of [-te / 2, te / 2]) deep = Math.max(deep, entryDepth(g, fr, (sg * wb) / 2, 0, w, 0, -1));
-    sinks.push(deep + 1);
   }
-  g.ear_sink = Math.max(...sinks);
   // the tongue shifts inward until the wall beside its prongs is >= pocket_wall; it stays inside the root width
   const maxShift = Math.max(0, wb / 2 - wf - 0.5);
   let best = null;
@@ -310,13 +433,34 @@ function ears(g) {
   for (const sg of [-1, 1]) tops[sg] = Math.min(...[-te / 2, -te / 2 + g.tk].map((w) => exitU(g, fr, d, c, -shift + sg * wtop, w))) - 1;
   g.u_top = Math.min(...mouth.map(([, u]) => u)) - 1; // the pocket's flat top, above the head everywhere
   g.u_tin = tops[-1]; g.u_tout = tops[1]; // the tongue's top edge, 1 mm above the surface at each side
-  // the ear's root must cover the pocket's mouth, and the tongue's top must lie inside the ear (0.5 mm in)
-  const room = [];
-  for (const [cc, u] of [...mouth.map(([sg, u]) => [-shift + sg * wf, u]), ...[-1, 1].map((sg) => [-shift + sg * wtop, tops[sg]])]) {
-    const a = cc * c[0] + u * d[0], v = cc * c[1] + u * d[1];
-    room.push(v >= -g.ear_sink ? earHalfWidth(g, v) - Math.abs(a) : -1);
+  // the ear's root must cover the pocket's mouth, and the tongue's top must lie inside the ear (0.5 mm in), both within
+  // the outline as the back chamfer and the front round move it in at their w. The ear moves by ear_shift along -a, so
+  // its root has the same room at both sides; where the root is too narrow for that, it widens in 0.05 mm steps up to
+  // 0.65 W (beyond, ear_at clamps)
+  const pts = [];
+  mouth.forEach(([sg, u], i) => pts.push([-shift + sg * wf, u, [w0, w1, w0, w1][i]]));
+  for (const sg of [-1, 1]) for (const w of [-te / 2, -te / 2 + g.tk]) pts.push([-shift + sg * wtop, tops[sg], w]);
+  const pv = pts.map(([cc, u, w]) => [cc * c[0] + u * d[0], cc * c[1] + u * d[1], earInset(g, w)]);
+  const wb0 = g.ear_wb0, cap = Math.max(wb0, 0.65 * W);
+  let outer, inner;
+  for (let k = 0; k < 10000; k++) {
+    g.ear_wb = Math.min(cap, wb0 + 0.05 * k);
+    outer = pv.map(([a, v, e]) => earSide(g, 1, v) - a - e);
+    inner = pv.map(([a, v, e]) => a - earSide(g, -1, v) - e);
+    if ((Math.min(...outer) + Math.min(...inner)) / 2 >= 0.5 || g.ear_wb >= cap) break;
   }
-  g.mouth_room = Math.min(...room);
+  if (g.ear_wb !== wb0) earShape(g);
+  const es = (g.ear_shift = (Math.min(...outer) - Math.min(...inner)) / 2);
+  // sink: the root edge reaches down to v = -sink, so every point of it lies inside the head
+  const sinks = [];
+  for (const side of [1, -1]) {
+    const fr = frames[side][0];
+    let deep = 0;
+    for (const sg of [-1, 1]) for (const w of [-te / 2, te / 2]) deep = Math.max(deep, entryDepth(g, fr, earSide(g, sg, 0) - es, 0, w, 0, -1));
+    sinks.push(deep + 1);
+  }
+  g.ear_sink = Math.max(...sinks);
+  g.mouth_room = Math.min(...pv.map(([, v]) => v)) >= -g.ear_sink ? Math.min(...outer) - es : -1;
 }
 // the boss block round each pocket (geom.bosses): from the pocket out into the lid wall, its underside a 45° plane
 // rising from the wall towards the axis; boss_clear: its least gap to the collar top over radii <= ro
@@ -389,20 +533,58 @@ function feetTail(g) {
   Object.assign(g, { tail_part: part, tail_c: [0, rOut(g, zc) - sink * rt, zc], tail_rr: rt, tail_sink: sink, tail_ok: sink <= 0.7 });
 }
 
+// ---- the surface parameters (the skin: src/bunny_skin.js) ----
+
+// inputs of the surface (bunny_params.json): they change the skin, not the OpenCascade bodies
+export const SURFACE_PARAMS = ["pattern", "texture", "tex_size", "tex_height", "tex_slant", "tex_map", "tex_invert", "tex_ramp", "tex_zone",
+  "texture2", "text", "text_font", "text_size", "text_pos", "face", "face_size", "stamp_height"];
+
+// the surface's part of the environment (g: the bunny's sizes, bunnyEnv): tex (the texture: N cells around, about
+// tex_size wide at the reference radius: the belly, on the round bunny's head zone the head), zone (both | lid | lower |
+// two), tex2 (the lower part's texture in zone "two"), stamps (text on the belly's front, a face on the head's front),
+// surfAmp (how far the surface stands out of the smooth bunny), skinned (a skin is needed)
+export function surfaceEnv(spec, inputs, g) {
+  const textured = inputs.pattern === "texture";
+  const scale = (id) => spec.parameters.texture?.scale?.[id] ?? 1;
+  const zone = textured ? inputs.tex_zone ?? "both" : null;
+  const texOf = (id, r) => {
+    const sc = scale(id), N = Math.max(Math.ceil(9 / sc), Math.round((2 * Math.PI * r) / (sc * (inputs.tex_size ?? 6))));
+    return {
+      texture: id, N, cell: (2 * Math.PI * r) / N, amp: inputs.tex_height, slant: inputs.tex_slant ?? 0, invert: Boolean(inputs.tex_invert),
+      map: inputs.tex_map ?? "uniform", ramp: inputs.tex_ramp > 0 ? inputs.tex_ramp : Infinity,
+    };
+  };
+  const rHead = g.style === "round" ? g.rH : g.b;
+  const tex = textured ? texOf(inputs.texture, zone === "lid" || zone === "two" ? rHead : g.b) : null;
+  const tex2 = zone === "two" ? texOf(inputs.texture2, g.b) : null;
+  const text = String(inputs.text ?? "").trim(), face = inputs.face && inputs.face !== "none" ? inputs.face : null;
+  const stamps = text || face ? {
+    text, font: inputs.text_font, size: inputs.text_size, pos: (inputs.text_pos ?? 40) / 100, face, fsize: (inputs.face_size ?? 100) / 100,
+    height: inputs.stamp_height,
+  } : null;
+  const surfAmp = textured || stamps ? Math.max(tex?.amp ?? 0, stamps ? (tex?.invert ? tex.amp : 0) + stamps.height : 0) : null;
+  return { textured, tex, zone, tex2, stamps, surfAmp, skinned: textured || Boolean(stamps) };
+}
+
 // ---- the environment ----
 
 // derived sizes, without the geometry kernel (names as in geom.py). inputs: bunny_params.json's parameters (style,
-// height, wall, width, split, belly, belly_at, neck, head, head_top, chin, ear_length, ear_width, ear_tip,
+// height, wall, width, split, belly, belly_at, neck, head, head_top, chin, ear_length, ear_width,
 // ear_spacing, ear_splay, fold, fold_at, fold_angle, inner_ear, ear_fit, feet, tail, colours, slicer).
 // The searches take a few hundred ms on small bunnies: the last few results are kept
+// (by the inputs of the shape); the surface's part (surfaceEnv) is added on every call
 const envCache = new Map();
+export const COLOUR_PARAMS = ["lid_filament", "ear_filament", "inner_filament", "relief_filament", "colour_edge", "stamp_filament"];
+const NOT_SHAPE = new Set([...SURFACE_PARAMS, ...COLOUR_PARAMS, "slicer"]);
 export function bunnyEnv(spec, inputs) {
-  const key = JSON.stringify(Object.keys(spec.parameters).map((k) => inputs[k]));
-  if (envCache.has(key)) return envCache.get(key);
-  const env = deriveEnv(spec, inputs);
-  if (envCache.size > 16) envCache.delete(envCache.keys().next().value);
-  envCache.set(key, env);
-  return env;
+  const key = JSON.stringify(Object.keys(spec.parameters).filter((k) => !NOT_SHAPE.has(k)).map((k) => inputs[k]));
+  let env = envCache.get(key);
+  if (!env) {
+    env = deriveEnv(spec, inputs);
+    if (envCache.size > 16) envCache.delete(envCache.keys().next().value);
+    envCache.set(key, env);
+  }
+  return { ...env, ...surfaceEnv(spec, inputs, env) };
 }
 function deriveEnv(spec, inputs) {
   const q = bunnyParams(spec, inputs), s = spec.shape;
@@ -532,28 +714,40 @@ function tailSolid(R, env) {
 
 // the lower part (frame of the body, standing on its foot): foot cone and lower ellipse, collar, feet, tail, cavity
 // (ellipse (B1, A1) to thc, then 45° to the collar's inner wall), keyed grooves
-export function makeLower(R, env) {
+// the feet: half-ellipsoids at the front, cut at the bed
+function feetSolids(R, env) {
+  const f = env.foot, big = 4 * env.b;
+  return [1, -1].map((side) => cut(R, R.makeEllipsoid(f.ax, f.ay, f.az).translate([side * f.x, -f.y, 0]), R.makeBox([-big, -big, -big], [big, big, 0])));
+}
+// plain: without feet and tail (a textured part gets them by mesh booleans: bunnyAttachments)
+export function makeLower(R, env, plain = false) {
   const { zs, b, a1, rf, rt, zt, B1, A1, thc, ri, shape: s } = env;
   let body = fuse(R, revolve(R, [0, zs], [[0, 0], [rf, 0], [rt, zt], [[b, zs], b, a1]]), collar(R, env));
-  if (env.feet) { // half-ellipsoids at the front, cut at the bed
-    const f = env.foot, big = 4 * b, below = R.makeBox([-big, -big, -big], [big, big, 0]);
-    const feet = [1, -1].map((side) => cut(R, R.makeEllipsoid(f.ax, f.ay, f.az).translate([side * f.x, -f.y, 0]), below));
-    body = fuse(R, body, group(R, feet));
-  }
-  if (env.tail && env.tail_part === "lower") body = fuse(R, body, tailSolid(R, env));
+  if (env.feet && !plain) body = fuse(R, body, group(R, feetSolids(R, env)));
+  if (env.tail && env.tail_part === "lower" && !plain) body = fuse(R, body, tailSolid(R, env));
   body = cut(R, body, revolve(R, [B1 * Math.sin(thc), zs - A1 * Math.cos(thc)],
     [[ri, zs - s.hw], [ri, zs + s.hc + 1], [0, zs + s.hc + 1], [0, zs - A1], [[B1 * Math.sin(thc), zs - A1 * Math.cos(thc)], B1, A1]]));
   return grooves(R, body, env, pinAngles(s));
 }
 
 // the lid (frame of the body, closed and locked): the head (with the tail on a flat bunny), hollowed but for the boss
-// blocks, keyed pins, both ear pockets
-export function makeLid(R, env) {
+// blocks, keyed pins, both ear pockets; plain: without the tail and the pockets (bunnyAttachments)
+export function makeLid(R, env, plain = false) {
   let body = lidOuter(R, env);
-  if (env.tail && env.tail_part === "lid") body = fuse(R, body, tailSolid(R, env));
+  if (env.tail && env.tail_part === "lid" && !plain) body = fuse(R, body, tailSolid(R, env));
   const hollow = cut(R, lidHollow(R, env), group(R, [1, -1].map((side) => bossBlock(R, env.boss[side]))));
   body = pins(R, cut(R, body, hollow), env, pinAngles(env.shape));
+  if (plain) return body;
   return cut(R, body, group(R, [1, -1].map((side) => earToBody(env, side, pocketTool(R, env, side)))));
+}
+// what a plain part (makeLower / makeLid with plain) lacks, as solids in the frame of the body: add (feet, tail), sub
+// (the ear pockets)
+export function bunnyAttachments(R, env, part) {
+  const add = [], sub = [];
+  if (part === "lower" && env.feet) add.push(...feetSolids(R, env));
+  if (env.tail && env.tail_part === part) add.push(tailSolid(R, env));
+  if (part === "lid") for (const side of [1, -1]) sub.push(earToBody(env, side, pocketTool(R, env, side)));
+  return { add, sub };
 }
 
 // ---- ears (print frame of one side: x = side * a, y = v, z = w + ear_t / 2) ----
@@ -581,167 +775,145 @@ export function earMatrix(env, side) {
   return M.map((row, i) => [...row, row[2] * h + T[i]]);
 }
 
-// the ear outline's four curves from (wb/2, 0) over the tip to (-wb/2, 0), as {c} segments in (a, v): cubic Hermite
-// pieces with exact tangents, denser towards the tip (the tip's half-width ~ sin^p)
-function earCurves(env, map) {
-  const L = env.ear_L, W = env.ear_W, wb = env.ear_wb, vc = env.ear_c * L, A = L - vc, p = env.ear_tip;
-  const low = (v) => [wb / 2 + ((W - wb) / 2) * Math.sin(((Math.PI / 2) * v) / vc), v];
-  const dlow = (v) => [((W - wb) / 2) * (Math.PI / (2 * vc)) * Math.cos(((Math.PI / 2) * v) / vc), 1];
-  const up = (tau) => [(W / 2) * Math.sin(tau) ** p, vc + A * Math.cos(tau)];
-  const dup = (tau) => [(W / 2) * p * Math.sin(tau) ** (p - 1) * Math.cos(tau), -A * Math.sin(tau)];
-  const tauAt = (k) => (Math.PI / 2) * (1 - k / 32) ** 2; // pi/2 .. 0, dense near the tip
-  const mirror = (f) => (x) => { const [a, v] = f(x); return [-a, v]; };
-  const seg = (pieces) => pieces.map(({ c }) => ({ c: c.map(map) }));
-  return [
-    ...seg(hermite(low, dlow, 0, vc, 16)),
-    ...seg(hermite(up, dup, 0, 0, 32, tauAt)),
-    ...seg(hermite(mirror(up), mirror(dup), 0, 0, 32, (k) => tauAt(32 - k))),
-    ...seg(hermite(mirror(low), mirror(dlow), vc, 0, 16)),
-  ];
+// Ear B (bunny_spec.md "Ears"), as gen.py builds it in SolidCraft: the right ear's shape in its print frame (x = a, the
+// left ear is its mirror image), moved by ear_shift along -a, trimmed by the head's hull, with its tongue
+const to3 = (q, z) => [q[0], q[1], z];
+const sampled = (f, u0, u1, n, warp = (x) => x) => Array.from({ length: n + 1 }, (_, i) => f(u0 + (u1 - u0) * warp(i / n)));
+// a B-spline through the points at the parameters i / (n - 1), at height z: the rails of a ruled loft share their
+// parameters, so its rulings join matching points (the back chamfer and the dish's drafted wall come out exact)
+function bspline(R, pts, z) {
+  const oc = R.getOC(), n = pts.length, P = new oc.NCollection_Array1_gp_Pnt(1, n), T = new oc.NCollection_Array1_double(1, n);
+  pts.forEach((q, i) => {
+    const p = new oc.gp_Pnt(q[0], q[1], z);
+    P.SetValue(i + 1, p);
+    p.delete();
+    T.SetValue(i + 1, i / (n - 1));
+  });
+  const fit = new oc.GeomAPI_PointsToBSpline();
+  fit.Init(P, T, 3, 5, oc.GeomAbs_Shape.GeomAbs_C2, 1e-4);
+  if (!fit.IsDone()) throw new Error("ear: rail fit failed");
+  const mk = new oc.BRepBuilderAPI_MakeEdge(fit.Curve()), edge = new R.Edge(mk.Edge());
+  for (const o of [P, T, fit, mk]) o.delete();
+  return edge;
 }
-// the ear's outline points in (a, v), dense (for the inner ear's inset and the fold's chord): the four curves
-function earPolygon(env, n = 1500) {
-  const L = env.ear_L, W = env.ear_W, wb = env.ear_wb, vc = env.ear_c * L, A = L - vc, p = env.ear_tip, right = [];
-  for (let i = 0; i <= n; i++) { const v = (vc * i) / n; right.push([wb / 2 + ((W - wb) / 2) * Math.sin(((Math.PI / 2) * v) / vc), v]); }
-  for (let i = 1; i <= n; i++) { const tau = (Math.PI / 2) * (1 - i / n) ** 1.5; right.push([(W / 2) * Math.sin(tau) ** p, vc + A * Math.cos(tau)]); }
-  right[right.length - 1] = [0, L];
-  return [...right, ...right.slice(0, -1).reverse().map(([a, v]) => [-a, v])]; // counter-clockwise, (0, L) once
-}
-// a convex polygon (counter-clockwise) clipped by the half-planes {q: (q - p)·n >= d}: returns its points
-function clipConvex(poly, planes) {
-  let out = poly;
-  for (const { p, n, d } of planes) {
-    const f = ([x, y]) => (x - p[0]) * n[0] + (y - p[1]) * n[1] - d, next = [];
-    for (let i = 0; i < out.length; i++) {
-      const a = out[i], b = out[(i + 1) % out.length], fa = f(a), fb = f(b);
-      if (fa >= 0) next.push(a);
-      if ((fa >= 0) !== (fb >= 0)) { const t = fa / (fa - fb); next.push([a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])]); }
-    }
-    out = next;
-    if (!out.length) break;
+// a closed loop of edges ({line: [p, q]} or {pts}) as a wire at height z
+const loopWire = (R, loop, z) => R.assembleWire(loop.map((e) => (e.line ? R.makeLine(to3(e.line[0], z), to3(e.line[1], z)) : bspline(R, e.pts, z))));
+// each edge starts exactly where the one before ends
+function joined(E) {
+  const pts = (k) => E[k].line ?? E[k].pts;
+  for (let k = 0; k < E.length; k++) {
+    const a = pts(k), b = pts((k + 1) % E.length);
+    b[0] = a[a.length - 1].slice();
   }
-  return out;
+  return E;
 }
-// the inner ear's recess outline in (a, v): the ear outline inset by ear_rim (the four curves closed across v = 0, a
-// convex outline: its inset is the intersection of the edges' half-planes, so the tip needs no trimming), from
-// v = 0.12 L up; on a folded ear up to ear_rim short of the fold line. Returns [points], counter-clockwise, or null
-export function innerEarPolygon(env, folded) {
-  const poly = earPolygon(env), rim = env.ear_rim, planes = [];
-  for (let i = 0; i < poly.length; i++) {
-    const a = poly[i], b = poly[(i + 1) % poly.length], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy);
-    if (l > 1e-12) planes.push({ p: a, n: [-dy / l, dx / l], d: rim });
-  }
-  planes.push({ p: [0, 0.12 * env.ear_L], n: [0, 1], d: 0 });
-  if (folded) {
-    const bt = env.fold_tilt * DEG; // toward the tip: (-sin bt, cos bt); keep s <= -ear_rim
-    planes.push({ p: [0, env.fold_v], n: [Math.sin(bt), -Math.cos(bt)], d: rim });
-  }
-  const box = [[-1e3, -1e3], [1e3, -1e3], [1e3, 1e3], [-1e3, 1e3]];
-  const out = clipConvex(box, planes);
-  return out.length >= 3 ? out : null;
-}
-// a convex polygon drawn as curves: straight runs (edges over 1 mm, from the cut planes) as lines, the rest split at
-// its corners (turns over 8°) and drawn smooth through points about 0.6 mm apart (src/occ.js smoothThrough)
-function smoothPolygon(R, pts, map) {
-  const n = pts.length, edge = (i) => Math.hypot(pts[(i + 1) % n][0] - pts[i][0], pts[(i + 1) % n][1] - pts[i][1]);
-  const turn = (i) => {
-    const a = pts[(i + n - 1) % n], b = pts[i], c = pts[(i + 1) % n];
-    const u = [b[0] - a[0], b[1] - a[1]], v = [c[0] - b[0], c[1] - b[1]];
-    return Math.abs(Math.atan2(u[0] * v[1] - u[1] * v[0], u[0] * v[0] + u[1] * v[1]));
+// the ear outline moved e inward in its plane (the root edge stays at v = -sink): the root sides, the lower parts (by
+// v), the upper half-ellipses (by tau) to the tip
+function earLoop(g, e) {
+  const L = g.ear_L, vc = g.ear_c * L, A = L - vc, W = g.ear_W, sink = g.ear_sink;
+  const xr = earSide(g, 1, 0) - e, xl = earSide(g, -1, 0) + e;
+  const upOff = (s, tau) => {
+    const [a, v] = earUp(g, s, tau), dv = -A * Math.sin(tau);
+    const da = ((2 * g.ear_curve * v) / L) * dv + s * earK(g, s) * (W / 2) * Math.cos(tau), l = Math.hypot(da, dv);
+    return [a + (e * s * dv) / l, v - (e * s * da) / l];
   };
-  // break points: both ends of a long edge, and corners
-  const brk = new Set();
-  for (let i = 0; i < n; i++) {
-    if (edge(i) > 1) { brk.add(i); brk.add((i + 1) % n); }
-    if (turn(i) > 8 * DEG) brk.add(i);
-  }
-  if (!brk.size) brk.add(0);
-  const starts = [...brk].sort((x, y) => x - y), segs = [];
-  for (let k = 0; k < starts.length; k++) {
-    const i0 = starts[k], i1 = starts[(k + 1) % starts.length] + (k + 1 === starts.length ? n : 0);
-    const run = [];
-    for (let i = i0; i <= i1; i++) run.push(pts[i % n]);
-    if (run.length === 2 || (run.length > 1 && edge(i0) > 1 && i1 - i0 === 1)) { segs.push(map(run[1])); continue; }
-    // resample the run by arc length
-    const cum = [0];
-    for (let i = 1; i < run.length; i++) cum.push(cum[i - 1] + Math.hypot(run[i][0] - run[i - 1][0], run[i][1] - run[i - 1][1]));
-    const len = cum[cum.length - 1], m = Math.max(1, Math.round(len / 0.6)), res = [run[0]];
-    for (let j = 1, c = 0; j < m; j++) {
-      const want = (len * j) / m;
-      while (c < cum.length - 2 && cum[c + 1] < want) c++;
-      const t = (want - cum[c]) / Math.max(1e-12, cum[c + 1] - cum[c]);
-      res.push([run[c][0] + t * (run[c + 1][0] - run[c][0]), run[c][1] + t * (run[c + 1][1] - run[c][1])]);
-    }
-    res.push(run[run.length - 1]);
-    segs.push(...smoothThrough(res.map(map)));
-  }
-  return outline(R, map(pts[starts[0]]), segs);
+  return joined([
+    { line: [[xl, -sink], [xr, -sink]] }, { line: [[xr, -sink], [xr, 0]] },
+    { pts: sampled((v) => earOff(g, 1, v, e), 0, vc, 160, (x) => x ** 1.6) },
+    { pts: sampled((t) => upOff(1, t), Math.PI / 2, 0, 220, (x) => 1 - (1 - x) ** 1.5) },
+    { pts: sampled((t) => upOff(-1, t), 0, Math.PI / 2, 220, (x) => x ** 1.5) },
+    { pts: sampled((v) => earOff(g, -1, v, e), vc, 0, 160, (x) => 1 - (1 - x) ** 1.6) },
+    { line: [[xl, 0], [xl, -sink]] },
+  ]);
 }
-
-// the fold line's chord across the ear outline in the fold frame (the line on the x axis): [l0, l1]
-function foldChord(env, side) {
-  const poly = earPolygon(env), bt = env.fold_tilt * DEG, xs = [];
-  const toFold = ([a, v]) => { const x = side * a, y = v - env.fold_v, c = Math.cos(-side * bt), s = Math.sin(-side * bt); return [x * c - y * s, x * s + y * c]; };
-  const q = poly.map(toFold);
-  for (let i = 0; i < q.length; i++) {
-    const a = q[i], b = q[(i + 1) % q.length];
-    if ((a[1] >= 0) !== (b[1] >= 0)) xs.push(a[0] + ((0 - a[1]) * (b[0] - a[0])) / (b[1] - a[1]));
+// the dish's outline moved e inward (0: its top edge in the front face; ins: its floor): the sides' offsets by rim + e
+// from vb up, the straight top cap or the folded ear's corners (arcs, radius rcf) with the run between them, the bottom
+// cap (the caps' offsets point by point)
+function dishLoop(g, kind, e) {
+  const d = g.dish, rim = d.rim, N = 160;
+  const capIn = (c) => (x) => {
+    const q = bezier(c, x), t = bezierD(c, x), l = Math.hypot(t[0], t[1]);
+    return [q[0] - (e * t[1]) / l, q[1] + (e * t[0]) / l];
+  };
+  const bottom = { pts: sampled(capIn(d.bottom), 0, 1, N) };
+  if (kind === "straight") {
+    return joined([{ pts: sampled((v) => earOff(g, 1, v, rim + e), d.vb, d.vt, N) }, { pts: sampled(capIn(d.top), 0, 1, N) },
+      { pts: sampled((v) => earOff(g, -1, v, rim + e), d.vt, d.vb, N) }, bottom]);
   }
-  return [Math.min(...xs), Math.max(...xs)];
+  const c = d.corner, r = d.rcf - e, ang = (C, Q) => Math.atan2(Q[1] - C[1], Q[0] - C[0]);
+  const arc = (C, Q0, Q1) => {
+    const a0 = ang(C, Q0);
+    let a1 = ang(C, Q1);
+    if (a1 < a0) a1 += 2 * Math.PI;
+    return sampled((t) => [C[0] + r * Math.cos(t), C[1] + r * Math.sin(t)], a0, a1, N / 2);
+  };
+  const ar = arc(c.cr, c.sr, c.er), al = arc(c.cl, c.el, c.sl);
+  return joined([{ pts: sampled((v) => earOff(g, 1, v, rim + e), d.vb, c.vr, N) }, { pts: ar }, { line: [ar[ar.length - 1], al[0]] },
+    { pts: al }, { pts: sampled((v) => earOff(g, -1, v, rim + e), c.vl, d.vb, N) }, bottom]);
 }
-
-// x range of the face of a solid in the plane y = 0 (its vertices), or null
-function cutChord(R, solid) {
-  const oc = R.getOC();
-  for (const f of R.iterTopo(solid.wrapped, "face")) {
-    const xs = [];
-    let flat = true;
-    for (const v of R.iterTopo(f, "vertex")) {
-      const p = oc.BRep_Tool.Pnt(v);
-      if (Math.abs(p.Y()) > 1e-6) flat = false;
-      xs.push(p.X());
-      p.delete();
-    }
-    if (flat && xs.length >= 4) return [Math.min(...xs), Math.max(...xs)];
+// least distance from (x, y) to a polyline
+function polyDist(pts, x, y) {
+  let best = Infinity;
+  for (let i = 0; i + 1 < pts.length; i++) {
+    const [x0, y0] = pts[i], dx = pts[i + 1][0] - x0, dy = pts[i + 1][1] - y0, l2 = dx * dx + dy * dy;
+    const s = l2 > 0 ? Math.max(0, Math.min(1, ((x - x0) * dx + (y - y0) * dy) / l2)) : 0;
+    best = Math.min(best, Math.hypot(x - x0 - s * dx, y - y0 - s * dy));
   }
-  return null;
+  return best;
 }
-
-// the flat ear in its print frame: outline from the root edge (v = -sink) over the tip, ear_t thick; the inner ear's
-// recess ear_rec deep in the front face (top), unless plain
-function flatEar(R, env, side, recess = true, folded = false) {
-  const map = ([a, v]) => [side * a, v], { ear_wb: wb, ear_sink: sink, ear_t: te } = env;
-  let ear = outline(R, map([-wb / 2, -sink]), [map([wb / 2, -sink]), map([wb / 2, 0]), ...earCurves(env, map)])
-    .sketchOnPlane("XY").extrude(te);
-  const rec = recess && env.ear_rec > 0 ? innerEarPolygon(env, folded) : null;
-  if (rec) ear = cut(R, ear, smoothPolygon(R, rec, map).sketchOnPlane("XY", te - env.ear_rec).extrude(env.ear_rec + 1));
-  return ear;
+// the right ear, flat, in its print frame (x = a, y = v, z from the back face): the outline ear_t thick with the back
+// chamfer (45°, the ear prints on its back) as a ruled loft, the ear plain below v = ear_root_plain (the root sides
+// stay upright: where the trim face met a chamfer, the corner leaned 62°), the front round, the dish (kind "straight"
+// / "corner", null: none) cut by a drafted tool with its floor round, then the dish's rim round. dishRounds false: the
+// dish without its two rounds, as the SolidCraft master has it (bunny_spec.md "Dish in the master"; for the checks
+// against it)
+function flatEar(R, env, kind, dishRounds = true) {
+  const te = env.ear_t, ec = env.ear_ec;
+  const rp = env.ear_root_plain, big = 4 * (env.ear_L + env.ear_W);
+  let ear = R.loft([loopWire(R, earLoop(env, ec), 0), loopWire(R, earLoop(env, 0), ec), loopWire(R, earLoop(env, 0), te)], { ruled: true });
+  const plain = R.basicFaceExtrusion(R.makeFace(loopWire(R, earLoop(env, 0), 0)), new R.Vector([0, 0, te]));
+  ear = fuse(R, cut(R, ear, R.makeBox([-big, -big, -1], [big, rp, te + 1])), common(R, plain, R.makeBox([-big, -big, -1], [big, rp, te + 1])));
+  ear = ear.fillet(env.ear_er, (e) => e.inPlane("XY", te).not((f) => f.inDirection("X")));
+  if (!kind) return ear;
+  const d = env.dish, top = dishLoop(env, kind, 0);
+  let tool = R.loft([loopWire(R, dishLoop(env, kind, d.ins), te - d.dd), loopWire(R, top, te), loopWire(R, top, te + 0.6)], { ruled: true });
+  if (!dishRounds) return cut(R, ear, tool);
+  tool = tool.fillet(d.rf, (e) => e.inPlane("XY", te - d.dd));
+  ear = cut(R, ear, tool);
+  // the rim: the front face's edges on the dish's top outline (the front round's edge lies rim - er away)
+  const rimPts = top.flatMap((e) => e.line ?? e.pts);
+  return ear.fillet(d.rr, (e) => e.inPlane("XY", te).when(({ element }) => {
+    const p = element.pointAt(0.5), on = polyDist(rimPts, p.x, p.y) < 0.2;
+    p.delete();
+    return on;
+  }));
 }
-// fold the flat ear (print frame): the fold line through (0, fold_v) rising outward at fold_tilt turned onto the x axis;
-// the base stays, the tip turns up (toward the front face) by fold_ang about an axis fold_r above the front face, the
-// bend is the base's cut face revolved about that axis, a 45° foot fills under the bend's outer arc near the bed
-// (bunny_spec.md "Fold")
-function foldEar(R, env, side, ear) {
-  const te = env.ear_t, Ro = env.fold_r + te, zA = te + env.fold_r, ph = env.fold_ang, bt = env.fold_tilt;
-  const big = 4 * (env.ear_L + env.ear_W);
-  const e2 = ear.translate([0, -env.fold_v, 0]).rotate(-side * bt, [0, 0, 0], [0, 0, 1]);
-  const base = cut(R, e2, R.makeBox([-big, 0, -big], [big, big, big]));
-  // the chord from the corners of the base's cut face (as SolidCraft revolves the face itself): the outline's B-rep
-  // edges cross the fold line microns off a sampled outline, and a bend or foot that misses them by that much leaves
-  // slivers that wreck the fuse
-  const [l0, l1] = cutChord(R, base) ?? foldChord(env, side);
-  const tip = cut(R, e2, R.makeBox([-big, -big, -big], [big, 0, big])).rotate(ph, [0, zA * 0, zA], [1, 0, 0]);
-  const bend = R.draw([l0, 0]).lineTo([l1, 0]).lineTo([l1, te]).lineTo([l0, te]).close().sketchOnPlane("XZ")
-    .revolve([1, 0, 0], { origin: [0, 0, zA], angle: ph });
+// fold the right ear (print frame) as gen.py does: the fold line (through (0, fold_v), rising outward at fold_tilt)
+// turned onto the x axis, the ear cut there, the bend a plain section (the chord l0 .. l1 and FOOT_OUT more at each
+// end, by the ear's thickness) revolved by fold_ang about an axis fold_r above the front face, the tip turned with it,
+// a 45° foot under the bend's outer arc near the bed, as wide as the bend (bunny_spec.md "Fold"). The master cannot
+// revolve the base's cut face (SolidCraft keeps its first-build outline through a parameter change); FOOT_OUT keeps the
+// bend's flanks off the ear's (planes µm apart leave slivers)
+const FOOT_OUT = 0.05;
+function foldEar(R, env, ear) {
+  const te = env.ear_t, Ro = env.fold_r + te, zA = te + env.fold_r, ph = env.fold_ang, big = 4 * (env.ear_L + env.ear_W);
+  const x0 = env.fold_l0 - FOOT_OUT, x1 = env.fold_l1 + FOOT_OUT;
+  const e2 = ear.translate([0, -env.fold_v, 0]).rotate(-env.fold_tilt, [0, 0, 0], [0, 0, 1]);
+  const base = cut(R, e2.clone(), R.makeBox([-big, 0, -big], [big, big, big]));
+  const tip = cut(R, e2, R.makeBox([-big, -big, -big], [big, 0, big])).rotate(ph, [0, 0, zA], [1, 0, 0]);
+  const bend = R.revolution(R.makePolygon([[x0, 0, 0], [x1, 0, 0], [x1, 0, te], [x0, 0, te]]), [0, 0, zA], [1, 0, 0], ph);
   const E = 0.3, rs = Ro - E;
+  // the foot at radii over Ro - E, up to zA - Ro/√2 high
   const foot = R.draw([-E, 0]).lineTo([(Math.SQRT2 - 1) * Ro, 0]).lineTo([Ro / Math.SQRT2, zA - Ro / Math.SQRT2])
     .lineTo([rs / Math.SQRT2, zA - rs / Math.SQRT2]).threePointsArcTo([0, zA - rs], [rs * Math.sin(22.5 * DEG), zA - rs * Math.cos(22.5 * DEG)])
-    .lineTo([-E, zA - rs]).close().sketchOnPlane("YZ", l0).extrude(l1 - l0);
+    .lineTo([-E, zA - rs]).close().sketchOnPlane("YZ", x0).extrude(x1 - x0);
   let out = fuse(R, base, bend);
   out = fuse(R, out, tip);
   out = fuse(R, out, foot);
-  return out.rotate(side * bt, [0, 0, 0], [0, 0, 1]).translate([0, env.fold_v, 0]);
+  return out.rotate(env.fold_tilt, [0, 0, 0], [0, 0, 1]).translate([0, env.fold_v, 0]);
 }
+// the right ear's shape mirrored for the left one and moved by ear_shift along -a, in the print frame of its side
+const earPlaced = (env, side, ear) => (side < 0 ? ear.mirror("YZ", [0, 0, 0]) : ear).translate([-side * env.ear_shift, 0, 0]);
 // the tongue (print frame): the plug star's barbed tongue grown by pocket_play - ear_fit per side, flush with the back
 // face, tk thick, pointing straight down in the lid's print pose (along (da, dv)), its top 1 mm above the head
 function tongue(R, env, side) {
@@ -764,12 +936,13 @@ function pocketTool(R, env, side) {
   const pts = [...half, ...[...half].reverse().map(([c, u]) => [-c, u])].map(([c, u]) => at(c, u));
   return outline(R, pts[0], pts.slice(1)).sketchOnPlane("XY", -pp).extrude(env.tk + 2 * pp);
 }
-// one ear in its print frame (laid on its back): flat ear with the inner ear, folded if chosen, trimmed by the head's
-// hull (so it sits flush), with its tongue. hull: lidOuter (frame of the body, kept)
-export function makeEar(R, env, side, hull) {
-  let ear = flatEar(R, env, side, true, env.folded[side]);
-  if (env.folded[side]) ear = foldEar(R, env, side, ear);
-  ear = cut(R, ear, bodyToEar(env, side, hull.clone()));
+// one ear in its print frame (laid on its back): flat with its dish, folded if chosen, trimmed by the head's hull (so
+// it sits flush), with its tongue. hull: lidOuter (frame of the body, kept). dishRounds false: as the SolidCraft master
+// builds it (the checks against the master)
+export function makeEar(R, env, side, hull, { dishRounds = true } = {}) {
+  let ear = flatEar(R, env, env.dish_kind[side], dishRounds);
+  if (env.folded[side]) ear = foldEar(R, env, ear);
+  ear = cut(R, earPlaced(env, side, ear), bodyToEar(env, side, hull.clone()));
   return fuse(R, ear, tongue(R, env, side));
 }
 
@@ -787,9 +960,8 @@ export function fitPart(R, env, part, solid, hull = null) {
   if (part === "fit_lid") return keep(env.zs - 1, env.zs + env.hb + FIT_TOP);
   if (part === "fit_head") return keep(fitCapZ(env), env.H + big);
   const side = part === "fit_ear_right" ? 1 : -1, vc = env.ear_c * env.ear_L;
-  let ear = flatEar(R, env, side, false);
-  ear = cut(R, ear, R.makeBox([-big, vc, -big], [big, big, big]));
-  ear = cut(R, ear, bodyToEar(env, side, hull.clone()));
+  let ear = cut(R, flatEar(R, env, null), R.makeBox([-big, vc, -big], [big, big, big]));
+  ear = cut(R, earPlaced(env, side, ear), bodyToEar(env, side, hull.clone()));
   return fuse(R, ear, tongue(R, env, side));
 }
 
@@ -820,15 +992,25 @@ export function placeMesh(mesh, M) {
   }
   return { ...mesh, pos };
 }
+// the ear outline's points in its own frame (a outward), from the outer root corner (v = 0) over the tip to the inner one
+function earOutline(g, n = 200) {
+  const vc = g.ear_c * g.ear_L, out = [];
+  for (let i = 0; i <= n; i++) { const v = vc * (i / n) ** 1.6; out.push([earSide(g, 1, v), v]); }
+  for (let i = 1; i < n; i++) out.push(earUp(g, 1, (Math.PI / 2) * (1 - i / n)));
+  out.push([g.ear_curve * g.ear_L, g.ear_L]);
+  for (let i = 1; i <= n; i++) out.push(earUp(g, -1, (Math.PI / 2) * (i / n)));
+  for (let i = 1; i <= n; i++) { const v = vc * (1 - i / n) ** 1.6; out.push([earSide(g, -1, v), v]); }
+  return out;
+}
 // the tips of the ears in the frame of the body (a folded ear: the tip after the fold), for the height with the ears
 function earTop(env, side) {
-  const fr = earFrame(env, side);
-  if (!env.folded[side]) return toBody(fr, 0, env.ear_L, 0)[2];
+  const fr = earFrame(env, side), es = env.ear_shift;
+  if (!env.folded[side]) return toBody(fr, env.ear_curve * env.ear_L - es, env.ear_L, 0)[2];
   // fold_map (geom.py) of the outline's points, the highest
   const bt = env.fold_tilt * DEG, d = [Math.cos(bt), Math.sin(bt)], np = [-Math.sin(bt), Math.cos(bt)], wa = env.ear_t / 2 + env.fold_r;
   const ph = env.fold_ang * DEG;
   let top = -Infinity;
-  for (const [a, v] of earPolygon(env, 200)) for (const w of [-env.ear_t / 2, env.ear_t / 2]) {
+  for (const [a, v] of earOutline(env)) for (const w of [-env.ear_t / 2, env.ear_t / 2]) {
     const s = a * np[0] + (v - env.fold_v) * np[1];
     let p = [a, v, w];
     if (s > 0) {
@@ -836,7 +1018,7 @@ function earTop(env, side) {
       const s2 = s * Math.cos(ph) - rw * Math.sin(ph), w2 = s * Math.sin(ph) + rw * Math.cos(ph) + wa;
       p = [along * d[0] + s2 * np[0], env.fold_v + along * d[1] + s2 * np[1], w2];
     }
-    top = Math.max(top, toBody(fr, ...p)[2]);
+    top = Math.max(top, toBody(fr, p[0] - es, p[1], p[2])[2]);
   }
   return top;
 }
@@ -871,18 +1053,23 @@ export function meshArea({ pos, tri }) {
 // filament (g): a shell of about 1.2 mm under the surface solid, `infill` inside; PLA 1.24 g/cm³
 export const partGrams = ({ volume, area }, infill = 0.15) => (1.24 * (Math.min(volume, area * 1.2) + Math.max(0, volume - area * 1.2) * infill)) / 1000;
 
-// the inner ear's faces of an ear's mesh (replicad's solid.mesh() in the print frame: float32 vertices per face,
-// faceGroups in index units): faces whose points all lie in the recess band (ear_t - ear_rec .. ear_t, not all on the
-// front face) above the root (y > 0.05 L). Returns a flag per triangle (1: inner ear)
-export function innerEarFlags(env, m) {
-  const te = env.ear_t, z0 = te - env.ear_rec - 1e-3, out = new Uint8Array(m.triangles.length / 3);
-  if (!(env.ear_rec > 0)) return out;
+// the inner ear's faces of an ear's mesh (replicad's solid.mesh() in the print frame of side: float32 vertices per
+// face, faceGroups in index units): the dish's faces, whose points all lie in its depth band (ear_t - dd .. ear_t, not
+// all on the front face) and more than rim / 2 inside the ear outline (the front round reaches er in, the dish's rim
+// round about rim - 1.1 mm). Returns a flag per triangle (1: inner ear)
+export function innerEarFlags(env, m, side) {
+  const te = env.ear_t, d = env.dish, out = new Uint8Array(m.triangles.length / 3);
+  if (!env.dish_kind[side]) return out;
+  const z0 = te - d.dd - 1e-3, rim = earOutline(env, 400);
   for (const { start, count } of m.faceGroups) {
     let ok = true, below = false;
     for (let k = start; k < start + count && ok; k++) {
-      const v = m.triangles[k], y = m.vertices[3 * v + 1], z = m.vertices[3 * v + 2];
-      if (z < z0 || z > te + 1e-3 || y < 0.05 * env.ear_L) ok = false;
-      else if (z < te - 1e-3) below = true;
+      const i = 3 * m.triangles[k], z = m.vertices[i + 2];
+      if (z < z0 || z > te + 1e-3) ok = false;
+      else {
+        if (z < te - 1e-3) below = true;
+        if (polyDist(rim, side * m.vertices[i] + env.ear_shift, m.vertices[i + 1]) < d.rim / 2) ok = false;
+      }
     }
     if (ok && below) out.fill(1, start / 3, (start + count) / 3);
   }
@@ -976,7 +1163,7 @@ export function coneFlips(m) {
 // per triangle carried along; the 45° cones of the other parts flipped first (coneFlips, in place on m). Returns
 // {mesh: {pos, tri}, inner: Uint8Array | null}
 export function printMesh(env, part, m) {
-  const flags = part === "ear_right" || part === "ear_left" ? innerEarFlags(env, m) : null;
+  const flags = part === "ear_right" || part === "ear_left" ? innerEarFlags(env, m, sideOf(part)) : null;
   if (!flags) coneFlips(m);
   const map = new Map(), pos = [], remap = new Int32Array(m.vertices.length / 3), dz = printLift(env, part);
   for (let i = 0; i < remap.length; i++) {
@@ -1003,11 +1190,17 @@ export function partStates(part, ntri, inner, paint) {
   return st;
 }
 
-// colours: filaments 1-4 of the lid, the ears and the inner ear (0: the ear's); the lower part is filament 1
+// colours: filaments 1-4 of the lid, the ears, the inner ear (0: the ear's), the texture's raised parts and the text
+// and face (0: their part's ground); edge: the share of the texture's height from which it takes its colour. The lower
+// part is filament 1
 export function bunnyPaint(env, inputs) {
   const fil = (v, lo) => Math.max(lo, Math.min(4, Math.round(Number(v) || 0)));
-  const P = { lid: fil(inputs.lid_filament ?? 1, 1), ears: fil(inputs.ear_filament ?? 1, 1), inner: env.ear_rec > 0 ? fil(inputs.inner_filament ?? 0, 0) : 0 };
-  P.filaments = [...new Set([1, P.lid, P.ears, P.inner].filter((f) => f > 0))].sort((x, y) => x - y);
+  const P = {
+    lid: fil(inputs.lid_filament ?? 1, 1), ears: fil(inputs.ear_filament ?? 1, 1), inner: env.dish_kind[1] || env.dish_kind[-1] ? fil(inputs.inner_filament ?? 0, 0) : 0,
+    relief: env.textured ? fil(inputs.relief_filament ?? 0, 0) : 0, stamps: env.stamps ? fil(inputs.stamp_filament ?? 0, 0) : 0,
+    edge: (inputs.colour_edge ?? 50) / 100,
+  };
+  P.filaments = [...new Set([1, P.lid, P.ears, P.inner, P.relief, P.stamps].filter((f) => f > 0))].sort((x, y) => x - y);
   return P;
 }
 
@@ -1050,8 +1243,10 @@ export const bunnyTag = (env) => `${env.style === "egg" ? "egg" : "round"}_${env
 
 // Markdown build sheet; title in the sheet's language; t: translator of src/strings.js; file(part): its STL name;
 // slicer: label of the slicer the 3MF is for; sizes: {part: [x, y, z] as printed} of the built parts; plateBed: the bed
-// the 3MF's plate needs (BEDS); printers: {name: [x, y, z]}
-export function bunnyBuildSheet(env, paint, title, printers, slicer, sizes, plateBed, t, file) {
+// the 3MF's plate needs (BEDS); printers: {name: [x, y, z]}; extra: {surface: lines on the surface (bunny_skin.js
+// bunnySheetSurface), changes: the plate's colour changes (paint.js colourChanges) or null, speck: the smallest relief
+// speck kept (mm²), ramp: the ramps' cap under raised parts (mm; Infinity: none) or undefined without a surface}
+export function bunnyBuildSheet(env, paint, title, printers, slicer, sizes, plateBed, t, file, extra = {}) {
   const s = env.shape, nf = paint.filaments.length, notes = bunnyNotes(env);
   const lines = [
     `# ${title} ${bunnyTag(env)}`,
@@ -1066,6 +1261,7 @@ export function bunnyBuildSheet(env, paint, title, printers, slicer, sizes, plat
   if (extras.length) lines.push("", extras.join(" "));
   if (notes.includes("widened")) lines.push("", t(env.style === "egg" ? "bunny.sheetWidenedEgg" : "bunny.sheetWidenedRound", { a: 100 * env[`${env.clamped}_wanted`], b: 100 * env[env.clamped] }));
   if (notes.includes("earsMoved")) lines.push("", t("bunny.sheetEarsMoved", { a: env.ear_at_wanted, b: env.ear_at }));
+  lines.push(...(extra.surface ?? []));
   lines.push("", `## ${t("bunny.sheetParts")}`, "");
   for (const part of PARTS) {
     const sz = sizes[part];
@@ -1075,10 +1271,14 @@ export function bunnyBuildSheet(env, paint, title, printers, slicer, sizes, plat
   if (nf > 1) {
     lines.push("", `## ${t("bunny.sheetColours")}`, "", `- ${t("bunny.sheetColourParts", { lid: paint.lid, ears: paint.ears })}`);
     if (paint.inner) lines.push(`- ${t("bunny.sheetColourInner", { n: paint.inner })}`);
-    lines.push(`- ${t("bunny.sheetColourSlicer")}`);
+    if (paint.relief) lines.push(`- ${t("bunny.sheetColourRelief", { n: paint.relief, e: 100 * paint.edge, s: extra.speck ?? 0.5 })}`);
+    if (paint.stamps) lines.push(`- ${t("bunny.sheetColourStamps", { n: paint.stamps })}`);
+    if (extra.changes) lines.push(`- ${t("bunny.sheetColourChanges", { n: extra.changes.changes, m: extra.changes.multi, k: extra.changes.layers })}`);
+    lines.push(`- ${t(paint.relief || paint.stamps ? "bunny.sheetColourSlicerSurface" : "bunny.sheetColourSlicer")}`);
   }
   lines.push("", `## ${t("bunny.sheetPrinting")}`, "", `- ${t("bunny.sheetFitFirst")}`, `- ${t("bunny.sheetNoSupports", { a: s.aov })}`,
     `- ${t("bunny.sheetPoses")}`, `- ${t("bunny.sheetWall", { t: env.t })}`);
+  if (extra.ramp !== undefined) lines.push(`- ${Number.isFinite(extra.ramp) ? t("bunny.sheetTexRamps", { r: extra.ramp }) : t("bunny.sheetTexRampsFree")}`);
   if (plateBed > 256) lines.push(`- ${t("bunny.sheetPlateBig", { bed: plateBed })}`);
   for (const [name, [x, y, z]] of Object.entries(printers)) {
     const big = Object.values(sizes).some(([a, b, c]) => Math.max(a, b) > Math.max(x, y) || Math.min(a, b) > Math.min(x, y) || c > z);

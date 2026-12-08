@@ -2,12 +2,18 @@
 // group of parts with src/bunny.js (the page runs three workers in parallel): "lower" (the lower part and its fit-test
 // ring), "lid" (the lid, its fit-test ring and the head cap with the pockets) or "ears" (both ears and their fit-test
 // stubs). Each part goes out as a welded mesh in its print pose with its exact volume, its area and (ears) the inner
-// ear's triangles; the page places the parts and writes the files.
-// Messages: in {type: "build", inputs, group: "lower" | "lid" | "ears"}; out ready / part {key, mesh} / done / error.
+// ear's triangles; the page places the parts and writes the files. A bunny with a surface (texture, text, face:
+// env.skinned) gets its plain parts (makeLower / makeLid with plain: without feet, tail and ear pockets), which go out
+// as well as their remainders with the attachments as meshes (bunny_skin.js: bunnyRemainder, weldMesh, trimMesh) for
+// texture_worker.js, which puts the skin on them and adds the attachments by mesh booleans.
+// Messages: in {type: "build", inputs, group: "lower" | "lid" | "ears"}; out ready / part {key, mesh} /
+// base {part, kept, loop, att: {add, sub, trim}} / done / error.
 import opencascade from "./vendor/replicad_single.js";
 import * as R from "./vendor/replicad.js";
-import { bunnyEnv, makeLower, makeLid, makeEar, lidOuter, fitPart, printMesh, meshArea } from "./src/bunny.js";
-import { exactVolume } from "./src/occ.js";
+import { bunnyEnv, makeLower, makeLid, makeEar, lidOuter, fitPart, printMesh, meshArea, bunnyAttachments } from "./src/bunny.js";
+import { bunnyRemainder, weldMesh, trimMesh } from "./src/bunny_skin.js";
+import { exactVolume, cut, group } from "./src/occ.js";
+import * as join from "./vendor/texture/join.js";
 
 const post = (msg, transfer = []) => self.postMessage(msg, transfer);
 // code "kernel" lets the page say it in its language; other errors come from OpenCascade and pass through as text
@@ -35,21 +41,33 @@ self.onmessage = async ({ data }) => {
   try {
     const spec = await ready;
     const env = bunnyEnv(spec, data.inputs);
-    const send = (key, solid) => {
-      const { mesh, inner } = printMesh(env, key, solid.mesh(MESH));
+    const send = (key, solid, m = solid.mesh(MESH)) => {
+      const { mesh, inner } = printMesh(env, key, m);
       const pos = new Float64Array(mesh.pos), tri = new Uint32Array(mesh.tri), transfer = [pos.buffer, tri.buffer];
       if (inner) transfer.push(inner.buffer);
       post({ type: "part", key, mesh: { pos, tri, inner, volume: exactVolume(R, solid), area: meshArea({ pos, tri }) } }, transfer);
     };
+    // a plain part's remainder (the skin's base) and its attachments as meshes in the frame of the body
+    const sendBase = (part, solid, m) => {
+      const { kept, loop } = bunnyRemainder(join, env, m, part), ids = Uint32Array.from(loop), att = bunnyAttachments(R, env, part);
+      const meshes = { add: att.add.map((s) => weldMesh(s.mesh(MESH))), sub: att.sub.map((s) => weldMesh(s.mesh(MESH))), trim: trimMesh(env, part) };
+      const transfer = [kept.pos.buffer, kept.tri.buffer, ids.buffer, ...[...meshes.add, ...meshes.sub, meshes.trim].flatMap((x) => [x.pos.buffer, x.tri.buffer])];
+      post({ type: "base", part, kept, loop: ids, att: meshes }, transfer);
+      return att;
+    };
     if (data.group === "lower") {
-      const lower = makeLower(R, env);
-      send("lower", lower);
+      const lower = makeLower(R, env, env.skinned), m = lower.mesh(MESH);
+      send("lower", lower, m);
+      if (env.skinned) sendBase("lower", lower, m);
       send("fit_lower", fitPart(R, env, "fit_lower", lower));
     } else if (data.group === "lid") {
-      const lid = makeLid(R, env);
-      send("lid", lid);
+      const lid = makeLid(R, env, env.skinned), m = lid.mesh(MESH);
+      send("lid", lid, m);
       send("fit_lid", fitPart(R, env, "fit_lid", lid));
-      send("fit_head", fitPart(R, env, "fit_head", lid));
+      if (env.skinned) { // the head cap of the plain lid, with the pockets
+        const { sub } = sendBase("lid", lid, m);
+        send("fit_head", cut(R, fitPart(R, env, "fit_head", lid), group(R, sub)));
+      } else send("fit_head", fitPart(R, env, "fit_head", lid));
     } else {
       const hull = lidOuter(R, env);
       send("ear_right", makeEar(R, env, 1, hull));

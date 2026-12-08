@@ -251,7 +251,7 @@
    "command": "parameters.add",
    "params": {
     "name": "ear_c",
-    "expression": "0.42",
+    "expression": "0.5",
     "comment": "ear: widest point along the length, fraction",
     "unit": ""
    }
@@ -260,17 +260,35 @@
    "command": "parameters.add",
    "params": {
     "name": "ear_base",
-    "expression": "0.55",
-    "comment": "ear: root width / widest (at least the pocket's mouth + 3 mm)",
+    "expression": "0.46",
+    "comment": "ear: root width / widest (geom.py widens it for the pocket's mouth: ewb)",
     "unit": ""
    }
   },
   {
    "command": "parameters.add",
    "params": {
-    "name": "ear_tip",
-    "expression": "1.5",
-    "comment": "ear tip: half-width ~ sin^p (1 round, 1.5 medium, 2 pointed)",
+    "name": "ear_neck",
+    "expression": "1.25",
+    "comment": "ear: lower part's half-width ~ sin^neck (a slender neck)",
+    "unit": ""
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ear_curve",
+    "expression": "0.07",
+    "comment": "ear: the axis bends outward by ear_curve*v^2/L",
+    "unit": ""
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ear_asym",
+    "expression": "0.06",
+    "comment": "ear: outer side this much wider, inner side this much narrower",
     "unit": ""
    }
   },
@@ -285,17 +303,81 @@
   {
    "command": "parameters.add",
    "params": {
-    "name": "ear_rim",
-    "expression": "2.5 mm",
-    "comment": "inner-ear rim"
+    "name": "ear_er",
+    "expression": "2 mm",
+    "comment": "ear: front edge round (at most et/2 and 0.6 of the tip's radius)"
    }
   },
   {
    "command": "parameters.add",
    "params": {
-    "name": "ear_rec",
-    "expression": "1 mm",
-    "comment": "inner-ear recess depth"
+    "name": "ear_ec",
+    "expression": "1.5 mm",
+    "comment": "ear: back edge chamfer, 45 deg (at most 0.6 of the tip's radius)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ear_dish",
+    "expression": "1.4 mm",
+    "comment": "inner ear: dish depth (0: flat; the row suppresses the dish then)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "dish_rim",
+    "expression": "3.5 mm",
+    "comment": "inner ear: rim between the outline and the dish"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "dish_rc",
+    "expression": "7 mm",
+    "comment": "inner ear: least half-width of the dish (its ends)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "dish_al",
+    "expression": "25 deg",
+    "comment": "inner ear: dish wall from the front face"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "dish_rf",
+    "expression": "4 mm",
+    "comment": "inner ear: floor round (the browser generator's; the master leaves it out)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "dish_rr",
+    "expression": "5 mm",
+    "comment": "inner ear: rim round (the browser generator's; the master leaves it out)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "dish_rimf",
+    "expression": "2 mm",
+    "comment": "inner ear, folded: the dish ends this far short of the fold line"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "dish_rcf",
+    "expression": "5 mm",
+    "comment": "inner ear, folded: corner radius of the dish's end"
    }
   },
   {
@@ -343,7 +425,7 @@
    "command": "parameters.add",
    "params": {
     "name": "fold_tilt",
-    "expression": "45 deg",
+    "expression": "35 deg",
     "comment": "folded ear: fold line tilted in the ear plane, rising outward"
    }
   },
@@ -351,7 +433,7 @@
    "command": "parameters.add",
    "params": {
     "name": "fold_r",
-    "expression": "1.5 mm",
+    "expression": "6 mm",
     "comment": "folded ear: inner bend radius"
    }
   },
@@ -485,7 +567,7 @@
    "command": "parameters.add",
    "params": {
     "name": "ear_sink",
-    "expression": "11.2799 mm",
+    "expression": "7.72463 mm",
     "comment": "ear root edge below the root point, so it lies inside the head (fitted)"
    }
   },
@@ -543,6 +625,70 @@
     "name": "tail_zc",
     "expression": "40.5 mm",
     "comment": "tail ball centre height (fitted)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ewb",
+    "expression": "12.5 mm",
+    "comment": "ear root width (fitted: ear_base*eW, at least the mouth + 3 mm + both chamfers, wider where the mouth needs it)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "eshift",
+    "expression": "1.96758 mm",
+    "comment": "ear moved along -a, so its root centres on the pocket's mouth (fitted)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fl0",
+    "expression": "-13.4309 mm",
+    "comment": "folded ear: the fold line's chord, inner end (fitted, fold frame)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fl1",
+    "expression": "18.0165 mm",
+    "comment": "folded ear: the fold line's chord, outer end (fitted, fold frame)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "dvb",
+    "expression": "16.3771 mm",
+    "comment": "dish: lower end on the sides (fitted: where it is 2*drc wide)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "dvt",
+    "expression": "53.6616 mm",
+    "comment": "dish: upper end on the sides, straight top (fitted)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "dvr",
+    "expression": "32.0738 mm",
+    "comment": "dish, folded: outer corner's centre on the side's offset (fitted)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "dvl",
+    "expression": "26.3458 mm",
+    "comment": "dish, folded: inner corner's centre on the side's offset (fitted)"
    }
   },
   {
@@ -1038,17 +1184,108 @@
   {
    "command": "parameters.add",
    "params": {
-    "name": "ewb",
-    "expression": "max(ear_base*eW, 2*wf + 3 mm)",
-    "comment": "ear root width"
+    "name": "evc",
+    "expression": "ear_c*eL",
+    "comment": "ear: widest point along the length"
    }
   },
   {
    "command": "parameters.add",
    "params": {
-    "name": "evc",
-    "expression": "ear_c*eL",
-    "comment": "ear: widest point along the length"
+    "name": "eA",
+    "expression": "eL - evc",
+    "comment": "ear: upper half-ellipse, semi-axis along"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ekr",
+    "expression": "1 + ear_asym",
+    "comment": "ear: outer side's width factor",
+    "unit": ""
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ekl",
+    "expression": "1 - ear_asym",
+    "comment": "ear: inner side's width factor",
+    "unit": ""
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "erho",
+    "expression": "((1 - ear_asym)*eW/2)^2/eA",
+    "comment": "ear: the tip's least curvature radius"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "eer",
+    "expression": "min(min(ear_er, et/2), 0.6*erho)",
+    "comment": "ear: front edge round"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "eec",
+    "expression": "min(ear_ec, 0.6*erho)",
+    "comment": "ear: back edge chamfer"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "dkap",
+    "expression": "min(1, (eW - 2*dish_rim - 2 mm)/(2*dish_rc))",
+    "comment": "dish: scale on narrow ears (no dish below 0.4)",
+    "unit": ""
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "drc",
+    "expression": "dish_rc*dkap",
+    "comment": "dish: least half-width"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ddd",
+    "expression": "ear_dish*dkap",
+    "comment": "dish: depth"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "drf",
+    "expression": "dish_rf*dkap",
+    "comment": "dish: floor round"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "drr",
+    "expression": "dish_rr*dkap",
+    "comment": "dish: rim round"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "drcf",
+    "expression": "dish_rcf*dkap",
+    "comment": "dish, folded: corner radius"
    }
   },
   {
@@ -1271,6 +1508,286 @@
     "name": "btop",
     "expression": "H + 2 mm",
     "comment": "boss blocks: top (above the head)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "dbqx0",
+    "expression": "((ear_curve*(dvb)^2/eL - ekl*(ewb/2 + (eW - ewb)/2*sin(pi/2*min(dvb, evc)/evc rad)^ear_neck + eW/2*sqrt(max(0, 1 - ((max(dvb, evc) - evc)/eA)^2)) - eW/2)) - (-1)*(dish_rim)/sqrt(1 + (2*ear_curve*(dvb)/eL - ekl*((eW - ewb)/2*ear_neck*sin((pi/2*min(dvb, evc)/evc rad))^(ear_neck - 1)*cos((pi/2*min(dvb, evc)/evc rad))*pi/(2*evc) - eW/2*((max(dvb, evc) - evc)/eA)/(eA*sqrt(max(1e-12, 1 - ((max(dvb, evc) - evc)/eA)^2)))))^2))",
+    "comment": "dish bottom cap: start a"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "dbqy0",
+    "expression": "(dvb + (-1)*(dish_rim)*(2*ear_curve*(dvb)/eL - ekl*((eW - ewb)/2*ear_neck*sin((pi/2*min(dvb, evc)/evc rad))^(ear_neck - 1)*cos((pi/2*min(dvb, evc)/evc rad))*pi/(2*evc) - eW/2*((max(dvb, evc) - evc)/eA)/(eA*sqrt(max(1e-12, 1 - ((max(dvb, evc) - evc)/eA)^2)))))/sqrt(1 + (2*ear_curve*(dvb)/eL - ekl*((eW - ewb)/2*ear_neck*sin((pi/2*min(dvb, evc)/evc rad))^(ear_neck - 1)*cos((pi/2*min(dvb, evc)/evc rad))*pi/(2*evc) - eW/2*((max(dvb, evc) - evc)/eA)/(eA*sqrt(max(1e-12, 1 - ((max(dvb, evc) - evc)/eA)^2)))))^2))",
+    "comment": "dish bottom cap: start v"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "dbqx3",
+    "expression": "((ear_curve*(dvb)^2/eL + ekr*(ewb/2 + (eW - ewb)/2*sin(pi/2*min(dvb, evc)/evc rad)^ear_neck + eW/2*sqrt(max(0, 1 - ((max(dvb, evc) - evc)/eA)^2)) - eW/2)) - (1)*(dish_rim)/sqrt(1 + (2*ear_curve*(dvb)/eL + ekr*((eW - ewb)/2*ear_neck*sin((pi/2*min(dvb, evc)/evc rad))^(ear_neck - 1)*cos((pi/2*min(dvb, evc)/evc rad))*pi/(2*evc) - eW/2*((max(dvb, evc) - evc)/eA)/(eA*sqrt(max(1e-12, 1 - ((max(dvb, evc) - evc)/eA)^2)))))^2))",
+    "comment": "dish bottom cap: end a"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "dbqy3",
+    "expression": "(dvb + (1)*(dish_rim)*(2*ear_curve*(dvb)/eL + ekr*((eW - ewb)/2*ear_neck*sin((pi/2*min(dvb, evc)/evc rad))^(ear_neck - 1)*cos((pi/2*min(dvb, evc)/evc rad))*pi/(2*evc) - eW/2*((max(dvb, evc) - evc)/eA)/(eA*sqrt(max(1e-12, 1 - ((max(dvb, evc) - evc)/eA)^2)))))/sqrt(1 + (2*ear_curve*(dvb)/eL + ekr*((eW - ewb)/2*ear_neck*sin((pi/2*min(dvb, evc)/evc rad))^(ear_neck - 1)*cos((pi/2*min(dvb, evc)/evc rad))*pi/(2*evc) - eW/2*((max(dvb, evc) - evc)/eA)/(eA*sqrt(max(1e-12, 1 - ((max(dvb, evc) - evc)/eA)^2)))))^2))",
+    "comment": "dish bottom cap: end v"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "dbqk",
+    "expression": "2/3*sqrt((dbqx3 - dbqx0)^2 + (dbqy3 - dbqy0)^2)",
+    "comment": "dish bottom cap: control length"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "dbqx1",
+    "expression": "dbqx0 + dbqk*(-1)*(2*ear_curve*(dvb)/eL - ekl*((eW - ewb)/2*ear_neck*sin((pi/2*min(dvb, evc)/evc rad))^(ear_neck - 1)*cos((pi/2*min(dvb, evc)/evc rad))*pi/(2*evc) - eW/2*((max(dvb, evc) - evc)/eA)/(eA*sqrt(max(1e-12, 1 - ((max(dvb, evc) - evc)/eA)^2)))))/sqrt(1 + (2*ear_curve*(dvb)/eL - ekl*((eW - ewb)/2*ear_neck*sin((pi/2*min(dvb, evc)/evc rad))^(ear_neck - 1)*cos((pi/2*min(dvb, evc)/evc rad))*pi/(2*evc) - eW/2*((max(dvb, evc) - evc)/eA)/(eA*sqrt(max(1e-12, 1 - ((max(dvb, evc) - evc)/eA)^2)))))^2)",
+    "comment": "dish bottom cap: control 1 a"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "dbqy1",
+    "expression": "dbqy0 + dbqk*(-1)/sqrt(1 + (2*ear_curve*(dvb)/eL - ekl*((eW - ewb)/2*ear_neck*sin((pi/2*min(dvb, evc)/evc rad))^(ear_neck - 1)*cos((pi/2*min(dvb, evc)/evc rad))*pi/(2*evc) - eW/2*((max(dvb, evc) - evc)/eA)/(eA*sqrt(max(1e-12, 1 - ((max(dvb, evc) - evc)/eA)^2)))))^2)",
+    "comment": "dish bottom cap: control 1 v"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "dbqx2",
+    "expression": "dbqx3 + dbqk*(-1)*(2*ear_curve*(dvb)/eL + ekr*((eW - ewb)/2*ear_neck*sin((pi/2*min(dvb, evc)/evc rad))^(ear_neck - 1)*cos((pi/2*min(dvb, evc)/evc rad))*pi/(2*evc) - eW/2*((max(dvb, evc) - evc)/eA)/(eA*sqrt(max(1e-12, 1 - ((max(dvb, evc) - evc)/eA)^2)))))/sqrt(1 + (2*ear_curve*(dvb)/eL + ekr*((eW - ewb)/2*ear_neck*sin((pi/2*min(dvb, evc)/evc rad))^(ear_neck - 1)*cos((pi/2*min(dvb, evc)/evc rad))*pi/(2*evc) - eW/2*((max(dvb, evc) - evc)/eA)/(eA*sqrt(max(1e-12, 1 - ((max(dvb, evc) - evc)/eA)^2)))))^2)",
+    "comment": "dish bottom cap: control 2 a"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "dbqy2",
+    "expression": "dbqy3 + dbqk*(-1)/sqrt(1 + (2*ear_curve*(dvb)/eL + ekr*((eW - ewb)/2*ear_neck*sin((pi/2*min(dvb, evc)/evc rad))^(ear_neck - 1)*cos((pi/2*min(dvb, evc)/evc rad))*pi/(2*evc) - eW/2*((max(dvb, evc) - evc)/eA)/(eA*sqrt(max(1e-12, 1 - ((max(dvb, evc) - evc)/eA)^2)))))^2)",
+    "comment": "dish bottom cap: control 2 v"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "dtqx0",
+    "expression": "((ear_curve*(dvt)^2/eL + ekr*(ewb/2 + (eW - ewb)/2*sin(pi/2*min(dvt, evc)/evc rad)^ear_neck + eW/2*sqrt(max(0, 1 - ((max(dvt, evc) - evc)/eA)^2)) - eW/2)) - (1)*(dish_rim)/sqrt(1 + (2*ear_curve*(dvt)/eL + ekr*((eW - ewb)/2*ear_neck*sin((pi/2*min(dvt, evc)/evc rad))^(ear_neck - 1)*cos((pi/2*min(dvt, evc)/evc rad))*pi/(2*evc) - eW/2*((max(dvt, evc) - evc)/eA)/(eA*sqrt(max(1e-12, 1 - ((max(dvt, evc) - evc)/eA)^2)))))^2))",
+    "comment": "dish top cap (straight): start a"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "dtqy0",
+    "expression": "(dvt + (1)*(dish_rim)*(2*ear_curve*(dvt)/eL + ekr*((eW - ewb)/2*ear_neck*sin((pi/2*min(dvt, evc)/evc rad))^(ear_neck - 1)*cos((pi/2*min(dvt, evc)/evc rad))*pi/(2*evc) - eW/2*((max(dvt, evc) - evc)/eA)/(eA*sqrt(max(1e-12, 1 - ((max(dvt, evc) - evc)/eA)^2)))))/sqrt(1 + (2*ear_curve*(dvt)/eL + ekr*((eW - ewb)/2*ear_neck*sin((pi/2*min(dvt, evc)/evc rad))^(ear_neck - 1)*cos((pi/2*min(dvt, evc)/evc rad))*pi/(2*evc) - eW/2*((max(dvt, evc) - evc)/eA)/(eA*sqrt(max(1e-12, 1 - ((max(dvt, evc) - evc)/eA)^2)))))^2))",
+    "comment": "dish top cap (straight): start v"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "dtqx3",
+    "expression": "((ear_curve*(dvt)^2/eL - ekl*(ewb/2 + (eW - ewb)/2*sin(pi/2*min(dvt, evc)/evc rad)^ear_neck + eW/2*sqrt(max(0, 1 - ((max(dvt, evc) - evc)/eA)^2)) - eW/2)) - (-1)*(dish_rim)/sqrt(1 + (2*ear_curve*(dvt)/eL - ekl*((eW - ewb)/2*ear_neck*sin((pi/2*min(dvt, evc)/evc rad))^(ear_neck - 1)*cos((pi/2*min(dvt, evc)/evc rad))*pi/(2*evc) - eW/2*((max(dvt, evc) - evc)/eA)/(eA*sqrt(max(1e-12, 1 - ((max(dvt, evc) - evc)/eA)^2)))))^2))",
+    "comment": "dish top cap (straight): end a"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "dtqy3",
+    "expression": "(dvt + (-1)*(dish_rim)*(2*ear_curve*(dvt)/eL - ekl*((eW - ewb)/2*ear_neck*sin((pi/2*min(dvt, evc)/evc rad))^(ear_neck - 1)*cos((pi/2*min(dvt, evc)/evc rad))*pi/(2*evc) - eW/2*((max(dvt, evc) - evc)/eA)/(eA*sqrt(max(1e-12, 1 - ((max(dvt, evc) - evc)/eA)^2)))))/sqrt(1 + (2*ear_curve*(dvt)/eL - ekl*((eW - ewb)/2*ear_neck*sin((pi/2*min(dvt, evc)/evc rad))^(ear_neck - 1)*cos((pi/2*min(dvt, evc)/evc rad))*pi/(2*evc) - eW/2*((max(dvt, evc) - evc)/eA)/(eA*sqrt(max(1e-12, 1 - ((max(dvt, evc) - evc)/eA)^2)))))^2))",
+    "comment": "dish top cap (straight): end v"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "dtqk",
+    "expression": "2/3*sqrt((dtqx3 - dtqx0)^2 + (dtqy3 - dtqy0)^2)/(1 + max(0, sqrt((1 - (((1)*(2*ear_curve*(dvt)/eL + ekr*((eW - ewb)/2*ear_neck*sin((pi/2*min(dvt, evc)/evc rad))^(ear_neck - 1)*cos((pi/2*min(dvt, evc)/evc rad))*pi/(2*evc) - eW/2*((max(dvt, evc) - evc)/eA)/(eA*sqrt(max(1e-12, 1 - ((max(dvt, evc) - evc)/eA)^2)))))/sqrt(1 + (2*ear_curve*(dvt)/eL + ekr*((eW - ewb)/2*ear_neck*sin((pi/2*min(dvt, evc)/evc rad))^(ear_neck - 1)*cos((pi/2*min(dvt, evc)/evc rad))*pi/(2*evc) - eW/2*((max(dvt, evc) - evc)/eA)/(eA*sqrt(max(1e-12, 1 - ((max(dvt, evc) - evc)/eA)^2)))))^2))*((1)*(2*ear_curve*(dvt)/eL - ekl*((eW - ewb)/2*ear_neck*sin((pi/2*min(dvt, evc)/evc rad))^(ear_neck - 1)*cos((pi/2*min(dvt, evc)/evc rad))*pi/(2*evc) - eW/2*((max(dvt, evc) - evc)/eA)/(eA*sqrt(max(1e-12, 1 - ((max(dvt, evc) - evc)/eA)^2)))))/sqrt(1 + (2*ear_curve*(dvt)/eL - ekl*((eW - ewb)/2*ear_neck*sin((pi/2*min(dvt, evc)/evc rad))^(ear_neck - 1)*cos((pi/2*min(dvt, evc)/evc rad))*pi/(2*evc) - eW/2*((max(dvt, evc) - evc)/eA)/(eA*sqrt(max(1e-12, 1 - ((max(dvt, evc) - evc)/eA)^2)))))^2)) + ((1)/sqrt(1 + (2*ear_curve*(dvt)/eL + ekr*((eW - ewb)/2*ear_neck*sin((pi/2*min(dvt, evc)/evc rad))^(ear_neck - 1)*cos((pi/2*min(dvt, evc)/evc rad))*pi/(2*evc) - eW/2*((max(dvt, evc) - evc)/eA)/(eA*sqrt(max(1e-12, 1 - ((max(dvt, evc) - evc)/eA)^2)))))^2))*((1)/sqrt(1 + (2*ear_curve*(dvt)/eL - ekl*((eW - ewb)/2*ear_neck*sin((pi/2*min(dvt, evc)/evc rad))^(ear_neck - 1)*cos((pi/2*min(dvt, evc)/evc rad))*pi/(2*evc) - eW/2*((max(dvt, evc) - evc)/eA)/(eA*sqrt(max(1e-12, 1 - ((max(dvt, evc) - evc)/eA)^2)))))^2))))/2) - cos(72.5 deg)))",
+    "comment": "dish top cap (straight): control length"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "dtqx1",
+    "expression": "dtqx0 + dtqk*(1)*(2*ear_curve*(dvt)/eL + ekr*((eW - ewb)/2*ear_neck*sin((pi/2*min(dvt, evc)/evc rad))^(ear_neck - 1)*cos((pi/2*min(dvt, evc)/evc rad))*pi/(2*evc) - eW/2*((max(dvt, evc) - evc)/eA)/(eA*sqrt(max(1e-12, 1 - ((max(dvt, evc) - evc)/eA)^2)))))/sqrt(1 + (2*ear_curve*(dvt)/eL + ekr*((eW - ewb)/2*ear_neck*sin((pi/2*min(dvt, evc)/evc rad))^(ear_neck - 1)*cos((pi/2*min(dvt, evc)/evc rad))*pi/(2*evc) - eW/2*((max(dvt, evc) - evc)/eA)/(eA*sqrt(max(1e-12, 1 - ((max(dvt, evc) - evc)/eA)^2)))))^2)",
+    "comment": "dish top cap (straight): control 1 a"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "dtqy1",
+    "expression": "dtqy0 + dtqk*(1)/sqrt(1 + (2*ear_curve*(dvt)/eL + ekr*((eW - ewb)/2*ear_neck*sin((pi/2*min(dvt, evc)/evc rad))^(ear_neck - 1)*cos((pi/2*min(dvt, evc)/evc rad))*pi/(2*evc) - eW/2*((max(dvt, evc) - evc)/eA)/(eA*sqrt(max(1e-12, 1 - ((max(dvt, evc) - evc)/eA)^2)))))^2)",
+    "comment": "dish top cap (straight): control 1 v"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "dtqx2",
+    "expression": "dtqx3 + dtqk*(1)*(2*ear_curve*(dvt)/eL - ekl*((eW - ewb)/2*ear_neck*sin((pi/2*min(dvt, evc)/evc rad))^(ear_neck - 1)*cos((pi/2*min(dvt, evc)/evc rad))*pi/(2*evc) - eW/2*((max(dvt, evc) - evc)/eA)/(eA*sqrt(max(1e-12, 1 - ((max(dvt, evc) - evc)/eA)^2)))))/sqrt(1 + (2*ear_curve*(dvt)/eL - ekl*((eW - ewb)/2*ear_neck*sin((pi/2*min(dvt, evc)/evc rad))^(ear_neck - 1)*cos((pi/2*min(dvt, evc)/evc rad))*pi/(2*evc) - eW/2*((max(dvt, evc) - evc)/eA)/(eA*sqrt(max(1e-12, 1 - ((max(dvt, evc) - evc)/eA)^2)))))^2)",
+    "comment": "dish top cap (straight): control 2 a"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "dtqy2",
+    "expression": "dtqy3 + dtqk*(1)/sqrt(1 + (2*ear_curve*(dvt)/eL - ekl*((eW - ewb)/2*ear_neck*sin((pi/2*min(dvt, evc)/evc rad))^(ear_neck - 1)*cos((pi/2*min(dvt, evc)/evc rad))*pi/(2*evc) - eW/2*((max(dvt, evc) - evc)/eA)/(eA*sqrt(max(1e-12, 1 - ((max(dvt, evc) - evc)/eA)^2)))))^2)",
+    "comment": "dish top cap (straight): control 2 v"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fcrx",
+    "expression": "((ear_curve*(dvr)^2/eL + ekr*(ewb/2 + (eW - ewb)/2*sin(pi/2*min(dvr, evc)/evc rad)^ear_neck + eW/2*sqrt(max(0, 1 - ((max(dvr, evc) - evc)/eA)^2)) - eW/2)) - (1)*(dish_rim + drcf)/sqrt(1 + (2*ear_curve*(dvr)/eL + ekr*((eW - ewb)/2*ear_neck*sin((pi/2*min(dvr, evc)/evc rad))^(ear_neck - 1)*cos((pi/2*min(dvr, evc)/evc rad))*pi/(2*evc) - eW/2*((max(dvr, evc) - evc)/eA)/(eA*sqrt(max(1e-12, 1 - ((max(dvr, evc) - evc)/eA)^2)))))^2))",
+    "comment": "dish, folded: corner centre r, a"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fcry",
+    "expression": "(dvr + (1)*(dish_rim + drcf)*(2*ear_curve*(dvr)/eL + ekr*((eW - ewb)/2*ear_neck*sin((pi/2*min(dvr, evc)/evc rad))^(ear_neck - 1)*cos((pi/2*min(dvr, evc)/evc rad))*pi/(2*evc) - eW/2*((max(dvr, evc) - evc)/eA)/(eA*sqrt(max(1e-12, 1 - ((max(dvr, evc) - evc)/eA)^2)))))/sqrt(1 + (2*ear_curve*(dvr)/eL + ekr*((eW - ewb)/2*ear_neck*sin((pi/2*min(dvr, evc)/evc rad))^(ear_neck - 1)*cos((pi/2*min(dvr, evc)/evc rad))*pi/(2*evc) - eW/2*((max(dvr, evc) - evc)/eA)/(eA*sqrt(max(1e-12, 1 - ((max(dvr, evc) - evc)/eA)^2)))))^2))",
+    "comment": "dish, folded: corner centre r, v"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fsrx",
+    "expression": "((ear_curve*(dvr)^2/eL + ekr*(ewb/2 + (eW - ewb)/2*sin(pi/2*min(dvr, evc)/evc rad)^ear_neck + eW/2*sqrt(max(0, 1 - ((max(dvr, evc) - evc)/eA)^2)) - eW/2)) - (1)*(dish_rim)/sqrt(1 + (2*ear_curve*(dvr)/eL + ekr*((eW - ewb)/2*ear_neck*sin((pi/2*min(dvr, evc)/evc rad))^(ear_neck - 1)*cos((pi/2*min(dvr, evc)/evc rad))*pi/(2*evc) - eW/2*((max(dvr, evc) - evc)/eA)/(eA*sqrt(max(1e-12, 1 - ((max(dvr, evc) - evc)/eA)^2)))))^2))",
+    "comment": "dish, folded: corner start r (on the side), a"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fsry",
+    "expression": "(dvr + (1)*(dish_rim)*(2*ear_curve*(dvr)/eL + ekr*((eW - ewb)/2*ear_neck*sin((pi/2*min(dvr, evc)/evc rad))^(ear_neck - 1)*cos((pi/2*min(dvr, evc)/evc rad))*pi/(2*evc) - eW/2*((max(dvr, evc) - evc)/eA)/(eA*sqrt(max(1e-12, 1 - ((max(dvr, evc) - evc)/eA)^2)))))/sqrt(1 + (2*ear_curve*(dvr)/eL + ekr*((eW - ewb)/2*ear_neck*sin((pi/2*min(dvr, evc)/evc rad))^(ear_neck - 1)*cos((pi/2*min(dvr, evc)/evc rad))*pi/(2*evc) - eW/2*((max(dvr, evc) - evc)/eA)/(eA*sqrt(max(1e-12, 1 - ((max(dvr, evc) - evc)/eA)^2)))))^2))",
+    "comment": "dish, folded: corner start r, v"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fclx",
+    "expression": "((ear_curve*(dvl)^2/eL - ekl*(ewb/2 + (eW - ewb)/2*sin(pi/2*min(dvl, evc)/evc rad)^ear_neck + eW/2*sqrt(max(0, 1 - ((max(dvl, evc) - evc)/eA)^2)) - eW/2)) - (-1)*(dish_rim + drcf)/sqrt(1 + (2*ear_curve*(dvl)/eL - ekl*((eW - ewb)/2*ear_neck*sin((pi/2*min(dvl, evc)/evc rad))^(ear_neck - 1)*cos((pi/2*min(dvl, evc)/evc rad))*pi/(2*evc) - eW/2*((max(dvl, evc) - evc)/eA)/(eA*sqrt(max(1e-12, 1 - ((max(dvl, evc) - evc)/eA)^2)))))^2))",
+    "comment": "dish, folded: corner centre l, a"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fcly",
+    "expression": "(dvl + (-1)*(dish_rim + drcf)*(2*ear_curve*(dvl)/eL - ekl*((eW - ewb)/2*ear_neck*sin((pi/2*min(dvl, evc)/evc rad))^(ear_neck - 1)*cos((pi/2*min(dvl, evc)/evc rad))*pi/(2*evc) - eW/2*((max(dvl, evc) - evc)/eA)/(eA*sqrt(max(1e-12, 1 - ((max(dvl, evc) - evc)/eA)^2)))))/sqrt(1 + (2*ear_curve*(dvl)/eL - ekl*((eW - ewb)/2*ear_neck*sin((pi/2*min(dvl, evc)/evc rad))^(ear_neck - 1)*cos((pi/2*min(dvl, evc)/evc rad))*pi/(2*evc) - eW/2*((max(dvl, evc) - evc)/eA)/(eA*sqrt(max(1e-12, 1 - ((max(dvl, evc) - evc)/eA)^2)))))^2))",
+    "comment": "dish, folded: corner centre l, v"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fslx",
+    "expression": "((ear_curve*(dvl)^2/eL - ekl*(ewb/2 + (eW - ewb)/2*sin(pi/2*min(dvl, evc)/evc rad)^ear_neck + eW/2*sqrt(max(0, 1 - ((max(dvl, evc) - evc)/eA)^2)) - eW/2)) - (-1)*(dish_rim)/sqrt(1 + (2*ear_curve*(dvl)/eL - ekl*((eW - ewb)/2*ear_neck*sin((pi/2*min(dvl, evc)/evc rad))^(ear_neck - 1)*cos((pi/2*min(dvl, evc)/evc rad))*pi/(2*evc) - eW/2*((max(dvl, evc) - evc)/eA)/(eA*sqrt(max(1e-12, 1 - ((max(dvl, evc) - evc)/eA)^2)))))^2))",
+    "comment": "dish, folded: corner start l (on the side), a"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fsly",
+    "expression": "(dvl + (-1)*(dish_rim)*(2*ear_curve*(dvl)/eL - ekl*((eW - ewb)/2*ear_neck*sin((pi/2*min(dvl, evc)/evc rad))^(ear_neck - 1)*cos((pi/2*min(dvl, evc)/evc rad))*pi/(2*evc) - eW/2*((max(dvl, evc) - evc)/eA)/(eA*sqrt(max(1e-12, 1 - ((max(dvl, evc) - evc)/eA)^2)))))/sqrt(1 + (2*ear_curve*(dvl)/eL - ekl*((eW - ewb)/2*ear_neck*sin((pi/2*min(dvl, evc)/evc rad))^(ear_neck - 1)*cos((pi/2*min(dvl, evc)/evc rad))*pi/(2*evc) - eW/2*((max(dvl, evc) - evc)/eA)/(eA*sqrt(max(1e-12, 1 - ((max(dvl, evc) - evc)/eA)^2)))))^2))",
+    "comment": "dish, folded: corner start l, v"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "frun",
+    "expression": "sqrt((fclx - fcrx)^2 + (fcly - fcry)^2)",
+    "comment": "dish, folded: the run's length (between the corner centres)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ferx",
+    "expression": "fcrx + drcf*(fcly - fcry)/frun",
+    "comment": "dish, folded: corner end r (on the run), a"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fery",
+    "expression": "fcry + drcf*(fcrx - fclx)/frun",
+    "comment": "dish, folded: corner end r, v"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fmrx",
+    "expression": "fcrx + drcf*(fsrx + ferx - 2*fcrx)/sqrt((fsrx + ferx - 2*fcrx)^2 + (fsry + fery - 2*fcry)^2)",
+    "comment": "dish, folded: corner r's middle, a"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fmry",
+    "expression": "fcry + drcf*(fsry + fery - 2*fcry)/sqrt((fsrx + ferx - 2*fcrx)^2 + (fsry + fery - 2*fcry)^2)",
+    "comment": "dish, folded: corner r's middle, v"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "felx",
+    "expression": "fclx + drcf*(fcly - fcry)/frun",
+    "comment": "dish, folded: corner end l (on the run), a"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fely",
+    "expression": "fcly + drcf*(fcrx - fclx)/frun",
+    "comment": "dish, folded: corner end l, v"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fmlx",
+    "expression": "fclx + drcf*(fslx + felx - 2*fclx)/sqrt((fslx + felx - 2*fclx)^2 + (fsly + fely - 2*fcly)^2)",
+    "comment": "dish, folded: corner l's middle, a"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fmly",
+    "expression": "fcly + drcf*(fsly + fely - 2*fcly)/sqrt((fslx + felx - 2*fclx)^2 + (fsly + fely - 2*fcly)^2)",
+    "comment": "dish, folded: corner l's middle, v"
    }
   }
  ]

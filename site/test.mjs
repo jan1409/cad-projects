@@ -261,6 +261,15 @@ if (!args.includes("--skip-geometry")) {
         assert.ok(row?.endsWith("| ok |"), row ?? out);
       });
     }
+    // surfaces: both default bunnies with their textures, the round one with text, face and colours; closed, the
+    // keep-outs flat, the ears clear of the relief, no overhang, the colours on their sides of the edges
+    // (Easter/web/node/bunny_texture_check.mjs; with --slice and --slice-colours: PrusaSlicer)
+    for (const cfg of [["variant=egg"], ["variant=round", "text=Anna", "face=face_mouth", "relief_filament=2", "stamp_filament=3"]]) {
+      await step(`geometry Easter bunny surface ${cfg.join(" ")}`, () => {
+        const out = execFileSync(process.execPath, [path.join(root, "Easter/web/node/bunny_texture_check.mjs"), ...cfg], { encoding: "utf8", maxBuffer: 1 << 26 });
+        assert.ok(out.trim().endsWith("ok"), out);
+      });
+    }
   }
   await step("geometry boxes stack (standard, label, tool inserts)", () => {
     const out = execFileSync(process.execPath, [path.join(root, "Gridfinity/web/node/stack_fit.mjs")], { encoding: "utf8", maxBuffer: 1 << 26 });
@@ -511,6 +520,9 @@ await step("texture module", async () => {
   }
   assert.deepEqual(EPt.texture.scale, { ...Object.fromEntries(PATTERN_IDS.map((id) => [id, PATTERNS[id].scale])), ...Object.fromEntries(MAP_IDS.map((id) => [id, MAPS[id].scale])), image: UPLOAD.scale },
     "egg_params.json's texture scales differ from patterns.js / maps.js");
+  const BPt = JSON.parse(fs.readFileSync(path.join(root, "Easter/spec/bunny_params.json"), "utf8")).parameters;
+  for (const key of ["texture", "texture2"]) assert.deepEqual(BPt[key].options, EPt[key].options, `bunny_params.json's ${key} choices differ from the egg's`);
+  assert.deepEqual(BPt.texture.scale, EPt.texture.scale, "bunny_params.json's texture scales differ from the egg's");
   // vector shapes (vector.js): a circle's distance field is the distance to its rim; two overlapping circles (nonzero)
   // leave no groove where they overlap; a periodic tile wraps
   const V = await import("./shared/texture/vector.js");
@@ -528,10 +540,12 @@ await step("texture module", async () => {
   // closed, inside the 0..1 levels
   const { MOTIFS, MOTIF_IDS, motifLayers } = await import("./shared/texture/motifs.js");
   const EPm = JSON.parse(fs.readFileSync(path.join(root, "Easter/spec/egg_params.json"), "utf8")).parameters;
-  for (const [key, tip] of [["motif", false], ["tip", true]]) {
-    const ids = EPm[key].options.map(([id]) => id).filter((id) => id !== "none");
-    assert.deepEqual(ids.sort(), MOTIF_IDS.filter((id) => !!MOTIFS[id].tip === tip).sort(), `egg_params.json's ${key} choices differ from motifs.js`);
-    for (const [id, label] of EPm[key].options) if (id !== "none") assert.deepEqual(label, MOTIFS[id].name, `motif ${id}: egg_params.json names it differently`);
+  const BPm = JSON.parse(fs.readFileSync(path.join(root, "Easter/spec/bunny_params.json"), "utf8")).parameters;
+  for (const [file, params, key, kind] of [["egg_params.json", EPm, "motif", "side"], ["egg_params.json", EPm, "tip", "tip"], ["bunny_params.json", BPm, "face", "face"]]) {
+    const ids = params[key].options.map(([id]) => id).filter((id) => id !== "none");
+    const of = (id) => (MOTIFS[id].tip ? "tip" : MOTIFS[id].face ? "face" : "side");
+    assert.deepEqual(ids.sort(), MOTIF_IDS.filter((id) => of(id) === kind).sort(), `${file}'s ${key} choices differ from motifs.js`);
+    for (const [id, label] of params[key].options) if (id !== "none") assert.deepEqual(label, MOTIFS[id].name, `motif ${id}: ${file} names it differently`);
   }
   for (const id of MOTIF_IDS) for (const l of motifLayers(id)) {
     assert.ok(l.level > 0 && l.level <= 1 && l.polys.length > 0 && l.polys.every((p) => p.length >= 6 && p.every(Number.isFinite)), `motif ${id}: a broken layer`);
@@ -542,6 +556,7 @@ await step("texture module", async () => {
   const { textShape } = await import("./shared/texture/text.js");
   assert.deepEqual(EPm.text_font.options.map(([id]) => id).sort(), [...FONT_IDS].sort(), "egg_params.json's fonts differ from fonts.js");
   for (const [id, label] of EPm.text_font.options) assert.deepEqual(label, FONTS[id].name, `font ${id}: egg_params.json names it differently`);
+  assert.deepEqual(BPm.text_font.options, EPm.text_font.options, "bunny_params.json's fonts differ from the egg's");
   assert.ok(fs.readFileSync(path.join(root, "site/shared/texture/fonts/OFL.txt"), "utf8").includes("SIL OPEN FONT LICENSE"), "fonts/OFL.txt is missing");
   for (const id of FONT_IDS) {
     const font = JSON.parse(fs.readFileSync(path.join(root, `site/shared/texture/fonts/${id}.json`), "utf8"));
@@ -870,11 +885,25 @@ await step("translations", async () => {
       [of("egg", { height: P.height.min, width: P.width.min, split: P.split.min, fold: "both", fold_angle: P.fold_angle.min, lid_filament: 2, ear_filament: 3, inner_filament: 4 }), "OrcaSlicer", 256],
       [of("round", { belly_at: P.belly_at.min, height: P.height.min, tail: true }), "Bambu Studio", 256],
       [of("round", { height: P.height.max, belly: P.belly.max, head: P.head.max, fold: "right", ear_filament: 2 }), "PrusaSlicer", 360],
-      [of("egg", { height: P.height.min, ear_spacing: P.ear_spacing.max, ear_splay: P.ear_splay.max, fold: "none" }), "OrcaSlicer", 256]];
+      [of("egg", { height: P.height.min, ear_spacing: P.ear_spacing.max, ear_splay: P.ear_splay.max, fold: "none" }), "OrcaSlicer", 256],
+      // surfaces: smooth with text and face in their own filament, textures in every zone, a pattern, a map, an image
+      [of("round", { pattern: "smooth", text: "Anna\nMax", face: "face_mouth", stamp_filament: 2 }), "PrusaSlicer", 256],
+      [of("egg", { text: "Ostern", text_font: "zilla", face: "face_sleepy", relief_filament: 2, stamp_filament: 3, colour_edge: 35 }), "Bambu Studio", 256],
+      [of("round", { tex_zone: "lid", lid_filament: 2, relief_filament: 1, tex_ramp: 0 }), "OrcaSlicer", 256],
+      [of("round", { texture: "blossoms", tex_zone: "two", texture2: "wicker" }), "PrusaSlicer", 256],
+      [of("egg", { texture: "image", tex_zone: "lower" }), "Bambu Studio", 256]];
+    const { bunnySheetSurface, PAINT_SPECK } = await import("../Easter/web/src/bunny_skin.js");
+    const { FONTS } = await import("./shared/texture/fonts/fonts.js");
+    const { PATTERNS } = await import("./shared/texture/patterns.js"), { MAPS } = await import("./shared/texture/maps.js");
+    const option = (l, key, id) => P[key].options.find(([v]) => v === id)?.[1][l] ?? id;
+    const sheetNames = (l) => ({ font: (id) => option(l, "text_font", id), credit: (id) => FONTS[id].credit, face: (id) => option(l, "face", id),
+      kind: (id) => (PATTERNS[id] ? "pattern" : MAPS[id] ? "map" : id === "image" ? "image" : "procedural"), source: (id) => MAPS[id]?.source ?? id });
+    const changes = { layers: 206, multi: 189, changes: 286, used: 7 };
     const bsheets = (l) => cases.map(([inp, slicer, bed]) => {
-      const env = bunnyEnv(bunnySpec, inp), sz = bunnySizes(env);
+      const env = bunnyEnv(bunnySpec, inp), sz = bunnySizes(env), paint = bunnyPaint(env, inp), tr = translator(eggStrings, l);
       const sizes = { lower: sz.lower, lid: sz.lid, ear_right: sz.ear, ear_left: sz.ear };
-      return bunnyBuildSheet(env, bunnyPaint(env, inp), "Bunny", bunnySpec.printers, slicer, sizes, bed, translator(eggStrings, l), (part) => `${part}.stl`);
+      const extra = { ...bunnySheetSurface(env, tr, (id) => option(l, "texture", id), sheetNames(l)), changes: paint.filaments.length > 1 ? changes : null, speck: PAINT_SPECK };
+      return bunnyBuildSheet(env, paint, "Bunny", bunnySpec.printers, slicer, sizes, bed, tr, (part) => `${part}.stl`, extra);
     });
     const bout = Object.fromEntries(LANGS.map((l) => [l, bsheets(l)]));
     for (const l of LANGS) bout[l].forEach((s, i) => {

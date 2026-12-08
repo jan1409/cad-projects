@@ -307,17 +307,21 @@ export function eggRemainder(T, env, mesh, half) {
 // One grid for both halves, so their seam rows are the same points. Returns {lower, lid: {pos, tri}, h, t, g, prof,
 // ink, notes, placed} (t: the texture's value and ink: the stamps' shapes per grid vertex, for colours)
 export function eggTexturedParts(T, env, base, L = 0.35, cache = {}, fonts = null) {
-  const key = JSON.stringify([env.H, env.k, env.sp, env.shape.aov, L]);
+  const profKey = JSON.stringify([env.H, env.k, env.sp, env.shape.aov, L]);
+  if (cache.profKey !== profKey) Object.assign(cache, { profKey, prof: eggProfile(env, L), key: null });
+  // the grid keeps all its columns where a texture lies (skin.js ringGrid keep), so it depends on the zones as well
+  const zones = eggZones(env, cache.prof), keep = T.texturedRows(cache.prof.rows, zones, T.TEXTURES);
+  const key = profKey + T.keepKey(keep);
   if (cache.key !== key) {
-    const prof = eggProfile(env, L), g = T.ringGrid(prof.rows, L);
+    const { prof } = cache, g = T.ringGrid(prof.rows, L, { keep });
     Object.assign(cache, {
-      key, prof, g, edges: T.crossEdges(g, T.gridTriangles(g)),
+      key, g, edges: T.crossEdges(g, T.gridTriangles(g)),
       lowerTri: T.gridTriangles(g, 0, prof.seam), lidTri: T.gridTriangles(g, prof.seam, prof.tip),
     });
   }
   const { prof, g, edges } = cache, { seam, tip } = prof;
   const stamps = env.stamps ? eggStamps(T, env, prof, g, cache, fonts) : null;
-  const { h, t } = T.surfaceHeights(g, { zones: eggZones(env, prof), stamps: stamps?.field, ramp: env.tex?.ramp ?? STAMP.ramp }, seam, edges,
+  const { h, t } = T.surfaceHeights(g, { zones, stamps: stamps?.field, ramp: env.tex?.ramp ?? STAMP.ramp }, seam, edges,
     { textures: T.TEXTURES });
   const gpos = T.gridPositions(g, h);
   const lower = T.assembleRevolved({ kept: base.lower.kept, g, gpos, tri: cache.lowerTri, i0: 0, i1: seam,

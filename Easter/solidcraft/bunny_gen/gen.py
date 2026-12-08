@@ -1,19 +1,26 @@
 """SolidCraft master of the parametric Easter bunny (H2): stage files s1_params.json ... s5_finish.json and all.json.
 
 Bodies: Unterteil (lower part with collar, keyed grooves, detents, feet, tail), Deckel (head with keyed pins, ear
-pockets in their boss blocks), Ohr_rechts, Ohr_links (flat ears with inner-ear recess, optional fold, barbed tongue).
+pockets in their boss blocks), Ohr_rechts, Ohr_links (flat ears with front round, back chamfer and a drafted dish
+without its rounds, optional fold, barbed tongue).
 Configuration rows "Ei-Hase" (egg body, left ear folded, feet) and "Kugelkopf" (round head, straight ears, no feet).
 
 Every point is an expression over the parameters, and the profile arcs are equation curves, so the design follows a
 parameter change. Some numbers are not closed-form: geom.py finds them by search (ear root clamp, root sink, tongue
 shift and depths, boss blocks, tail place). They are parameters too ("fitted", see FITTED), set per row; after other
 changes, take them from geom.py: `python gen.py --params H=120 style=round` prints a params file for
-`solidcraft-cli run --in easter_bunny.sc --params-file p.json`. check_sc.py does that for every parameter set.
+`solidcraft-cli run --in easter_bunny.sc --params-file p.json` (it sets the values one by one, each a rebuild:
+for many changes, put them in one parameters.change command as check_sc.py does for every parameter set).
 
 The ears are built flat in their own frame (a across, v along, w out of the front face = -Y, root point at the
-origin; the left ear in the frame mirrored in X), folded there, then turned into place: about Z by the turn, about X
-by the lean, about Y by the splay (geom.ear_frame), and moved to the root point. A rotation axis must be a fixed
-vector in SolidCraft, so the fold line is first turned onto the X axis (about Y by the fold tilt) and back after.
+origin; the left ear in the frame mirrored in X), folded there, moved by ear_shift along -a (the root centres on the
+pocket's mouth), then turned into place: about Z by the turn, about X by the lean, about Y by the splay
+(geom.ear_frame), and moved to the root point. A rotation axis must be a fixed vector in SolidCraft, so the fold line
+is first turned onto the X axis (about Y by the fold tilt) and back after.
+
+The dish has two shapes per ear: a straight one (a cubic top) and, on a folded ear, one whose end runs rimf short of
+the fold line with two round corners. Both are built during the script (the straight one suppressed again while the
+other builds, so each cuts a clean ear); the rows switch them (FEAT dishS / dishF, as the fold).
 
 Print faces (body.print_face, for exports laid on them) hold in both rows: the lid's rim is the blank cylinder's face,
 not a style revolve's, and a folded ear's tip comes from a copy, so the base's back face keeps the plain name of the
@@ -114,7 +121,8 @@ def toward_w(side):
 # ------------------------------------------------------------------------------------------------- parameters
 D = geom.DEFAULTS
 B = geom.BAYONET
-FEAT = {"egg": [], "round": [], "feet": [], "fold1": [], "fold-1": []}   # features switched per row
+FEAT = {"egg": [], "round": [], "feet": [], "fold1": [], "fold-1": [], "dishS1": [], "dishS-1": [], "dishF1": [],
+        "dishF-1": []}                                                    # features switched per row
 stage("s1_params")
 par("H", mm(D["H"]), "body height without the ears; 100 to 220")
 par("k", "0.5", "belly diameter / H (egg body 0.40-0.65, round head 0.45-0.65)", "")
@@ -143,11 +151,21 @@ par("ear_len", f"{D['ear_len']:g}", "ear length / H", "")
 par("ear_w", f"{D['ear_w']:g}", "ear: widest / length", "")
 par("ear_wmin", mm(D["ear_wmin"]), "ear: least width")
 par("ear_c", f"{D['ear_c']:g}", "ear: widest point along the length, fraction", "")
-par("ear_base", f"{D['ear_base']:g}", "ear: root width / widest (at least the pocket's mouth + 3 mm)", "")
-par("ear_tip", f"{D['ear_tip']:g}", "ear tip: half-width ~ sin^p (1 round, 1.5 medium, 2 pointed)", "")
+par("ear_base", f"{D['ear_base']:g}", "ear: root width / widest (geom.py widens it for the pocket's mouth: ewb)", "")
+par("ear_neck", f"{D['ear_neck']:g}", "ear: lower part's half-width ~ sin^neck (a slender neck)", "")
+par("ear_curve", f"{D['ear_curve']:g}", "ear: the axis bends outward by ear_curve*v^2/L", "")
+par("ear_asym", f"{D['ear_asym']:g}", "ear: outer side this much wider, inner side this much narrower", "")
 par("et", mm(D["ear_t"]), "ear thickness")
-par("ear_rim", mm(D["ear_rim"]), "inner-ear rim")
-par("ear_rec", mm(D["ear_rec"]), "inner-ear recess depth")
+par("ear_er", mm(D["ear_er"]), "ear: front edge round (at most et/2 and 0.6 of the tip's radius)")
+par("ear_ec", mm(D["ear_ec"]), "ear: back edge chamfer, 45 deg (at most 0.6 of the tip's radius)")
+par("ear_dish", mm(D["ear_dish"]), "inner ear: dish depth (0: flat; the row suppresses the dish then)")
+par("dish_rim", mm(D["dish_rim"]), "inner ear: rim between the outline and the dish")
+par("dish_rc", mm(D["dish_rc"]), "inner ear: least half-width of the dish (its ends)")
+par("dish_al", deg(D["dish_al"]), "inner ear: dish wall from the front face")
+par("dish_rf", mm(D["dish_rf"]), "inner ear: floor round (the browser generator's; the master leaves it out)")
+par("dish_rr", mm(D["dish_rr"]), "inner ear: rim round (the browser generator's; the master leaves it out)")
+par("dish_rimf", mm(D["dish_rimf"]), "inner ear, folded: the dish ends this far short of the fold line")
+par("dish_rcf", mm(D["dish_rcf"]), "inner ear, folded: corner radius of the dish's end")
 par("ear_splay", deg(D["ear_splay"]), "ear: outward tilt in the front plane")
 par("ear_lean", deg(D["ear_lean"]), "ear: backward tilt")
 par("ear_turn", deg(D["ear_turn"]), "ear: front face turned outward about the ear's axis")
@@ -178,6 +196,15 @@ FITTED = {
     "u_tout": ("mm", "tongue top, outer corner, 1 mm above the head (fitted)"),
     "tail_y": ("mm", "tail ball centre behind the axis (fitted: sunk as far as its 45 deg cone needs)"),
     "tail_zc": ("mm", "tail ball centre height (fitted)"),
+    "ewb": ("mm", "ear root width (fitted: ear_base*eW, at least the mouth + 3 mm + both chamfers, wider where the "
+                  "mouth needs it)"),
+    "eshift": ("mm", "ear moved along -a, so its root centres on the pocket's mouth (fitted)"),
+    "fl0": ("mm", "folded ear: the fold line's chord, inner end (fitted, fold frame)"),
+    "fl1": ("mm", "folded ear: the fold line's chord, outer end (fitted, fold frame)"),
+    "dvb": ("mm", "dish: lower end on the sides (fitted: where it is 2*drc wide)"),
+    "dvt": ("mm", "dish: upper end on the sides, straight top (fitted)"),
+    "dvr": ("mm", "dish, folded: outer corner's centre on the side's offset (fitted)"),
+    "dvl": ("mm", "dish, folded: inner corner's centre on the side's offset (fitted)"),
 }
 for s in SIDES:
     k = SK[s]
@@ -193,9 +220,14 @@ for s in SIDES:
 
 def fitted_values(g):
     """The FITTED parameters of one derived bunny, as expressions."""
+    d, L = g["dish"], g["ear_L"]
+    vb, vt = d.get("vb", 0.12 * L), d.get("vt", 0.9 * L)          # placeholders where there is no dish
+    cor = d.get("corner") or {"vr": vt, "vl": vt}
     v = {"ear_at": deg(g["ear_at"]), "ear_sink": mm(g["ear_sink"]), "tshift": mm(g["tongue_shift"]),
          "u0": mm(g["u0"]), "u_top": mm(g["u_top"]), "u_tin": mm(g["u_tin"]), "u_tout": mm(g["u_tout"]),
-         "tail_y": mm(g["tail_c"][1]), "tail_zc": mm(g["tail_c"][2])}
+         "tail_y": mm(g["tail_c"][1]), "tail_zc": mm(g["tail_c"][2]), "ewb": mm(g["ear_wb"]),
+         "eshift": mm(g["ear_shift"]), "fl0": mm(g["fold_l0"]), "fl1": mm(g["fold_l1"]), "dvb": mm(vb),
+         "dvt": mm(vt), "dvr": mm(cor["vr"]), "dvl": mm(cor["vl"])}
     for s in SIDES:
         bo, k = g["boss"][s], SK[s]
         v.update({f"bpsi_{k}": deg(math.degrees(math.atan2(bo["dir"][1], bo["dir"][0]))), f"blat_{k}": mm(bo["lat"]),
@@ -263,8 +295,19 @@ par("phid", "dp + (rd + dg)/rdc * 1 rad", "detent bump angle (from the locked pi
 par("eL", "ear_len*H", "ear length")
 par("eW", "max(ear_w*eL, ear_wmin)", "ear width")
 par("wf", "wt/2 + pocket_play", "pocket half width")
-par("ewb", "max(ear_base*eW, 2*wf + 3 mm)", "ear root width")
 par("evc", "ear_c*eL", "ear: widest point along the length")
+par("eA", "eL - evc", "ear: upper half-ellipse, semi-axis along")
+par("ekr", "1 + ear_asym", "ear: outer side's width factor", "")
+par("ekl", "1 - ear_asym", "ear: inner side's width factor", "")
+par("erho", "((1 - ear_asym)*eW/2)^2/eA", "ear: the tip's least curvature radius")
+par("eer", "min(min(ear_er, et/2), 0.6*erho)", "ear: front edge round")
+par("eec", "min(ear_ec, 0.6*erho)", "ear: back edge chamfer")
+par("dkap", "min(1, (eW - 2*dish_rim - 2 mm)/(2*dish_rc))", "dish: scale on narrow ears (no dish below 0.4)", "")
+par("drc", "dish_rc*dkap", "dish: least half-width")
+par("ddd", "ear_dish*dkap", "dish: depth")
+par("drf", "dish_rf*dkap", "dish: floor round")
+par("drr", "dish_rr*dkap", "dish: rim round")
+par("drcf", "dish_rcf*dkap", "dish, folded: corner radius")
 par("fold_v", "fold_at*eL", "folded ear: fold line along the length")
 par("wa", "et/2 + fold_r", "folded ear: fold axis above the ear's mid plane")
 par("Ro", "fold_r + et", "folded ear: outer bend radius")
@@ -451,21 +494,97 @@ for i, al in enumerate(G0["pins"], start=1):
 stage("s4_ears")
 
 
-def ear_outline_curves(construction=False):
-    """The ear outline's curves from (ewb/2, 0) over the tip to (-ewb/2, 0): lower right, upper right, upper left,
-    lower left (sketch x = a, y = v)."""
-    eq("ewb/2 + (eW - ewb)/2*sin(pi/2*t/evc rad)", "t", "0 mm", "evc", "range", construction)
-    eq("eW/2*sin(t rad)^ear_tip", "evc + (eL - evc)*cos(t rad)", "90 deg", 0, None, construction)
-    eq("-eW/2*sin(t rad)^ear_tip", "evc + (eL - evc)*cos(t rad)", 0, "90 deg", None, construction)
-    eq("-(ewb/2 + (eW - ewb)/2*sin(pi/2*t/evc rad))", "t", "evc", "0 mm", "range", construction)
+# ear outline (bunny_spec.md "Ears"): side s (+1 outer, -1 inner), a = cx(v) + s k_s h(v), cx = ear_curve v^2 / L,
+# h = lower part (sin^neck) below evc spliced with the upper half-ellipse above it (both flat at evc: min / max)
+def x_h(v):
+    return (f"(ewb/2 + (eW - ewb)/2*sin(pi/2*min({v}, evc)/evc rad)^ear_neck"
+            f" + eW/2*sqrt(max(0, 1 - ((max({v}, evc) - evc)/eA)^2)) - eW/2)")
 
 
-def face_sketch(name, group):
-    """A revolve or extrude of a body face makes a sketch of its own, named with the first free default name (Sketch1
-    once the last one is renamed): name it, and switch it with its feature (a row that suppresses the feature would
-    otherwise rebuild the sketch on a missing body)."""
-    add("timeline.rename", {"feature": "Sketch1", "name": name})
-    group.append(name)
+def x_dh(v):
+    X = f"(pi/2*min({v}, evc)/evc rad)"
+    Q = f"((max({v}, evc) - evc)/eA)"
+    return (f"((eW - ewb)/2*ear_neck*sin({X})^(ear_neck - 1)*cos({X})*pi/(2*evc)"
+            f" - eW/2*{Q}/(eA*sqrt(max(1e-12, 1 - {Q}^2))))")
+
+
+def x_side(s, v):
+    return f"(ear_curve*({v})^2/eL {'+' if s > 0 else '-'} {'ekr' if s > 0 else 'ekl'}*{x_h(v)})"
+
+
+def x_sided(s, v):
+    return f"(2*ear_curve*({v})/eL {'+' if s > 0 else '-'} {'ekr' if s > 0 else 'ekl'}*{x_dh(v)})"
+
+
+def x_off(s, v, d):
+    """The side's point at v moved d inward along its normal: [a, v] expressions."""
+    t = x_sided(s, v)
+    return [f"({x_side(s, v)} - ({s})*({d})/sqrt(1 + {t}^2))", f"({v} + ({s})*({d})*{t}/sqrt(1 + {t}^2))"]
+
+
+def x_unit_tan(s, v, sign=1):
+    t = x_sided(s, v)
+    return [f"({sign})*{t}/sqrt(1 + {t}^2)", f"({sign})/sqrt(1 + {t}^2)"]
+
+
+def ear_outline_curves():
+    """The ear outline's curves from (ekr*ewb/2, 0) over the tip to (-ekl*ewb/2, 0): lower outer, upper outer, upper
+    inner, lower inner (sketch x = a, y = v)."""
+    low = "(ewb/2 + (eW - ewb)/2*sin(pi/2*t/evc rad)^ear_neck)"
+    V = "(evc + eA*cos(t rad))"
+    eq(f"ear_curve*t^2/eL + ekr*{low}", "t", "0 mm", "evc", "range")
+    eq(f"ear_curve*{V}^2/eL + ekr*eW/2*sin(t rad)", V, "90 deg", 0)
+    eq(f"ear_curve*{V}^2/eL - ekl*eW/2*sin(t rad)", V, 0, "90 deg")
+    eq(f"ear_curve*t^2/eL - ekl*{low}", "t", "evc", "0 mm", "range")
+
+
+# dish: derived points (expressions over the fitted ends): the caps' control points, the folded corners
+def bez_params(tag, q0, t0, q1, t1, what, short=False):
+    """Cubic cap from q0 leaving along the unit t0 to q1 arriving against the unit t1, control length 2/3 chord;
+    short: 2/3 chord / (1 + max(0, cos(phi/2) - cos(CAP_PHI/2))), cos(phi/2) = sqrt((1 - t0.t1)/2)
+    (geom.bezier_cap)."""
+    par(f"{tag}x0", q0[0], f"{what}: start a")
+    par(f"{tag}y0", q0[1], f"{what}: start v")
+    par(f"{tag}x3", q1[0], f"{what}: end a")
+    par(f"{tag}y3", q1[1], f"{what}: end v")
+    dot = f"({t0[0]})*({t1[0]}) + ({t0[1]})*({t1[1]})"
+    div = f"/(1 + max(0, sqrt((1 - ({dot}))/2) - cos({geom.CAP_PHI / 2:g} deg)))" if short else ""
+    par(f"{tag}k", f"2/3*sqrt(({tag}x3 - {tag}x0)^2 + ({tag}y3 - {tag}y0)^2){div}", f"{what}: control length")
+    par(f"{tag}x1", f"{tag}x0 + {tag}k*{t0[0]}", f"{what}: control 1 a")
+    par(f"{tag}y1", f"{tag}y0 + {tag}k*{t0[1]}", f"{what}: control 1 v")
+    par(f"{tag}x2", f"{tag}x3 + {tag}k*{t1[0]}", f"{what}: control 2 a")
+    par(f"{tag}y2", f"{tag}y3 + {tag}k*{t1[1]}", f"{what}: control 2 v")
+
+
+def bez_curve(tag):
+    c = lambda k: (f"(1 - t)^3*{tag}{k}0 + 3*(1 - t)^2*t*{tag}{k}1 + 3*(1 - t)*t^2*{tag}{k}2 + t^3*{tag}{k}3")
+    eq(c("x"), c("y"), 0, 1)
+
+
+stage("s1_params")
+bez_params("dbq", x_off(-1, "dvb", "dish_rim"), x_unit_tan(-1, "dvb", -1), x_off(1, "dvb", "dish_rim"),
+           x_unit_tan(1, "dvb", -1), "dish bottom cap")
+bez_params("dtq", x_off(1, "dvt", "dish_rim"), x_unit_tan(1, "dvt"), x_off(-1, "dvt", "dish_rim"),
+           x_unit_tan(-1, "dvt"), "dish top cap (straight)", short=True)
+for k, s, vv in (("r", 1, "dvr"), ("l", -1, "dvl")):
+    c = x_off(s, vv, "dish_rim + drcf")
+    q = x_off(s, vv, "dish_rim")
+    par(f"fc{k}x", c[0], f"dish, folded: corner centre {k}, a")
+    par(f"fc{k}y", c[1], f"dish, folded: corner centre {k}, v")
+    par(f"fs{k}x", q[0], f"dish, folded: corner start {k} (on the side), a")
+    par(f"fs{k}y", q[1], f"dish, folded: corner start {k}, v")
+# the run is the two arcs' common tangent: parallel to the line through their centres, drcf toward the fold line, so
+# the arcs end on it tangent whatever the fitted dvr / dvl round to (geom.py puts both centres rimf + rcf short of the
+# line; 6 digits miss that by up to 3e-5 mm, and a three-point arc ending on a run placed from the fold line then met it
+# in a kink of 1e-3 deg, where the taper cut left a face of no width: a non-manifold STL)
+par("frun", "sqrt((fclx - fcrx)^2 + (fcly - fcry)^2)", "dish, folded: the run's length (between the corner centres)")
+for k in ("r", "l"):
+    par(f"fe{k}x", f"fc{k}x + drcf*(fcly - fcry)/frun", f"dish, folded: corner end {k} (on the run), a")
+    par(f"fe{k}y", f"fc{k}y + drcf*(fcrx - fclx)/frun", f"dish, folded: corner end {k}, v")
+    m = f"sqrt((fs{k}x + fe{k}x - 2*fc{k}x)^2 + (fs{k}y + fe{k}y - 2*fc{k}y)^2)"
+    par(f"fm{k}x", f"fc{k}x + drcf*(fs{k}x + fe{k}x - 2*fc{k}x)/{m}", f"dish, folded: corner {k}'s middle, a")
+    par(f"fm{k}y", f"fc{k}y + drcf*(fs{k}y + fe{k}y - 2*fc{k}y)/{m}", f"dish, folded: corner {k}'s middle, v")
+stage("s4_ears")
 
 
 def cu(c, u):
@@ -473,61 +592,108 @@ def cu(c, u):
     return [f"({c})*ca + ({u})*da", f"({c})*cv + ({u})*dv"]
 
 
+def world(side, a, v, w):
+    """Ear-local (a, v, w) in the build frame before the fold and placement: X = side*a, Y = -w, Z = v (numbers)."""
+    return [r6(side * a), r6(-w), r6(v)]
+
+
 for s in SIDES:
     n = SN[s]
     ear, tongue, pocket = f"Ohr_{n}", f"Zunge_{n}", f"Tasche_{n}"
+    g0 = G0
+    te0 = g0["ear_t"]
     # flat ear: outline from the root edge (v = -ear_sink) over the tip, et thick from the back face
     sketch(f"EarSk_{n}", ear_plane(s, "-et/2"))
-    line([["-ewb/2", "-ear_sink"], ["ewb/2", "-ear_sink"], ["ewb/2", "0 mm"]])
+    line([["-ekl*ewb/2", "-ear_sink"], ["ekr*ewb/2", "-ear_sink"], ["ekr*ewb/2", "0 mm"]])
     ear_outline_curves()
-    line([["-ewb/2", "0 mm"], ["-ewb/2", "-ear_sink"]])
+    line([["-ekl*ewb/2", "0 mm"], ["-ekl*ewb/2", "-ear_sink"]])
     finish()
     add("solid.extrude", {"sketch": f"EarSk_{n}", "distance": "et", "direction": toward_w(s), "name": f"Ear_{n}",
                           "body_name": ear, "operation": "new"})
-    # inner ear: the outline offset inward by ear_rim, ear_rec deep in the front face, from v = 0.12 L up
-    sketch(f"InnerEarSk_{n}", ear_plane(s, "et/2"))
-    ear_outline_curves(construction=True)
-    add("sketch.offset", {"curves": ["s1", "s2", "s3", "s4"], "distance": "ear_rim", "side": [0, 30]})
-    add("sketch.line", {"points": ["s8.end", "s5.start"]})
+    # front edge round from root side to root side (the root edge stays sharp: it lies in the head), back chamfer (45
+    # deg: the ear prints on its back) along the outline from ear_root_plain above v = 0 up, so the root sides stay
+    # upright where they stand out of the head (a chamfer there met the trim face in a corner leaning 62 deg,
+    # bunny_spec.md "Ears"). Every edge picked: the outline's pieces meet tangent or nearly so (the tip; at v = 0
+    # sin^neck leaves the root side tangent, the spline a few degrees off), and SolidCraft's chain through them comes
+    # and goes with the parameters (narrow ears: the chamfer stopped at the tip, ran down the root sides). So the
+    # chamfer works on the ear above ear_root_plain split off, the rest rejoined after it: a fill under the chamfer, or
+    # a split at v = 0, failed where the outline runs on straight from the root side (W = wb: SolidCraft's booleans
+    # refuse a plane through that seam)
+    vh = g0["ear_c"] * g0["ear_L"] / 2
+    picks = [geom.ear_up(g0, sg, math.pi / 4) for sg in (1, -1)] + [(geom.ear_side(g0, sg, vh), vh) for sg in (1, -1)]
+    roots = [(geom.ear_side(g0, sg, 0.0), -1.0) for sg in (1, -1)]
+    add("solid.fillet", {"edges": [world(s, a, v, te0 / 2) for a, v in picks + roots], "radius": "eer", "body": ear,
+                         "name": f"EarRound_{n}"})
+    root = f"Wurzel_{n}"
+    add("solid.split_body", {"body": ear, "plane": {"origin": [0, 0, g0["ear_root_plain"]], "normal": [0, 0, 1]},
+                             "body_name": root, "name": f"RootSplit_{n}"})
+    add("solid.chamfer", {"edges": [world(s, a, v, -te0 / 2) for a, v in picks], "distance": "eec", "body": ear,
+                          "name": f"EarChamfer_{n}"})
+    add("solid.combine", {"target": ear, "tools": [root], "operation": "join", "name": f"RootJoin_{n}"})
+    # inner ear: a dish in the front face, its wall dish_al from the face (a taper cut). The straight dish: the sides'
+    # offsets by dish_rim between dvb and dvt, closed by cubic caps. The master leaves out the rounds at its floor and
+    # rim (drf, drr; the browser generator has them): SolidCraft 0.58 refuses them after a parameter change to a smaller
+    # dish (the cut keeps its first build's faces, H 100) and at H 220 even in a fresh build, whatever we tried
+    # (bunny_spec.md "Dish in the master")
+
+    def dish_cut(tag, group):
+        add("solid.extrude", {"sketch": f"DishSk{tag}_{n}", "distance": "ddd", "direction": toward_w(-s),
+                              "taper": "-(90 deg - dish_al)", "operation": "cut", "targets": [ear],
+                              "name": f"Dish{tag}_{n}"})
+        group += [f"DishSk{tag}_{n}", f"Dish{tag}_{n}"]
+
+    sketch(f"DishSkS_{n}", ear_plane(s, "et/2"))
+    eq(*x_off(1, "t", "dish_rim"), "dvb", "dvt", "range")
+    bez_curve("dtq")
+    eq(*x_off(-1, "t", "dish_rim"), "dvt", "dvb", "range")
+    bez_curve("dbq")
     finish()
-    add("solid.extrude", {"sketch": f"InnerEarSk_{n}", "distance": "ear_rec + 1 mm", "direction": toward_w(s),
-                          "start_offset": f"{-s}*ear_rec", "name": f"InnerEarTool_{n}", "body_name": f"Innenohr_{n}",
-                          "operation": "new"})
-    add("solid.box", {"length": "2*eW", "width": "4*et", "height": "0.12*eL + ear_sink + 5 mm",
-                      "center": [0, 0, "(0.12*eL - ear_sink - 5 mm)/2"], "operation": "cut",
-                      "targets": [f"Innenohr_{n}"], "name": f"InnerEarFloor_{n}"})
-    # fold: turn the fold line onto the X axis (about Y by the tilt; the inner ear's tool along, which then ends
-    # ear_rim short of the fold line: in the risen tip its end wall would overhang), cut the ear there (the tip from
-    # a copy, so the base's back face stays the only face of the ear's start face and keeps its name: the print face
-    # holds in both states), revolve the base's cut face about the fold axis (fold_r above the front face), turn the
-    # tip by fold_ang, fill a 45 deg foot under the bend's outer arc (bunny_spec.md "Fold"), join, turn back
-    g0 = G0
-    fv, bt = g0["fold_at"] * g0["H"] * g0["ear_len"], math.radians(g0["fold_tilt"])
-    pick = [r6(s * fv * math.sin(bt)), 0, r6(fv * math.cos(bt))]
+    FEAT[f"dishS{s}"] = []
+    dish_cut("S", FEAT[f"dishS{s}"])
+    add("timeline.suppress", {"features": FEAT[f"dishS{s}"], "suppressed": True})
+    # the folded ear's dish: up to the corners (radius drcf, centres on the sides' offsets by dish_rim + drcf), the
+    # run dish_rimf short of the fold line between them
+    sketch(f"DishSkF_{n}", ear_plane(s, "et/2"))
+    eq(*x_off(1, "t", "dish_rim"), "dvb", "dvr", "range")
+    add("sketch.arc.three_point", {"start": ["fsrx", "fsry"], "through": ["fmrx", "fmry"], "end": ["ferx", "fery"]})
+    line([["ferx", "fery"], ["felx", "fely"]])
+    add("sketch.arc.three_point", {"start": ["felx", "fely"], "through": ["fmlx", "fmly"], "end": ["fslx", "fsly"]})
+    eq(*x_off(-1, "t", "dish_rim"), "dvl", "dvb", "range")
+    bez_curve("dbq")
+    finish()
+    FEAT[f"dishF{s}"] = []
+    dish_cut("F", FEAT[f"dishF{s}"])
+    # fold: turn the fold line onto the X axis (about Y by the tilt), cut the ear there (the tip from a copy, so the
+    # base's back face stays the only face of the ear's start face and keeps its name: the print face holds in both
+    # states), the bend: a plain section revolved about the fold axis (fold_r above the front face), the chord from fl0
+    # to fl1 and 0.05 mm more at each end by the ear's thickness, turn the tip by fold_ang, a 45 deg foot under the
+    # bend's outer arc as wide as the bend (bunny_spec.md "Fold"), join, turn back. The bend is not the base's cut face
+    # revolved: SolidCraft 0.58 keeps such a face's first-build outline through a parameter change to a larger ear (H
+    # 220: 940 mm3 of the bend missing); the 0.05 mm keep its flanks off the ear's, planes µm apart leave slivers
     fz = "fold_v*cos(fold_tilt)"
+    xo = "fold_v*sin(fold_tilt)"
     tip = f"Spitze_{n}"
-    f = [f"FoldIn_{n}", f"RecessStop_{n}", f"FoldCopy_{n}", f"FoldBase_{n}", f"FoldTipCut_{n}", f"Bend_{n}",
-         f"FoldTip_{n}", f"BendFootSk_{n}", f"BendFootPrism_{n}", f"BendSlab_{n}", f"BendFoot_{n}", f"FoldJoin_{n}",
-         f"FoldOut_{n}"]
-    (f_in, f_stop, f_copy, f_base, f_tipcut, f_bend, f_tip, f_footsk, f_prism, f_slab, f_foot, f_join, f_out) = f
+    f = [f"FoldIn_{n}", f"FoldCopy_{n}", f"FoldBase_{n}", f"FoldTipCut_{n}", f"BendSk_{n}", f"Bend_{n}",
+         f"FoldTip_{n}", f"BendFootSk_{n}", f"BendFoot_{n}", f"FoldJoin_{n}", f"FoldOut_{n}"]
+    f_in, f_copy, f_base, f_tipcut, f_bsk, f_bend, f_tip, f_footsk, f_foot, f_join, f_out = f
     big = "4*(eL + eW)"
-    add("solid.move", {"bodies": [ear, f"Innenohr_{n}"], "axis": [0, 1, 0], "angle": f"{s}*fold_tilt", "name": f_in})
-    add("solid.box", {"length": big, "width": big, "height": "2*(eL + eW)",
-                      "center": [0, 0, f"{fz} - ear_rim + eL + eW"], "operation": "cut", "targets": [f"Innenohr_{n}"],
-                      "name": f_stop})
-    add("solid.combine", {"target": ear, "tools": [f"Innenohr_{n}"], "operation": "cut", "name": f"InnerEar_{n}"})
+    add("solid.move", {"bodies": [ear], "axis": [0, 1, 0], "angle": f"{s}*fold_tilt", "name": f_in})
     add("solid.move", {"bodies": [ear], "copy": True, "translate": ["0 mm", "0 mm", "0 mm"], "body_name": tip,
                        "name": f_copy})
     add("solid.box", {"length": big, "width": big, "height": "2*(eL + eW)", "center": [0, 0, f"{fz} + eL + eW"],
                       "operation": "cut", "targets": [ear], "name": f_base})
     add("solid.box", {"length": big, "width": big, "height": "2*(eL + eW)", "center": [0, 0, f"{fz} - eL - eW"],
                       "operation": "cut", "targets": [tip], "name": f_tipcut})
-    add("solid.revolve", {"face": pick, "face_body": ear, "axis": {"origin": [0, "-wa", fz], "dir": [1, 0, 0]},
-                          "angle": "fold_ang", "operation": "new", "body_name": f"Knick_{n}", "name": f_bend})
-    face_sketch(f"BendFaceSk_{n}", f)
+    x0, x1 = f"{s}*(fl0 - 0.05 mm + {xo})", f"{s}*(fl1 + 0.05 mm + {xo})"
+    sketch(f_bsk, {"origin": [0, 0, fz], "x_dir": [1, 0, 0], "y_dir": [0, 1, 0]})
+    line([[x0, "-et/2"], [x1, "-et/2"], [x1, "et/2"], [x0, "et/2"]], closed=True)
+    finish()
+    add("solid.revolve", {"sketch": f_bsk, "axis": {"origin": [0, "-wa", fz], "dir": [1, 0, 0]}, "angle": "fold_ang",
+                          "operation": "new", "body_name": f"Knick_{n}", "name": f_bend})
     add("solid.move", {"bodies": [tip], "axis": [1, 0, 0], "origin": [0, "-wa", fz], "angle": "fold_ang",
                        "name": f_tip})
-    sketch(f_footsk, {"origin": [0, 0, fz], "x_dir": [0, 0, 1], "y_dir": [0, -1, 0]})
+    # the foot over the bend's width; at radii over Ro - 0.3 mm, up to wa + et/2 - Ro/sqrt(2) high
+    sketch(f_footsk, {"origin": [x0, 0, fz], "x_dir": [0, 0, 1], "y_dir": [0, -1, 0]})
     E = "0.3 mm"
     line([[f"-{E}", "-et/2"], ["(sqrt(2) - 1)*Ro", "-et/2"], ["Ro/sqrt(2)", "wa - Ro/sqrt(2)"],
           [f"(Ro - {E})/sqrt(2)", f"wa - (Ro - {E})/sqrt(2)"]])
@@ -536,18 +702,15 @@ for s in SIDES:
                                    "end": ["0 mm", f"wa - (Ro - {E})"]})
     line([["0 mm", f"wa - (Ro - {E})"], [f"-{E}", f"wa - (Ro - {E})"], [f"-{E}", "-et/2"]])
     finish()
-    # long enough for any chord: a tilted fold line crosses the ear obliquely, off the axis (the slab trims it)
-    add("solid.extrude", {"sketch": f_footsk, "distance": big, "direction": "symmetric", "operation": "new",
-                          "body_name": f"Fussknick_{n}", "name": f_prism})
-    add("solid.extrude", {"face": pick, "face_body": ear, "distance": "2*Ro", "direction": "symmetric",
-                          "operation": "new", "body_name": f"Platte_{n}", "name": f_slab})
-    face_sketch(f"SlabFaceSk_{n}", f)
-    add("solid.combine", {"target": f"Fussknick_{n}", "tools": [f"Platte_{n}"], "operation": "intersect",
-                          "name": f_foot})
+    add("solid.extrude", {"sketch": f_footsk, "distance": "fl1 - fl0 + 0.1 mm",
+                          "direction": "positive" if s > 0 else "negative", "operation": "new",
+                          "body_name": f"Fussknick_{n}", "name": f_foot})
     add("solid.combine", {"target": ear, "tools": [f"Knick_{n}", tip, f"Fussknick_{n}"], "operation": "join",
                           "name": f_join})
     add("solid.move", {"bodies": [ear], "axis": [0, 1, 0], "angle": f"{-s}*fold_tilt", "name": f_out})
     FEAT[f"fold{s}"] = f
+    # the root centres on the pocket's mouth: the ear (not the tongue, not the pocket) moves along -a
+    add("solid.move", {"bodies": [ear], "translate": [f"{-s}*eshift", "0 mm", "0 mm"], "name": f"EarShift_{n}"})
     # tongue (flush with the back face, tk thick) and the pocket tool (pocket_play round the plug star's tongue)
     c0 = "-tshift"
     hw, bdl = "thw", "bd"
@@ -613,6 +776,8 @@ def row_values(g):
     for s in SIDES:
         folded = g["fold"] in ("both", "left" if s < 0 else "right")
         supp.update({f: not folded for f in FEAT[f"fold{s}"]})
+        supp.update({f: g["dish_kind"][s] != "straight" for f in FEAT[f"dishS{s}"]})
+        supp.update({f: g["dish_kind"][s] != "corner" for f in FEAT[f"dishF{s}"]})
     return v, supp
 
 
@@ -645,13 +810,15 @@ def params_for(p):
     g = geom.derive(p)
     v, _ = row_values(g)
     for key, name in (("H", "H"), ("t", "t"), ("aon", "aon"), ("kh", "kh"), ("eh", "eh"), ("ear_len", "ear_len"),
-                      ("ear_w", "ear_w"), ("ear_c", "ear_c"), ("ear_base", "ear_base"), ("ear_tip", "ear_tip"),
-                      ("ear_t", "et"), ("ear_splay", "ear_splay"), ("ear_lean", "ear_lean"), ("ear_turn", "ear_turn"),
-                      ("fold_at", "fold_at"), ("fold_ang", "fold_ang"), ("fold_tilt", "fold_tilt"), ("lp", "lp"),
-                      ("ear_fit", "ear_fit"), ("tail_r", "tail_r"), ("di", "di"), ("cr", "cr")):
+                      ("ear_w", "ear_w"), ("ear_c", "ear_c"), ("ear_base", "ear_base"), ("ear_t", "et"),
+                      ("ear_dish", "ear_dish"), ("ear_splay", "ear_splay"), ("ear_lean", "ear_lean"),
+                      ("ear_turn", "ear_turn"), ("fold_at", "fold_at"), ("fold_ang", "fold_ang"),
+                      ("fold_tilt", "fold_tilt"), ("lp", "lp"), ("ear_fit", "ear_fit"), ("tail_r", "tail_r"),
+                      ("di", "di"), ("cr", "cr")):
         x = g[key]
         unit = {"aon": " deg", "ear_splay": " deg", "ear_lean": " deg", "ear_turn": " deg", "fold_ang": " deg",
-                "fold_tilt": " deg"}.get(key, " mm" if key in ("H", "t", "ear_t", "lp", "ear_fit", "di", "cr") else "")
+                "fold_tilt": " deg"}.get(key, " mm" if key in ("H", "t", "ear_t", "ear_dish", "lp", "ear_fit", "di",
+                                                               "cr") else "")
         v[name] = f"{r6(x):g}{unit}"
     return g, v
 

@@ -48,7 +48,8 @@ const t1 = performance.now();
 built.lid = makeLid(R, env);
 const t2 = performance.now();
 const hull = lidOuter(R, env);
-for (const [part, side] of [["ear_right", 1], ["ear_left", -1]]) built[part] = earToBody(env, side, makeEar(R, env, side, hull));
+// the ears as the master has them: the dish without its rounds (bunny_spec.md "Dish in the master")
+for (const [part, side] of [["ear_right", 1], ["ear_left", -1]]) built[part] = earToBody(env, side, makeEar(R, env, side, hull, { dishRounds: false }));
 const t3 = performance.now();
 
 // volume, centre of mass, surface area, moments of inertia about 6 axes through the point o (the reference's centre: the

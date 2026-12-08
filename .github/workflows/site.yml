@@ -14,6 +14,8 @@ on:
       - "Skadis/models/**"
       - "Christmas/web/**"
       - "Christmas/spec/**"
+      - "Easter/web/**"
+      - "Easter/spec/**"
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/site.yml"

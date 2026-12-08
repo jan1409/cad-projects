@@ -79,8 +79,13 @@ def export(case, row, p):
     d = os.path.join(OUT, case)
     os.makedirs(os.path.join(d, "assembled"), exist_ok=True)
     g, params = gen.params_for({**gen.ROWS[row], **p})
-    cmds = [{"command": "config.activate", "params": {"row": row}},
-            {"command": "parameters.change", "params": {"changes": params}}]
+    # each ear's dish as geom.py's dish_kind has it (straight, corner or none), switched before the values change
+    cmds = [{"command": "config.activate", "params": {"row": row}}]
+    for s in gen.SIDES:
+        for kind, feats in (("straight", gen.FEAT[f"dishS{s}"]), ("corner", gen.FEAT[f"dishF{s}"])):
+            cmds.append({"command": "timeline.suppress",
+                         "params": {"features": feats, "suppressed": g["dish_kind"][s] != kind}})
+    cmds.append({"command": "parameters.change", "params": {"changes": params}})
     for b in BODIES:
         cmds.append({"command": "file.export_stl", "params": {"path": os.path.join(d, f"{b}.stl"), "bodies": [b],
                                                               "quality": "fine", "lay_on_print_faces": True}})

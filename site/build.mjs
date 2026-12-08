@@ -64,6 +64,12 @@ for (const f of fs.readdirSync(path.join(site, "shared", "texture", "maps"))) if
 for (const f of fs.readdirSync(path.join(site, "shared", "texture", "fonts"))) {
   if (/\.(json|txt)$/.test(f) || f === "fonts.js") copy(path.join(site, "shared", "texture", "fonts", f), `vendor/texture/fonts/${f}`);
 }
+// Easter bunny surfaces: manifold-3d (mesh booleans: feet, tail and ear pockets on the texture skin; Apache-2.0, its
+// licence goes along); the texture worker fetches the wasm itself and passes it in
+const mf = pkgDir("manifold-3d");
+copy(path.join(mf, "manifold.js"), "vendor/manifold.js");
+copy(path.join(mf, "manifold.wasm"), "vendor/manifold.wasm");
+copy(path.join(mf, "LICENSE"), "vendor/manifold-LICENSE.txt");
 // tool insert: Clipper (polygon offsets; a script that sets globalThis.ClipperLib, exported here as an ES module) and
 // OpenCV.js (single file with embedded WASM; imported by the trace worker, sets globalThis.cv; the server gzips it)
 put("vendor/clipper.js", fs.readFileSync(path.join(pkgDir("clipper-lib"), "clipper.js"), "utf8") + "\nexport default globalThis.ClipperLib;\n");

@@ -18,7 +18,7 @@
 //      halves: {lower, lid: {view, volume, area, triangles}}} / file {id, blob} / error {id, message}
 import * as skin from "./vendor/texture/skin.js";
 import * as join from "./vendor/texture/join.js";
-import { revolvedHeights, surfaceHeights } from "./vendor/texture/height.js";
+import { revolvedHeights, surfaceHeights, texturedRows } from "./vendor/texture/height.js";
 import { facetNet, facetPiece } from "./vendor/texture/facets.js";
 import { applyStamp, stampRasters, stampReach } from "./vendor/texture/stamp.js";
 import { textShape } from "./vendor/texture/text.js";
@@ -34,7 +34,7 @@ import * as fflate from "./vendor/fflate.js";
 import { eggEnv, eggTexturedParts, eggFacetedParts, eggPaint, printLift, liftMesh, plateObjects } from "./src/egg.js";
 
 const T = {
-  ...skin, ...join, revolvedHeights, surfaceHeights, facetNet, facetPiece, applyStamp, stampRasters, stampReach, textShape,
+  ...skin, ...join, revolvedHeights, surfaceHeights, texturedRows, facetNet, facetPiece, applyStamp, stampRasters, stampReach, textShape,
   MOTIFS, motifLayers, polysBox, transformPolys, paintRegions, TEXTURES: { ...TEXTURES, ...PATTERNS },
 };
 // glyph outlines of the text stamps' fonts (vendor/texture/fonts/<id>.json), fetched when first used

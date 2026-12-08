@@ -230,7 +230,9 @@ Browser only: the shared module `site/shared/texture/` (see its README) replaces
 OCC workers build the smooth egg ("Glatt", checked against the B-rep). A third worker, `egg/texture_worker.js` (no
 OCC), cuts the outer skin away and joins its own skin, so a surface change takes 0.1–2 s and needs no rebuild. Both
 halves get the same seam ring, so the surface runs through the seam in all three lock positions (counts around are
-multiples of 3). Collar, bayonet, bore, cavity and foot disc are not touched.
+multiples of 3). Collar, bayonet, bore, cavity and foot disc are not touched. Under a texture the grid keeps all its
+columns and halves only where the texture has faded out (`skin.js` `keep`, since 2026-12-08). Before that, the ribs
+came out offset at r ≈ 0.7·b, where the column count halved (found on the bunny).
 
 - **Textures** (`pattern` texture): eight procedural patterns (`texture`), `tex_size` (mm per cell), `tex_height`,
   `tex_slant`, `tex_map` (uniform / conformal), `tex_invert` (relief down from +A, so the wall stays ≥ t and the egg

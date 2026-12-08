@@ -8,10 +8,14 @@
 // Columns: nEq = 3 * m * 2^q at the widest row (spacing about L), halved where the spacing would drop under 0.7 L,
 //   at most one halving between neighbouring rows (2:1 transition strips); every row count is a multiple of 3, column 0
 //   at theta = 0, so a grid is symmetric under turns by 120 degrees (the egg's three lock positions).
+//   keep (Uint8Array per row, optional; height.js texturedRows): rows that keep all nEq columns. A texture has N cells
+//   around at every row, so its cells narrow with the radius: halved columns sample each cell with half the points, and
+//   the ribs came out offset along the ring where the count changed (13 -> 6.5 points per rib, 2026-12-08). Under a
+//   texture the grid halves only where it has faded out.
 // Triangles face outwards (counter-clockwise seen from outside).
 const TAU = 2 * Math.PI;
 
-export function ringGrid(rows, L, { halvings = 6, minSpacing = 0.7 } = {}) {
+export function ringGrid(rows, L, { halvings = 6, minSpacing = 0.7, keep = null } = {}) {
   const M = rows.r.length;
   let rmax = 0;
   for (let i = 0; i < M; i++) rmax = Math.max(rmax, rows.r[i]);
@@ -19,7 +23,7 @@ export function ringGrid(rows, L, { halvings = 6, minSpacing = 0.7 } = {}) {
   const k = new Int32Array(M);
   for (let i = 0; i < M; i++) {
     let kk = 0;
-    while (kk < halvings && (TAU * rows.r[i]) / (nEq >> kk) < minSpacing * L) kk++;
+    while (!(keep && keep[i]) && kk < halvings && (TAU * rows.r[i]) / (nEq >> kk) < minSpacing * L) kk++;
     k[i] = kk;
   }
   for (let pass = 0; pass < 2; pass++) { // at most one halving per row step (finer where needed)
@@ -35,6 +39,14 @@ export function ringGrid(rows, L, { halvings = 6, minSpacing = 0.7 } = {}) {
   const nv = start[M], row = new Int32Array(nv), theta = new Float64Array(nv);
   for (let i = 0; i < M; i++) for (let j = 0; j < n[i]; j++) { row[start[i] + j] = i; theta[start[i] + j] = (TAU * j) / n[i]; }
   return { rows, L, M, nEq, n, start, nv, row, theta };
+}
+
+// a short key of ringGrid's keep rows (where they change), for a caller's grid cache
+export function keepKey(keep) {
+  if (!keep) return "";
+  let s = `|${keep[0]}`;
+  for (let i = 1; i < keep.length; i++) if (keep[i] !== keep[i - 1]) s += `,${i}`;
+  return s;
 }
 
 // triangles between rows i0 and i1 (i0 < i1, inclusive), indices into the grid's vertices

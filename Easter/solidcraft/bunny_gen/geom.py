@@ -47,12 +47,25 @@ DEFAULTS = {
     "ear_len": 0.45,   # / H
     "ear_w": 0.38,     # widest / length (at least ear_wmin)
     "ear_wmin": 12.0,  # least ear width, mm: the tongue is 6.2 mm wide, its pocket's mouth must stay under the root
-    "ear_c": 0.42,     # widest point along the length, fraction
-    "ear_base": 0.55,  # width at the root / widest (at least the pocket's mouth + 3 mm)
-    "ear_tip": 1.5,    # tip: half-width ~ sin^p (1 round, 1.5 medium, 2 pointed)
+    "ear_c": 0.50,     # widest point along the length, fraction
+    "ear_base": 0.46,  # width at the root / widest (at least the pocket's mouth + 3 mm)
+    "ear_neck": 1.25,  # lower part: half-width ~ sin^neck (a slender neck above the root)
+    "ear_curve": 0.07,  # the ear's axis bends outward: cx(v) = ear_curve * v^2 / L
+    "ear_asym": 0.06,  # the outer side is 6 % wider than the middle, the inner 6 % narrower
     "ear_t": 4.0,      # thickness
-    "ear_rim": 2.5,    # inner-ear rim
-    "ear_rec": 1.0,    # inner-ear recess depth
+    "ear_er": 2.0,     # front edge round (at most ear_t / 2 and 0.6 of the tip's radius)
+    "ear_ec": 1.5,     # back edge chamfer, 45 deg (the ear prints on its back; at most 0.6 of the tip's radius)
+    "ear_root_plain": 0.5,  # the back chamfer starts this far above the root (v = 0): below, the ear stays plain
+    # inner ear: a drafted dish in the front face (bunny_spec.md "Ears"); its sizes shrink by kappa on narrow ears
+    "ear_dish": 1.4,   # depth (0: flat front)
+    "dish_rim": 3.5,   # rim between the outline and the dish's top edge
+    "dish_rc": 7.0,    # least half-width of the dish (its top and bottom ends)
+    "dish_al": 25.0,   # wall, deg from the front face
+    "dish_rf": 4.0,    # floor round (SolidCraft refuses 5 at the straight top: about the floor edge radius / sin(dish_al))
+    "dish_rr": 5.0,    # rim round
+    "dish_v0": 0.12,   # the dish starts at this fraction of the length at the earliest
+    "dish_rimf": 2.0,  # folded ear: the dish ends this far short of the fold line
+    "dish_rcf": 5.0,   # folded ear: corner radius of the dish's end
     "ear_at": None,    # root: angle from the head's top pole along the head ellipse, deg (None: style default)
     "ear_splay": 12.0,  # outward tilt in the front plane, deg
     "ear_lean": 5.0,    # backward tilt, deg
@@ -60,8 +73,8 @@ DEFAULTS = {
     "fold": None,       # folded ear seen from the front: none / left / right / both (None: style default)
     "fold_at": 0.55,    # fold line along the length, fraction
     "fold_ang": 120.0,  # 60..120: printed flat, the tip rises at this angle (corner ridges, bunny_spec.md "Fold")
-    "fold_tilt": 45.0,  # fold line tilted in the ear plane, rising outward, deg
-    "fold_r": 1.5,      # inner bend radius
+    "fold_tilt": 35.0,  # fold line tilted in the ear plane, rising outward, deg (45 let the tip's round overhang)
+    "fold_r": 6.0,      # inner bend radius
     # ear tongue: the plug star's barbed tongue (Christmas/spec/plugstar_spec.md); it points straight down in the lid's
     # print pose (body -Z projected into the ear plane), so the pocket stands vertical and both 45 deg catch shoulders
     # print without support. The pocket in the head has the fixed play pocket_play; ear_fit, the play per side the user
@@ -316,32 +329,205 @@ def sections(g):
 
 # ---------------------------------------------------------------------------------------------------------- ears
 
-def ear_half_width(g, v):
-    """Half-width of the ear outline at v (v from the root, 0, to the tip, L); the root width continues below 0."""
+def ear_h(g, v):
+    """The ear's half-width before the curve and the asymmetry: the lower part (sin^neck from wb/2 at the root to W/2
+    at vc) and the upper half-ellipse (W/2 at vc to 0 at L) spliced at vc, where both are flat. Below 0: wb/2."""
     L, W, wb = g["ear_L"], g["ear_W"], g["ear_wb"]
     vc = g["ear_c"] * L
     if v <= 0:
         return wb / 2
-    if v <= vc:
-        return wb / 2 + (W - wb) / 2 * math.sin(math.pi / 2 * v / vc)
-    if v >= L:
+    u, w = min(v, vc), max(v, vc)
+    q = (w - vc) / (L - vc)
+    return wb / 2 + (W - wb) / 2 * math.sin(math.pi / 2 * u / vc) ** g["ear_neck"] + W / 2 * math.sqrt(max(0.0, 1 - q * q)) - W / 2
+
+
+def ear_dh(g, v):
+    """d ear_h / dv."""
+    L, W, wb = g["ear_L"], g["ear_W"], g["ear_wb"]
+    vc, A = g["ear_c"] * L, (1 - g["ear_c"]) * L
+    if v <= 0:
         return 0.0
-    # upper part: v = vc + A cos(tau), a = W/2 sin(tau)^p, tau from pi/2 (widest) to 0 (tip)
-    tau = math.acos((v - vc) / (L - vc))
-    return W / 2 * math.sin(tau) ** g["ear_tip"]
+    u, w = min(v, vc), max(v, vc)
+    x = math.pi / 2 * u / vc
+    sx = math.sin(x)
+    dlow = (W - wb) / 2 * g["ear_neck"] * (sx ** (g["ear_neck"] - 1) if sx > 0 else 0.0) * math.cos(x) * math.pi / (2 * vc)
+    q = (w - vc) / A
+    dup = 0.0 if q == 0 else -W / 2 * q / (A * math.sqrt(1 - q * q))
+    return dlow + dup
+
+
+def ear_k(g, s):
+    """Width factor of side s (+1 outer, -1 inner)."""
+    return 1 + s * g["ear_asym"]
+
+
+def ear_side(g, s, v):
+    """a of the outline's side s (+1 outer, -1 inner) at v: the curved axis plus or minus the side's half-width."""
+    return g["ear_curve"] * max(0.0, v) ** 2 / g["ear_L"] + s * ear_k(g, s) * ear_h(g, v)
+
+
+def ear_side_d(g, s, v):
+    """da/dv of side s."""
+    return 2 * g["ear_curve"] * max(0.0, v) / g["ear_L"] + s * ear_k(g, s) * ear_dh(g, v)
+
+
+def ear_off(g, s, v, d):
+    """The point of side s at v moved d inward (toward the ear's middle), along the side's normal."""
+    tx = ear_side_d(g, s, v)
+    n = math.hypot(tx, 1.0)
+    return (ear_side(g, s, v) - s * d / n, v + s * d * tx / n)
+
+
+def ear_up(g, s, tau):
+    """The upper part of side s by tau (pi/2 at vc, 0 at the tip): (a, v)."""
+    L, W = g["ear_L"], g["ear_W"]
+    vc, A = g["ear_c"] * L, (1 - g["ear_c"]) * L
+    v = vc + A * math.cos(tau)
+    return (g["ear_curve"] * v * v / L + s * ear_k(g, s) * W / 2 * math.sin(tau), v)
+
+
+def ear_half_width(g, v):
+    """Half-width of the plain, symmetric ear (no curve, no asymmetry): the fit test's stubs."""
+    return ear_h(g, v)
 
 
 def ear_outline(g, sink=None, n=300):
-    """Closed ear outline in (a, v), from the root line v = -sink up to the tip."""
-    L, W = g["ear_L"], g["ear_W"]
-    vc, A = g["ear_c"] * L, (1 - g["ear_c"]) * L
+    """Closed ear outline in (a, v), from the root line v = -sink over the tip and back."""
+    L = g["ear_L"]
+    vc = g["ear_c"] * L
     sink = g["ear_sink"] if sink is None else sink
-    right = [(g["ear_wb"] / 2, -sink)]
-    right += [(ear_half_width(g, vc * i / n), vc * i / n) for i in range(n + 1)]
-    right += [(W / 2 * math.sin(tau) ** g["ear_tip"], vc + A * math.cos(tau))
-              for tau in (math.pi / 2 * (1 - i / n) for i in range(1, n + 1))]
-    left = [(-a, v) for a, v in reversed(right[:-1])]
-    return right + left
+    out = [(ear_side(g, 1, 0.0), -sink)]
+    out += [(ear_side(g, 1, vc * (i / n) ** 1.6), vc * (i / n) ** 1.6) for i in range(n + 1)]
+    out += [ear_up(g, 1, math.pi / 2 * (1 - i / n)) for i in range(1, n)]
+    out += [(g["ear_curve"] * L, L)]
+    out += [ear_up(g, -1, math.pi / 2 * i / n) for i in range(1, n + 1)]
+    out += [(ear_side(g, -1, vc * (1 - i / n) ** 1.6), vc * (1 - i / n) ** 1.6) for i in range(1, n + 1)]
+    out += [(ear_side(g, -1, 0.0), -sink)]
+    return out
+
+
+def ear_inset(g, w):
+    """How far the outline moves in at w (ear mid-plane w = 0): the back chamfer up to ec from the back face, the
+    front round within er of the front face (w beyond the faces counts as on them)."""
+    te, ec, er = g["ear_t"], g["ear_ec"], g["ear_er"]
+    w = max(-te / 2, min(te / 2, w))
+    z = w + te / 2                                   # from the back face
+    if z < ec:
+        return ec - z
+    y = w - (te / 2 - er)                            # into the front round
+    return er - math.sqrt(max(0.0, er * er - y * y)) if y > 0 else 0.0
+
+
+def _root(f, lo, hi, n=80):
+    """f crosses zero once in [lo, hi]: bisection."""
+    flo = f(lo)
+    for _ in range(n):
+        m = (lo + hi) / 2
+        fm = f(m)
+        if (fm > 0) == (flo > 0):
+            lo, flo = m, fm
+        else:
+            hi = m
+    return (lo + hi) / 2
+
+
+def to_fold(g, a, v):
+    """Ear-plane point to the fold frame: x' along the fold line (rising outward at fold_tilt through (0, fold_v)),
+    y' beyond it toward the tip."""
+    bt = math.radians(g["fold_tilt"])
+    return (a * math.cos(bt) + (v - g["fold_v"]) * math.sin(bt), -a * math.sin(bt) + (v - g["fold_v"]) * math.cos(bt))
+
+
+def from_fold(g, x, y):
+    bt = math.radians(g["fold_tilt"])
+    return (x * math.cos(bt) - y * math.sin(bt), g["fold_v"] + x * math.sin(bt) + y * math.cos(bt))
+
+
+CAP_PHI = 145.0     # the top cap shortens its handles below this turn (deg)
+
+
+def bezier_cap(q0, t0, q1, t1, short=False):
+    """Cubic from q0 leaving along the unit t0 to q1, arriving against the unit t1: control points [q0, b1, b2, q1].
+    Control length 2/3 of the chord (a half circle's). short (the top cap): 2/3 of the chord / (1 + max(0, cos(phi/2)
+    - cos(CAP_PHI/2))), phi the cap's turn, cos(phi/2) = sqrt((1 - t0.t1)/2): at a wide ear's tip the cap turns by 70
+    deg only, and 2/3 bulged it into a bump that the dish floor's offset turned into a cusp. Above CAP_PHI (the
+    defaults: 149 deg) it stays 2/3: SolidCraft's rim round refused the full arc length there (an arc's handles,
+    2/3 / (1 + cos(phi/2))), as its floor round did at the bottom cap (142-152 deg over the range)."""
+    c2 = math.sqrt(max(0.0, (1 - (t0[0] * t1[0] + t0[1] * t1[1])) / 2)) if short else 0.0
+    k = 2 / 3 * math.dist(q0, q1) / (1 + max(0.0, c2 - math.cos(math.radians(CAP_PHI / 2))))
+    return [q0, (q0[0] + k * t0[0], q0[1] + k * t0[1]), (q1[0] + k * t1[0], q1[1] + k * t1[1]), q1]
+
+
+def bezier(c, x):
+    y = 1 - x
+    return tuple(y ** 3 * c[0][i] + 3 * y * y * x * c[1][i] + 3 * y * x * x * c[2][i] + x ** 3 * c[3][i] for i in (0, 1))
+
+
+def ear_shape(g):
+    """Ear B's derived sizes (bunny_spec.md "Ears"): edge round and chamfer, the dish (kappa, ends vb / vt, the folded
+    ear's corners), the fold's chord and collar. Same in both ears (each in its own frame, a outward)."""
+    L, W, te = g["ear_L"], g["ear_W"], g["ear_t"]
+    vc, A = g["ear_c"] * L, (1 - g["ear_c"]) * L
+    # the tip's least curvature radius (the inner side's half-ellipse): round and chamfer stay under 0.6 of it
+    g["ear_rho"] = rho = ((1 - g["ear_asym"]) * W / 2) ** 2 / A
+    g["ear_er"] = min(g["ear_er"], te / 2, 0.6 * rho)
+    g["ear_ec"] = min(g["ear_ec"], 0.6 * rho)
+    # the fold line's chord across the outline (fold frame x'), on the sides above the root
+    fy = lambda s: (lambda v: to_fold(g, ear_side(g, s, v), v)[1])
+    g["fold_l1"] = to_fold(g, ear_side(g, 1, (v1 := _root(fy(1), 0.0, 0.98 * L))), v1)[0]
+    g["fold_l0"] = to_fold(g, ear_side(g, -1, (v0 := _root(fy(-1), 0.0, 0.98 * L))), v0)[0]
+    # dish: narrow ears shrink it in the plane and in depth (the rim stays: it keeps the dish off the front round)
+    rim = g["dish_rim"]
+    kap = min(1.0, (W - 2 * rim - 2) / (2 * g["dish_rc"]))
+    d = {"kappa": kap, "rim": rim, "rc": g["dish_rc"] * kap, "dd": g["ear_dish"] * kap, "rf": g["dish_rf"] * kap,
+         "rr": g["dish_rr"] * kap, "rcf": g["dish_rcf"] * kap, "rimf": g["dish_rimf"]}
+    d["ins"] = d["dd"] / math.tan(math.radians(g["dish_al"]))
+    g["dish"] = d
+    g["dish_kind"] = {1: None, -1: None}
+    if g["ear_dish"] <= 0 or kap < 0.4:
+        g["dish_why"] = "flat" if g["ear_dish"] <= 0 else "narrow"
+        return
+    g["dish_why"] = None
+    width = lambda v: math.dist(ear_off(g, 1, v, rim), ear_off(g, -1, v, rim)) - 2 * d["rc"]
+    v_lo = g["dish_v0"] * L
+    d["vb"] = v_lo if width(v_lo) >= 0 else _root(width, v_lo, vc)
+    d["vt"] = 0.98 * L if width(0.98 * L) >= 0 else _root(width, vc, 0.98 * L)
+    unit = lambda t: (t[0] / math.hypot(*t), t[1] / math.hypot(*t))
+    tan = lambda s, v: unit((ear_side_d(g, s, v), 1.0))
+    neg = lambda t: (-t[0], -t[1])
+    d["bottom"] = bezier_cap(ear_off(g, -1, d["vb"], rim), neg(tan(-1, d["vb"])), ear_off(g, 1, d["vb"], rim),
+                             neg(tan(1, d["vb"])))
+    d["top"] = bezier_cap(ear_off(g, 1, d["vt"], rim), tan(1, d["vt"]), ear_off(g, -1, d["vt"], rim), tan(-1, d["vt"]),
+                          short=True)
+    # a folded ear's dish ends rimf short of the fold line: two arcs (radius rcf) into a straight run parallel to the
+    # line (one cubic would bulge far past a tilted line); each arc's centre on its side's offset by rim + rcf, rim +
+    # rcf short of the line. Unless the straight top keeps rimf from the line anyway
+    clear = max(to_fold(g, *bezier(d["top"], i / 200))[1] for i in range(201))
+    corner = None
+    if clear > -d["rimf"]:
+        rcf, rimf = d["rcf"], d["rimf"]
+        cen = {}
+        for s in (1, -1):
+            f = lambda v, s=s: to_fold(g, *ear_off(g, s, v, rim + rcf))[1] + rimf + rcf
+            cen[s] = None if f(d["vb"] + 0.5) >= 0 else _root(f, d["vb"], 0.97 * L)
+        if cen[1] is not None and cen[-1] is not None:
+            CR, CL = ear_off(g, 1, cen[1], rim + rcf), ear_off(g, -1, cen[-1], rim + rcf)
+            run = to_fold(g, *CR)[0] - to_fold(g, *CL)[0]
+            corner = {"vr": cen[1], "vl": cen[-1], "cr": CR, "cl": CL, "run": run,
+                      "er": from_fold(g, to_fold(g, *CR)[0], -rimf), "el": from_fold(g, to_fold(g, *CL)[0], -rimf),
+                      "sr": ear_off(g, 1, cen[1], rim), "sl": ear_off(g, -1, cen[-1], rim)}
+            if run < 0.5:
+                corner = None
+        d["corner"] = corner
+        d["corner_needed"] = True
+    else:
+        d["corner"], d["corner_needed"] = None, False
+    for s in (1, -1):
+        folded = g["fold"] in ("both", "left" if s < 0 else "right")
+        if not folded or not d["corner_needed"]:
+            g["dish_kind"][s] = "straight"
+        elif corner is not None:
+            g["dish_kind"][s] = "corner"
 
 
 def ear_frame(g, side):
@@ -447,13 +633,18 @@ def ears(g):
     g["ear_L"] = L = g["ear_len"] * H
     g["ear_W"] = W = max(g["ear_w"] * L, g["ear_wmin"])
     g["wf"] = wf = g["wt"] / 2 + fit
-    g["ear_wb"] = wb = max(g["ear_base"] * W, 2 * wf + 3.0)
+    # the root: ear_base of the width, at least the pocket's mouth + 3 mm + the back chamfer at both sides (it widens
+    # further below where the mouth needs it), at most the width: a root wider than W bends the lower part inward at
+    # v = 0 (sin^neck: curvature without bound), and no round fits there
+    ec = min(g["ear_ec"], 0.6 * ((1 - g["ear_asym"]) * W / 2) ** 2 / ((1 - g["ear_c"]) * L))
+    g["ear_wb0"] = wb = min(W, max(g["ear_base"] * W, 2 * wf + 3.0 + 2 * ec))
+    g["ear_wb"] = wb
     g["fold_v"] = g["fold_at"] * L
+    ear_shape(g)
     te = g["ear_t"]
     w0, w1 = -te / 2 - fit, -te / 2 + g["tk"] + fit        # pocket thickness; the tongue lies flush with the back face
     g["pocket_w"] = (w0, w1)
     g["pocket"] = {}
-    sinks = []
     frames = {}
     for side in (1, -1):
         fr = ear_frame(g, side)
@@ -462,9 +653,6 @@ def ears(g):
         m = math.hypot(da, dv)
         da, dv = da / m, dv / m
         frames[side] = (fr, (da, dv), (-dv, da))            # across: +c outward
-        sinks.append(max(entry_depth(g, fr, sg * wb / 2, 0.0, w, 0.0, -1.0)
-                         for sg in (-1, 1) for w in (-te / 2, te / 2)) + 1.0)
-    g["ear_sink"] = max(sinks)
     # the tongue shifts inward (toward the head axis) until the wall beside its prongs is >= pocket_wall; it must stay
     # inside the ear's root width
     max_shift = max(0.0, wb / 2 - wf - 0.5)
@@ -505,14 +693,36 @@ def ears(g):
             for sg in (-1, 1)}
     g["u_top"] = min(u for _, u in mouth) - 1.0             # the pocket's flat top, above the head everywhere
     g["u_tin"], g["u_tout"] = tops[-1], tops[1]             # the tongue's top edge, 1 mm above the surface at each side
-    # the ear's root must cover the pocket's mouth, and the tongue's top must lie inside the ear (0.5 mm in)
+    # the ear's root must cover the pocket's mouth, and the tongue's top must lie inside the ear (0.5 mm in), both
+    # within the outline as the back chamfer and the front round move it in at their w. The mouth lies off the root's
+    # middle (the tongue shifts inward for the wall, and its inner corner leaves a steep head higher up): the ear moves
+    # by ear_shift along -a (toward the head's axis), so its root has the same room at both sides
+    # Where the root is too narrow for that (splayed ears: the tongue stands at an angle to the ear, so the mouth and
+    # the tongue's top spread across), the root widens in 0.05 mm steps up to 0.65 W; beyond, ear_at clamps
     da, dv = d
     ca, cv = c
-    room = []
-    for cc, u in [(-shift + sg * wf, u) for sg, u in mouth] + [(-shift + sg * wtop, tops[sg]) for sg in (-1, 1)]:
-        a, v = cc * ca + u * da, cc * cv + u * dv
-        room.append(ear_half_width(g, v) - abs(a) if v >= -g["ear_sink"] else -1.0)
-    g["mouth_room"] = min(room)
+    pts = [(-shift + sg * wf, u, w) for (sg, u), w in zip(mouth, [w0, w1, w0, w1])]
+    pts += [(-shift + sg * wtop, tops[sg], w) for sg in (-1, 1) for w in (-te / 2, -te / 2 + g["tk"])]
+    pts = [(cc * ca + u * da, cc * cv + u * dv, ear_inset(g, w)) for cc, u, w in pts]
+    wb0, cap = g["ear_wb0"], max(g["ear_wb0"], 0.65 * W)
+    for k in range(10000):
+        g["ear_wb"] = min(cap, wb0 + 0.05 * k)
+        outer = [ear_side(g, 1, v) - a - e for a, v, e in pts]
+        inner = [a - ear_side(g, -1, v) - e for a, v, e in pts]
+        if (min(outer) + min(inner)) / 2 >= 0.5 or g["ear_wb"] >= cap:
+            break
+    if g["ear_wb"] != wb0:
+        ear_shape(g)
+    vs = [v for _, v, _ in pts]
+    g["ear_shift"] = es = (min(outer) - min(inner)) / 2
+    # sink: the root edge reaches down to v = -sink, so every point of it lies inside the head
+    sinks = []
+    for side in (1, -1):
+        fr = frames[side][0]
+        sinks.append(max(entry_depth(g, fr, ear_side(g, sg, 0.0) - es, 0.0, w, 0.0, -1.0)
+                         for sg in (-1, 1) for w in (-te / 2, te / 2)) + 1.0)
+    g["ear_sink"] = max(sinks)
+    g["mouth_room"] = min(outer) - es if min(vs) >= -g["ear_sink"] else -1.0
 
 
 def lid_r_cav(g, z, inner=None):
