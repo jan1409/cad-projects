@@ -70,14 +70,16 @@ Inputs shared by both styles (geom.py names, with the page names from `bunny_par
 | --- | --- | --- |
 | `H` (height) | 150, range 100–220 | body height without the ears |
 | `t` (wall) | 1.8 | wall thickness; choices 1.8 / 2.0 / 2.4 |
-| `aov` | 45° | lean of the foot cone |
+| `aov` | 45° | the foot's steepest lean |
+| `base` (base) | 60 %, range 40–80 | base diameter / belly diameter (see "Base and foot") |
+| `foot_h` | 0.5 | the foot is the lower ellipse's tangent from at least this high |
 
 ### Egg body (`style` egg)
 
 The egg's profile. `k` (width, %) 0.50, range 0.40–0.65; `s` (split, %) 0.40, range 0.35–0.45.
 
 ```
-b = k·H/2   zs = s·H   lower semi-axis a1 = zs   upper a3 = H − zs   (head = the upper half-ellipse: rH = b, zE = zs)
+b = k·H/2   zs = s·H   lower semi-axis a1 (see "Base and foot")   upper a3 = H − zs   (head: rH = b, zE = zs)
 outline  r = b·sin θ,  z = zs − a·cos θ       (a = a1 below, a3 above; θ from the axis)
 ```
 
@@ -100,7 +102,7 @@ cosine blend  r(u) = r1 + (r0 − r1)·(1 + cos πu)/2,  z = z0 + h·u   (vertic
               max slope dr/dz = (r0 − r1)·π/(2h) at u = ½)
 flare (neck → head equator):  hf = (rH − rN)·π / (2·tan aon)   → its max lean is exactly aon
 zN = zE − hf     shoulder (belly → neck): cosine from (b, zs) to (rN, zN), hs = zN − zs
-outline: foot cone, lower half-ellipse (b, a1 = zs), shoulder, flare, quarter ellipse (rH, a3) to the pole
+outline: foot, lower half-ellipse (b, a1), shoulder, flare, quarter ellipse (rH, a3) to the pole
 ```
 
 - The shoulder's lean `atan((b − rN)·π/(2·hs))` is 35.5° at the defaults. It may exceed 45° on the outside, because
@@ -133,20 +135,48 @@ How:
 - Example: kb 0.65, sr 0.38, kn 0.35, kh 0.85 at H 150 gets kn 0.52, a 60° shoulder and an opening of 62 mm.
 - In the grid, 28 of the 162 round-head sets are clamped: 16 for the opening and 21 for the shoulder (some for both).
 
-### Foot (both styles)
+### Base and foot (both styles)
 
-As on the egg: a tangent cone where the lower ellipse leans `aov`.
+Jan's test prints (2026-12-09): without feet the bunny tipped over very easily, and even with feet it tipped
+backwards. Until then the foot was the egg's: the lower half-ellipse (b, zs) with a tangent cone where it leans `aov`,
+a base of 0.29·b (egg) / 0.36·b (round). Now the lower half-ellipse is stretched downward so that the bed cuts it at
+the base radius `base`·b ("Standfläche", default 60 %, range 40–80 %, Jan's choice).
 
 ```
-tht = atan(b / (zs·tan aov))   rt = b·sin tht   zt = zs − zs·cos tht   rf = rt − zt·tan aov
+a1 = zs / √(1 − base²)           the ellipse (b, a1) about (0, zs) passes base·b at z = 0
+tht = max(atan(b / (a1·tan aov)), acos((zs − foot_h) / a1))
+rt = b·sin tht   zt = zs − a1·cos tht   slope = b·cos tht / (a1·sin tht)   rf = rt − zt·slope
 ```
+
+- **Foot:** the ellipse's tangent from tht down to the bed, from where the ellipse leans `aov` or foot_h (0.5 mm) high,
+  whichever is higher. So the outline is one line and one arc in every case, and the master keeps one topology. Where
+  the ellipse leans at most aov at the bed, the tangent over the last 0.5 mm is the ellipse within microns, and the
+  base is base·b.
+- **Lean at the bed:** `atan((b/zs)·(1 − base²)/base)`, 33.7° (egg) and 41.6° (round) at the defaults. It reaches 45°
+  at `base = (√(c² + 4) − c)/2` with c = zs/b: 0.48 (egg), 0.57 (round head) at the defaults. Below that the 45° foot
+  cone takes over and the base comes out wider than asked; the page says so (`baseWider`, e.g. round 40 % → 45 %).
+- **Cavity:** the ellipse (A1, B1) = (a1 − t, b − t) about (0, zs) above a flat floor t high, from
+  `thf = acos((zs − t)/A1)`; the 45° chamfer to the collar (`thc`) stays.
+- **Default bunnies:** base Ø 30 / 45 / 66 (egg H 100 / 150 / 220), 33 / 50 / 73 (round); before: 14 / 22 / 32 and
+  20 / 30 / 44.
+- **Grid** (the 270 sets of "Checks" × base 40 / 60 / 80 % × tail support off / on, 2026-12-09): 0 problems. The 45°
+  foot widens the base in 201 sets at 40 % (most round heads), in none at 60 % and 80 %.
+- **Tipping angle** of the assembled bunny at H 150 (all four parts at one density, the centre of mass against the
+  convex hull of the bed contact; scratch script `stability.mjs`, 2026-12-09). Before → base 60 %:
+
+| | egg, no feet | egg, feet | round (no feet) |
+| --- | --- | --- | --- |
+| backwards | 6.8° → 14.2° | 8.6° → 15.6° | 9.1° → 15.1° |
+| forwards | 6.5° → 14.0° | 21.2° → 21.4° | 9.7° → 15.8° |
+| sideways | 7.5° → 14.9° | 18.5° → 18.3° | 9.4° → 15.4° |
+| backwards, tail as a support | 17.8° | 19.3° | 19.5° (21.2° with feet) |
 
 ## Print orientation and overhangs
 
 - **Unterteil:** stands on its foot (and the feet), opening up.
-  - Outside: the foot cone (45°), then the ellipse.
-  - Inside: the cavity ellipse (A1, B1) = (zs − t, b − t). It ends in a 45° cone to the collar's inner wall
-    (`thc`, as the egg).
+  - Outside: the foot (the ellipse's tangent, at most 45°), then the ellipse.
+  - Inside: a flat floor t high, then the cavity ellipse (A1, B1) = (a1 − t, b − t). It ends in a 45° cone to the
+    collar's inner wall (`thc`, as the egg).
 - **Deckel:** stands on its rim (the split plane), head up, the same way round as assembled.
   - **Outside:** the outline may widen going up by at most 45°. Only the round head's underside widens, and its
     flare is built with a lean of exactly `aon` ≤ 45°.
@@ -168,7 +198,7 @@ tht = atan(b / (zs·tan aov))   rt = b·sin tht   zt = zs − zs·cos tht   rf =
   its outward normal (`face_leans`); the faces on the bed are skipped. The limit is 45°, and every part passes at
   exactly 45.0°.
 - **Feet:** the upper halves of ellipsoids. They face up everywhere and are vertical at the bed.
-- **Tail:** a ball on a tangent 45° cone (teardrop), see "Tail".
+- **Tail:** a ball on a tangent 45° cone (teardrop), or standing on the bed (37° there), see "Tail".
 - **Ears:** flat, back on the bed, the inner ear up. For the folded ear see "Fold".
 
 ## Bayonet
@@ -323,39 +353,59 @@ caps: cubic Béziers between the sides' ends, leaving along the sides' tangents,
 
 Choices: none / left / right / both, seen from the front.
 
-- **Fold line:** passes (0, fold_at·L) in the ear plane and rises outward at `fold_tilt` 35° (45° until ear B: the
-  round tip's edge round overhung where the steeper line crossed it).
+- **Fold line:** passes (0, fold_at·L) in the ear plane and rises outward at `fold_tilt` 15°. At 15° the tip hangs
+  forward and a little outward, like a lop ear. At 35° (ear B until 2026-12-09) it stood out sideways as a flat
+  paddle; Jan's test print, 2026-12-09, chose 15° from renders at 0°, 15° and 35°. (45° until ear B: the round tip's
+  edge round overhung where the steeper line crossed it.)
 - **Fold:** the tip turns toward the front face by `fold_ang` about an axis `fold_r` above the front face
-  (`fold_map`). So the bend has inner radius fold_r and outer radius fold_r + ear_t. Ear B: fold_r 6, a soft bend
-  (1.5 before).
-- **Bend:** the ear is cut at the fold line (the tip from a copy), and the bend is a plain section revolved by
-  fold_ang about the fold axis: the chord of the fold line l0 … l1 (x′ along the line) and 0.05 mm more at each end,
-  by the ear's thickness. So its flanks are upright planes square to the axis, its edges sharp. The ear's round and
-  chamfer run up to the fold line on both sides and end at the bend's end faces in concave corners; the bend's end
-  faces stand 0.05 mm out at the flanks, more at the round and the chamfer (upright on the base side, facing up on the
-  tip's side for fold_ang 60°–120°).
-  - Not the base's cut face revolved (until 2026-12-08, with a band without chamfer within 0.4 mm of the line, so
-    that the cut face had upright flanks): SolidCraft makes a hidden sketch linked to that face, and a parameter
-    change to a larger ear kept its first-build outline (H 220: the bend short by 940 mm³ and shifted along the axis,
-    ridges of 89°; a fresh build at H 220 was right). The plain section comes from the parameters l0 / l1.
-  - The 0.05 mm keep the bend's flanks off the ear's (l0 / l1 are the equations' chord, the ear's outline a fitted
-    spline: planes µm apart leave slivers).
-  - Before that (until the H4 checks of ear B): a 45° collar under the chamfer. Where its flank met the chamfer, the
-    corner leaned 54.7° (two 45° faces whose normals differ by θ meet in a ridge leaning `90° − atan(cos(θ/2))`,
-    here θ = 90°), and PrusaSlicer supported it.
+  (`fold_map`). So the bend has inner radius fold_r and outer radius fold_r + ear_t. fold_r is 10 since 2026-12-09
+  (ear B: 6, before that 1.5).
+- **Bend:** the ear is cut at the fold line (the tip from a copy), and the bend is the base's cut face revolved by
+  fold_ang about the fold axis. So the ear's front round and back chamfer go on round the bend, and its flanks carry
+  on from the ear's sides.
+  - The fold line crosses the outline at an angle θ, which stretches the back chamfer in the cut by 1/sin θ.
+    Revolved, that flatter chamfer leans `asin(cos φ / √(1 + sin²θ))` from vertical at φ above the bed, over 45°
+    near the bed (47–49° at fold_at 60–75 %, where PrusaSlicer supported it at 75 %).
+  - So the cut face's back chamfers become 45° in the cut plane first: from the side's foot (l0 / l1, ec above the
+    back face) ec inward to the back face. At the joint the bend's back ends then stand up to `ec·(1/sin θ − 1)` out
+    of the ear's chamfer (0.2–0.6 mm, at the bed).
+  - The port replaces the chamfer edges in the cut face (`bendSection`). The master revolves the cut face and joins a
+    revolved triangle on each end: (l − ec + 0.02, 0), (l + 0.08, ec + 0.06), (l − 2ec, 0) in the cut plane, which
+    also lies in the cut face (its chamfer starts ec/sin θ inward). Its 45° edge passes 0.02 mm under the side's foot
+    (l, ec), and its corner sticks out of the side by 0.08 mm (a sliver ridge round the bend, 0.04 mm high at the
+    side, 0.04 mm³ per end). The port runs the side down to ec − 0.02 and the 45° line from there. The checks
+    against the master build the port's bend the master's way (`makeEar(…, { masterFold: true })`: the cut face
+    revolved and the triangles joined, ridges and all); then the folded ears agree within 0.014 mm³ and 0.005 mm²
+    (8.5 mm² of ridge area without it).
+  - Why the offset: l0 / l1 are fitted numbers, µm off the face's real corner. With the edge (or the triangle's
+    corner) through the corner, SolidCraft 0.59 refused the join ("a merged vertex needs tolerance 1.6e-5 … 8.2e-5":
+    the default with the corner on it; long ears and fold 60° / 90° with the corner 0.02 mm out but the edge still
+    through it, `check_sc.py`, 2026-12-09).
+  - From 2026-12-08 to 2026-12-09 the bend was a plain section (the chord l0 − 0.05 … l1 + 0.05 by ear_t): sharp
+    edges and blocks at both ends, which Jan found too technical in the test print. It had replaced the cut face's
+    revolve because SolidCraft 0.58 kept that face's first-build outline through a parameter change to a larger ear
+    (H 220: the bend short by 940 mm³). SolidCraft 0.59 follows it (`check_sc.py`, 44 sets, 2026-12-09).
+  - Tried and dropped (2026-12-09): a crease (the bend and the tip turned 45° about the back face's line on the bed,
+    no foot) left convex corners of 61°, which PrusaSlicer supported; a foot made of the whole section carried down
+    the 45° tangent broke the fuse (open edges).
+  - Before the plain section (until the H4 checks of ear B): a 45° collar under the chamfer. Where its flank met the
+    chamfer, the corner leaned 54.7° (two 45° faces whose normals differ by θ meet in a ridge leaning
+    `90° − atan(cos(θ/2))`, here θ = 90°), and PrusaSlicer supported it.
 - **Print:** the base lies on the bed and the tip rises at fold_ang. Its faces lean `|90° − fold_ang|` from vertical,
   which would allow 45°–135°. But where the tip's front (or back) face meets a side wall that leads outward as the tip
-  rises, the convex corner leans more than its faces: the fold line crosses the ear at 45°, so one side of the tip
-  starts obliquely (the ridge rule, `site/shared/texture/overhang.js` `ridgeCheck`). Measured on the master's laid
-  ears (H2, `check_print.py`): ridges ≤ 45° for **60°–120°** at fold_at 40 / 55 / 75 %, 49° at 55° and 125°, 52° at
-  130° (fold_at 40 %), where PrusaSlicer adds supports under the tip. So the range is **60°–120°, default 120°**
-  (changed in H2 from 45°–135° / 130°).
-- **Pose on the bunny:** the tip falls forward and outward and shows its back.
+  rises, the convex corner leans more than its faces: where the fold line crosses the ear obliquely, one side of the
+  tip starts obliquely (the ridge rule, `site/shared/texture/overhang.js` `ridgeCheck`). Measured on the master's
+  laid ears (H2, `check_print.py`, fold line at 45°): ridges ≤ 45° for **60°–120°** at fold_at 40 / 55 / 75 %, 49°
+  at 55° and 125°, 52° at 130° (fold_at 40 %), where PrusaSlicer adds supports under the tip. So the range is
+  **60°–120°, default 120°** (changed in H2 from 45°–135° / 130°). The round bend at 15° keeps every ridge ≤ 47° over
+  that range (H 100 / 150 / 220, fold_at 40 / 55 / 75 %, 60° and 120°).
+- **Pose on the bunny:** the tip hangs forward and a little outward and shows its back.
 - **45° foot under the bend:** a round outer bend would overhang near the bed, like a bottom fillet: the first layers
   step out by 0.6–0.8 mm. So the outer bend runs as an arc only from 45° on. Below that, a 45° line meets the bed at
   `√2·Ro − (ear_t + fold_r)` from the bend start, with Ro = fold_r + ear_t.
-  - The foot is as wide as the bend (l0 − 0.05 to l1 + 0.05; the chord crosses the ear obliquely, tilt 35°, and off
-    its axis) and lies at radii over Ro − 0.3. It reaches up to `(ear_t + fold_r)(1 − 1/√2)` (2.9 mm at the defaults).
+  - The foot is as wide as the section's back (l0 + ec − 0.02 to l1 − ec + 0.02, where the 45° chamfers end) and
+    lies at radii over Ro − 0.3, from 0.3 mm behind the fold line. It reaches up to `(ear_t + fold_r)(1 − 1/√2)`
+    (4.1 mm at the defaults). Its ends are upright: a 45° chamfer there would meet the 45° foot in a ridge of 54.7°.
   - Cut to the cut face's own width (before the band), it narrowed with the front round above ear_t − er. At each end
     a strip of the bend's outer arc 0.2–0.3 mm wide then hung at 48–51°.
 - **Inner ear:** on a folded ear the dish ends short of the fold line (see "Inner ear: the dish"). In the risen tip
@@ -449,10 +499,12 @@ Two half-ellipsoids, cut at z = 0, at the front of the lower part. Fractions of 
 
 They face up everywhere.
 
-- **Egg body:** the feet join the foot cone from z ≈ 0.016·H (1.6 / 2.4 / 3.6 mm at H 100 / 150 / 220). Below that they
-  stand beside the foot ring as separate islands, which prints fine: both grow straight up from the bed.
-- **Round head:** the feet touch the foot cone right at the bed.
-- **Default:** on for the egg body, off for the round head, which stands on its 30 mm foot at H 150.
+- **Since the base (2026-12-09):** the feet overlap the base on the bed (both styles, base 40–80 %): they add to the
+  bed contact at the front. Before that:
+- **Egg body:** the feet joined the foot cone from z ≈ 0.016·H (1.6 / 2.4 / 3.6 mm at H 100 / 150 / 220). Below that
+  they stood beside the foot ring as separate islands, which printed fine: both grow straight up from the bed.
+- **Round head:** the feet touched the foot cone right at the bed.
+- **Default:** on for the egg body, off for the round head, which stands on its 50 mm base at H 150 (30 mm before).
 
 ## Tail
 
@@ -465,9 +517,25 @@ without support: a teardrop.
 - **Sink:** the ball sinks into the body by the smallest fraction k of its radius, k ≥ 0.2, for which the cone enters
   the body above the floor. It is found by bisection (`tail_fit`).
   - A ball sunk deeper than 0.7·r hardly shows ("tail sunk", a problem).
-  - The default bunnies sink 0.46 r (egg) and 0.50 r (round), both on the lower part.
-- **Flat bowls:** where the lower part is too flat (round, wide belly, low split), the tail moves onto the lid. This
-  happens in 81 of the 270 grid sets.
+  - The default bunnies sink 0.30 r (egg) and 0.33 r (round), both on the lower part (0.46 r / 0.50 r before the
+    base: the stretched lower ellipse is fuller at the tail's height).
+- **Flat bowls:** where the lower part is too flat (round, wide belly, low split), the tail moves onto the lid. In
+  the 270 grid sets: 27 at base 40 %, none at 60 % and 80 % (81 before the base, 2026-12-07).
+
+### Tail as a support (option, 2026-12-09)
+
+Jan's choice after the test prints ("Schwanz stützt", default off): the ball stands on the bed behind the lower part,
+so the bunny cannot tip backwards.
+
+- **Height:** the centre 0.6·r high, so the bed cuts the ball where it leans asin 0.6 = 37° (a contact circle of
+  0.8·r). The 45° cone's tangent circle lies 0.1·r below the bed, so nothing is left of the cone.
+- **Sink:** `tail_support_sink` 0.45 of r into the body at the centre's height (`r_out(zc) − 0.45·r`). Its contact
+  merges with the base.
+- **Profile:** the master and the port keep the tail's one profile: the arc ends `tze = min(r/√2, zc)` below the
+  centre and the cone's line goes to `tzb = min(r·√2, zc)`. For a supporting tail (zc = 0.6·r) both are the bed, so
+  the line runs along it; for a normal tail (zc ≥ r + 1) they are the tangent circle and the apex.
+- **On the page:** shown while the tail is on. The tail stays on the lower part whatever its shape (no "tail on the
+  head").
 
 ## Face, surfaces, colours (H4)
 
@@ -510,7 +578,7 @@ Test runs (rerun after H1's changes: fit on the ear, mouth clamp, ear widths, bo
 | | egg H 100 | egg H 150 | egg H 220 | round H 100 | round H 150 | round H 220 |
 | --- | --- | --- | --- | --- | --- | --- |
 | belly Ø / split | 50 / 40 | 75 / 60 | 110 / 88 | 55 / 33 | 82 / 50 | 121 / 73 |
-| foot Ø | 14 | 22 | 32 | 20 | 30 | 44 |
+| foot Ø (before the base; now 30 / 45 / 66 / 33 / 50 / 73) | 14 | 22 | 32 | 20 | 30 | 44 |
 | opening Ø (2·ri) | 40 | 65 | 100 | 40 | 69 | 109 |
 | lid rim | 1.54 | 1.46 | 1.41 | 4.05 | 3.36 | 2.89 |
 | lid height | 60 | 90 | 132 | 67 | 100 | 147 |
@@ -623,8 +691,9 @@ master `D:\CreativeProjects\Solidcraft_Models\Easter_bunny_v1.sc`.
   revolve, so its rim is the cylinder's face in both rows. Each ear is built flat in its own frame, folded there (the
   tip from a copy of the ear, the bend a plain section revolved, the 45° foot), turned into place, trimmed by the
   head's hull, and its tongue joined; the pockets are cut from the head.
-- **Limits:** the tail always sits on the lower part. Where geom.py puts it on the lid (flat lower parts: round kb 0.65,
-  sr 0.28), the master does not follow; that comes with the browser generator (H3). The rows fold the left ear or
+- **Limits:** the tail always sits on the lower part. Where geom.py puts it on the lid (flat lower parts: 27 of the
+  270 grid sets at base 40 %; round kb 0.65 / sr 0.28 at 60 % before the base), the master does not follow; the
+  browser generator does. The rows fold the left ear or
   none; a right fold is the right ear's fold group unsuppressed. `fold_tilt` stays 45°.
 
 Found and fixed while building it:
@@ -635,32 +704,43 @@ Found and fixed while building it:
 
 Checks (all pass):
 
-- **`check_sc.py`:** the master against `ref.py`, an independent manifold3d model from geom.py, over 34 parameter sets
-  (17 per row, among them round kb 0.62 and sr 0.30 next to the tail's limit, narrow and long ears and round
-  `ear_dish` 0; kb 0.65 and sr 0.28 are listed and skipped, the tail on the lid): every body closed, volumes within
-  0.2 mm³ + 1e-5·V. Each set is one `parameters.change` on the saved row with its dish state (straight, corner or
-  none, switched by suppression), as a user changes the values. The ears are held against the browser port
-  (`node/bunny_ears_ref.mjs`, exact B-rep volumes; a mesh model cannot follow ear B's rounds and drafted dish to
-  0.2 mm³), built with `dishRounds: false` as the master's dish has no rounds. The largest difference is 0.182 mm³
-  (round sr 0.40, lid); the ears agree within 0.007 mm³ (2026-12-08, ear B).
-- **`check_print.py`**, 9 cases, files in `Easter/export/bunny_h2/<case>/` (laid STLs, assembled STLs and STEP, plate
+- **`check_sc.py`:** the master against `ref.py`, an independent manifold3d model from geom.py, over 44 parameter sets
+  (22 per row, among them round kb 0.62 / 0.65 and sr 0.30 / 0.28 next to the tail's limit, narrow and long ears,
+  round `ear_dish` 0, base 40 / 80 % and the supporting tail, also at H 220 k 0.65 base 80 %): every body closed,
+  volumes within 0.2 mm³ + 1e-5·V. Each set is one `parameters.change` on the saved row with its dish state
+  (straight, corner or none, switched by suppression), as a user changes the values. The ears are held against the
+  browser port (`node/bunny_ears_ref.mjs`, exact B-rep volumes; a mesh model cannot follow ear B's rounds and drafted
+  dish to 0.2 mm³), built as the master builds them (`dishRounds: false`: the master's dish has no rounds;
+  `masterFold: true`: the fold's triangles with their ridges). Largest differences (2026-12-09, SolidCraft 0.59): lid
+  0.29 mm³ (round kb 0.65), lower part 0.14 (H 220 k 0.65 base 80 % with the supporting tail), left ear 0.014, right
+  ear 0.007.
+- **`check_print.py`**, 12 cases, files in `Easter/export/bunny_h2/<case>/` (laid STLs, assembled STLs and STEP, plate
   3MF): every part watertight, laid flat on z 0, within the X1C's 256 mm; no overhang patch beyond 47° wider than
   0.6 mm (except the tessellated tip of the lid's 45° ceiling cone); no leading corner ridge beyond 47°; PrusaSlicer
-  (XL, 0.20 mm STRUCTURAL) with organic supports: 0; with grid supports: only under the detent bumps. At the rows'
+  (XL, 0.20 mm STRUCTURAL) with organic supports: 0; with grid supports: only under the detent bumps. Where the
+  grid falls on the plate, its footprint round a bump's support can reach a few hundredths past the rim's edge; that
+  strip then runs down along the lower ellipse to a foot (egg H 100: 379 moves, none with the part turned by 2° or
+  ±5°). The check counts such moves with the bump: below it, in plan within 1.5 mm of the bump support's moves. At the rows'
   defaults and both fold cases: each ear seated without overlap and pulled out against its two barbs only (6.58 mm³);
   the bayonet locked without overlap, free at the entry position, blocked when turned by 110°, 125°, 235° or 250°.
 
 | Case | Values | Plate (4 parts, XL) | Folded ear laid (mm) |
 | --- | --- | --- | --- |
-| egg | defaults (H 150, fold 120° at 55 %) | 4 h 36 min, 90.2 g | 38 × 74 × 34 |
-| egg_H100 | H 100 | 2 h 23 min, 42.5 g | 26 × 58 × 28 |
-| egg_H220 | H 220 | 9 h 3 min, 190.7 g | 55 × 98 × 44 |
-| egg_fold60 | fold 60° at 40 % | 4 h 33 min, 89.5 g | 31 × 80 × 34 |
-| egg_fold90_75 | fold 90° at 75 % | 4 h 32 min, 89.3 g | 30 × 86 × 22 |
-| round | defaults (H 150) | 4 h 44 min, 96.9 g | – |
-| round_H100 | H 100 | 2 h 23 min, 44.9 g | – |
-| round_H220 | H 220 | 9 h 29 min, 207.2 g | – |
-| round_steep | kb 0.65, sr 0.40, kn 0.35 | 6 h 6 min, 135.0 g | – |
+| egg | defaults (H 150, fold 120° at 55 %) | 4 h 36 min, 91.9 g | 31 × 73 × 45 |
+| egg_H100 | H 100 | 2 h 24 min, 43.5 g | 21 × 58 × 37 |
+| egg_H220 | H 220 | 9 h 5 min, 193.5 g | 45 × 94 × 56 |
+| egg_fold60 | fold 60° at 40 % | 4 h 33 min, 91.1 g | 28 × 79 × 41 |
+| egg_fold90_75 | fold 90° at 75 % | 4 h 30 min, 90.9 g | 26 × 86 × 29 |
+| round | defaults (H 150) | 4 h 45 min, 98.9 g | – |
+| round_H100 | H 100 | 2 h 24 min, 46.0 g | – |
+| round_H220 | H 220 | 9 h 31 min, 211.1 g | – |
+| round_steep | kb 0.65, sr 0.40, kn 0.35 | 6 h 8 min, 138.3 g | – |
+| egg_base40 | base 40 % | 4 h 35 min, 90.8 g | 31 × 73 × 45 |
+| round_base80 | base 80 % | 4 h 53 min, 102.4 g | – |
+| egg_tailsup | tail as a support | 4 h 37 min, 91.8 g | 31 × 73 × 45 |
+
+The rows of 2026-12-09: base 60 %, the round fold (15°, r 10). Before (base 0, the plain-section fold): egg 4 h 36 min,
+90.2 g, ear 38 × 74 × 34; round 4 h 44 min, 96.9 g.
 
 (Ear B, 2026-12-08: the folded ear's dish without rounds, as in the master.)
 
@@ -695,16 +775,20 @@ volumes stayed bit-identical after the split).
 Checks:
 
 - **`node/bunny_check.mjs`** (`npm run bunny:check`, needs the venv and `check_print.py`'s exports):
-  1. `bunnyEnv` against `geom.derive` (`bunny_gen/env_json.py`) for the 9 cases of `bunny_cases.mjs`: 206–231 numbers
-     each within 1e-6 (ear B).
+  1. `bunnyEnv` against `geom.derive` (`bunny_gen/env_json.py`) for the 12 cases of `bunny_cases.mjs`: 229–238
+     numbers each within 1e-6 (2026-12-09).
   2. the four bodies against SolidCraft's assembled STEP, one process per case. Booleans between two solids whose
      faces coincide within microns (our Bézier pieces against SolidCraft's fit splines) break down in OpenCascade:
      empty or whole results, minutes per cut, `SetFuzzyValue` crashes. So the bodies are compared without booleans:
      exact integrals (`VolumePropertiesGK` to 1e-9, CG and inertia flags on; `SurfaceProperties`; moments of inertia
      about 6 axes) within 0.2 mm³ + 1e-5·V (times the body's size for the centre, its square for the inertia), and a
      two-way deviation on about 600 boundary samples (B-rep vertices and mesh nodes) measured with replicad's
-     `DistanceQuery`, at most 5 µm. All 9 cases pass; the largest deviation is 1.15 µm (ear B, 2026-12-08: 1.14 µm, the
-     ears built with `dishRounds: false` as the master's).
+     `DistanceQuery`, at most 5 µm. The solver can miss a spline face's nearest point for one exact point (egg, right
+     ear: 129 µm there, 0–0.9 µm 1 µm beside it); it never reports less than the true distance, so a sample over 5 µm
+     is measured again 1 µm beside it along the axes, d(p) ≤ d(q) + 1 µm. The ears are built as the master's
+     (`dishRounds: false`, `masterFold: true`). All 12 cases pass (2026-12-09): deviations at most 1.9 µm (the egg's
+     right ear, that bound), else 1.15 µm; volumes within 0.13 mm³. About 17–28 min per case (the deviation queries
+     on SolidCraft's splines): run the cases in parallel (`node node/bunny_check_case.mjs <case>`).
 - **`node/bunny_build.mjs --sweep`** (`npm run bunny:sweep`, report `Easter/export/web/bunny_sweep.md`): 11 sets, both
   styles at the corners of the ranges (H 100 / 220, widths, belly, neck, head, chin, ear sizes, spacing 20 / 45, splay
   0 / 25, folds left / right / both at 60° / 90° / 120°, fit 0.10, feet and tail on and off). For every part and fit

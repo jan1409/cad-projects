@@ -6,8 +6,11 @@
 //     remainder's area times the mesh tolerance if that is more: the skin's points lie on the surface, but the
 //     remainder's chords lie up to MESH.tolerance inside the cavity (a large thin lid: 0.22 %)
 //   - per texture: both parts closed (every edge once each way); heights >= 0 (the wall stays at least t); the seam
-//     outlines of both parts the same points; the keep-outs: within KEEP.gap of the feet, the tail and the ears the
-//     skin stays flat, and nowhere does the texture reach an ear (its distance to the blade minus its height >= 0.2 mm);
+//     outlines of both parts the same points; the keep-outs: within KEEP.gap of the ears the skin stays flat, and
+//     nowhere does the texture reach an ear (its distance to the blade minus its height >= 0.2 mm); by the feet and the
+//     tail it may rise where the print rule raises it under the texture (height.js raiseUnderneath: where the surface
+//     leans close to aov, as the round head's lower part at the bed, 41.6 deg at base 60 %, the ramp-in has no lean
+//     left), which the overhang checks and the slicer cover ("raised by feet / tail" in the summary);
 //     as printed (the lid on its rim) no patch of the skin wider than a line leans more than aov + 0.5 degrees, none of
 //     the OCC remainder and the attachments more than aov + 2 (bunny_build.mjs's rules: the tail's exact 45-degree
 //     cone and what lies below z 0.1 apart), and no convex ridge leads outward by more
@@ -230,15 +233,18 @@ for (const texture of textures) {
   for (let v = 0; v < h.length; v++) { hmin = Math.min(hmin, h[v]); hmax = Math.max(hmax, h[v]); }
   if (hmin < -1e-12) problems.push(`${name}: heights down to ${hmin.toFixed(4)} (the wall would get thinner)`);
   // keep-outs: flat within KEEP.gap of an attachment; the ears' blades clear of the relief
-  if (cache.keepFor !== cache.maskKey) {
-    Object.assign(cache, { keepFor: cache.maskKey, dAll: keepDistances(env, g, cache.gpos0), dEars: keepDistances(env, g, cache.gpos0, { rest: false }) });
+  // per grid and keep-outs: a texture can change the grid (its kept columns) while the keep-outs stay the same
+  const keepFor = `${cache.key}|${cache.maskKey}`;
+  if (cache.keepFor !== keepFor) {
+    Object.assign(cache, { keepFor, dAll: keepDistances(env, g, cache.gpos0), dEars: keepDistances(env, g, cache.gpos0, { rest: false }) });
   }
-  let flat = 0, clear = Infinity;
+  let flat = 0, raised = 0, clear = Infinity;
   for (let v = 0; v < g.nv; v++) {
-    if (cache.dAll[v] < KEEP.gap) flat = Math.max(flat, h[v]);
+    if (cache.dEars[v] < KEEP.gap) flat = Math.max(flat, h[v]);
+    else if (cache.dAll[v] < KEEP.gap) raised = Math.max(raised, h[v]);
     if (cache.dEars[v] < 6 && h[v] > 1e-6) clear = Math.min(clear, cache.dEars[v] - h[v]);
   }
-  if (flat > 0.05) problems.push(`${name}: the skin stands ${flat.toFixed(2)} mm out within ${KEEP.gap} mm of an attachment`);
+  if (flat > 0.05) problems.push(`${name}: the skin stands ${flat.toFixed(2)} mm out within ${KEEP.gap} mm of an ear`);
   if (clear < 0.2) problems.push(`${name}: the relief comes within ${clear.toFixed(2)} mm of an ear`);
   const sa = seamOutline(parts.lower, env), sb = seamOutline(parts.lid, env);
   if (sa.length !== sb.length || sa.some((p, i) => Math.abs(p[0] - sb[i][0]) > 2e-5 || Math.abs(p[1] - sb[i][1]) > 2e-5)) problems.push(`${name}: the seam outlines of the parts differ (${sa.length} / ${sb.length} points)`);
@@ -281,7 +287,7 @@ for (const texture of textures) {
       fs.writeFileSync(path.join(out, `${name}_${part}.stl`), joinChunks([...stlChunks(printed)]));
     }
   }
-  const summary = `${env.tex ? `N ${env.tex.N}${env.tex2 ? `/${env.tex2.N}` : ""}, ` : ""}h max ${hmax.toFixed(2)} mm, flat ${flat.toFixed(3)}, ear clearance ${clear.toFixed(2)}${parts.placed.length ? `, stamps ${parts.placed.map((pl) => `${pl.what}@${pl.s0.toFixed(1)}`).join(" ")}` : ""}`;
+  const summary = `${env.tex ? `N ${env.tex.N}${env.tex2 ? `/${env.tex2.N}` : ""}, ` : ""}h max ${hmax.toFixed(2)} mm, flat ${flat.toFixed(3)}${raised > 0.05 ? `, raised by feet / tail ${raised.toFixed(2)}` : ""}, ear clearance ${clear.toFixed(2)}${parts.placed.length ? `, stamps ${parts.placed.map((pl) => `${pl.what}@${pl.s0.toFixed(1)}`).join(" ")}` : ""}`;
   console.log(`${name.padEnd(11)} ${summary} (${ms.toFixed(0)} ms): ${row.join("; ")}`);
   if (P.filaments.length > 1) paintCheck(name, env, P, parts);
 }

@@ -432,7 +432,7 @@ function attach(MF, part, fields, att) {
 // One grid for both parts, so their seam rows are the same points. Returns {lower, lid: {pos, tri, skin: {t0, t1}, t,
 // ink}, h, g, prof, notes, placed}
 export function bunnyTexturedParts(T, MF, env, base, L = 0.35, cache = {}, fonts = null) {
-  const profKey = JSON.stringify([env.style, env.H, env.b, env.zs, env.rN, env.zN, env.rH, env.zE, env.a3, L]);
+  const profKey = JSON.stringify([env.style, env.H, env.b, env.zs, env.a1, env.tht, env.rN, env.zN, env.rH, env.zE, env.a3, L]);
   if (cache.profKey !== profKey) Object.assign(cache, { profKey, prof: bunnyProfile(env, L), key: null });
   // the grid keeps all its columns where a texture lies (skin.js ringGrid keep), so it depends on the zones as well
   const zones = bunnyZones(env, cache.prof), keep = T.texturedRows(cache.prof.rows, zones, T.TEXTURES);

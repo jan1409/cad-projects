@@ -63,9 +63,11 @@ def lower(g):
         half = rev(prof).scale([1, f["ay"] / f["ax"], 1])
         for s in (1, -1):
             m = m + half.translate([s * f["x"], -f["y"], 0])
-    rt = g["tail_rr"]
-    ang = [math.pi / 2 - math.radians(135) * i / 400 for i in range(401)]   # top (90 deg) down to -45 deg
-    prof = [(0.0, rt)] + [(rt * math.cos(a), rt * math.sin(a)) for a in ang[1:]] + [(0.0, -rt * math.sqrt(2))]
+    rt, zc = g["tail_rr"], g["tail_c"][2]
+    # top (90 deg) down to -45 deg, then the cone's apex; a supporting tail stops at the bed (gen.py: tze, tzb)
+    a_end = -math.asin(min(rt / math.sqrt(2), zc) / rt)
+    ang = [math.pi / 2 - (math.pi / 2 - a_end) * i / 400 for i in range(401)]
+    prof = [(0.0, rt)] + [(rt * math.cos(a), rt * math.sin(a)) for a in ang[1:]] + [(0.0, -min(rt * math.sqrt(2), zc))]
     tail = rev(prof).translate([0, g["tail_c"][1], g["tail_c"][2]])
     m = (m + tail) if g["tail_part"] == "lower" else m
     m = m - rev(S["cavity_lower"])

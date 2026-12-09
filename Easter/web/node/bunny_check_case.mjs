@@ -48,8 +48,9 @@ const t1 = performance.now();
 built.lid = makeLid(R, env);
 const t2 = performance.now();
 const hull = lidOuter(R, env);
-// the ears as the master has them: the dish without its rounds (bunny_spec.md "Dish in the master")
-for (const [part, side] of [["ear_right", 1], ["ear_left", -1]]) built[part] = earToBody(env, side, makeEar(R, env, side, hull, { dishRounds: false }));
+// the ears as the master has them: the dish without its rounds (bunny_spec.md "Dish in the master"), the fold's
+// triangles with their sliver ridges ("Fold")
+for (const [part, side] of [["ear_right", 1], ["ear_left", -1]]) built[part] = earToBody(env, side, makeEar(R, env, side, hull, { dishRounds: false, masterFold: true }));
 const t3 = performance.now();
 
 // volume, centre of mass, surface area, moments of inertia about 6 axes through the point o (the reference's centre: the
@@ -79,13 +80,21 @@ function boundaryPoints(solid, n = 600) {
   for (let i = 0; i < nv; i += step) pts.push([m.vertices[3 * i], m.vertices[3 * i + 1], m.vertices[3 * i + 2]]);
   return pts;
 }
-// the largest distance from the points to the boundary of a solid (its faces), and where
+// the largest distance from the points to the boundary of a solid (its faces), and where. The distance solver can miss
+// a spline face's nearest point for one exact point (egg, right ear, 2026-12-09: 129 µm there, 0–0.9 µm 1 µm beside
+// it). It never reports less than the true distance, and the distance changes by at most the step: a point over DEV
+// is measured again 1 µm beside it along the axes, d(p) ≤ d(q) + 1 µm
 function deviation(pts, solid) {
   const faces = R.makeCompound([...R.iterTopo(solid.wrapped, "face")].map((f) => R.cast(f))), q = new R.DistanceQuery(faces);
+  const dist = (p) => { const v = R.makeVertex(p), d = q.distanceTo(v); v.delete(); return d; };
   let worst = [0, null];
   for (const p of pts) {
-    const v = R.makeVertex(p), d = q.distanceTo(v);
-    v.delete();
+    let d = dist(p);
+    for (let k = 0; k < 6 && d > DEV; k++) {
+      const p2 = p.slice();
+      p2[k % 3] += k < 3 ? 1e-3 : -1e-3;
+      d = Math.min(d, dist(p2) + 1e-3);
+    }
     if (d > worst[0]) worst = [d, p];
   }
   q.delete();

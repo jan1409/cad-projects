@@ -292,6 +292,8 @@ export default {
   // ---------- bunny: datasheet and notes
   "bunny.rowSize": { en: "Size", de: "Größe" },
   "bunny.valSize": { en: "{h} mm tall ({e:0} mm with the ears), Ø {w:1} mm", de: "{h} mm hoch ({e:0} mm mit Ohren), Ø {w:1} mm" },
+  "bunny.rowBase": { en: "Base", de: "Standfläche" },
+  "bunny.valBase": { en: "Ø {d:1} mm ({p} % of the belly)", de: "Ø {d:1} mm ({p} % des Bauchs)" },
   "bunny.rowOpening": { en: "Opening", de: "Öffnung" },
   "bunny.valOpening": { en: "Ø {o:1} mm, {z:1} mm above the foot", de: "Ø {o:1} mm, {z:1} mm über dem Fuß" },
   "bunny.rowEars": { en: "Ears", de: "Ohren" },
@@ -316,6 +318,10 @@ export default {
     de: "Ohren auf {b}° vom Scheitel hochgesetzt (statt {a}°), damit ihre Taschen in den Kopf passen",
   },
   "bunny.tailOnLid": { en: "The tail sits on the head: the lower part is too low for it", de: "Der Schwanz sitzt am Kopf: Das Unterteil ist zu niedrig dafür" },
+  "bunny.baseWider": {
+    en: "Base {b} % instead of {a} %: there the lower part would lean more than 45°, so a 45° foot widens it",
+    de: "Standfläche {b} % statt {a} %: Dort wäre das Unterteil steiler als 45°, darum verbreitert sie ein 45°-Fuß",
+  },
   "bunny.problemRim": {
     en: "The head's rim beside the bore would be too thin: make the bunny bigger or the wall thicker",
     de: "Der Kopfrand neben der Bohrung wäre zu dünn: Mach den Hasen größer oder die Wand dicker",

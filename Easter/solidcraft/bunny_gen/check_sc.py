@@ -6,6 +6,7 @@ configuration rows: the lower part and the lid against the mesh model of ref.py,
   .venv/Scripts/python.exe check_sc.py --no-build  check the existing .sc
   .venv/Scripts/python.exe check_sc.py --quick     only each row's defaults
   .venv/Scripts/python.exe check_sc.py --no-build Ei-Hase   only the sets of the rows named
+  .venv/Scripts/python.exe check_sc.py --match=tail_support  only the sets whose values (as JSON) contain the text
 
 Each set is a rebuild of the saved master with other parameters (one parameters.change script, eval --in): the set's
 primary values and the fitted ones geom.py finds for them (gen.params_for). The fold choice, the feet and the tail's
@@ -40,13 +41,16 @@ SETS = {
         {"H": 100, "ear_len": 0.30, "ear_w": 0.30},             # narrow ears: no dish
         {"ear_lean": 15.0, "ear_turn": 0.0}, {"fold_ang": 60.0, "fold_at": 0.75}, {"fold_ang": 90.0, "fold_at": 0.40},
         {"ear_fit": 0.10, "lp": 12.0},
+        {"base": 0.40}, {"base": 0.80}, {"H": 100, "k": 0.40, "base": 0.40},   # base: the foot cone / a flat ellipse
+        {"tail_support": True}, {"H": 220, "k": 0.65, "base": 0.80, "tail_support": True},
     ],
     "Kugelkopf": [
         {}, {"H": 100}, {"H": 220}, {"kb": 0.45}, {"kb": 0.62}, {"sr": 0.30}, {"sr": 0.40}, {"kn": 0.35},
         {"kn": 0.60}, {"kh": 0.60}, {"kh": 0.85, "eh": 1.2}, {"eh": 0.8, "aon": 45.0}, {"aon": 30.0},
         {"kb": 0.65, "sr": 0.40, "kn": 0.35},                   # steep shoulder: the cavity keeps to the 45 deg line
         {"t": 2.4, "H": 120}, {"ear_splay": 24.0, "ear_turn": 20.0}, {"ear_dish": 0.0},
-        {"kb": 0.65}, {"sr": 0.28},                             # skipped: geom.py puts the tail on the lid
+        {"base": 0.40}, {"base": 0.80}, {"tail_support": True, "base": 0.40},
+        {"kb": 0.65}, {"sr": 0.28},                             # the tail was on the lid here before the base
     ],
 }
 
@@ -79,6 +83,7 @@ def main():
         build()
     quick = "--quick" in sys.argv
     only = [a for a in sys.argv[1:] if not a.startswith("--")]
+    match = [a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--match=")]
     tmp = os.path.join(HERE, "_check")
     os.makedirs(tmp, exist_ok=True)
     # every set's derived numbers first: the ears' reference runs in the background meanwhile (node, 3 at a time)
@@ -87,6 +92,8 @@ def main():
         if only and row not in only:
             continue
         for i, p in enumerate(sets[:1] if quick else sets):
+            if match and not any(m in json.dumps(p) for m in match):
+                continue
             full = {**gen.ROWS[row], **p}
             g, params = gen.params_for(full)
             todo.append((row, f"{row}/{i}", p, full, g, params))

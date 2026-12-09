@@ -129,6 +129,9 @@ par("k", "0.5", "belly diameter / H (egg body 0.40-0.65, round head 0.45-0.65)",
 par("s", "0.4", "split (belly, widest point) / H (egg body 0.35-0.45, round head 0.28-0.40)", "")
 par("t", mm(D["t"]), "wall; 1.8 to 2.4")
 par("aov", deg(D["aov"]), "foot cone: overhang from vertical")
+par("base", f"{D['base']:g}", "base diameter / belly diameter: the lower half-ellipse passes it at the bed; 0.4 to 0.8 "
+    "(where the ellipse leans more than aov there, the foot cone widens it)", "")
+par("foot_h", mm(D["foot_h"]), "foot: the ellipse's tangent from at least this high")
 par("kn", f"{D['kn']:g}", "round head: neck diameter / belly diameter (geom.py widens it for the opening and the "
     "shoulder)", "")
 par("kh", f"{D['kh']:g}", "round head: head diameter / belly diameter", "")
@@ -242,13 +245,16 @@ for name, (unit, comment) in FITTED.items():
 # derived: body
 par("b", "k*H/2", "belly radius (split)")
 par("zs", "s*H", "split plane height")
-par("a1", "zs", "lower half-ellipse: axial semi-axis")
-par("tht", "atan(b/(a1*tan(aov)))", "foot: ellipse parameter where the outline leans aov")
-par("rt", "b*sin(tht)", "foot cone: tangent point radius")
-par("zt", "zs - a1*cos(tht)", "foot cone: tangent point height")
-par("rf", "rt - zt*tan(aov)", "foot radius (flat bottom)")
-par("A1", "zs - t", "lower cavity: axial semi-axis")
+par("a1", "zs/sqrt(1 - base^2)", "lower half-ellipse: axial semi-axis (it passes base*b at the bed)")
+par("tht", "max(atan(b/(a1*tan(aov))), acos((zs - foot_h)/a1))", "foot: ellipse parameter of its tangent point (where "
+    "the outline leans aov, at least foot_h high: one line and one arc in every case)")
+par("rt", "b*sin(tht)", "foot: tangent point radius")
+par("zt", "zs - a1*cos(tht)", "foot: tangent point height")
+par("fsl", "b*cos(tht)/(a1*sin(tht))", "foot: dr/dz of the tangent")
+par("rf", "rt - zt*fsl", "base radius (flat bottom)")
+par("A1", "a1 - t", "lower cavity: axial semi-axis")
 par("B1", "b - t", "lower cavity: radial semi-axis")
+par("thf", "acos((zs - t)/A1)", "lower cavity: ellipse parameter at its flat floor (t high)")
 par("hb", "hc + cz", "lid bore height above the split")
 par("zb", "zs + hb", "lid bore top")
 par("z_ap", "H - t", "lid ceiling: 45 deg cone to the axis at this height")
@@ -333,6 +339,9 @@ par("faz", "foot_az*b", "foot: height")
 par("fx", "foot_x*b", "foot centre off the middle")
 par("fy", "foot_y*b", "foot centre to the front")
 par("trr", "tail_r*b", "tail ball radius")
+par("tze", "min(trr/sqrt(2), tail_zc)", "tail: the ball's arc ends this far below its centre (the 45 deg cone's tangent "
+    "circle; the bed for a supporting tail)")
+par("tzb", "min(trr*sqrt(2), tail_zc)", "tail: the cone's apex this far below the centre (the bed for a supporting tail)")
 for s in SIDES:
     k = SK[s]
     par(f"bzi_{k}", f"bza_{k} + bra_{k} - brin_{k}", f"boss block {SN[s]}: top of its 45 deg face")
@@ -367,16 +376,18 @@ add("solid.box", {"length": "4*b", "width": "4*b", "height": "b", "center": [0, 
 add("solid.combine", {"target": "Unterteil", "tools": ["Fuss_rechts", "Fuss_links"], "operation": "join",
                       "name": "FeetJoin"})
 FEAT["feet"] += ["FeetCut", "FeetJoin"]
-# tail: a ball on a tangent 45 deg cone (apex down), revolved about the vertical through its centre
+# tail: a ball on a tangent 45 deg cone (apex down), revolved about the vertical through its centre; a supporting
+# tail (tail_zc 0.6*trr) stops at the bed: the arc ends there and the cone's line runs along it (same topology)
 sketch("TailSk", {"origin": [0, "tail_y", "tail_zc"], "x_dir": [0, 1, 0], "y_dir": [0, 0, 1]})
-add("sketch.arc.three_point", {"start": ["0 mm", "trr"], "through": ["trr", "0 mm"], "end": ["trr/sqrt(2)", "-trr/sqrt(2)"]})
-line([["trr/sqrt(2)", "-trr/sqrt(2)"], ["0 mm", "-trr*sqrt(2)"], ["0 mm", "trr"]])
+add("sketch.arc.three_point", {"start": ["0 mm", "trr"], "through": ["trr", "0 mm"],
+                               "end": ["sqrt(trr^2 - tze^2)", "-tze"]})
+line([["sqrt(trr^2 - tze^2)", "-tze"], ["0 mm", "-tzb"], ["0 mm", "trr"]])
 finish()
 add("solid.revolve", {"sketch": "TailSk", "axis": "y", "name": "Tail", "operation": "join", "targets": ["Unterteil"]})
 sketch("LowerCavity", RZ)
 line([["B1*sin(thc)", "zs - A1*cos(thc)"], ["ri", "zs - hw"], ["ri", "zs + hc + 1 mm"], ["0 mm", "zs + hc + 1 mm"],
-      ["0 mm", "zs - A1"]])
-eq("B1*sin(t rad)", "zs - A1*cos(t rad)", 0, "thc")
+      ["0 mm", "t"], ["B1*sin(thf)", "t"]])
+eq("B1*sin(t rad)", "zs - A1*cos(t rad)", "thf", "thc")
 finish()
 add("solid.revolve", {"sketch": "LowerCavity", "axis": "y", "name": "LowerHollow", "operation": "cut",
                       "targets": ["Unterteil"]})
@@ -665,18 +676,28 @@ for s in SIDES:
     dish_cut("F", FEAT[f"dishF{s}"])
     # fold: turn the fold line onto the X axis (about Y by the tilt), cut the ear there (the tip from a copy, so the
     # base's back face stays the only face of the ear's start face and keeps its name: the print face holds in both
-    # states), the bend: a plain section revolved about the fold axis (fold_r above the front face), the chord from fl0
-    # to fl1 and 0.05 mm more at each end by the ear's thickness, turn the tip by fold_ang, a 45 deg foot under the
-    # bend's outer arc as wide as the bend (bunny_spec.md "Fold"), join, turn back. The bend is not the base's cut face
-    # revolved: SolidCraft 0.58 keeps such a face's first-build outline through a parameter change to a larger ear (H
-    # 220: 940 mm3 of the bend missing); the 0.05 mm keep its flanks off the ear's, planes µm apart leave slivers
+    # states), the bend: the base's cut face revolved about the fold axis (fold_r above the front face), so the ear's
+    # round and chamfer go on round it, and on each end a triangle revolved with it that makes the back chamfer 45 deg
+    # in the cut plane, from the side's foot (fl0 / fl1, eec above the back face) down: the fold line crosses the
+    # outline at an angle, which flattens the chamfer in the cut, and revolved it would hang near the bed. The triangle
+    # reaches 2*eec inward, into the cut face (its own chamfer starts eec/sin(crossing) inward). Its 45 deg edge passes
+    # 0.02 mm under the side's foot, and its corner lies 0.08 mm outside the side (a sliver ridge round the bend, 0.04 mm
+    # high at the side): through the foot itself, the revolved edge lay within µm of the face's vertex (fl0 / fl1 are
+    # fitted numbers), and SolidCraft 0.59's join failed ("merged vertex needs tolerance": long ears, fold 60 / 90 deg).
+    # Turn the tip by fold_ang, a 45 deg foot under the bend's outer arc as wide as the section's back (bunny_spec.md
+    # "Fold"), join, turn back. SolidCraft 0.58 kept the cut face's first-build outline through a parameter change to a
+    # larger ear (H 220: 940 mm3 of the bend missing); 0.59 follows it (check_sc.py, 2026-12-09)
     fz = "fold_v*cos(fold_tilt)"
     xo = "fold_v*sin(fold_tilt)"
+    fv, bt = g0["fold_v"], math.radians(g0["fold_tilt"])
+    pick = [r6(s * ((g0["fold_l0"] + g0["fold_l1"]) / 2 + fv * math.sin(bt))), 0, r6(fv * math.cos(bt))]
     tip = f"Spitze_{n}"
-    f = [f"FoldIn_{n}", f"FoldCopy_{n}", f"FoldBase_{n}", f"FoldTipCut_{n}", f"BendSk_{n}", f"Bend_{n}",
-         f"FoldTip_{n}", f"BendFootSk_{n}", f"BendFoot_{n}", f"FoldJoin_{n}", f"FoldOut_{n}"]
-    f_in, f_copy, f_base, f_tipcut, f_bsk, f_bend, f_tip, f_footsk, f_foot, f_join, f_out = f
+    f = [f"FoldIn_{n}", f"FoldCopy_{n}", f"FoldBase_{n}", f"FoldTipCut_{n}", f"Bend_{n}", f"BendFaceSk_{n}",
+         f"BendFillSk_{n}", f"BendFill_{n}", f"FoldTip_{n}", f"BendFootSk_{n}", f"BendFoot_{n}", f"FoldJoin_{n}",
+         f"FoldOut_{n}"]
+    f_in, f_copy, f_base, f_tipcut, f_bend, f_bface, f_fsk, f_fill, f_tip, f_footsk, f_foot, f_join, f_out = f
     big = "4*(eL + eW)"
+    axis = {"origin": [0, "-wa", fz], "dir": [1, 0, 0]}
     add("solid.move", {"bodies": [ear], "axis": [0, 1, 0], "angle": f"{s}*fold_tilt", "name": f_in})
     add("solid.move", {"bodies": [ear], "copy": True, "translate": ["0 mm", "0 mm", "0 mm"], "body_name": tip,
                        "name": f_copy})
@@ -684,16 +705,23 @@ for s in SIDES:
                       "operation": "cut", "targets": [ear], "name": f_base})
     add("solid.box", {"length": big, "width": big, "height": "2*(eL + eW)", "center": [0, 0, f"{fz} - eL - eW"],
                       "operation": "cut", "targets": [tip], "name": f_tipcut})
-    x0, x1 = f"{s}*(fl0 - 0.05 mm + {xo})", f"{s}*(fl1 + 0.05 mm + {xo})"
-    sketch(f_bsk, {"origin": [0, 0, fz], "x_dir": [1, 0, 0], "y_dir": [0, 1, 0]})
-    line([[x0, "-et/2"], [x1, "-et/2"], [x1, "et/2"], [x0, "et/2"]], closed=True)
+    add("solid.revolve", {"face": pick, "face_body": ear, "axis": axis, "angle": "fold_ang", "operation": "new",
+                          "body_name": f"Knick_{n}", "name": f_bend})
+    # the revolve's own sketch of the face: named, and switched with the fold group (face_sketch)
+    add("timeline.rename", {"feature": "Sketch1", "name": f_bface})
+    sketch(f_fsk, {"origin": [0, 0, fz], "x_dir": [1, 0, 0], "y_dir": [0, 1, 0]})
+    for fl, d, o in (("fl1", "-", "+"), ("fl0", "+", "-")):
+        line([[f"{s}*({fl} + {xo} {d} (eec - 0.02 mm))", "et/2"],
+              [f"{s}*({fl} + {xo} {o} 0.08 mm)", "et/2 - eec - 0.06 mm"],
+              [f"{s}*({fl} + {xo} {d} 2*eec)", "et/2"]], closed=True)
     finish()
-    add("solid.revolve", {"sketch": f_bsk, "axis": {"origin": [0, "-wa", fz], "dir": [1, 0, 0]}, "angle": "fold_ang",
-                          "operation": "new", "body_name": f"Knick_{n}", "name": f_bend})
+    add("solid.revolve", {"sketch": f_fsk, "axis": axis, "angle": "fold_ang", "operation": "join",
+                          "targets": [f"Knick_{n}"], "name": f_fill})
     add("solid.move", {"bodies": [tip], "axis": [1, 0, 0], "origin": [0, "-wa", fz], "angle": "fold_ang",
                        "name": f_tip})
-    # the foot over the bend's width; at radii over Ro - 0.3 mm, up to wa + et/2 - Ro/sqrt(2) high
-    sketch(f_footsk, {"origin": [x0, 0, fz], "x_dir": [0, 0, 1], "y_dir": [0, -1, 0]})
+    # the foot over the section's back (fl0 + eec - 0.02 mm to fl1 - eec + 0.02 mm); at radii over Ro - 0.3 mm, up to
+    # wa + et/2 - Ro/sqrt(2) high, from 0.3 mm behind the fold line
+    sketch(f_footsk, {"origin": [f"{s}*(fl0 + eec - 0.02 mm + {xo})", 0, fz], "x_dir": [0, 0, 1], "y_dir": [0, -1, 0]})
     E = "0.3 mm"
     line([[f"-{E}", "-et/2"], ["(sqrt(2) - 1)*Ro", "-et/2"], ["Ro/sqrt(2)", "wa - Ro/sqrt(2)"],
           [f"(Ro - {E})/sqrt(2)", f"wa - (Ro - {E})/sqrt(2)"]])
@@ -702,7 +730,7 @@ for s in SIDES:
                                    "end": ["0 mm", f"wa - (Ro - {E})"]})
     line([["0 mm", f"wa - (Ro - {E})"], [f"-{E}", f"wa - (Ro - {E})"], [f"-{E}", "-et/2"]])
     finish()
-    add("solid.extrude", {"sketch": f_footsk, "distance": "fl1 - fl0 + 0.1 mm",
+    add("solid.extrude", {"sketch": f_footsk, "distance": "fl1 - fl0 - 2*(eec - 0.02 mm)",
                           "direction": "positive" if s > 0 else "negative", "operation": "new",
                           "body_name": f"Fussknick_{n}", "name": f_foot})
     add("solid.combine", {"target": ear, "tools": [f"Knick_{n}", tip, f"Fussknick_{n}"], "operation": "join",
@@ -814,6 +842,7 @@ def params_for(p):
                       ("ear_dish", "ear_dish"), ("ear_splay", "ear_splay"), ("ear_lean", "ear_lean"),
                       ("ear_turn", "ear_turn"), ("fold_at", "fold_at"), ("fold_ang", "fold_ang"),
                       ("fold_tilt", "fold_tilt"), ("lp", "lp"), ("ear_fit", "ear_fit"), ("tail_r", "tail_r"),
+                      ("base", "base"),
                       ("di", "di"), ("cr", "cr")):
         x = g[key]
         unit = {"aon": " deg", "ear_splay": " deg", "ear_lean": " deg", "ear_turn": " deg", "fold_ang": " deg",

@@ -3,8 +3,9 @@
 Two body styles, both solids of revolution about Z with the foot on z = 0, split at the widest point z = zs (the
 belly), opened by the Easter egg's bayonet (Easter/spec/egg_spec.md):
 
-- "egg":   the egg's profile, slender: 45 deg foot cone, lower half-ellipse, upper half-ellipse to the pole.
-- "round": foot cone, lower half-ellipse up to the belly (split), a cosine shoulder in to the neck, a cosine flare out
+- "egg":   the egg's profile, slender: foot, lower half-ellipse (cut by the bed at the base radius), upper half-ellipse
+           to the pole.
+- "round": foot, lower half-ellipse up to the belly (split), a cosine shoulder in to the neck, a cosine flare out
            to the head's equator (its lean capped by aon), a quarter-ellipse to the pole.
 
 Every piece meets the next at a vertical tangent, so the outline is C1 and every point is a closed-form expression of
@@ -28,6 +29,8 @@ DEFAULTS = {
     "H": 150.0,      # body height without the ears
     "t": 1.8,        # wall
     "aov": 45.0,     # foot cone: overhang from vertical, deg
+    "base": 0.60,    # base radius / belly radius: the lower half-ellipse passes it at the bed (Jan 2026-12-09: 60 %)
+    "foot_h": 0.5,   # the foot is the ellipse's tangent at least this high (where it leans aov, if higher)
     "min_wall": 1.2,
     "min_open": 30.0,  # least opening (2 ri); below it the egg body widens (k) and the round head's neck widens (kn)
     "max_shoulder": 60.0,  # round head: steepest shoulder (lean from vertical, deg); steeper, the neck widens (kn)
@@ -73,8 +76,8 @@ DEFAULTS = {
     "fold": None,       # folded ear seen from the front: none / left / right / both (None: style default)
     "fold_at": 0.55,    # fold line along the length, fraction
     "fold_ang": 120.0,  # 60..120: printed flat, the tip rises at this angle (corner ridges, bunny_spec.md "Fold")
-    "fold_tilt": 35.0,  # fold line tilted in the ear plane, rising outward, deg (45 let the tip's round overhang)
-    "fold_r": 6.0,      # inner bend radius
+    "fold_tilt": 15.0,  # fold line tilted in the ear plane, rising outward, deg (the tip hangs forward; 35 until 2026-12-09)
+    "fold_r": 10.0,     # inner bend radius (6 until 2026-12-09)
     # ear tongue: the plug star's barbed tongue (Christmas/spec/plugstar_spec.md); it points straight down in the lid's
     # print pose (body -Z projected into the ear plane), so the pocket stands vertical and both 45 deg catch shoulders
     # print without support. The pocket in the head has the fixed play pocket_play; ear_fit, the play per side the user
@@ -88,6 +91,8 @@ DEFAULTS = {
     "tail": True,
     "tail_r": 0.22,     # / b
     "tail_z": 0.27,     # / H, wanted height; it moves off the seam band, onto the lid where the lower part is too flat
+    "tail_support": False,     # the ball stands on the bed behind the lower part (Jan 2026-12-09: an option)
+    "tail_support_sink": 0.45,  # ... sunk this fraction of its radius into the body at its centre's height
 }
 STYLE = {
     "egg": {"ear_at": 38.0, "fold": "left", "feet": True},
@@ -121,14 +126,22 @@ def body(q, k_or_kn):
         hs = zN - zs
         g.update(kn=k_or_kn, rN=rN, rH=rH, a3=a3, zE=zE, hf=hf, zN=zN, hs=hs)
         g["shoulder_lean"] = math.degrees(math.atan((b - rN) * math.pi / (2 * hs))) if hs > 0 else 90.0
-    g["b"], g["zs"], g["a1"] = b, zs, zs
-    # foot cone (as the egg): tangent to the lower ellipse where it leans aov
-    g["tht"] = tht = math.atan(b / (zs * ta))
+    # base: the lower half-ellipse is stretched to pass base*b at the bed (sin th0 = base), the rest cut off by the bed;
+    # the foot is its tangent from th_f down to the bed, th_f where it leans aov or foot_h high, whichever is higher (a
+    # line and an arc in every case: the master keeps one topology). Where the ellipse leans at most aov at the bed, the
+    # tangent over foot_h is the ellipse within microns and the base radius base*b; else the foot cone of the egg
+    a1 = zs / math.sqrt(1 - q["base"] ** 2)
+    g["b"], g["zs"], g["a1"] = b, zs, a1
+    g["tht"] = tht = max(math.atan(b / (a1 * ta)), math.acos((zs - q["foot_h"]) / a1))
     g["rt"] = b * math.sin(tht)
-    g["zt"] = zs - zs * math.cos(tht)
-    g["rf"] = g["rt"] - g["zt"] * ta
-    # lower cavity: ellipse (A1, B1), 45 deg chamfer to the collar opening (egg: thc)
-    g["A1"], g["B1"] = zs - t, b - t
+    g["zt"] = zs - a1 * math.cos(tht)
+    g["foot_slope"] = b * math.cos(tht) / (a1 * math.sin(tht))      # dr/dz of the foot
+    g["rf"] = g["rt"] - g["zt"] * g["foot_slope"]
+    g["base_lean"] = math.degrees(math.atan(b / zs * (1 - q["base"] ** 2) / q["base"]))  # the ellipse at the bed
+    # lower cavity: ellipse (A1, B1) above a flat floor t high (its lowest point lies below the floor), 45 deg chamfer
+    # to the collar opening (egg: thc)
+    g["A1"], g["B1"] = a1 - t, b - t
+    g["thf"] = math.acos((zs - t) / g["A1"])
     # bayonet radius: lid bore
     g["hb"] = hb = q["hc"] + q["cz"]
     g["zb"] = zs + hb
@@ -235,7 +248,7 @@ def r_out(g, z):
     if z >= g["H"]:
         return 0.0
     if z < g["zt"]:
-        return g["rf"] + z * math.tan(math.radians(g["aov"]))
+        return g["rf"] + z * g["foot_slope"]
     if z <= g["zs"]:
         u = (z - g["zs"]) / g["a1"]
         return g["b"] * math.sqrt(max(0.0, 1 - u * u))
@@ -315,7 +328,7 @@ def sections(g):
     S["outer_lower"] = Polygon([(0, zs), (0, 0)] + out[:seam + 1])
     S["collar"] = Polygon([(g["ri"], zs - 0.5), (g["ro"], zs - 0.5), (g["ro"], zs + g["hc"] - g["cc"]),
                            (g["ro"] - g["cc"], zs + g["hc"]), (g["ri"], zs + g["hc"])])
-    S["cavity_lower"] = Polygon(ellipse(g["B1"], g["A1"], zs, 0, g["thc"]) +
+    S["cavity_lower"] = Polygon([(0, g["t"])] + ellipse(g["B1"], g["A1"], zs, g["thf"], g["thc"]) +
                                 [(g["ri"], zs - g["hw"]), (g["ri"], zs + g["hc"] + 1), (0, zs + g["hc"] + 1)])
     S["lower"] = unary_union([S["outer_lower"], S["collar"]]).difference(S["cavity_lower"])
     S["outer_upper"] = Polygon([(0, H), (0, zs)] + out[seam:])
@@ -861,6 +874,14 @@ def feet_tail(g):
     b, zs = g["b"], g["zs"]
     g["foot"] = {k: g["foot_" + k] * b for k in ("ax", "ay", "az", "x", "y")}
     rt = g["tail_r"] * b
+    if g["tail_support"]:
+        # on the bed behind the lower part: the centre 0.6 rt high, so the bed cuts the ball where it leans 37 deg (a
+        # contact circle of 0.8 rt; its cone ends 0.1 rt below the bed: the tail's profile stops at the bed), sunk
+        # tail_support_sink * rt into the body at that height
+        zc, sink = 0.6 * rt, g["tail_support_sink"]
+        g["tail_part"], g["tail_c"], g["tail_rr"], g["tail_sink"] = "lower", (0.0, r_out(g, zc) - sink * rt, zc), rt, sink
+        g["tail_ok"] = True
+        return
     # wanted height tail_z * H; the ball keeps 2 mm off the seam: on the lower part its top stays below zs - 2, on the
     # lid its cone enters the body above zs + 1. The ball sinks into the body just as far as its 45 deg cone needs.
     want = g["tail_z"] * g["H"]
@@ -978,7 +999,8 @@ def report(g):
     V, _ = volumes(g)
     res, probs = checks(g)
     st = g["style"]
-    print(f"{st}  H {g['H']:g}  belly D {2 * g['b']:.1f}  split {g['zs']:.1f}  foot D {2 * g['rf']:.1f}  "
+    print(f"{st}  H {g['H']:g}  belly D {2 * g['b']:.1f}  split {g['zs']:.1f}  base D {2 * g['rf']:.1f} "
+          f"({100 * g['rf'] / g['b']:.0f} %, wanted {100 * g['base']:.0f} %, ellipse {g['base_lean']:.1f} deg)  "
           f"opening D {2 * g['ri']:.1f}  rb {g['rb']:.3f}")
     if g["clamped"]:
         print(f"  clamp ({' + '.join(g['clamp_why'])}): {g['clamped']} {g[g['clamped'] + '_wanted']:.3f} -> "

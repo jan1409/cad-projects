@@ -57,7 +57,7 @@ export const BED_Z = 0.1;
 // left out: printMesh flips its skewed triangles, bunny.js coneFlips, and its facets lean 45.5° at most)
 export function offCone(env, part, w) {
   const cones = []; // on a cone: |hypot(x - cx, y - cy) + k z + c| < 0.02
-  if (env.tail && env.tail_part === part) {
+  if (env.tail && env.tail_part === part && !env.tail_support) { // a supporting tail's cone lies below the bed
     const dz = -printLift(env, part), tip = env.tail_c[2] - env.tail_rr * Math.SQRT2; // apex down
     cones.push({ cy: env.tail_c[1], k: -1, c: tip - dz });
   }
@@ -160,16 +160,16 @@ async function one(args) {
 
 const args = process.argv.slice(2), main = process.argv[1] === fileURLToPath(import.meta.url);
 if (main && args[0] === "--sweep") {
-  // both styles at the corners of their ranges, the ears' extremes, every fold, colours on and off
+  // both styles at the corners of their ranges, the ears' extremes, every fold, the base's ends, the supporting tail
   const configs = [
     ["variant=egg"],
     ["variant=round"],
-    ["variant=egg", "height=100", "width=40", "split=35", "ear_length=30", "ear_width=30", "fold=both", "fold_at=40", "fold_angle=60"],
-    ["variant=egg", "height=220", "width=65", "split=45", "wall=2.4", "ear_length=60", "ear_width=45", "ear_splay=0", "fold=right", "fold_at=75", "fold_angle=120"],
+    ["variant=egg", "height=100", "width=40", "split=35", "ear_length=30", "ear_width=30", "fold=both", "fold_at=40", "fold_angle=60", "base=40"],
+    ["variant=egg", "height=220", "width=65", "split=45", "wall=2.4", "ear_length=60", "ear_width=45", "ear_splay=0", "fold=right", "fold_at=75", "fold_angle=120", "base=80", "tail_support=true"],
     ["variant=egg", "height=100", "width=65", "split=45", "ear_spacing=45", "ear_splay=25", "fold=none", "feet=false", "tail=false", "inner_ear=0"],
     ["variant=egg", "height=220", "width=40", "split=35", "ear_spacing=20", "fold=left", "fold_angle=90", "ear_fit=0.1"],
-    ["variant=round", "height=100", "belly=45", "belly_at=28", "neck=35", "head=60", "head_top=85", "chin=30", "ear_length=30", "fold=both", "fold_angle=60"],
-    ["variant=round", "height=220", "belly=65", "belly_at=38", "neck=60", "head=85", "head_top=115", "chin=45", "wall=2.4", "ear_length=60", "ear_width=45"],
+    ["variant=round", "height=100", "belly=45", "belly_at=28", "neck=35", "head=60", "head_top=85", "chin=30", "ear_length=30", "fold=both", "fold_angle=60", "base=40", "tail_support=true"],
+    ["variant=round", "height=220", "belly=65", "belly_at=38", "neck=60", "head=85", "head_top=115", "chin=45", "wall=2.4", "ear_length=60", "ear_width=45", "base=80"],
     ["variant=round", "height=150", "belly=65", "belly_at=40", "neck=35"],
     ["variant=round", "height=100", "belly=65", "belly_at=28", "neck=60", "head=85", "chin=45", "ear_spacing=45", "feet=true", "tail=false"],
     ["variant=round", "height=220", "belly=45", "belly_at=38", "neck=35", "head=60", "head_top=115", "ear_spacing=20", "ear_splay=25", "fold=right", "fold_at=75"],

@@ -56,6 +56,9 @@ CASES = {
     "round_H100": ("Kugelkopf", {"H": 100}),
     "round_H220": ("Kugelkopf", {"H": 220}),
     "round_steep": ("Kugelkopf", {"kb": 0.65, "sr": 0.40, "kn": 0.35}),
+    "egg_base40": ("Ei-Hase", {"base": 0.40}),
+    "round_base80": ("Kugelkopf", {"base": 0.80}),
+    "egg_tailsup": ("Ei-Hase", {"tail_support": True}),
 }
 ASSEMBLY = ("egg", "round", "egg_fold60", "egg_fold90_75")
 fails = []
@@ -210,7 +213,7 @@ def plate(case, g, slice_it=True):
             check(sup == 0, f"organic supports: {sup} support sections; {tm.group(1) if tm else '?'}, "
                             f"{gr.group(1) if gr else '?'} g PLA")
             continue
-        bad, det = [], 0
+        bad, det, low = [], [], []
         dets = [math.radians(al) + g["phid"] for al in g["pins"]]
         for z, px, py in support_moves(txt):
             d = math.hypot(px - axis[0], py - axis[1])
@@ -218,12 +221,28 @@ def plate(case, g, slice_it=True):
             off = min(abs(math.remainder(ang - a, 2 * math.pi)) for a in dets)
             # under a detent bump: its height band, from the bump out to the outer wall, within 12 deg of it (the
             # grid's footprint round the bump's support reaches the pin's angle on small bunnies: phid 9.9 deg at H 100)
-            if g["zs"] - 0.01 <= z <= g["zlb"] + 0.01 and g["rdc"] - g["rd"] - 1 <= d <= g["b"] + 1                     and off <= math.radians(12):
-                det += 1
+            near = g["rdc"] - g["rd"] - 1 <= d <= g["b"] + 1 and off <= math.radians(12)
+            if near and g["zs"] - 0.01 <= z <= g["zlb"] + 0.01:
+                det.append((px, py))
+            elif near and z < g["zs"]:
+                low.append((z, px, py))
             else:
                 bad.append((round(z, 2), round(px, 1), round(py, 1)))
-        check(not bad, f"grid supports: {det} moves under the detent bumps (allowed), {len(bad)} elsewhere"
-                       f"{' ' + str(bad[:6]) if bad else ''}")
+        # where the grid falls on the plate, its footprint round a bump's support can reach a few hundredths past the
+        # rim's edge (b); that strip runs down along the lower ellipse to a foot or the bed (egg_H100: 380 moves, none
+        # when the part is turned by 2 or 5 deg). Such moves lie in plan under the bump's support: within 1.5 mm of
+        # one of its moves (the grid's lines repeat from layer to layer)
+        spill = 0
+        if low:
+            D = np.array(det) if det else np.zeros((0, 2))
+            for z, px, py in low:
+                if len(D) and np.min(np.hypot(D[:, 0] - px, D[:, 1] - py)) <= 1.5:
+                    spill += 1
+                else:
+                    bad.append((round(z, 2), round(px, 1), round(py, 1)))
+        check(not bad, f"grid supports: {len(det) + spill} moves under the detent bumps (allowed"
+                       f"{f'; {spill} of them run down past the rim to the foot' if spill else ''}), "
+                       f"{len(bad)} elsewhere{' ' + str(bad[:6]) if bad else ''}")
 
 
 def rotz(m, deg):

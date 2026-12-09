@@ -501,6 +501,40 @@
    }
   },
   {
+   "command": "solid.revolve",
+   "params": {
+    "face": [
+     11.772293,
+     0,
+     35.859996
+    ],
+    "face_body": "Ohr_rechts",
+    "axis": {
+     "origin": [
+      0,
+      "-wa",
+      "fold_v*cos(fold_tilt)"
+     ],
+     "dir": [
+      1,
+      0,
+      0
+     ]
+    },
+    "angle": "fold_ang",
+    "operation": "new",
+    "body_name": "Knick_rechts",
+    "name": "Bend_rechts"
+   }
+  },
+  {
+   "command": "timeline.rename",
+   "params": {
+    "feature": "Sketch1",
+    "name": "BendFaceSk_rechts"
+   }
+  },
+  {
    "command": "sketch.create",
    "params": {
     "plane": {
@@ -520,7 +554,7 @@
       0
      ]
     },
-    "name": "BendSk_rechts"
+    "name": "BendFillSk_rechts"
    }
   },
   {
@@ -528,19 +562,35 @@
    "params": {
     "points": [
      [
-      "1*(fl0 - 0.05 mm + fold_v*sin(fold_tilt))",
-      "-et/2"
-     ],
-     [
-      "1*(fl1 + 0.05 mm + fold_v*sin(fold_tilt))",
-      "-et/2"
-     ],
-     [
-      "1*(fl1 + 0.05 mm + fold_v*sin(fold_tilt))",
+      "1*(fl1 + fold_v*sin(fold_tilt) - (eec - 0.02 mm))",
       "et/2"
      ],
      [
-      "1*(fl0 - 0.05 mm + fold_v*sin(fold_tilt))",
+      "1*(fl1 + fold_v*sin(fold_tilt) + 0.08 mm)",
+      "et/2 - eec - 0.06 mm"
+     ],
+     [
+      "1*(fl1 + fold_v*sin(fold_tilt) - 2*eec)",
+      "et/2"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "1*(fl0 + fold_v*sin(fold_tilt) + (eec - 0.02 mm))",
+      "et/2"
+     ],
+     [
+      "1*(fl0 + fold_v*sin(fold_tilt) - 0.08 mm)",
+      "et/2 - eec - 0.06 mm"
+     ],
+     [
+      "1*(fl0 + fold_v*sin(fold_tilt) + 2*eec)",
       "et/2"
      ]
     ],
@@ -554,7 +604,7 @@
   {
    "command": "solid.revolve",
    "params": {
-    "sketch": "BendSk_rechts",
+    "sketch": "BendFillSk_rechts",
     "axis": {
      "origin": [
       0,
@@ -568,9 +618,11 @@
      ]
     },
     "angle": "fold_ang",
-    "operation": "new",
-    "body_name": "Knick_rechts",
-    "name": "Bend_rechts"
+    "operation": "join",
+    "targets": [
+     "Knick_rechts"
+    ],
+    "name": "BendFill_rechts"
    }
   },
   {
@@ -598,7 +650,7 @@
    "params": {
     "plane": {
      "origin": [
-      "1*(fl0 - 0.05 mm + fold_v*sin(fold_tilt))",
+      "1*(fl0 + eec - 0.02 mm + fold_v*sin(fold_tilt))",
       0,
       "fold_v*cos(fold_tilt)"
      ],
@@ -685,7 +737,7 @@
    "command": "solid.extrude",
    "params": {
     "sketch": "BendFootSk_rechts",
-    "distance": "fl1 - fl0 + 0.1 mm",
+    "distance": "fl1 - fl0 - 2*(eec - 0.02 mm)",
     "direction": "positive",
     "operation": "new",
     "body_name": "Fussknick_rechts",
@@ -1534,6 +1586,40 @@
    }
   },
   {
+   "command": "solid.revolve",
+   "params": {
+    "face": [
+     -11.772293,
+     0,
+     35.859996
+    ],
+    "face_body": "Ohr_links",
+    "axis": {
+     "origin": [
+      0,
+      "-wa",
+      "fold_v*cos(fold_tilt)"
+     ],
+     "dir": [
+      1,
+      0,
+      0
+     ]
+    },
+    "angle": "fold_ang",
+    "operation": "new",
+    "body_name": "Knick_links",
+    "name": "Bend_links"
+   }
+  },
+  {
+   "command": "timeline.rename",
+   "params": {
+    "feature": "Sketch1",
+    "name": "BendFaceSk_links"
+   }
+  },
+  {
    "command": "sketch.create",
    "params": {
     "plane": {
@@ -1553,7 +1639,7 @@
       0
      ]
     },
-    "name": "BendSk_links"
+    "name": "BendFillSk_links"
    }
   },
   {
@@ -1561,19 +1647,35 @@
    "params": {
     "points": [
      [
-      "-1*(fl0 - 0.05 mm + fold_v*sin(fold_tilt))",
-      "-et/2"
-     ],
-     [
-      "-1*(fl1 + 0.05 mm + fold_v*sin(fold_tilt))",
-      "-et/2"
-     ],
-     [
-      "-1*(fl1 + 0.05 mm + fold_v*sin(fold_tilt))",
+      "-1*(fl1 + fold_v*sin(fold_tilt) - (eec - 0.02 mm))",
       "et/2"
      ],
      [
-      "-1*(fl0 - 0.05 mm + fold_v*sin(fold_tilt))",
+      "-1*(fl1 + fold_v*sin(fold_tilt) + 0.08 mm)",
+      "et/2 - eec - 0.06 mm"
+     ],
+     [
+      "-1*(fl1 + fold_v*sin(fold_tilt) - 2*eec)",
+      "et/2"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-1*(fl0 + fold_v*sin(fold_tilt) + (eec - 0.02 mm))",
+      "et/2"
+     ],
+     [
+      "-1*(fl0 + fold_v*sin(fold_tilt) - 0.08 mm)",
+      "et/2 - eec - 0.06 mm"
+     ],
+     [
+      "-1*(fl0 + fold_v*sin(fold_tilt) + 2*eec)",
       "et/2"
      ]
     ],
@@ -1587,7 +1689,7 @@
   {
    "command": "solid.revolve",
    "params": {
-    "sketch": "BendSk_links",
+    "sketch": "BendFillSk_links",
     "axis": {
      "origin": [
       0,
@@ -1601,9 +1703,11 @@
      ]
     },
     "angle": "fold_ang",
-    "operation": "new",
-    "body_name": "Knick_links",
-    "name": "Bend_links"
+    "operation": "join",
+    "targets": [
+     "Knick_links"
+    ],
+    "name": "BendFill_links"
    }
   },
   {
@@ -1631,7 +1735,7 @@
    "params": {
     "plane": {
      "origin": [
-      "-1*(fl0 - 0.05 mm + fold_v*sin(fold_tilt))",
+      "-1*(fl0 + eec - 0.02 mm + fold_v*sin(fold_tilt))",
       0,
       "fold_v*cos(fold_tilt)"
      ],
@@ -1718,7 +1822,7 @@
    "command": "solid.extrude",
    "params": {
     "sketch": "BendFootSk_links",
-    "distance": "fl1 - fl0 + 0.1 mm",
+    "distance": "fl1 - fl0 - 2*(eec - 0.02 mm)",
     "direction": "negative",
     "operation": "new",
     "body_name": "Fussknick_links",

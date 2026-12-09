@@ -65,8 +65,8 @@
   },
   "ear_lean": 5,
   "ear_turn": 10,
-  "fold_tilt": 35,
-  "fold_r": 6.0,
+  "fold_tilt": 15,
+  "fold_r": 10.0,
   "foot": {
    "ax": 0.3,
    "ay": 0.38,
@@ -79,7 +79,9 @@
   "tail_z": 0.27,
   "min_wall": 1.2,
   "min_open": 30,
-  "max_shoulder": 60
+  "max_shoulder": 60,
+  "foot_h": 0.5,
+  "tail_support_sink": 0.45
  },
  "colors": [
   "#E8D6B0",
@@ -348,6 +350,21 @@
     "de": "Grad zur Senkrechten; der Deckel druckt stehend, darum bleibt die Kopfunterseite bei höchstens 45°"
    }
   },
+  "base": {
+   "type": "int",
+   "min": 40,
+   "max": 80,
+   "default": 60,
+   "step": 5,
+   "label": {
+    "en": "Base",
+    "de": "Standfläche"
+   },
+   "help": {
+    "en": "diameter of the flat bottom, % of the belly's; wider stands steadier (where the lower part would lean more than 45° at the bed, a 45° foot widens it)",
+    "de": "Durchmesser der flachen Unterseite, % des Bauchs; breiter steht sicherer (wo das Unterteil am Bett steiler als 45° wäre, verbreitert sie ein 45°-Fuß)"
+   }
+  },
   "ear_length": {
    "type": "int",
    "min": 30,
@@ -565,6 +582,18 @@
    "help": {
     "en": "a ball on a 45° cone at the back, so that it prints without supports; on a low lower part it moves to the head",
     "de": "eine Kugel auf einem 45°-Kegel hinten, damit sie ohne Stützen druckt; bei einem niedrigen Unterteil wandert sie an den Kopf"
+   }
+  },
+  "tail_support": {
+   "type": "bool",
+   "default": false,
+   "label": {
+    "en": "Tail as a support",
+    "de": "Schwanz stützt"
+   },
+   "help": {
+    "en": "the ball sits low at the back and stands on the bed, so the bunny cannot tip backwards",
+    "de": "die Kugel sitzt tief hinten und steht auf dem Bett, so kippt der Hase nicht nach hinten"
    }
   },
   "pattern": {

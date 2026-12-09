@@ -27,7 +27,7 @@ export function bunnyParams(spec, inputs) {
     max_shoulder: s.max_shoulder, pins: s.pins,
     k: inputs.width / 100, s: inputs.split / 100,
     kb: inputs.belly / 100, sr: inputs.belly_at / 100, kn: inputs.neck / 100, kh: inputs.head / 100, eh: inputs.head_top / 100,
-    aon: inputs.chin,
+    aon: inputs.chin, base: inputs.base / 100, foot_h: s.foot_h,
     ear_len: inputs.ear_length / 100, ear_w: inputs.ear_width / 100, ear_wmin: s.ear_wmin, ear_c: s.ear_c, ear_base: s.ear_base,
     ear_neck: s.ear_neck, ear_curve: s.ear_curve, ear_asym: s.ear_asym, ear_t: s.ear_t, ear_er: s.ear_er, ear_ec: s.ear_ec, ear_root_plain: s.ear_root_plain,
     ear_dish: inputs.inner_ear, ...Object.fromEntries(Object.entries(s.dish).filter(([k]) => k[0] !== "_").map(([k, v]) => [`dish_${k}`, v])),
@@ -36,7 +36,7 @@ export function bunnyParams(spec, inputs) {
     tk: s.tk, wt: s.wt, sw: s.sw, bd: s.bd, bl: s.bl, lp: s.lp, ear_fit: inputs.ear_fit, pocket_play: s.pocket_play,
     pocket_wall: s.pocket_wall, boss_gap: s.boss_gap,
     feet: inputs.feet, foot_ax: s.foot.ax, foot_ay: s.foot.ay, foot_az: s.foot.az, foot_x: s.foot.x, foot_y: s.foot.y,
-    tail: inputs.tail, tail_r: s.tail_r, tail_z: s.tail_z,
+    tail: inputs.tail, tail_r: s.tail_r, tail_z: s.tail_z, tail_support: inputs.tail_support, tail_support_sink: s.tail_support_sink,
   };
 }
 
@@ -65,13 +65,18 @@ function bodyOf(q, v) {
     Object.assign(g, { kn: v, rN, rH, a3, zE, hf, zN, hs });
     g.shoulder_lean = hs > 0 ? Math.atan(((b - rN) * Math.PI) / (2 * hs)) * RAD : 90;
   }
-  g.b = b; g.zs = zs; g.a1 = zs;
-  // foot cone (as the egg): tangent to the lower ellipse where it leans aov
-  g.tht = Math.atan(b / (zs * ta));
+  // base (geom.py body): the lower half-ellipse passes base·b at the bed; the foot is its tangent from tht down, where
+  // it leans aov or foot_h high, whichever is higher (one line and one arc in every case)
+  const a1 = zs / Math.sqrt(1 - q.base ** 2);
+  g.b = b; g.zs = zs; g.a1 = a1;
+  g.tht = Math.max(Math.atan(b / (a1 * ta)), Math.acos((zs - q.foot_h) / a1));
   g.rt = b * Math.sin(g.tht);
-  g.zt = zs - zs * Math.cos(g.tht);
-  g.rf = g.rt - g.zt * ta;
-  g.A1 = zs - t; g.B1 = b - t; // lower cavity
+  g.zt = zs - a1 * Math.cos(g.tht);
+  g.foot_slope = (b * Math.cos(g.tht)) / (a1 * Math.sin(g.tht));
+  g.rf = g.rt - g.zt * g.foot_slope;
+  g.base_lean = Math.atan(((b / zs) * (1 - q.base ** 2)) / q.base) * RAD; // the ellipse at the bed
+  g.A1 = a1 - t; g.B1 = b - t; // lower cavity, above a flat floor t high
+  g.thf = Math.acos((zs - t) / g.A1);
   g.hb = q.hc + q.cz;
   g.zb = zs + g.hb;
   if (q.style === "egg") {
@@ -103,7 +108,7 @@ function bodyOf(q, v) {
 function rOut(g, z) {
   if (z <= 0) return g.rf;
   if (z >= g.H) return 0;
-  if (z < g.zt) return g.rf + z * Math.tan(g.aov * DEG);
+  if (z < g.zt) return g.rf + z * g.foot_slope;
   if (z <= g.zs) { const u = (z - g.zs) / g.a1; return g.b * Math.sqrt(Math.max(0, 1 - u * u)); }
   if (g.style === "egg" || z >= g.zE) { const u = (z - g.zE) / g.a3; return g.rH * Math.sqrt(Math.max(0, 1 - u * u)); }
   if (z <= g.zN) return cosine(g.b, g.zs, g.rN, g.zN, (z - g.zs) / g.hs)[0];
@@ -516,6 +521,13 @@ function feetTail(g) {
   const b = g.b, zs = g.zs;
   g.foot = { ax: g.foot_ax * b, ay: g.foot_ay * b, az: g.foot_az * b, x: g.foot_x * b, y: g.foot_y * b };
   const rt = g.tail_r * b, want = g.tail_z * g.H;
+  if (g.tail_support) {
+    // on the bed behind the lower part: the centre 0.6 rt high, so the bed cuts the ball where it leans 37° (its cone
+    // ends below the bed: tailSolid stops at it), sunk tail_support_sink·rt into the body at that height
+    const zc = 0.6 * rt, sink = g.tail_support_sink;
+    Object.assign(g, { tail_part: "lower", tail_c: [0, rOut(g, zc) - sink * rt, zc], tail_rr: rt, tail_sink: sink, tail_ok: true });
+    return;
+  }
   // the ball keeps 2 mm off the seam: on the lower part its top stays below zs - 2, on the lid its cone enters the body
   // above zs + 1; it sinks into the body just as far as its 45° cone needs
   const cands = [];
@@ -656,6 +668,7 @@ export function bunnyNotes(env) {
   if (env.clamped) out.push("widened");
   if (env.ear_at < env.ear_at_wanted - 1e-9) out.push("earsMoved");
   if (env.tail && env.tail_part === "lid") out.push("tailOnLid");
+  if (env.rf / env.b > env.base + 0.025) out.push("baseWider");
   return out;
 }
 
@@ -705,15 +718,16 @@ function bossBlock(R, bo) {
   return block.translate([0, bo.lat - (y0 + y1) / 2, 0]).rotate(Math.atan2(bo.dir[1], bo.dir[0]) * RAD, [0, 0, 0], [0, 0, 1]);
 }
 
-// the tail: a ball on a tangent 45° cone (apex down), revolved about the vertical through its centre
+// the tail: a ball on a tangent 45° cone (apex down), revolved about the vertical through its centre; a supporting
+// tail stops at the bed (as gen.py: the arc ends there, the cone's line runs along it)
 function tailSolid(R, env) {
-  const r = env.tail_rr;
-  return R.draw([0, r]).threePointsArcTo([r / Math.SQRT2, -r / Math.SQRT2], [r, 0]).lineTo([0, -r * Math.SQRT2]).close()
+  const r = env.tail_rr, zc = env.tail_c[2], ze = Math.min(r / Math.SQRT2, zc);
+  return R.draw([0, r]).threePointsArcTo([Math.sqrt(r * r - ze * ze), -ze], [r, 0]).lineTo([0, -Math.min(r * Math.SQRT2, zc)]).close()
     .sketchOnPlane("XZ").revolve([0, 0, 1]).translate([0, env.tail_c[1], env.tail_c[2]]);
 }
 
-// the lower part (frame of the body, standing on its foot): foot cone and lower ellipse, collar, feet, tail, cavity
-// (ellipse (B1, A1) to thc, then 45° to the collar's inner wall), keyed grooves
+// the lower part (frame of the body, standing on its foot): foot and lower ellipse, collar, feet, tail, cavity (a flat
+// floor t high, the ellipse (B1, A1) from thf to thc, then 45° to the collar's inner wall), keyed grooves
 // the feet: half-ellipsoids at the front, cut at the bed
 function feetSolids(R, env) {
   const f = env.foot, big = 4 * env.b;
@@ -721,12 +735,12 @@ function feetSolids(R, env) {
 }
 // plain: without feet and tail (a textured part gets them by mesh booleans: bunnyAttachments)
 export function makeLower(R, env, plain = false) {
-  const { zs, b, a1, rf, rt, zt, B1, A1, thc, ri, shape: s } = env;
+  const { zs, b, a1, rf, rt, zt, B1, A1, thf, thc, ri, t, shape: s } = env;
   let body = fuse(R, revolve(R, [0, zs], [[0, 0], [rf, 0], [rt, zt], [[b, zs], b, a1]]), collar(R, env));
   if (env.feet && !plain) body = fuse(R, body, group(R, feetSolids(R, env)));
   if (env.tail && env.tail_part === "lower" && !plain) body = fuse(R, body, tailSolid(R, env));
   body = cut(R, body, revolve(R, [B1 * Math.sin(thc), zs - A1 * Math.cos(thc)],
-    [[ri, zs - s.hw], [ri, zs + s.hc + 1], [0, zs + s.hc + 1], [0, zs - A1], [[B1 * Math.sin(thc), zs - A1 * Math.cos(thc)], B1, A1]]));
+    [[ri, zs - s.hw], [ri, zs + s.hc + 1], [0, zs + s.hc + 1], [0, t], [B1 * Math.sin(thf), t], [[B1 * Math.sin(thc), zs - A1 * Math.cos(thc)], B1, A1]]));
   return grooves(R, body, env, pinAngles(s));
 }
 
@@ -888,25 +902,63 @@ function flatEar(R, env, kind, dishRounds = true) {
     return on;
   }));
 }
-// fold the right ear (print frame) as gen.py does: the fold line (through (0, fold_v), rising outward at fold_tilt)
-// turned onto the x axis, the ear cut there, the bend a plain section (the chord l0 .. l1 and FOOT_OUT more at each
-// end, by the ear's thickness) revolved by fold_ang about an axis fold_r above the front face, the tip turned with it,
-// a 45° foot under the bend's outer arc near the bed, as wide as the bend (bunny_spec.md "Fold"). The master cannot
-// revolve the base's cut face (SolidCraft keeps its first-build outline through a parameter change); FOOT_OUT keeps the
-// bend's flanks off the ear's (planes µm apart leave slivers)
-const FOOT_OUT = 0.05;
-function foldEar(R, env, ear) {
+// the bend's section: the cut face (plane y = 0, z up from the back face) with its back chamfers at 45° in that plane,
+// from FOLD_D under the side's foot (z = ec) down; their old bottoms lay ec/sin θ inward (θ: where the line crosses
+// the outline). The master does the same with a triangle on each end (gen.py), whose 45° edge would lie within µm of
+// the foot there: hence FOLD_D, the side runs down to ec - FOLD_D. Returns the face, its back's ends x0, x1 and the
+// sides' feet l0, l1 (x at z = ec)
+const FOLD_D = 0.02;
+function bendSection(R, face, ec) {
+  const edges = face.outerWire().edges, ends = edges.map((e) => [e.startPoint, e.endPoint]);
+  const z0 = (p) => Math.abs(p.z) < 1e-6, zc = (p) => Math.abs(p.z - ec) < 1e-6;
+  const chamfer = ends.map(([a, b]) => (z0(a) && zc(b)) || (zc(a) && z0(b)));
+  const tops = ends.filter((_, i) => chamfer[i]).map(([a, b]) => (zc(a) ? a : b)).sort((p, q) => p.x - q.x);
+  if (tops.length !== 2) throw new Error(`bend section: ${tops.length} chamfer edges`);
+  const bot = (top) => [top.x + (top === tops[0] ? ec - FOLD_D : FOLD_D - ec), 0, 0];
+  // each chamfer becomes two lines, in the wire's order: from the end the previous edge shares
+  const near = (p, q) => Math.abs(p.x - q.x) + Math.abs(p.z - q.z) < 1e-6;
+  const out = edges.flatMap((e, i) => {
+    const [a, b] = ends[i];
+    if (chamfer[i]) {
+      const top = zc(a) ? a : b, t = tops.find((p) => Math.abs(p.x - top.x) < 1e-9);
+      const pts = [[top.x, top.y, top.z], [top.x, top.y, ec - FOLD_D], bot(t)];
+      if (!ends[(i + edges.length - 1) % edges.length].some((p) => near(p, top))) pts.reverse();
+      return [R.makeLine(pts[0], pts[1]), R.makeLine(pts[1], pts[2])];
+    }
+    if (z0(a) && z0(b)) return [R.makeLine(bot(tops[0]), bot(tops[1]))];
+    return [e];
+  });
+  return { face: R.makeFace(R.assembleWire(out)), x0: bot(tops[0])[0], x1: bot(tops[1])[0], l0: tops[0].x, l1: tops[1].x };
+}
+// the master's triangles in the cut plane (gen.py, the checks against it only): on each end from ec - FOLD_D inward
+// of the side's foot at 45° up to a corner 0.08 mm outside the side and ec + 0.06 high, back to 2·ec inward. Joined
+// to the cut face they make the same section as bendSection, plus a sliver ridge outside each side
+function masterTriangles(R, sec, ec) {
+  return [[sec.l0, 1], [sec.l1, -1]].map(([l, s]) => R.makeFace(R.assembleWire([
+    [l + s * (ec - FOLD_D), 0, 0], [l - s * 0.08, 0, ec + 0.06], [l + s * 2 * ec, 0, 0],
+  ].map((p, i, a) => R.makeLine(p, a[(i + 1) % 3])))));
+}
+// fold the right ear (print frame) as gen.py does (bunny_spec.md "Fold"): the fold line (through (0, fold_v), rising
+// outward at fold_tilt) turned onto the x axis, the ear cut there (the tip from a copy), the bend the base's cut face
+// revolved by fold_ang about an axis fold_r above the front face, so the ear's round and chamfer go on round the bend.
+// The cut face's back chamfers become 45° in the cut plane first (bendSection): the fold line crosses the outline at an
+// angle, which flattens them, and revolved they would hang over 45° near the bed. The tip turns with the bend, and a
+// 45° foot under the bend's outer arc near the bed is as wide as the section's back. masterFold: the bend as the
+// master builds it (the cut face revolved, the triangles revolved and joined: their sliver ridges too)
+function foldEar(R, env, ear, masterFold = false) {
   const te = env.ear_t, Ro = env.fold_r + te, zA = te + env.fold_r, ph = env.fold_ang, big = 4 * (env.ear_L + env.ear_W);
-  const x0 = env.fold_l0 - FOOT_OUT, x1 = env.fold_l1 + FOOT_OUT;
   const e2 = ear.translate([0, -env.fold_v, 0]).rotate(-env.fold_tilt, [0, 0, 0], [0, 0, 1]);
   const base = cut(R, e2.clone(), R.makeBox([-big, 0, -big], [big, big, big]));
+  const cutFace = () => base.faces.find((f) => { const [lo, hi] = f.boundingBox.bounds; return Math.abs(lo[1]) < 1e-6 && Math.abs(hi[1]) < 1e-6; });
+  const sec = bendSection(R, cutFace(), env.ear_ec);
   const tip = cut(R, e2, R.makeBox([-big, -big, -big], [big, 0, big])).rotate(ph, [0, 0, zA], [1, 0, 0]);
-  const bend = R.revolution(R.makePolygon([[x0, 0, 0], [x1, 0, 0], [x1, 0, te], [x0, 0, te]]), [0, 0, zA], [1, 0, 0], ph);
+  let bend = R.revolution(masterFold ? cutFace() : sec.face, [0, 0, zA], [1, 0, 0], ph);
+  if (masterFold) for (const tri of masterTriangles(R, sec, env.ear_ec)) bend = fuse(R, bend, R.revolution(tri, [0, 0, zA], [1, 0, 0], ph));
   const E = 0.3, rs = Ro - E;
-  // the foot at radii over Ro - E, up to zA - Ro/√2 high
+  // the foot at radii over Ro - E, up to zA - Ro/√2 high, from E behind the fold line
   const foot = R.draw([-E, 0]).lineTo([(Math.SQRT2 - 1) * Ro, 0]).lineTo([Ro / Math.SQRT2, zA - Ro / Math.SQRT2])
     .lineTo([rs / Math.SQRT2, zA - rs / Math.SQRT2]).threePointsArcTo([0, zA - rs], [rs * Math.sin(22.5 * DEG), zA - rs * Math.cos(22.5 * DEG)])
-    .lineTo([-E, zA - rs]).close().sketchOnPlane("YZ", x0).extrude(x1 - x0);
+    .lineTo([-E, zA - rs]).close().sketchOnPlane("YZ", sec.x0).extrude(sec.x1 - sec.x0);
   let out = fuse(R, base, bend);
   out = fuse(R, out, tip);
   out = fuse(R, out, foot);
@@ -937,11 +989,11 @@ function pocketTool(R, env, side) {
   return outline(R, pts[0], pts.slice(1)).sketchOnPlane("XY", -pp).extrude(env.tk + 2 * pp);
 }
 // one ear in its print frame (laid on its back): flat with its dish, folded if chosen, trimmed by the head's hull (so
-// it sits flush), with its tongue. hull: lidOuter (frame of the body, kept). dishRounds false: as the SolidCraft master
-// builds it (the checks against the master)
-export function makeEar(R, env, side, hull, { dishRounds = true } = {}) {
+// it sits flush), with its tongue. hull: lidOuter (frame of the body, kept). dishRounds false, masterFold true: as the
+// SolidCraft master builds it (the checks against the master)
+export function makeEar(R, env, side, hull, { dishRounds = true, masterFold = false } = {}) {
   let ear = flatEar(R, env, env.dish_kind[side], dishRounds);
-  if (env.folded[side]) ear = foldEar(R, env, ear);
+  if (env.folded[side]) ear = foldEar(R, env, ear, masterFold);
   ear = cut(R, earPlaced(env, side, ear), bodyToEar(env, side, hull.clone()));
   return fuse(R, ear, tongue(R, env, side));
 }

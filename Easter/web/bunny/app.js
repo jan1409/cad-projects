@@ -41,7 +41,7 @@ const P = spec.parameters;
 const FILE_PARAMS = ["slicer"]; // it changes the files, not the bunny: it sits with the files
 // COLOUR_PARAMS (bunny.js): they paint the bunny again, without a build
 const EAR_PARAMS = ["ear_length", "ear_width", "ear_spacing", "ear_splay", "fold", "fold_at", "fold_angle", "inner_ear", "ear_fit"];
-const EXTRA_PARAMS = ["feet", "tail"];
+const EXTRA_PARAMS = ["feet", "tail", "tail_support"];
 // the surface (SURFACE_PARAMS, bunny.js): the texture's inputs (shown for the texture only) and the stamps' (text and
 // face); they re-skin the built bunny at once (the texture worker), without OpenCascade
 const TEX_PARAMS = SURFACE_PARAMS.filter((k) => k === "texture" || k === "texture2" || k.startsWith("tex_"));
@@ -310,7 +310,7 @@ function setInput(key, value) {
 function render() {
   const texture = inputs.pattern === "texture", hasText = Boolean(inputs.text.trim()), hasFace = inputs.face !== "none";
   const shownIf = {
-    fold_at: inputs.fold !== "none", fold_angle: inputs.fold !== "none", inner_filament: inputs.inner_ear > 0,
+    fold_at: inputs.fold !== "none", fold_angle: inputs.fold !== "none", inner_filament: inputs.inner_ear > 0, tail_support: inputs.tail,
     texture2: texture && inputs.tex_zone === "two", text_font: hasText, text_size: hasText, text_pos: hasText, face_size: hasFace,
     stamp_height: hasText || hasFace, relief_filament: texture, colour_edge: texture && inputs.relief_filament > 0, stamp_filament: hasText || hasFace,
   };
@@ -354,6 +354,7 @@ function render() {
       : env.zone === "two" ? t("bunny.valZoneTwo", { pattern: texValue, name: optionName("texture", env.tex2.texture) }) : texValue;
   const rows = [
     [t("bunny.rowSize"), t("bunny.valSize", { h: env.H, w: 2 * env.b, e: sz.total })],
+    [t("bunny.rowBase"), t("bunny.valBase", { d: 2 * env.rf, p: Math.round((100 * env.rf) / env.b) })],
     [t("bunny.rowOpening"), t("bunny.valOpening", { o: 2 * env.ri, z: env.zs })],
     [t("bunny.rowEars"), t(env.fold === "none" ? "bunny.valEars" : "bunny.valEarsFold", { l: env.ear_L, at: env.ear_at, a: env.fold_ang })],
     [t("bunny.rowSurface"), surface],
@@ -375,7 +376,8 @@ function render() {
   });
   for (const note of bunnyNotes(env)) {
     chips.push(chip("signal", note === "widened" ? t(env.style === "egg" ? "bunny.widenedEgg" : "bunny.widenedRound", { a: 100 * env[`${env.clamped}_wanted`], b: 100 * env[env.clamped] })
-      : note === "earsMoved" ? t("bunny.earsMoved", { a: env.ear_at_wanted, b: env.ear_at }) : t("bunny.tailOnLid")));
+      : note === "earsMoved" ? t("bunny.earsMoved", { a: env.ear_at_wanted, b: env.ear_at })
+        : note === "baseWider" ? t("bunny.baseWider", { a: Math.round(100 * env.base), b: Math.round((100 * env.rf) / env.b) }) : t("bunny.tailOnLid")));
   }
   for (const pr of problems) chips.push(chip("signal", t(PROBLEM_KEYS[pr])));
   if (src?.current && src.kind === "texture") for (const note of textured.notes) if (NOTE_KEYS[note]) chips.push(chip("signal", t(NOTE_KEYS[note])));

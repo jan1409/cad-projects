@@ -19,7 +19,7 @@ if (arg === "--one") {
   const env = bunnyEnv(...geomInputs(JSON.parse(one)));
   const hull = lidOuter(R, env);
   const out = { dish_kind: env.dish_kind };
-  for (const [side, name] of [[1, "Ohr_rechts"], [-1, "Ohr_links"]]) out[name] = exactVolume(R, makeEar(R, env, side, hull, { dishRounds: false }));
+  for (const [side, name] of [[1, "Ohr_rechts"], [-1, "Ohr_links"]]) out[name] = exactVolume(R, makeEar(R, env, side, hull, { dishRounds: false, masterFold: true }));
   process.stdout.write(JSON.stringify(out));
 } else {
   const sets = Object.entries(JSON.parse(arg)), out = {};

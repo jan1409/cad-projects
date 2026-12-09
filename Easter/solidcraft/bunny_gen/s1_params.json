@@ -45,6 +45,23 @@
   {
    "command": "parameters.add",
    "params": {
+    "name": "base",
+    "expression": "0.6",
+    "comment": "base diameter / belly diameter: the lower half-ellipse passes it at the bed; 0.4 to 0.8 (where the ellipse leans more than aov there, the foot cone widens it)",
+    "unit": ""
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "foot_h",
+    "expression": "0.5 mm",
+    "comment": "foot: the ellipse's tangent from at least this high"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
     "name": "kn",
     "expression": "0.45",
     "comment": "round head: neck diameter / belly diameter (geom.py widens it for the opening and the shoulder)",
@@ -425,7 +442,7 @@
    "command": "parameters.add",
    "params": {
     "name": "fold_tilt",
-    "expression": "35 deg",
+    "expression": "15 deg",
     "comment": "folded ear: fold line tilted in the ear plane, rising outward"
    }
   },
@@ -433,7 +450,7 @@
    "command": "parameters.add",
    "params": {
     "name": "fold_r",
-    "expression": "6 mm",
+    "expression": "10 mm",
     "comment": "folded ear: inner bend radius"
    }
   },
@@ -615,7 +632,7 @@
    "command": "parameters.add",
    "params": {
     "name": "tail_y",
-    "expression": "31.6312 mm",
+    "expression": "33.6962 mm",
     "comment": "tail ball centre behind the axis (fitted: sunk as far as its 45 deg cone needs)"
    }
   },
@@ -647,7 +664,7 @@
    "command": "parameters.add",
    "params": {
     "name": "fl0",
-    "expression": "-13.4309 mm",
+    "expression": "-11.2223 mm",
     "comment": "folded ear: the fold line's chord, inner end (fitted, fold frame)"
    }
   },
@@ -655,7 +672,7 @@
    "command": "parameters.add",
    "params": {
     "name": "fl1",
-    "expression": "18.0165 mm",
+    "expression": "15.5496 mm",
     "comment": "folded ear: the fold line's chord, outer end (fitted, fold frame)"
    }
   },
@@ -679,7 +696,7 @@
    "command": "parameters.add",
    "params": {
     "name": "dvr",
-    "expression": "32.0738 mm",
+    "expression": "30.434 mm",
     "comment": "dish, folded: outer corner's centre on the side's offset (fitted)"
    }
   },
@@ -687,7 +704,7 @@
    "command": "parameters.add",
    "params": {
     "name": "dvl",
-    "expression": "26.3458 mm",
+    "expression": "29.0637 mm",
     "comment": "dish, folded: inner corner's centre on the side's offset (fitted)"
    }
   },
@@ -807,16 +824,16 @@
    "command": "parameters.add",
    "params": {
     "name": "a1",
-    "expression": "zs",
-    "comment": "lower half-ellipse: axial semi-axis"
+    "expression": "zs/sqrt(1 - base^2)",
+    "comment": "lower half-ellipse: axial semi-axis (it passes base*b at the bed)"
    }
   },
   {
    "command": "parameters.add",
    "params": {
     "name": "tht",
-    "expression": "atan(b/(a1*tan(aov)))",
-    "comment": "foot: ellipse parameter where the outline leans aov"
+    "expression": "max(atan(b/(a1*tan(aov))), acos((zs - foot_h)/a1))",
+    "comment": "foot: ellipse parameter of its tangent point (where the outline leans aov, at least foot_h high: one line and one arc in every case)"
    }
   },
   {
@@ -824,7 +841,7 @@
    "params": {
     "name": "rt",
     "expression": "b*sin(tht)",
-    "comment": "foot cone: tangent point radius"
+    "comment": "foot: tangent point radius"
    }
   },
   {
@@ -832,22 +849,30 @@
    "params": {
     "name": "zt",
     "expression": "zs - a1*cos(tht)",
-    "comment": "foot cone: tangent point height"
+    "comment": "foot: tangent point height"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fsl",
+    "expression": "b*cos(tht)/(a1*sin(tht))",
+    "comment": "foot: dr/dz of the tangent"
    }
   },
   {
    "command": "parameters.add",
    "params": {
     "name": "rf",
-    "expression": "rt - zt*tan(aov)",
-    "comment": "foot radius (flat bottom)"
+    "expression": "rt - zt*fsl",
+    "comment": "base radius (flat bottom)"
    }
   },
   {
    "command": "parameters.add",
    "params": {
     "name": "A1",
-    "expression": "zs - t",
+    "expression": "a1 - t",
     "comment": "lower cavity: axial semi-axis"
    }
   },
@@ -857,6 +882,14 @@
     "name": "B1",
     "expression": "b - t",
     "comment": "lower cavity: radial semi-axis"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "thf",
+    "expression": "acos((zs - t)/A1)",
+    "comment": "lower cavity: ellipse parameter at its flat floor (t high)"
    }
   },
   {
@@ -1476,6 +1509,22 @@
     "name": "trr",
     "expression": "tail_r*b",
     "comment": "tail ball radius"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "tze",
+    "expression": "min(trr/sqrt(2), tail_zc)",
+    "comment": "tail: the ball's arc ends this far below its centre (the 45 deg cone's tangent circle; the bed for a supporting tail)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "tzb",
+    "expression": "min(trr*sqrt(2), tail_zc)",
+    "comment": "tail: the cone's apex this far below the centre (the bed for a supporting tail)"
    }
   },
   {

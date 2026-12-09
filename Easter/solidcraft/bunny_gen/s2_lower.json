@@ -304,8 +304,8 @@
      "0 mm"
     ],
     "end": [
-     "trr/sqrt(2)",
-     "-trr/sqrt(2)"
+     "sqrt(trr^2 - tze^2)",
+     "-tze"
     ]
    }
   },
@@ -314,12 +314,12 @@
    "params": {
     "points": [
      [
-      "trr/sqrt(2)",
-      "-trr/sqrt(2)"
+      "sqrt(trr^2 - tze^2)",
+      "-tze"
      ],
      [
       "0 mm",
-      "-trr*sqrt(2)"
+      "-tzb"
      ],
      [
       "0 mm",
@@ -390,7 +390,11 @@
      ],
      [
       "0 mm",
-      "zs - A1"
+      "t"
+     ],
+     [
+      "B1*sin(thf)",
+      "t"
      ]
     ],
     "closed": false
@@ -401,7 +405,7 @@
    "params": {
     "x": "B1*sin(t rad)",
     "y": "zs - A1*cos(t rad)",
-    "start": 0,
+    "start": "thf",
     "end": "thc",
     "tolerance": 0.001
    }

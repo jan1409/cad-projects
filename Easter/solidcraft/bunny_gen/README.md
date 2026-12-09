@@ -17,8 +17,8 @@ sheets.
 | `gen.py` | `s1_params.json` … `s5_finish.json`, `all.json` | the H2 master as solidcraft-cli commands: parameters (primary, fitted, derived), lower part, lid, ears (fold, tongue, pockets), print faces, colours, the rows "Ei-Hase" / "Kugelkopf"; `--params style=round H=120` prints a params file for other values |
 | `env_json.py` | – | `geom.derive` as JSON for one or more cases (`'{"case": {geom params}}'`): the reference of `Easter/web/node/bunny_check.mjs` step 1 (the browser port's `bunnyEnv`) |
 | `ref.py` | – | independent manifold3d model of the four bodies from `geom.py` (area-true revolves, the ear outline, fold with bend and foot, tongue) |
-| `check_sc.py` | `Easter/solidcraft/easter_bunny.sc` (and `Easter_bunny_v1.sc` if missing) | builds the master and holds its bodies against `ref.py` over 34 parameter sets in both rows (4 at a time; `--quick` defaults only, `--no-build`) |
-| `check_print.py` | `Easter/export/bunny_h2/<case>/`: laid STLs, `assembled/` (STLs, STEP), plate 3MF | 9 cases (rows at H 100 / 150 / 220, fold 45° / 135°, steep shoulder): watertight, laid on the bed, ≤ 256 mm, overhang patches, PrusaSlicer organic and grid supports; at the defaults and folds also the ears seated / pulled out and the keyed bayonet (`--no-slice`, `--no-export`, case names) |
+| `check_sc.py` | `Easter/solidcraft/easter_bunny.sc` (and `Easter_bunny_v1.sc` if missing) | builds the master and holds its bodies against `ref.py` over 44 parameter sets in both rows (4 at a time; `--quick` defaults only, `--no-build`) |
+| `check_print.py` | `Easter/export/bunny_h2/<case>/`: laid STLs, `assembled/` (STLs, STEP), plate 3MF | 12 cases (rows at H 100 / 150 / 220, fold 60° / 90°, steep shoulder, base 40 / 80 %, supporting tail): watertight, laid on the bed, ≤ 256 mm, overhang patches, PrusaSlicer organic and grid supports; at the defaults and folds also the ears seated / pulled out and the keyed bayonet (`--no-slice`, `--no-export`, case names) |
 
 `python geom.py` prints a report:
 
@@ -69,8 +69,12 @@ Rules the code keeps:
   follows them by name after that. Print faces hold in both rows: the lid's rim is the blank cylinder's face, and a
   folded ear's tip comes from a copy, so the base's back face keeps the plain name `F…:start`.
 - Pick every edge a round or chamfer takes: a chain through joints that are tangent or nearly so (the ear's tip, its
-  root at v = 0) comes and goes with the parameters. No feature on a face-linked sketch (a revolve or extrude of a
-  body face): a parameter change keeps the face's first-build outline (the fold's bend at H 220: 940 mm³ short).
+  root at v = 0) comes and goes with the parameters. A feature on a face-linked sketch (a revolve or extrude of a
+  body face) needs SolidCraft 0.59: 0.58 kept the face's first-build outline through a parameter change (the fold's
+  bend at H 220: 940 mm³ short); 0.59 follows it (`check_sc.py`, 2026-12-09).
+- A body joined to another must not put a vertex or an edge within µm of the other's vertex: SolidCraft refuses the
+  join ("a merged vertex needs tolerance …"). Fitted numbers (6 digits) land there: keep a clear 0.02 mm off (the
+  fold's triangles, spec "Fold").
 - Tangent joints in a sketch that a taper cut takes are built tangent by construction, never from fitted numbers:
   6 digits leave kinks of 1e-3 deg, and the cut puts a face of no width there (non-manifold STL). The folded
   dish's run is the corner arcs' common tangent, placed from their centres (`frun`, `fe…`).
@@ -78,7 +82,8 @@ Rules the code keeps:
   for SolidCraft's (`check_sc.py` runs `bunny_ears_ref.mjs`). A folded ear's dish ends `dish_rimf` short of the fold
   line in two corners (in the risen tip its end wall would overhang), or there is none.
 - The master's dish has no rounds (the generator's has): SolidCraft 0.58 refuses them after a parameter change to a
-  smaller dish and at H 220 even in a fresh build. Its references build the port's ears with `dishRounds: false`.
+  smaller dish and at H 220 even in a fresh build. Its references build the port's ears with `dishRounds: false`, and with `masterFold: true` for the fold's
+  triangles and their sliver ridges.
   Repro and issue text: `Easter/export/solidcraft_issue/`; details in the spec, "Dish in the master".
 - A check set is one `parameters.change` with all values (`eval script.json --in state.sc`). `--params-file` sets them
   one by one, each a rebuild: 44 min instead of 5 for a set when the dish still had its rounds.
@@ -86,5 +91,10 @@ Rules the code keeps:
   (`RootSplit`), the rest joined again (`RootJoin`); at v = 0 itself SolidCraft's booleans refused the seam where the
   outline runs on straight (W = wb). A chamfer that met another down-facing face at an angle made a corner leaning
   54–62°, which PrusaSlicer supported.
-- The fold's bend is a plain section (a sketch from fl0 − 0.05 to fl1 + 0.05 by the ear's thickness) revolved, not
-  the base's cut face; the 45° foot under it is as wide.
+- The fold's bend is the base's cut face revolved (round edges, as the ear's), with a revolved triangle on each
+  end that makes the back chamfer 45° in the cut plane; the 45° foot under it is as wide as the section's back
+  (spec "Fold"). From 2026-12-08 to 2026-12-09 it was a plain section, which Jan found too technical.
+- The base (`base`, spec "Base and foot"): the lower ellipse's axial semi-axis a1 = zs/√(1 − base²); the foot is its
+  tangent from `tht` (one line and one arc for every value), the cavity has a flat floor t high (`thf`).
+- A supporting tail (`tail_support`) changes the fitted `tail_y` / `tail_zc` only: the tail's profile ends at the
+  bed through `tze` / `tzb` (spec "Tail as a support"), so the row needs no feature of its own.

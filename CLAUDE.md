@@ -61,12 +61,16 @@ Printers: Prusa XL (360 × 360 mm bed) and Bambu Lab X1C with AMS (256 mm, colou
   what lies below z 0.1 (half the first layer). OCC meshes the lid's trimmed ceiling cone into skewed triangles up to
   59°, and PrusaSlicer supports from 49° (threshold 40° + 1°); a finer mesh does not help, so `printMesh` (and, for
   surfaces, `bunnyRemainder`) flips edges on 45° cones about Z (`coneFlips`, worst 45.5°).
-  Ear B (`bunny_spec.md` "Ears": organic outline, drafted dish, fold tilted 35°): the port builds the outline from
+  Ear B (`bunny_spec.md` "Ears": organic outline, drafted dish, fold tilted 15°): the port builds the outline from
   B-spline rails through the same parameters (ruled lofts). The back chamfer stops `ear_root_plain` 0.5 mm above
   v = 0: where it met the trim face at an angle, the corner leaned 62° (`ridgeCheck`), and PrusaSlicer supported it.
-  The fold's bend is a plain section (chord ± 0.05 mm) revolved, in the master and the port alike. The master's dish
+  The fold's bend is the base's cut face revolved (round edges), its back chamfers made 45° in the cut plane (port:
+  `bendSection`; master: a revolved triangle per end, 0.02 mm clear of the face's corner). Base ("Standfläche",
+  `base` 40–80 %, spec "Base and foot"): the lower ellipse stretched to pass base·b at the bed; option "Schwanz
+  stützt" (`tail_support`): the tail ball stands on the bed behind (Jan's test prints, 2026-12-09). The master's dish
   has no rounds (SolidCraft 0.58 refuses them over the range; the generator keeps them): the checks against it build
-  the port's ears with `makeEar(…, { dishRounds: false })`.
+  the port's ears with `makeEar(…, { dishRounds: false, masterFold: true })` (masterFold: the fold's triangles with
+  the master's 0.08 mm sliver ridges).
   Repro and issue text for SolidCraft: `Easter/export/solidcraft_issue/` (spec: "Dish in the master").
   Surfaces (H4, `bunny_spec.md` "Surfaces"): `src/bunny_skin.js` puts the egg's texture skin, a text on the belly and a
   face (motifs `face_*`) on the plain parts (`makeLower` / `makeLid` with `plain`); feet, tail and ear pockets come on by
@@ -118,8 +122,9 @@ Printers: Prusa XL (360 × 360 mm bed) and Bambu Lab X1C with AMS (256 mm, colou
   (`eval script.json --in design.sc`; a bunny set: 5 min instead of 44). An equation curve is fitted with control
   points once; after a parameter change a tapered cut of it keeps its first build's faces (241 instead of a fresh
   176), and fillets on it can fail where a fresh build passes. A sketch linked to a body face (what a revolve or
-  extrude of a face makes) keeps its first-build outline through a parameter change: build such profiles from
-  parameters. Pick every edge of a round or chamfer: chains through (nearly) tangent joints come and go with the
+  extrude of a face makes) kept its first-build outline through a parameter change in 0.58; 0.59 follows it. A join
+  fails ("merged vertex needs tolerance") where a vertex or an edge of one body lies µm from the other's vertex (a
+  fitted number): keep 0.02 mm clear. Pick every edge of a round or chamfer: chains through (nearly) tangent joints come and go with the
   values. A taper cut of a profile with a kink of 1e-3° (a tangent joint placed from 6-digit fitted numbers)
   leaves a face of no width, and the STL is non-manifold: construct tangencies exactly (e.g. a common tangent from
   the arcs' centres). Test a master at both ends of the range through a parameter change, not only fresh builds.
@@ -225,4 +230,6 @@ Printers: Prusa XL (360 × 360 mm bed) and Bambu Lab X1C with AMS (256 mm, colou
   The profiles' organic supports shrink a small island (a cone tip hanging in a cavity) to one stub layer on the bed:
   also slice with `--support-material-style grid` and look at the support's heights (`bunny_gen/check_fit.py`).
   A support ring under one layer of a clean cone can be a slicing artifact: slice a copy with `--rotate 5` before changing the model.
+  So can a grid-support column that holds nothing: the grid's footprint round a small support reaches past an edge and
+  runs down to the next surface (bunny H 100: gone when turned by 2°).
 - Validate every generated part against the references (`stl_check.py`, or trimesh volume/bbox diffs) before calling it done.
