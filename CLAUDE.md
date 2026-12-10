@@ -78,6 +78,13 @@ Printers: Prusa XL (360 × 360 mm bed) and Bambu Lab X1C with AMS (256 mm, colou
   module worker is no Emscripten environment), with keep-outs around them (`height.js` `mask`). Smooth bunnies stay
   OCC B-reps; between smooth and a surface the page builds again. Checks: `node/bunny_texture_check.mjs [variant=…]
   [text=… face=… relief_filament=2] [--slice] [--slice-colours]`.
+  Legs (`bunny_spec.md` "Legs", choice `feet` none / feet / legs; Jan's fit tests 2026-12-09/10): print-in-place
+  chains (hip on the lower part, two links, upright paw; ball knuckles with double-cone pins, play 0.25) that print
+  where they are, in front of the lower part. Mesh model `bunny_gen/legs.py`, joint checks `check_legs.py`; master
+  rows "Ei-Hase Beine" / "Kugelkopf Beine" (bodies `Bein_*`, `Pfote_*`, `Ballen_*`: the pads apart); port
+  `src/bunny_legs.js` (pads fused into the paw, painted by position beyond the sole, `pad_filament`). A 45°/45° corner
+  that ends within the 0.2 mm first layer prints on the bed (`ridgeCheck`'s `layer1`). PrusaSlicer crashes on an
+  object that floats (the pads alone): slice them in their paw's object.
 - `_input/` – design input from Jan (photos, sliced plates), git-ignored: phone photos carry GPS EXIF data
 - `Gridfinity/web/` – browser generators: Rugged Case (`app/`), boxes (`bin/`), baseplates (`baseplate/`), tool insert (`insert/`),
   label jig (`jig/`: UV printing jig for 10 label plates, xTool O1 Omni 330 × 420 mm)
@@ -131,7 +138,8 @@ Printers: Prusa XL (360 × 360 mm bed) and Bambu Lab X1C with AMS (256 mm, colou
 - Scripted builds (bunny master): rotation axes (`solid.move`, revolve `dir`) and the `solid.scale` origin must be
   numbers (angles may be expressions). A revolve/extrude of a body face makes a hidden sketch with the first free
   default name (`Sketch1`): rename it and suppress it with its feature. `split_body` keeps the name on the +normal
-  side ("Name (1)" for the other); a repeated `body_name` is renamed silently. `body.print_face` is one per body for
+  side ("Name (1)" for the other), and so does a box cut that splits a body; a repeated `body_name` is renamed
+  silently, and a combine's `body_name` does not rename its target. `body.print_face` is one per body for
   all rows: pick a face whose persistent name exists in every row (a face split in two gets a `#[…]` suffix).
 - Variants of one design are configuration rows (`config.row` / `config.activate`, they work headless too); new rows can
   be scripted onto Jan's file with `timeline.add` + commands (`Christmas/web/node/tree_sc_v3.mjs`), leaving his file as it is.
@@ -168,7 +176,7 @@ Printers: Prusa XL (360 × 360 mm bed) and Bambu Lab X1C with AMS (256 mm, colou
   - Test the whole parameter range (a sweep), not just the reference sizes: only 3×3 failed.
   - The fillet always follows tangent chains, so cut special edge rounds explicitly.
   - Don't end faces exactly on a fillet tangent (sliver faces → non-watertight STL).
-  - replicad's `translate`/`rotate` consume their input; `clone()` first.
+  - replicad's `translate`/`rotate` and `makeCompound` consume their input; `clone()` first.
 - claude.ai Artifact hosting:
   - Artifacts can't fetch from CDNs at runtime, so ship the libraries and the kernel as the page's own files (`files`).
   - `.gz` is not a served type; the gzipped kernel goes as `.wasm`, and the worker gunzips it (DecompressionStream).

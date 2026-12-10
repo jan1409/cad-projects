@@ -303,6 +303,8 @@ export default {
   "bunny.valParts": { en: "lower part {a:0} mm, head {b:0} mm high, ears flat", de: "Unterteil {a:0} mm, Kopf {b:0} mm hoch, Ohren liegend" },
   "bunny.rowFilament": { en: "Filament", de: "Filament" },
   "bunny.valFilament": { en: "about {g} g of PLA", de: "etwa {g} g PLA" },
+  "bunny.rowLegs": { en: "Legs", de: "Beine" },
+  "bunny.valLegs": { en: "3 joints each, paws {h:0} mm high, {l:0} mm in front of the belly", de: "je 3 Gelenke, Pfoten {h:0} mm hoch, {l:0} mm vor dem Bauch" },
   "bunny.fits": { en: "Fits the {name}", de: "Passt auf den {name}" },
   "bunny.tooBig": { en: "Too big for the {name}", de: "Zu groß für den {name}" },
   "bunny.widenedEgg": {
@@ -350,8 +352,13 @@ export default {
     en: "The tail does not fit at this shape: switch it off or change the belly",
     de: "Der Schwanz passt bei dieser Form nicht: Schalt ihn ab oder ändere den Bauch",
   },
+  "bunny.problemLegs": {
+    en: "The base is too narrow for the legs: their hips would come out of the body. Make the base or the belly wider",
+    de: "Die Standfläche ist zu schmal für die Beine: Ihre Hüften kämen aus dem Körper heraus. Mach die Standfläche oder den Bauch breiter",
+  },
   "bunny.noSupports": { en: "No supports needed", de: "Ohne Stützen druckbar" },
   "bunny.tested": { en: "Bayonet and ear plugs fit tested in PLA", de: "Bajonett und Steckohren in PLA getestet" },
+  "bunny.testedLegs": { en: "Bayonet, ear plugs and leg joints fit tested in PLA", de: "Bajonett, Steckohren und Beingelenke in PLA getestet" },
   // ---------- bunny: files and status
   "bunny.fileZip": { en: "Everything (ZIP)", de: "Alles (ZIP)" },
   "bunny.zipSub": { en: "all parts as STL, the 3MF for {slicer} and the build sheet", de: "alle Teile als STL, die 3MF für {slicer} und die Bauanleitung" },
@@ -413,6 +420,10 @@ export default {
     de: "Beide Ohren sind bei {p:0} % ihrer Länge um {a}° nach vorn geknickt.",
   },
   "bunny.sheetFeet": { en: "Two feet at the front of the lower part.", de: "Zwei Füße vorn am Unterteil." },
+  "bunny.sheetLegs": {
+    en: "Two movable legs at the front of the lower part, each with three joints (hip, knee, ankle; {c:2} mm play) and a paw {h:0} mm high with raised pads on the sole and toes on the back; they reach {l:0} mm in front of the belly.",
+    de: "Zwei bewegliche Beine vorn am Unterteil, jedes mit drei Gelenken (Hüfte, Knie, Knöchel; {c:2} mm Spiel) und einer {h:0} mm hohen Pfote mit erhabenen Ballen auf der Sohle und Zehen auf dem Rücken; sie reichen {l:0} mm vor den Bauch.",
+  },
   "bunny.sheetTail": { en: "A round tail at the back of the lower part.", de: "Ein runder Schwanz hinten am Unterteil." },
   "bunny.sheetTailLid": {
     en: "A round tail at the back of the head (the lower part is too low for it).",
@@ -452,6 +463,10 @@ export default {
     en: "The inner ears in filament {n}: only the top layers of the lying ears change colour.",
     de: "Die Innenohren in Filament {n}: Nur die obersten Schichten der liegenden Ohren wechseln die Farbe.",
   },
+  "bunny.sheetColourPads": {
+    en: "The pads on the soles in filament {n}: only the layers of the paws change colour.",
+    de: "Die Ballen auf den Sohlen in Filament {n}: Nur die Schichten der Pfoten wechseln die Farbe.",
+  },
   "bunny.sheetColourSlicer": {
     en: "In the slicer, give each filament its colour: filament n is tool (extruder) n. Printed one part at a time, the parts need no colour change but the inner ears.",
     de: "Gib im Slicer jedem Filament seine Farbe: Filament n ist Werkzeug (Extruder) n. Druckst du die Teile einzeln, braucht außer den Innenohren keins einen Farbwechsel.",
@@ -469,6 +484,14 @@ export default {
   "bunny.sheetPoses": {
     en: "The lower part stands on its foot, the head lies on its rim, the ears lie flat on their backs with a folded tip rising (the STL files lie that way).",
     de: "Das Unterteil steht auf seinem Fuß, der Kopf liegt auf seinem Rand, die Ohren liegen flach auf dem Rücken, eine geknickte Spitze steigt auf (so liegen auch die STL-Dateien).",
+  },
+  "bunny.sheetLegsPrint": {
+    en: "The legs print in place with the lower part, stretched out in front of it with their joints already assembled ({c:2} mm play): keep the lower part and its legs together as one object.",
+    de: "Die Beine werden mit dem Unterteil zusammen gedruckt, vor ihm ausgestreckt, ihre Gelenke schon zusammengesetzt ({c:2} mm Spiel): Lass Unterteil und Beine als ein Objekt zusammen.",
+  },
+  "bunny.sheetLegsFree": {
+    en: "Free the leg joints first: bend each one carefully up and down until it moves easily. A joint bends down by about 90° (the legs can hang over the edge of a shelf) and stops just above straight (the legs lie flat on a table).",
+    de: "Mach zuerst die Beingelenke frei: Biege jedes vorsichtig auf und ab, bis es sich leicht bewegt. Ein Gelenk knickt um etwa 90° nach unten (die Beine können über eine Regalkante hängen) und stoppt kurz über gestreckt (die Beine liegen flach auf dem Tisch).",
   },
   "bunny.sheetWall": {
     en: "The shell is {t:1} mm thick: print it with enough perimeters to make it solid (0.4 mm nozzle, 0.2 mm layers).",
@@ -570,6 +593,14 @@ export default {
   "bunny.sheetKeepOutTail": {
     en: "Around the tail and the ears the surface stays smooth, so that they sit flat.",
     de: "Um Schwanz und Ohren bleibt die Oberfläche glatt, damit sie flach aufsitzen.",
+  },
+  "bunny.sheetKeepOutLegsTail": {
+    en: "Around the hips of the legs, the tail and the ears the surface stays smooth, so that they sit flat and the joints move freely.",
+    de: "Um die Hüften der Beine, den Schwanz und die Ohren bleibt die Oberfläche glatt, damit sie flach aufsitzen und die Gelenke frei laufen.",
+  },
+  "bunny.sheetKeepOutLegs": {
+    en: "Around the hips of the legs and the ears the surface stays smooth, so that they sit flat and the joints move freely.",
+    de: "Um die Hüften der Beine und die Ohren bleibt die Oberfläche glatt, damit sie flach aufsitzen und die Gelenke frei laufen.",
   },
   "bunny.sheetKeepOutEars": {
     en: "Around the ears the surface stays smooth, so that they sit flat.",

@@ -1,7 +1,8 @@
 // Easter bunny headless: build one configuration as the page does and check the print files.
-//   - the bunny can be built (bunnyProblems); the four parts and the five fit-test parts build; every welded mesh is
-//     closed and its volume within 0.2 % of the exact B-rep volume; every part lies on z = 0 in its print pose and fits
-//     the X1C's 256 mm build volume; the lower part is zs + hc tall, the lid H - zs
+//   - the bunny can be built (bunnyProblems); the four parts and the five fit-test parts build (the lower part with its
+//     legs: they print in place with it, src/bunny_legs.js); every welded mesh is closed and its volume within 0.2 % of
+//     the exact B-rep volume; every part lies on z = 0 in its print pose and fits the X1C's 256 mm build volume; the
+//     lower part is zs + hc tall, the lid H - zs; the legs' pads are found (painted in their filament)
 //   - overhangs as printed (egg_build.mjs's rule): no down-facing patch wider than one line (LEDGE: the detent bumps)
 //     leans more than aov + 2°, except triangles on the 45° cone under the tail ball (an exact cone about its own axis,
 //     whose chords tessellate into 47-50° facets; the lid's ceiling cone counts: printMesh flips its skewed triangles,
@@ -22,7 +23,8 @@ import { zipSync, unzipSync, strFromU8 } from "fflate";
 import { bunnyEnv, bunnyTag, bunnyProblems, bunnyNotes, bunnyPaint, makeLower, makeLid, makeEar, lidOuter, fitPart, printMesh, partStates,
   plateObjects, meshBox, printLift, sideOf, PARTS, FIT_PARTS } from "../src/bunny.js";
 import { meshStats, threemfEntries, stlBytes, paintCode } from "../src/paint3mf.js";
-import { exactVolume } from "../src/occ.js";
+import { exactVolume, group } from "../src/occ.js";
+import { legSolids } from "../src/bunny_legs.js";
 import { overhangs, MESH } from "./egg_build.mjs";
 import { ridgeCheck } from "../../../site/shared/texture/overhang.js";
 
@@ -51,6 +53,9 @@ export function bunnyInputs(pairs) {
 // what lies wholly below half the 0.2 mm first layer prints from the bed (the slicer's first slice is solid there): the
 // head can bulge a few hundredths of a millimetre into an ear's back face near the root, a scoop no slicer sees
 export const BED_Z = 0.1;
+// a corner ridge that ends within the 0.2 mm first layer prints on the bed: the legs' tongues (bunny_spec.md "Legs")
+// have their side chamfers start 0.2 behind the back chamfer's foot, a 45°/45° corner 0.2 mm high
+export const LAYER1 = 0.2;
 
 // the mesh without the triangles on the exact 45° cone under the tail ball, in the print pose: its B-rep face leans 45°
 // exactly, but chords of an unevenly tessellated cone reach 47–50°. (The lid's ceiling cone, a cone about Z, is not
@@ -89,12 +94,14 @@ async function one(args) {
     const built = {}, times = {};
     const timed = (key, f) => { const t = Date.now(), r = f(); times[key] = (times[key] ?? 0) + (Date.now() - t) / 1000; return r; };
     built.lower = timed("lower", () => makeLower(R, env));
+    const plainLower = built.lower;
+    if (env.legs) built.lower = timed("legs", () => group(R, [built.lower.clone(), ...legSolids(R, env).map((l) => l.solid)]));
     built.lid = timed("lid", () => makeLid(R, env));
     const hull = lidOuter(R, env);
     built.ear_right = timed("ears", () => makeEar(R, env, 1, hull));
     built.ear_left = timed("ears", () => makeEar(R, env, -1, hull));
     for (const part of FIT_PARTS) {
-      const src = part === "fit_lower" ? built.lower : part === "fit_lid" || part === "fit_head" ? built.lid : null;
+      const src = part === "fit_lower" ? plainLower : part === "fit_lid" || part === "fit_head" ? built.lid : null;
       built[part] = timed("fit", () => fitPart(R, env, part, src, hull));
     }
     const meshes = {}, ovh = [];
@@ -103,6 +110,7 @@ async function one(args) {
       const s = built[part], pm = printMesh(env, part, s.mesh(MESH)), w = pm.mesh;
       pm.states = partStates(part, w.tri.length / 3, pm.inner, paint);
       if (part.startsWith("ear_") && env.dish_kind[sideOf(part)] && !pm.inner) bad.push(`${part}: no inner ear found`);
+      if (part === "lower" && env.legs && !pm.inner) bad.push("lower: no pads found on the legs");
       const st = meshStats(w), vol = exactVolume(R, s);
       meshes[part] = pm;
       if (st.open) bad.push(`${part}: ${st.open} open edges`);
@@ -114,7 +122,7 @@ async function one(args) {
       if (part === "lid" && Math.abs(size[2] - (env.H - env.zs)) > 1e-3) bad.push(`lid: ${size[2].toFixed(3)} tall, expected ${(env.H - env.zs).toFixed(3)}`);
       const o = overhangs(offCone(env, part, w), lim, BED_Z), wide = o.wide;
       if (wide.length) bad.push(`${part}: ${wide.length} overhang patch(es) beyond ${lim}° (up to ${o.worst.toFixed(1)}°) at z ${wide.slice(0, 4).map((b) => `${b.z0.toFixed(1)}-${b.z1.toFixed(1)} (${b.width.toFixed(2)} wide)`).join(", ")}`);
-      const rc = ridgeCheck(w.pos, w.tri, lim, { zBed: BED_Z });
+      const rc = ridgeCheck(w.pos, w.tri, lim, { zBed: BED_Z, layer1: LAYER1 });
       if (rc.count) bad.push(`${part}: ${rc.count} ridge(s) lean beyond ${lim}° (up to ${rc.worst.toFixed(1)}°)`);
       if (PARTS.includes(part)) {
         ovh.push(`${part.replace("ear_", "")} ${o.patches ? `${o.patches}/${o.worst.toFixed(0)}°` : "0"}`);
@@ -140,7 +148,7 @@ async function one(args) {
     }
     const sz = (part) => { const [lo, hi] = meshBox(meshes[part].mesh); return [0, 1, 2].map((i) => hi[i] - lo[i]); };
     cells = [`${env.style} H${env.H}${notes.length ? ` (${notes.join(", ")})` : ""}`, `${sz("lower")[2].toFixed(1)} / ${sz("lid")[2].toFixed(1)} × Ø${(2 * env.b).toFixed(1)}; ear ${sz("ear_right").map((x) => x.toFixed(0)).join("×")}`,
-      `${Math.round(grams)}`, `${plate.bed}`, ovh.join(", "), `${times.lower.toFixed(1)} / ${times.lid.toFixed(1)} / ${times.ears.toFixed(1)} / ${times.fit.toFixed(1)}`];
+      `${Math.round(grams)}`, `${plate.bed}`, ovh.join(", "), `${times.lower.toFixed(1)}${times.legs ? ` + ${times.legs.toFixed(1)}` : ""} / ${times.lid.toFixed(1)} / ${times.ears.toFixed(1)} / ${times.fit.toFixed(1)}`];
     if (out) {
       fs.mkdirSync(out, { recursive: true });
       const base = `easter_bunny_${bunnyTag(env)}`;
@@ -160,19 +168,23 @@ async function one(args) {
 
 const args = process.argv.slice(2), main = process.argv[1] === fileURLToPath(import.meta.url);
 if (main && args[0] === "--sweep") {
-  // both styles at the corners of their ranges, the ears' extremes, every fold, the base's ends, the supporting tail
+  // both styles at the corners of their ranges, the ears' extremes, every fold, the base's ends, the supporting tail, the
+  // legs (default, small and narrow, large)
   const configs = [
     ["variant=egg"],
     ["variant=round"],
     ["variant=egg", "height=100", "width=40", "split=35", "ear_length=30", "ear_width=30", "fold=both", "fold_at=40", "fold_angle=60", "base=40"],
     ["variant=egg", "height=220", "width=65", "split=45", "wall=2.4", "ear_length=60", "ear_width=45", "ear_splay=0", "fold=right", "fold_at=75", "fold_angle=120", "base=80", "tail_support=true"],
-    ["variant=egg", "height=100", "width=65", "split=45", "ear_spacing=45", "ear_splay=25", "fold=none", "feet=false", "tail=false", "inner_ear=0"],
+    ["variant=egg", "height=100", "width=65", "split=45", "ear_spacing=45", "ear_splay=25", "fold=none", "feet=none", "tail=false", "inner_ear=0"],
     ["variant=egg", "height=220", "width=40", "split=35", "ear_spacing=20", "fold=left", "fold_angle=90", "ear_fit=0.1"],
     ["variant=round", "height=100", "belly=45", "belly_at=28", "neck=35", "head=60", "head_top=85", "chin=30", "ear_length=30", "fold=both", "fold_angle=60", "base=40", "tail_support=true"],
     ["variant=round", "height=220", "belly=65", "belly_at=38", "neck=60", "head=85", "head_top=115", "chin=45", "wall=2.4", "ear_length=60", "ear_width=45", "base=80"],
     ["variant=round", "height=150", "belly=65", "belly_at=40", "neck=35"],
-    ["variant=round", "height=100", "belly=65", "belly_at=28", "neck=60", "head=85", "chin=45", "ear_spacing=45", "feet=true", "tail=false"],
+    ["variant=round", "height=100", "belly=65", "belly_at=28", "neck=60", "head=85", "chin=45", "ear_spacing=45", "feet=feet", "tail=false"],
     ["variant=round", "height=220", "belly=45", "belly_at=38", "neck=35", "head=60", "head_top=115", "ear_spacing=20", "ear_splay=25", "fold=right", "fold_at=75"],
+    ["variant=egg", "feet=legs"],
+    ["variant=round", "feet=legs", "height=100", "belly=45", "base=40", "tail_support=true"],
+    ["variant=egg", "feet=legs", "height=220", "width=65", "base=80", "pad_filament=0"],
   ];
   const rows = ["| Config | bunny | lower / lid as printed mm; ear mm | g | plate mm | overhang ledges | lower / lid / ears / fit s | build s | result |",
     "|---|---|---|---|---|---|---|---|---|"];

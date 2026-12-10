@@ -2,7 +2,8 @@
 
 Phases H0 (equations, checks and silhouette sheets), H1 (fit test, `gen_fit.py` / `check_fit.py`) and H2 (SolidCraft
 master, `gen.py` / `check_sc.py` / `check_print.py`, built like `../egg_gen/`), 2026-12-07. The browser generator (H3, `Easter/web/bunny/`)
-is checked against this folder's numbers and `check_print.py`'s STEPs (`Easter/web/node/bunny_check.mjs`).
+is checked against this folder's numbers and `check_print.py`'s STEPs (`Easter/web/node/bunny_check.mjs`). The
+print-in-place chain legs (2026-12-10, spec "Legs"): `legs.py` / `check_legs.py`, the master's rows "… Beine".
 
 Equations, print rules and check results are in `Easter/spec/bunny_spec.md`; the page parameters in
 `Easter/spec/bunny_params.json`. The scripts use the venv: shapely and matplotlib, plus Pillow for the photos on the
@@ -10,15 +11,17 @@ sheets.
 
 | Script | Writes | What |
 |---|---|---|
-| `geom.py` | – | parameters (`DEFAULTS`, `STYLE`), derived sizes (`derive`), r-z profiles, ears (frame, fold, tongue, pockets, bosses), feet, tail, checks and Pappus volumes |
+| `geom.py` | – | parameters (`DEFAULTS`, `STYLE`), derived sizes (`derive`), r-z profiles, ears (frame, fold, tongue, pockets, bosses), feet, tail, legs (`legs`: joint sizes, fitted hip axis, paw outline and domes), checks and Pappus volumes |
 | `silhouettes.py` | `Easter/export/bunny_h0/bunny_silhouette_{egg,round,range}.png` | one sheet per style, plus the shape ranges |
 | `gen_fit.py` | `Easter/export/fit_test_bunny/`: laid STLs, `assembled/` (STLs, STEP), `fit_test_bunny.sc`, `measure.json` | H1 fit test built headless in SolidCraft (~16 s): the egg lid at H 100 with both pockets (lp 12 right, 10 left), the keyed ring, six ear stubs (ear_fit 0.10 / 0.15 / 0.20, 1 / 2 / 3 notches) |
 | `check_fit.py` | `Easter_bunny_fit_test_plate.3mf`, `fit_test_sections.png` | checks of the fit test (~30 s, exit code 1 on a failure): an independent manifold3d model from `geom.py` against SolidCraft's volumes and meshes, the ears seated and pulled out, the bayonet dropped in all pin positions, overhang patches, the plate sliced in PrusaSlicer with organic and grid supports |
-| `gen.py` | `s1_params.json` … `s5_finish.json`, `all.json` | the H2 master as solidcraft-cli commands: parameters (primary, fitted, derived), lower part, lid, ears (fold, tongue, pockets), print faces, colours, the rows "Ei-Hase" / "Kugelkopf"; `--params style=round H=120` prints a params file for other values |
+| `gen.py` | `s1_params.json` … `s5_finish.json` (with `s2_legs.json`), `all.json` | the H2 master as solidcraft-cli commands: parameters (primary, fitted, derived), lower part (feet or the legs' hips), legs (links, paws, pads: bodies of their own), lid, ears (fold, tongue, pockets), print faces, colours, the rows "Ei-Hase" / "Kugelkopf" / "Ei-Hase Beine" / "Kugelkopf Beine"; `--params style=round H=120 feet=legs` prints a params file for other values |
 | `env_json.py` | – | `geom.derive` as JSON for one or more cases (`'{"case": {geom params}}'`): the reference of `Easter/web/node/bunny_check.mjs` step 1 (the browser port's `bunnyEnv`) |
-| `ref.py` | – | independent manifold3d model of the four bodies from `geom.py` (area-true revolves, the ear outline, fold with bend and foot, tongue) |
-| `check_sc.py` | `Easter/solidcraft/easter_bunny.sc` (and `Easter_bunny_v1.sc` if missing) | builds the master and holds its bodies against `ref.py` over 44 parameter sets in both rows (4 at a time; `--quick` defaults only, `--no-build`) |
-| `check_print.py` | `Easter/export/bunny_h2/<case>/`: laid STLs, `assembled/` (STLs, STEP), plate 3MF | 12 cases (rows at H 100 / 150 / 220, fold 60° / 90°, steep shoulder, base 40 / 80 %, supporting tail): watertight, laid on the bed, ≤ 256 mm, overhang patches, PrusaSlicer organic and grid supports; at the defaults and folds also the ears seated / pulled out and the keyed bayonet (`--no-slice`, `--no-export`, case names) |
+| `ref.py` | – | independent manifold3d model of the four bodies from `geom.py` (area-true revolves, the ear outline, fold with bend and foot, tongue; `with_legs`: the hips on the lower part and the leg bodies of `legs.py`) |
+| `legs.py` | – | independent manifold3d model of the legs from `geom.py`'s sizes: knuckles, tongues, slots, pins and sockets, rods, paw with toe domes, pads (area-true circles and spheres, the paw's rim a hull of balls); `rot_about` turns a part about a joint axis |
+| `check_legs.py` | – | joint checks over the size range of both styles (~1–2 min per case): no overlap as printed, the first layer's gap, the downward swing (≥ 90°) and the upward stop (≤ 12°), every part's steepest facet (≤ 47°), genus |
+| `check_sc.py` | `Easter/solidcraft/easter_bunny.sc` (and `Easter_bunny_v1.sc` if missing) | builds the master and holds its bodies against `ref.py` over 63 parameter sets in the four rows (22 + 22, legs 10 + 9; 4 at a time, ~30 min; `--quick` defaults only, `--no-build`); with legs also the eight leg bodies, and no body more |
+| `check_print.py` | `Easter/export/bunny_h2/<case>/`: laid STLs, `assembled/` (STLs, STEP), plate 3MF | 17 cases (rows at H 100 / 150 / 220, fold 60° / 90°, steep shoulder, base 40 / 80 %, supporting tail; legs at H 100 / 150 / 220, round, round base 40 % with the tail): watertight, laid on the bed (the legs as assembled: they print where they are), ≤ 256 mm, overhang patches and ridges, PrusaSlicer organic and grid supports; at the defaults and folds also the ears seated / pulled out and the keyed bayonet, with legs no overlap as printed (`--no-slice`, `--no-export`, case names) |
 
 `python geom.py` prints a report:
 
@@ -38,6 +41,7 @@ B=Easter/solidcraft/bunny_gen   # from the repo root
 .venv/Scripts/python.exe $B/silhouettes.py            # style=egg|round|both, out=<dir>
 .venv/Scripts/python.exe $B/gen_fit.py && .venv/Scripts/python.exe $B/check_fit.py   # --no-slice skips PrusaSlicer
 .venv/Scripts/python.exe $B/check_sc.py && .venv/Scripts/python.exe $B/check_print.py  # H2 master
+.venv/Scripts/python.exe $B/check_legs.py                    # the legs' joints ("egg H100" etc.: case names)
 ```
 
 `check_sc.py` copies the snapshot to Jan's master only while `D:\CreativeProjects\Solidcraft_Models\Easter_bunny_v1.sc`
@@ -98,3 +102,9 @@ Rules the code keeps:
   tangent from `tht` (one line and one arc for every value), the cavity has a flat floor t high (`thf`).
 - A supporting tail (`tail_support`) changes the fitted `tail_y` / `tail_zc` only: the tail's profile ends at the
   bed through `tze` / `tzb` (spec "Tail as a support"), so the row needs no feature of its own.
+- Legs (spec "Legs"): every leg feature goes into `FEAT["legs"]` (suppressed in the rows without legs, the feet in
+  the rows with them); the hip axis `lA` is a fitted row value. Feature names must be unique across the timeline,
+  so each part has its prefix (`Hip`, `G1`, `G2`, `P`). A box cut that splits a body leaves the other piece as
+  "Name (1)": D's end cuts with both caps of its clear sphere in one combine. A sphere's `body_name` names the body;
+  a later combine's does not rename it (the first pad sphere is named `Ballen_<side>`). The pads are a body of their
+  own on the sole (the port fuses them into the paw and paints them by position).

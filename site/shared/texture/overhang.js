@@ -53,9 +53,10 @@ export function rampCaps(g, B, rampMax) {
 // height). It sticks out of the layer below by |m| when m lies in the cone of the two faces' outward horizontal normals
 // (a corner leading outwards, as a twisted fin's leading edge on a foot cone), else only by the faces' own lean
 // (a ridge across the layers, or along them, prints like its faces). Counts such leading ridges leaning more than
-// `limit` degrees off vertical; ridges under 20 degrees of fold and edges shorter than minLen are left out.
+// `limit` degrees off vertical; ridges under 20 degrees of fold and edges shorter than minLen are left out, and so
+// are edges that end at or below zBed, or at or below layer1 (if given: the first layer's height, printed on the bed).
 // Returns {count, worst (deg)}
-export function ridgeCheck(pos, tri, limit = 45, { zBed = 0, minLen = 0.05 } = {}) {
+export function ridgeCheck(pos, tri, limit = 45, { zBed = 0, minLen = 0.05, layer1 = 0 } = {}) {
   const nt = tri.length / 3, N = new Float64Array(3 * nt);
   for (let f = 0; f < nt; f++) {
     const p = 3 * tri[3 * f], q = 3 * tri[3 * f + 1], r = 3 * tri[3 * f + 2];
@@ -77,7 +78,7 @@ export function ridgeCheck(pos, tri, limit = 45, { zBed = 0, minLen = 0.05 } = {
     if (N[3 * g] * dx + N[3 * g + 1] * dy + N[3 * g + 2] * dz > -1e-9) continue; // concave
     let ex = pos[3 * v] - pos[3 * u], ey = pos[3 * v + 1] - pos[3 * u + 1], ez = pos[3 * v + 2] - pos[3 * u + 2];
     const el = Math.hypot(ex, ey, ez);
-    if (el < minLen || Math.max(pos[3 * u + 2], pos[3 * v + 2]) < zBed + 1e-6) continue;
+    if (el < minLen || Math.max(pos[3 * u + 2], pos[3 * v + 2]) < Math.max(zBed, layer1) + 1e-6) continue;
     if (ez < 0) { ex = -ex; ey = -ey; ez = -ez; }
     if (ez < 1e-9 * el) continue; // along a layer
     const mx = ex / ez, my = ey / ez, run = Math.hypot(mx, my);

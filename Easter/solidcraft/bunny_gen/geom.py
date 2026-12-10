@@ -86,14 +86,38 @@ DEFAULTS = {
     "pocket_wall": 1.2,
     "boss_gap": 1.0,    # least gap between a boss block and the lower part's collar top (zs + hc), at radii <= ro
     # feet (fractions of the belly radius b), tail
-    "feet": None,       # None: style default (egg on, round off)
+    "feet": None,       # "none" / "feet" (half ellipsoids) / "legs" (chain legs); None: the style's (True / False: as
+                        # "feet" / "none")
     "foot_ax": 0.30, "foot_ay": 0.38, "foot_az": 0.32, "foot_x": 0.42, "foot_y": 0.55,
     "tail": True,
     "tail_r": 0.22,     # / b
     "tail_z": 0.27,     # / H, wanted height; it moves off the seam band, onto the lid where the lower part is too flat
     "tail_support": False,     # the ball stands on the bed behind the lower part (Jan 2026-12-09: an option)
     "tail_support_sink": 0.45,  # ... sunk this fraction of its radius into the body at its centre's height
+    # chain legs (bunny_spec.md "Legs"; Jan's fit tests 2026-12-09 / 2026-12-10): sizes at H 150, they grow with
+    # s = H / 150; the joint's inside keeps at least leg_sjmin of its size (sj), the pins never shrink, the play stays
+    "leg_c": 0.25,      # joint play (fit test v1: 0.25 best of 0.15 / 0.20 / 0.25 / 0.30)
+    "leg_a": 4.0,       # joint axis height (* sj)
+    "leg_wt": 4.4,      # tongue width (* sj)
+    "leg_e0": 0.6,      # 45 deg chamfer of the tongue's bottom side edges (the rod's flanks continue it)
+    "leg_cam": 1.225,   # the tongue's front circle / a (its cam line on the back gives the upward stop)
+    "leg_rp": 1.4, "leg_hp": 1.2,   # double-cone pins: radius at the tongue, height (* max(sj, 1))
+    "leg_sjmin": 0.8,
+    "leg_pitch": 15.0,  # joint to joint (* s; at least the knuckles' diameter + 2 mm)
+    "leg_gap": 1.5,     # half the gap between the paws (* s): the legs' centre planes at x = +-(paw_w / 2 + leg_gap)
+    "leg_hip_top": 0.5,  # the hip's slot reaches this far over the knuckle
+    "paw_w": 17.0, "paw_h": 29.0, "paw_t": 6.0, "paw_tmin": 4.5,   # paw width, height, thickness (* s; >= paw_tmin)
+    "paw_neck": 2.0,    # rod between the ankle's knuckle and the paw (* s)
+    "paw_rf": 1.5,      # round of the paw's rim (* s)
+    "pad_h": 1.0, "toe_h": 1.0,     # pads on the sole, toes on the back: dome heights (at most; <= 45 deg at the rim)
 }
+# the paw's outline and domes (fractions of the paw width pw; bunny_spec.md "Legs"): heel circle, palm circle (pw / 2)
+# with three toe lobes at 140 / 90 / 40 deg, concave corners closed with notch; pads: three toe beans and a heel pad on
+# the sole; toes: three domes on the back. A dome is an ellipsoid cap with footprint semi-axes fa (across) x fb (along
+# its direction) that meets the face at 45 deg
+PAW = {"heel": 0.30, "toe_r": 0.21, "toe_out": 0.07, "notch": 0.06, "lobes": (140.0, 90.0, 40.0),
+       "bean_in": 0.06, "bean": (0.115, 0.14), "heel_at": 0.58, "heel_pad": (0.23, 0.36),
+       "toe_in": 0.12, "toe": (0.13, 0.21)}
 STYLE = {
     "egg": {"ear_at": 38.0, "fold": "left", "feet": True},
     "round": {"ear_at": 28.0, "fold": "none", "feet": False},
@@ -178,6 +202,9 @@ def derive(p=None):
     for key in ("ear_at", "fold", "feet"):
         if q.get(key) is None:
             q[key] = st[key]
+    kind = {True: "feet", False: "none"}.get(q["feet"], q["feet"])
+    assert kind in ("none", "feet", "legs"), q["feet"]
+    q["feet"], q["legs"], q["feet_kind"] = kind == "feet", kind == "legs", kind
     g = dict(q)
     H, t = q["H"], q["t"]
     # the opening (2 ri = 2 (rb - cr - tc)) must reach min_open: the egg body widens, the round head's neck widens
@@ -236,6 +263,7 @@ def derive(p=None):
     if not ok and g.get("boss_at") != g["ear_at"]:
         bosses(g)
     feet_tail(g)
+    legs(g)
     return g
 
 
@@ -903,6 +931,187 @@ def feet_tail(g):
     g["tail_ok"] = sink <= 0.7                          # beyond that the ball hardly shows: the page says so
 
 
+# ---------------------------------------------------------------------------------------------------------- legs
+S2 = math.sqrt(2)
+
+
+def circle_fillet(c1, r1, c2, r2, rn, out):
+    """The circle of radius rn outside two convex circles (c1, r1), (c2, r2) and tangent to both (the closing of their
+    concave corner), on the side of out (a direction): its centre and the two tangent points."""
+    dx, dy = c2[0] - c1[0], c2[1] - c1[1]
+    d = math.hypot(dx, dy)
+    d1, d2 = r1 + rn, r2 + rn
+    x = (d * d + d1 * d1 - d2 * d2) / (2 * d)
+    h = math.sqrt(d1 * d1 - x * x)
+    ex, ey = dx / d, dy / d
+    nx, ny = -ey, ex
+    if nx * out[0] + ny * out[1] < 0:
+        nx, ny = -nx, -ny
+    f = (c1[0] + x * ex + h * nx, c1[1] + x * ey + h * ny)
+    t1 = (c1[0] + r1 * (f[0] - c1[0]) / d1, c1[1] + r1 * (f[1] - c1[1]) / d1)
+    t2 = (c2[0] + r2 * (f[0] - c2[0]) / d2, c2[1] + r2 * (f[1] - c2[1]) / d2)
+    return f, t1, t2
+
+
+def paw_layout(L):
+    """The paw's outline in its plane (w across, z up; the bed z = 0 cuts the heel circle at 45 deg) as arcs and lines,
+    CCW from the heel's left tangent point: [("arc", centre, r, p0, p1, ccw) | ("line", p0, p1)]. Heel circle and palm
+    circle joined by their outer tangents, three toe lobes on the palm, every concave corner closed by a notch arc (the
+    closing of the union by rn, as the reference model makes it with offsets)."""
+    pw, ph = L["paw_w"], L["paw_h"]
+    Rh, Rt, rt, dl, rn = PAW["heel"] * pw, pw / 2, PAW["toe_r"] * pw, PAW["toe_out"] * pw, PAW["notch"] * pw
+    zh, Dl = Rh / S2, Rt - rt + dl
+    zt = ph - Rt - dl
+    lean = math.asin((Rt - Rh) / (zt - zh))
+    lobes = [(Dl * math.cos(math.radians(al)), zt + Dl * math.sin(math.radians(al)), al) for al in PAW["lobes"]]
+    P = dict(Rh=Rh, zh=zh, Rt=Rt, zt=zt, rt=rt, Dl=Dl, rn=rn, lean=math.degrees(lean), lobes=lobes)
+    ch, cp = (0.0, zh), (0.0, zt)
+
+    def on(c, r, ang):
+        return (c[0] + r * math.cos(ang), c[1] + r * math.sin(ang))
+    hr, hl = on(ch, Rh, -lean), on(ch, Rh, math.pi + lean)
+    pr, pl = on(cp, Rt, -lean), on(cp, Rt, math.pi + lean)
+    # the boundary along the top, right to left: the palm, each lobe, and between two lobes the palm again where it
+    # shows (their outer crossing lies inside the palm circle: the lobes stand out by dl only) or else nothing; every
+    # concave corner closed by a notch circle. out: the notch's side (a palm-lobe notch lies on the lobe's side toward
+    # the corner, along the turn's tangent there)
+    def crossing_r(c1, c2):
+        d = math.hypot(c2[0] - c1[0], c2[1] - c1[1])
+        h = math.sqrt(max(0.0, rt * rt - d * d / 4))
+        mx, my = (c1[0] + c2[0]) / 2 - cp[0], (c1[1] + c2[1]) / 2 - cp[1]
+        return math.hypot(mx, my) + h
+    order = list(reversed(lobes))                              # 40, 90, 140
+    seq = [("palm", None)]
+    for i, (x, z, al) in enumerate(order):
+        seq.append(("lobe", (x, z, al)))
+        if i + 1 < len(order) and crossing_r((x, z), order[i + 1][:2]) < Rt:
+            seq.append(("palm", None))
+    seq.append(("palm", None))
+    circ = lambda e: (cp, Rt) if e[0] == "palm" else ((e[1][0], e[1][1]), rt)
+    notches = []
+    for e1, e2 in zip(seq, seq[1:]):
+        if e1[0] == "lobe" and e2[0] == "lobe":
+            out = ((e1[1][0] + e2[1][0]) / 2 - cp[0], (e1[1][1] + e2[1][1]) / 2 - cp[1])
+        elif e2[0] == "lobe":                                  # palm, then the lobe: the corner before it
+            a = math.radians(e2[1][2])
+            out = (math.sin(a), -math.cos(a))
+        else:                                                  # the lobe, then the palm: the corner after it
+            a = math.radians(e1[1][2])
+            out = (-math.sin(a), math.cos(a))
+        (c1, r1), (c2, r2) = circ(e1), circ(e2)
+        notches.append(((c1, r1), circle_fillet(c1, r1, c2, r2, rn, out)))
+    segs = [("arc", ch, Rh, hl, hr, True), ("line", hr, pr)]
+    start = pr
+    for (c, r), (f, t1, t2) in notches:
+        segs.append(("arc", c, r, start, t1, True))
+        segs.append(("arc", f, rn, t1, t2, False))
+        start = t2
+    segs.append(("arc", cp, Rt, start, pl, True))
+    segs.append(("line", pl, hl))
+    P["segs"] = segs
+    return P
+
+
+def paw_domes(L, P, which):
+    """Domes of the paw: "pads" (sole) or "toes" (back): [(cw, cz, fa, fb, rot, h)], rot the turn (deg) of the fb
+    axis from +z toward -w (the lobe's direction is rot + 90), h the wanted height."""
+    pw = L["paw_w"]
+    out = []
+    if which == "pads":
+        fa, fb = PAW["bean"]
+        for _, _, al in P["lobes"]:
+            d = P["Dl"] - PAW["bean_in"] * pw
+            out.append((d * math.cos(math.radians(al)), P["zt"] + d * math.sin(math.radians(al)), fa * pw, fb * pw,
+                        al - 90, L["pad_h"]))
+        span = P["zt"] - P["zh"]
+        ha, hb = PAW["heel_pad"]
+        out.append((0.0, P["zh"] + PAW["heel_at"] * span, ha * pw, hb * span, 0.0, L["pad_h"]))
+    else:
+        fa, fb = PAW["toe"]
+        for _, _, al in P["lobes"]:
+            d = P["Dl"] - PAW["toe_in"] * pw
+            out.append((d * math.cos(math.radians(al)), P["zt"] + d * math.sin(math.radians(al)), fa * pw, fb * pw,
+                        al - 90, L["toe_h"]))
+    return out
+
+
+def dome_axes(fa, fb, h):
+    """An ellipsoid cap of footprint semi-axes fa x fb that meets its face at 45 deg (or less) and is at most h high:
+    the ellipsoid's semi-axes A = fa*sqrt2, B = fb*sqrt2, C (normal to the face, C <= min(A, B)); its centre lies
+    C/sqrt2 under the face."""
+    A, B = fa * S2, fb * S2
+    return A, B, min(h / (1 - 1 / S2), A, B)
+
+
+def leg_rod_half(L, z):
+    """Half-width of the rod's section at height z (teardrop: a circle Rl about the axis line, 45 deg flanks down to a
+    flat bottom |w| <= wb), 0 outside."""
+    a, wb, Rl = L["a"], L["wb"], L["Rl"]
+    zt = (a - wb) / 2                                   # the flanks' tangent points
+    if z < 0 or z > a + Rl:
+        return 0.0
+    if z <= zt:
+        return wb + z
+    return math.sqrt(max(0.0, Rl * Rl - (z - a) ** 2))
+
+
+def slot_back(L, y):
+    """The back boundary (x relative to the joint axis) of the slot S at height y above the axis: the wall x = -(Rs + c)
+    below the axis, the arc Rs + c up to 135 deg, then the 45 deg line."""
+    R = L["Rs"] + L["c"]
+    if y <= 0:
+        return -R
+    if y <= R / S2:
+        return -math.sqrt(R * R - y * y)
+    return y - R * S2
+
+
+def legs(g):
+    """The chain legs' sizes and places (bunny_spec.md "Legs"), g["leg"] (also without legs: the master's rows need the
+    fitted hip axis). Frame of a leg: u = -y forward, w = x - side * xs across, z up. The hip axis lies u = A in front of the bunny's axis: the least
+    distance that keeps the body clear of the hip's slot by leg_clear (the slot is cut in the band |w| <= wt/2 + c up to
+    hip_top over the axis; the body's front there: sqrt(r_out(z)^2 - xin^2) at the band's inner edge xin)."""
+    s = g["H"] / 150.0
+    sj = max(s, g["leg_sjmin"])
+    a, wt, c = g["leg_a"] * sj, g["leg_wt"] * sj, g["leg_c"]
+    L = dict(s=s, sj=sj, a=a, wt=wt, c=c, e0=g["leg_e0"], rp=g["leg_rp"] * max(sj, 1.0),
+             hp=g["leg_hp"] * max(sj, 1.0), Rs=a)
+    L["Rk"] = math.sqrt(2 * a * a + (wt / 2 + c) ** 2) + 0.02   # the innermost cheek face cuts it at 45 deg at the bed
+    L["Rcam"] = g["leg_cam"] * a
+    L["wb"] = wt / 2 - L["e0"]
+    L["Rl"] = (a + L["wb"]) / S2                                 # the flanks continue the tongue's chamfers
+    L["pitch"] = max(g["leg_pitch"] * s, 2 * (L["Rk"] + c) + 2.0)
+    L["top_ang"] = 135.0 - math.degrees(math.acos(a / L["Rcam"]))  # the cam line meets the circle Rcam
+    L["lim"] = math.sqrt((L["Rk"] + c) ** 2 - a * a) + 0.5      # the tongue's side chamfers end there
+    L["r0"] = L["rp"] - c + c * S2                               # the socket at the cheek face
+    L["hip_top"] = L["Rk"] + g["leg_hip_top"]
+    L["paw_w"], L["paw_h"] = g["paw_w"] * s, g["paw_h"] * s
+    L["paw_t"] = max(g["paw_t"] * s, g["paw_tmin"])
+    L["neck"], L["rf"] = g["paw_neck"] * s, g["paw_rf"] * s
+    L["pad_h"], L["toe_h"] = g["pad_h"], g["toe_h"]
+    L["xs"] = L["paw_w"] / 2 + g["leg_gap"] * s
+    L["clear"] = 0.3
+    # hip axis: the body clear of the slot's back boundary in the band
+    xin = L["xs"] - wt / 2 - c
+    best = -1e9
+    n = 1200
+    for i in range(n + 1):
+        z = (a + L["hip_top"]) * i / n
+        r = r_out(g, z)
+        if r > xin:
+            best = max(best, math.sqrt(r * r - xin * xin) - slot_back(L, z - a))
+    L["A"] = best + L["clear"]
+    L["uj"] = [L["A"] + k * L["pitch"] for k in range(3)]     # hip, knee, ankle
+    L["ub"] = L["uj"][2] + L["Rk"] + c + L["neck"]             # the paw's back face (the sole at ub + paw_t)
+    L["paw"] = P = paw_layout(L)
+    L["pads"], L["toes"] = paw_domes(L, P, "pads"), paw_domes(L, P, "toes")
+    # the hip's rod runs from the bunny's axis (u = 0, inside the lower part: the cavity cut takes what lies in it)
+    L["rod_inside"] = min(r_out(g, z) - (L["xs"] + leg_rod_half(L, z))
+                          for z in [(a + L["Rl"]) * i / 200 for i in range(201)])
+    L["length"] = L["ub"] + L["paw_t"]                         # the sole's distance from the bunny's axis
+    g["leg"] = L
+
+
 # ---------------------------------------------------------------------------------------------------------- checks
 
 def face_leans(poly, beds=()):
@@ -982,6 +1191,10 @@ def checks(g):
         probs.append("boss")
     if not g["tail_ok"]:
         probs.append("tail sunk")
+    if g["legs"]:
+        res["leg rod inside the body"] = g["leg"]["rod_inside"]
+        if g["leg"]["rod_inside"] < 0.5:
+            probs.append("legs")
     return res, probs
 
 
@@ -1014,6 +1227,11 @@ def report(g):
     print(f"  boss {bo['rho_in']:.1f}..{bo['rho_a']:.1f} x {2 * bo['half']:.1f}, 45 deg from z {bo['z_a']:.1f} to "
           f"{bo['z_in']:.1f}  tail r {g['tail_rr']:.1f} at z "
           f"{g['tail_c'][2]:.1f} ({g['tail_part']}) sunk {g['tail_sink']:.2f} r")
+    if g["legs"]:
+        L = g["leg"]
+        print(f"  legs at x +-{L['xs']:.2f}: hip {L['A']:.2f} in front, pitch {L['pitch']:.2f}, a {L['a']:.2f}, knuckle R "
+              f"{L['Rk']:.2f}, rod R {L['Rl']:.2f}; paw {L['paw_w']:.1f} x {L['paw_h']:.1f} x {L['paw_t']:.1f}, sole at "
+              f"{L['length']:.1f}")
     for k, v in res.items():
         print(f"  {k:28s} {v:8.2f}")
     for k, v in V.items():
@@ -1024,5 +1242,5 @@ def report(g):
 
 if __name__ == "__main__":
     args = dict((a.split("=") + [""])[:2] for a in sys.argv[1:])
-    p = {k: (v if k in ("style", "fold") else float(v)) for k, v in args.items()}
+    p = {k: (v if k in ("style", "fold", "feet") else float(v)) for k, v in args.items()}
     report(derive(p))

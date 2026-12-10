@@ -1,9 +1,11 @@
 """SolidCraft master of the parametric Easter bunny (H2): stage files s1_params.json ... s5_finish.json and all.json.
 
-Bodies: Unterteil (lower part with collar, keyed grooves, detents, feet, tail), Deckel (head with keyed pins, ear
-pockets in their boss blocks), Ohr_rechts, Ohr_links (flat ears with front round, back chamfer and a drafted dish
-without its rounds, optional fold, barbed tongue).
-Configuration rows "Ei-Hase" (egg body, left ear folded, feet) and "Kugelkopf" (round head, straight ears, no feet).
+Bodies: Unterteil (lower part with collar, keyed grooves, detents, feet or the legs' hips, tail), Deckel (head with
+keyed pins, ear pockets in their boss blocks), Ohr_rechts, Ohr_links (flat ears with front round, back chamfer and a
+drafted dish without its rounds, optional fold, barbed tongue); with legs Bein_rechts_1, Bein_rechts_2, Pfote_rechts,
+Ballen_rechts and the same _links (print-in-place chain links, the paw, its pads: bunny_spec.md "Legs").
+Configuration rows "Ei-Hase" (egg body, left ear folded, feet), "Kugelkopf" (round head, straight ears, no feet) and
+"Ei-Hase Beine", "Kugelkopf Beine" (the same with the chain legs).
 
 Every point is an expression over the parameters, and the profile arcs are equation curves, so the design follows a
 parameter change. Some numbers are not closed-form: geom.py finds them by search (ear root clamp, root sink, tongue
@@ -42,7 +44,8 @@ TOL = 0.001                     # equation curve tolerance, mm
 SIDES = (1, -1)                 # +1: the ear on +X (right, seen from the front at -Y), -1: on -X
 SN = {1: "rechts", -1: "links"}
 SK = {1: "r", -1: "l"}
-ROWS = {"Ei-Hase": {"style": "egg"}, "Kugelkopf": {"style": "round"}}
+ROWS = {"Ei-Hase": {"style": "egg"}, "Kugelkopf": {"style": "round"},
+        "Ei-Hase Beine": {"style": "egg", "feet": "legs"}, "Kugelkopf Beine": {"style": "round", "feet": "legs"}}
 stages = {}
 cur = None
 
@@ -121,8 +124,8 @@ def toward_w(side):
 # ------------------------------------------------------------------------------------------------- parameters
 D = geom.DEFAULTS
 B = geom.BAYONET
-FEAT = {"egg": [], "round": [], "feet": [], "fold1": [], "fold-1": [], "dishS1": [], "dishS-1": [], "dishF1": [],
-        "dishF-1": []}                                                    # features switched per row
+FEAT = {"egg": [], "round": [], "feet": [], "legs": [], "fold1": [], "fold-1": [], "dishS1": [], "dishS-1": [],
+        "dishF1": [], "dishF-1": []}                                      # features switched per row
 stage("s1_params")
 par("H", mm(D["H"]), "body height without the ears; 100 to 220")
 par("k", "0.5", "belly diameter / H (egg body 0.40-0.65, round head 0.45-0.65)", "")
@@ -187,6 +190,10 @@ for name in ("foot_ax", "foot_ay", "foot_az", "foot_x", "foot_y"):
                                           "foot_az": "height", "foot_x": "centre off the middle",
                                           "foot_y": "centre to the front"}[name] + " / belly radius b", "")
 par("tail_r", f"{D['tail_r']:g}", "tail ball radius / b", "")
+# chain legs (bunny_spec.md "Legs"): sizes at H 150 that grow with H; the joint's play is Jan's fit test's
+par("ls", "H/(150 mm)", "legs: scale (H / 150 mm)", "")
+par("lsj", f"max(ls, {D['leg_sjmin']:g})", "legs: scale of the joints' inside (at least leg_sjmin)", "")
+par("lc", mm(D["leg_c"]), "legs: joint play (fit test 2026-12-09: 0.25 best)")
 # fitted: found by search in geom.py, set per row (gen.py --params gives them for other values)
 FITTED = {
     "ear_at": ("deg", "ear root: angle from the head's top pole (fitted: geom.py moves it toward the pole for the "
@@ -208,6 +215,7 @@ FITTED = {
     "dvt": ("mm", "dish: upper end on the sides, straight top (fitted)"),
     "dvr": ("mm", "dish, folded: outer corner's centre on the side's offset (fitted)"),
     "dvl": ("mm", "dish, folded: inner corner's centre on the side's offset (fitted)"),
+    "lA": ("mm", "legs: hip axis in front of the bunny's axis (fitted: the body keeps leg clear off the hip's slot)"),
 }
 for s in SIDES:
     k = SK[s]
@@ -230,7 +238,7 @@ def fitted_values(g):
          "u0": mm(g["u0"]), "u_top": mm(g["u_top"]), "u_tin": mm(g["u_tin"]), "u_tout": mm(g["u_tout"]),
          "tail_y": mm(g["tail_c"][1]), "tail_zc": mm(g["tail_c"][2]), "ewb": mm(g["ear_wb"]),
          "eshift": mm(g["ear_shift"]), "fl0": mm(g["fold_l0"]), "fl1": mm(g["fold_l1"]), "dvb": mm(vb),
-         "dvt": mm(vt), "dvr": mm(cor["vr"]), "dvl": mm(cor["vl"])}
+         "dvt": mm(vt), "dvr": mm(cor["vr"]), "dvl": mm(cor["vl"]), "lA": mm(g["leg"]["A"])}
     for s in SIDES:
         bo, k = g["boss"][s], SK[s]
         v.update({f"bpsi_{k}": deg(math.degrees(math.atan2(bo["dir"][1], bo["dir"][0]))), f"blat_{k}": mm(bo["lat"]),
@@ -342,11 +350,259 @@ par("trr", "tail_r*b", "tail ball radius")
 par("tze", "min(trr/sqrt(2), tail_zc)", "tail: the ball's arc ends this far below its centre (the 45 deg cone's tangent "
     "circle; the bed for a supporting tail)")
 par("tzb", "min(trr*sqrt(2), tail_zc)", "tail: the cone's apex this far below the centre (the bed for a supporting tail)")
+# legs: the joint (geom.legs)
+par("la", f"{D['leg_a']:g} mm*lsj", "legs: joint axis height")
+par("lwt", f"{D['leg_wt']:g} mm*lsj", "legs: tongue width")
+par("le0", mm(D["leg_e0"]), "legs: 45 deg chamfer of the tongue's bottom side edges")
+par("lrp", f"{D['leg_rp']:g} mm*max(lsj, 1)", "legs: pin radius at the tongue")
+par("lhp", f"{D['leg_hp']:g} mm*max(lsj, 1)", "legs: pin height")
+par("lRk", "sqrt(2*la^2 + (lwt/2 + lc)^2) + 0.02 mm", "legs: knuckle radius (the innermost cheek face cuts it at 45 deg "
+    "at the bed)")
+par("lRc", f"{D['leg_cam']:g}*la", "legs: the tongue's front circle")
+par("lwb", "lwt/2 - le0", "legs: the rod's flat bottom, half width")
+par("lRl", "(la + lwb)/sqrt(2)", "legs: rod radius (its 45 deg flanks continue the tongue's chamfers)")
+par("lpitch", f"max({D['leg_pitch']:g} mm*ls, 2*(lRk + lc) + 2 mm)", "legs: joint to joint")
+par("ltop", "135 deg - acos(la/lRc)", "legs: the tongue's cam line meets its front circle at this angle")
+par("ltm", "(ltop - 45 deg)/2", "legs: the front arc's middle")
+par("llim", "sqrt((lRk + lc)^2 - la^2) + 0.5 mm", "legs: the tongue's side chamfers reach this far in front of the axis")
+par("lr0", "lrp - lc + lc*sqrt(2)", "legs: socket radius at the cheek face (the pin's cone offset by lc)")
+par("lhtop", f"lRk + {D['leg_hip_top']:g} mm", "legs: the slots' top over the axis")
+par("pw", f"{D['paw_w']:g} mm*ls", "legs: paw width")
+par("pt", f"max({D['paw_t']:g} mm*ls, {D['paw_tmin']:g} mm)", "legs: paw thickness")
+par("prf", f"{D['paw_rf']:g} mm*ls", "legs: round of the paw's rim")
+par("lxs", f"pw/2 + {D['leg_gap']:g} mm*ls", "legs: centre planes at x = +-lxs")
+par("lub", f"lA + 2*lpitch + lRk + lc + {D['paw_neck']:g} mm*ls", "legs: the paw's back face (the sole at lub + pt)")
 for s in SIDES:
     k = SK[s]
     par(f"bzi_{k}", f"bza_{k} + bra_{k} - brin_{k}", f"boss block {SN[s]}: top of its 45 deg face")
 par("brout", "b + 5 mm", "boss blocks: outer face (outside the head; the cavity limits them)")
 par("btop", "H + 2 mm", "boss blocks: top (above the head)")
+
+# ------------------------------------------------------------------------------------------------- legs (emitters)
+# Frame of a leg (geom.legs, legs.py): u = -y forward, w = x - side*lxs across, z up; the joints' axes along X at
+# u = lA + k*lpitch, z = la. Every feature goes into FEAT["legs"] (suppressed in the rows without legs).
+GL = geom.derive({"style": "egg", "feet": "legs"})["leg"]          # H 150: the paw's outline and domes at ls = 1
+
+
+def legc(c, p):
+    add(c, p)
+    FEAT["legs"].append(p["name"])
+
+
+def leg_sketch(name, plane):
+    sketch(name, plane)
+    FEAT["legs"].append(name)
+
+
+def plane_wz(side, u):
+    """the leg's cross-section plane at u: sketch x = w (+X), sketch y = z; normal +u (-Y)"""
+    return {"origin": [f"{side}*lxs", f"-({u})", 0], "x_dir": [1, 0, 0], "y_dir": [0, 0, 1]}
+
+
+def plane_uz(side):
+    """the leg's centre plane: sketch x = u (-Y), sketch y = z"""
+    return {"origin": [f"{side}*lxs", 0, 0], "x_dir": [0, -1, 0], "y_dir": [0, 0, 1]}
+
+
+def f12(v):
+    return f"{v:.12g}"
+
+
+def leg_rod(tag, side, u0, length, op, body=None, targets=None):
+    """the rod from u0 forward: a circle lRl about the axis line, 45 deg flanks to the flat bottom |w| <= lwb"""
+    leg_sketch(f"{tag}RodSk", plane_wz(side, u0))
+    line([["-lwb", "0 mm"], ["lwb", "0 mm"], ["(la + lwb)/2", "(la - lwb)/2"]])
+    add("sketch.arc.three_point", {"start": ["(la + lwb)/2", "(la - lwb)/2"], "through": ["0 mm", "la + lRl"],
+                                   "end": ["-(la + lwb)/2", "(la - lwb)/2"]})
+    line([["-(la + lwb)/2", "(la - lwb)/2"], ["-lwb", "0 mm"]])
+    finish()
+    p = {"sketch": f"{tag}RodSk", "distance": length, "direction": "positive", "name": f"{tag}Rod", "operation": op}
+    if body:
+        p["body_name"] = body
+    if targets:
+        p["targets"] = targets
+    legc("solid.extrude", p)
+
+
+def leg_ball(tag, side, u, radius, target):
+    """a knuckle sphere about the joint centre, cut at the bed, joined to target"""
+    legc("solid.sphere", {"radius": radius, "center": [f"{side}*lxs", f"-({u})", "la"], "operation": "new",
+                          "body_name": f"{tag}Ball", "name": f"{tag}Ball"})
+    legc("solid.box", {"length": "4*lRk", "width": "4*lRk", "height": "4*lRk",
+                       "center": [f"{side}*lxs", f"-({u})", "-2*lRk"], "operation": "cut",
+                       "targets": [f"{tag}Ball"], "name": f"{tag}BallCut"})
+    legc("solid.combine", {"target": target, "tools": [f"{tag}Ball"], "operation": "join", "name": f"{tag}BallJoin"})
+
+
+def leg_slot(tag, side, u, target):
+    """P's slot S: the line lRs + lc behind the cam line, the arc to 180 deg, the wall down below the bed, everything in
+    front of it, up to lhtop over the axis; |w| <= lwt/2 + lc"""
+    R = "(la + lc)"
+    leg_sketch(f"{tag}SlotSk", plane_uz(side))
+    a0 = [f"{u} - {R}/sqrt(2)", f"la + {R}/sqrt(2)"]
+    a1 = [f"{u} - {R}", "la"]
+    line([[f"{u} + lhtop - {R}*sqrt(2)", "la + lhtop"], a0])
+    add("sketch.arc.three_point", {"start": a0, "through": [f"{u} + {R}*cos(157.5 deg)", f"la + {R}*sin(157.5 deg)"],
+                                   "end": a1})
+    line([a1, [f"{u} - {R}", "-5 mm"], [f"{u} + 60 mm", "-5 mm"], [f"{u} + 60 mm", "la + lhtop"],
+          [f"{u} + lhtop - {R}*sqrt(2)", "la + lhtop"]])
+    finish()
+    legc("solid.extrude", {"sketch": f"{tag}SlotSk", "distance": "lwt + 2*lc", "direction": "symmetric",
+                           "operation": "cut", "targets": [target], "name": f"{tag}Slot"})
+
+
+def leg_cones(tag, side, u, target, socket):
+    """the pins (join, radius lrp at |w| = lwt/2, tip lrp - lhp) or their sockets (cut: the pin's cone offset by lc,
+    lr0 at the cheek faces |w| = lwt/2 + lc, to the flat tip lrp - lhp); each starts 0.02 inside its neighbour"""
+    for key, sg in (("A", 1), ("B", -1)):
+        if socket:
+            w0, r, h, op = "lwt/2 + lc - 0.02 mm", "lr0 + 0.02 mm", "lhp + lc*(sqrt(2) - 1) + 0.02 mm", "cut"
+        else:
+            w0, r, h, op = "lwt/2 - 0.02 mm", "lrp + 0.02 mm", "lhp + 0.02 mm", "join"
+        legc("solid.cone", {"radius": r, "top_radius": "lrp - lhp", "height": h,
+                            "base": [f"{side}*lxs + {sg}*({w0})", f"-({u})", "la"], "axis": [sg, 0, 0],
+                            "operation": op, "targets": [target], "name": f"{tag}{'Sock' if socket else 'Pin'}{key}"})
+
+
+def leg_d_end(tag, side, u, target):
+    """D's end at the joint u: the rod cut back by the sphere lRk + lc outside the tongue band, the tongue, its pins,
+    the tongue's bottom side edges chamfered (on the rod's flank planes) from 0.2 behind its back chamfer's foot"""
+    legc("solid.sphere", {"radius": "lRk + lc", "center": [f"{side}*lxs", f"-({u})", "la"], "operation": "new",
+                          "body_name": f"{tag}Clear", "name": f"{tag}Clear"})
+    legc("solid.box", {"length": "lwt", "width": "4*lRk", "height": "4*lRk", "center": [f"{side}*lxs", f"-({u})", "la"],
+                       "operation": "cut", "targets": [f"{tag}Clear"], "name": f"{tag}ClearBand"})
+    # the band splits the sphere into two caps: "Clear" and "Clear (1)"
+    legc("solid.combine", {"target": target, "tools": [f"{tag}Clear", f"{tag}Clear (1)"], "operation": "cut",
+                           "name": f"{tag}ClearCut"})
+    leg_sketch(f"{tag}TongueSk", plane_uz(side))
+    c0 = [f"{u} + lRc/sqrt(2)", "la - lRc/sqrt(2)"]
+    c1 = [f"{u} + lRc*cos(ltop)", "la + lRc*sin(ltop)"]
+    s0 = [f"{u} - la/sqrt(2)", "la + la/sqrt(2)"]
+    s1 = [f"{u} - la", "la"]
+    add("sketch.arc.three_point", {"start": c0, "through": [f"{u} + lRc*cos(ltm)", "la + lRc*sin(ltm)"], "end": c1})
+    line([c1, s0])
+    add("sketch.arc.three_point", {"start": s0, "through": [f"{u} + la*cos(157.5 deg)", "la + la*sin(157.5 deg)"],
+                                   "end": s1})
+    line([s1, [u, "0 mm"], [f"{u} + sqrt(2)*lRc - la", "0 mm"], c0])
+    finish()
+    legc("solid.extrude", {"sketch": f"{tag}TongueSk", "distance": "lwt", "direction": "symmetric",
+                           "operation": "join", "targets": [target], "name": f"{tag}Tongue"})
+    leg_cones(tag, side, u, target, socket=False)
+    leg_sketch(f"{tag}ChamSk", plane_wz(side, f"{u} - 0.2 mm"))
+    for sg in ("", "-"):
+        line([[f"{sg}(lwb - 0.5 mm)", "-0.5 mm"], [f"{sg}(lwt/2 + 0.5 mm)", "-0.5 mm"],
+              [f"{sg}(lwt/2 + 0.5 mm)", "lwt/2 + 0.5 mm - lwb"]], closed=True)
+    finish()
+    legc("solid.extrude", {"sketch": f"{tag}ChamSk", "distance": "llim + 0.2 mm", "direction": "positive",
+                           "operation": "cut", "targets": [target], "name": f"{tag}Cham"})
+
+
+def leg_p_end(tag, side, u, target):
+    """P's end at the joint u: the knuckle, its slot, the sockets"""
+    leg_ball(tag, side, u, "lRk", target)
+    leg_slot(tag, side, u, target)
+    leg_cones(tag, side, u, target, socket=True)
+
+
+def hip_add(side):
+    tag = f"Hip{SK[side]}"
+    leg_rod(tag, side, "0 mm", "lA", "join", targets=["Unterteil"])
+    leg_ball(tag, side, "lA", "lRk", "Unterteil")
+
+
+def hip_cut(side):
+    tag = f"Hip{SK[side]}"
+    leg_slot(tag, side, "lA", "Unterteil")
+    leg_cones(tag, side, "lA", "Unterteil", socket=True)
+
+
+def leg_link(side, k):
+    tag, body = f"G{k}{SK[side]}", f"Bein_{SN[side]}_{k}"
+    u0, u1 = ("lA", "lA + lpitch") if k == 1 else ("lA + lpitch", "lA + 2*lpitch")
+    leg_rod(tag, side, u0, "lpitch", "new", body=body)
+    leg_d_end(tag, side, u0, body)
+    leg_p_end(tag, side, u1, body)
+
+
+def paw_xy(q):
+    """a point of the paw's outline (H 150) at the bunny's size"""
+    return [f"{f12(q[0])} mm*ls", f"{f12(q[1])} mm*ls"]
+
+
+def paw_mid(seg):
+    """a point in the middle of an outline segment (H 150, the paw's plane)"""
+    if seg[0] == "line":
+        (x0, z0), (x1, z1) = seg[1], seg[2]
+        return ((x0 + x1) / 2, (z0 + z1) / 2)
+    _, c, r, p0, p1, ccw = seg
+    a0, a1 = math.atan2(p0[1] - c[1], p0[0] - c[0]), math.atan2(p1[1] - c[1], p1[0] - c[0])
+    if ccw:
+        while a1 <= a0:
+            a1 += 2 * math.pi
+    else:
+        while a1 >= a0:
+            a1 -= 2 * math.pi
+    m = (a0 + a1) / 2
+    return (c[0] + r * math.cos(m), c[1] + r * math.sin(m))
+
+
+def paw_dome(tag, i, d, u_face, facing, keep_from, body=None):
+    """an ellipsoid cap (geom.paw_domes / dome_axes) in the paw's plate frame (built at the origin: x = w, y = -u from
+    the back face, z), cut where it reaches more than 0.02 into the plate (toes) or at the sole (pads)"""
+    cw, cz, fa, fb, rot, h = d
+    A0, B0, _ = geom.dome_axes(fa / GL["s"], fb / GL["s"], h)
+    A, B = f"{f12(A0)} mm*ls", f"{f12(B0)} mm*ls"
+    C = f"min({h:g} mm/(1 - 1/sqrt(2)), {A}, {B})"
+    name = f"{tag}{i}"
+    legc("solid.sphere", {"radius": A, "operation": "new", "body_name": body or name, "name": name})
+    name = body or name
+    legc("solid.scale", {"bodies": [name], "factors": [1, f"({C})/({A})", f"({B})/({A})"], "origin": [0, 0, 0],
+                         "name": f"{name}Scale"})
+    if abs(rot) > 1e-9:
+        legc("solid.move", {"bodies": [name], "axis": [0, 1, 0], "angle": f"{-rot:g} deg", "name": f"{name}Turn"})
+    sign = "+" if facing < 0 else "-"                       # the centre lies C/sqrt2 inside the plate
+    legc("solid.move", {"bodies": [name], "translate": [f"{f12(cw / GL['s'])} mm*ls", f"-({u_face} {sign} ({C})/sqrt(2))",
+                                                        f"{f12(cz / GL['s'])} mm*ls"], "name": f"{name}Place"})
+    # keep_from: the part beyond the plane u = keep_from (pads: u >= keep_from; toes: u <= keep_from)
+    y0 = f"-({keep_from})"
+    centre = f"{y0} - pw" if facing < 0 else f"{y0} + pw"     # toes keep u <= keep_from: cut y < y0, pads cut y > y0
+    legc("solid.box", {"length": "4*pw", "width": "2*pw", "height": "4*pw", "center": [0, centre, "pw"],
+                       "operation": "cut", "targets": [name], "name": f"{name}Cut"})
+    return name
+
+
+def leg_paw(side):
+    tag, body, sn = f"P{SK[side]}", f"Pfote_{SN[side]}", SN[side]
+    u2 = "lA + 2*lpitch"
+    leg_rod(tag, side, u2, f"lub + prf + 0.5 mm - ({u2})", "new", body=body)
+    leg_d_end(tag, side, u2, body)
+    # the plate at the origin (back face on y = 0, the sole on y = -pt), its rim rounded, cut at the bed, the toes on
+    # its back; the pads beside it; then all moved to the paw's place and the plate joined
+    plate = f"{tag}Plate"
+    leg_sketch(f"{tag}PlateSk", {"origin": [0, 0, 0], "x_dir": [1, 0, 0], "y_dir": [0, 0, 1]})
+    for seg in GL["paw"]["segs"]:
+        if seg[0] == "line":
+            line([paw_xy(q) for q in (seg[1], seg[2])])
+        else:
+            add("sketch.arc.three_point", {"start": paw_xy(seg[3]), "through": paw_xy(paw_mid(seg)),
+                                           "end": paw_xy(seg[4])})
+    finish()
+    legc("solid.extrude", {"sketch": f"{tag}PlateSk", "distance": "pt", "direction": "positive", "operation": "new",
+                           "body_name": plate, "name": plate})
+    picks = [[r6(x), r6(y), r6(z)] for x, z in map(paw_mid, GL["paw"]["segs"]) for y in (0.0, -GL["paw_t"])]
+    legc("solid.fillet", {"edges": picks, "radius": "prf", "body": plate, "name": f"{tag}Rim"})
+    legc("solid.box", {"length": "4*pw", "width": "4*pw", "height": "pw", "center": [0, 0, "-pw/2"], "operation": "cut",
+                       "targets": [plate], "name": f"{tag}PlateBed"})
+    toes = [paw_dome(f"{tag}Toe", i, d, "0 mm", -1, "0.02 mm") for i, d in enumerate(GL["toes"], 1)]
+    legc("solid.combine", {"target": plate, "tools": toes, "operation": "join", "name": f"{tag}Toes"})
+    pads = [paw_dome(f"{tag}Pad", i, d, "pt", 1, "pt", f"Ballen_{sn}" if i == 1 else None)
+            for i, d in enumerate(GL["pads"], 1)]
+    legc("solid.combine", {"target": pads[0], "tools": pads[1:], "operation": "join", "touching": "one_body",
+                           "name": f"{tag}Pads"})
+    legc("solid.move", {"bodies": [plate, f"Ballen_{sn}"], "translate": [f"{side}*lxs", "-lub", "0 mm"],
+                        "name": f"{tag}Place"})
+    legc("solid.combine", {"target": body, "tools": [plate], "operation": "join", "name": f"{tag}PlateJoin"})
+
 
 # ------------------------------------------------------------------------------------------------- lower part
 stage("s2_lower")
@@ -384,6 +640,9 @@ add("sketch.arc.three_point", {"start": ["0 mm", "trr"], "through": ["trr", "0 m
 line([["sqrt(trr^2 - tze^2)", "-tze"], ["0 mm", "-tzb"], ["0 mm", "trr"]])
 finish()
 add("solid.revolve", {"sketch": "TailSk", "axis": "y", "name": "Tail", "operation": "join", "targets": ["Unterteil"]})
+# the legs' hips: the rod from the bunny's axis and the knuckle, joined before the cavity (it takes the rod's inner part)
+for s in SIDES:
+    hip_add(s)
 sketch("LowerCavity", RZ)
 line([["B1*sin(thc)", "zs - A1*cos(thc)"], ["ri", "zs - hw"], ["ri", "zs + hc + 1 mm"], ["0 mm", "zs + hc + 1 mm"],
       ["0 mm", "t"], ["B1*sin(thf)", "t"]])
@@ -421,6 +680,17 @@ for i, al in enumerate(G0["pins"], start=1):
     add("solid.cylinder", {"radius": "rd", "height": "hlb",
                            "base": [f"rdc*cos({al:g} deg + phid)", f"rdc*sin({al:g} deg + phid)", "zlb"],
                            "operation": "join", "targets": ["Unterteil"], "name": f"Detent{i}"})
+
+# the hips' slots and sockets (the hip axis keeps the body clear of the slot)
+for s in SIDES:
+    hip_cut(s)
+
+# ------------------------------------------------------------------------------------------------- legs
+stage("s2_legs")
+for s in SIDES:
+    for k in (1, 2):
+        leg_link(s, k)
+    leg_paw(s)
 
 # ------------------------------------------------------------------------------------------------- head (lid)
 stage("s3_lid")
@@ -801,6 +1071,7 @@ def row_values(g):
     supp = {f: st != "egg" for f in FEAT["egg"]}
     supp.update({f: st != "round" for f in FEAT["round"]})
     supp.update({f: not g["feet"] for f in FEAT["feet"]})
+    supp.update({f: not g["legs"] for f in FEAT["legs"]})
     for s in SIDES:
         folded = g["fold"] in ("both", "left" if s < 0 else "right")
         supp.update({f: not folded for f in FEAT[f"fold{s}"]})
@@ -814,6 +1085,7 @@ def main():
     for name, g in rows.items():
         _, probs = geom.checks(g)
         assert not probs, (name, probs)
+        assert g["feet_kind"] == {"Ei-Hase": "feet", "Kugelkopf": "none"}.get(name, "legs"), name
         assert g["tail_part"] == "lower", name          # the master joins the tail to the lower part
     v0, s0 = row_values(rows["Ei-Hase"])
     add("config.configure", {"params": list(v0), "features": list(s0)})
@@ -855,7 +1127,7 @@ def params_for(p):
 if __name__ == "__main__":
     if "--params" in sys.argv:
         args = dict((a.split("=") + [""])[:2] for a in sys.argv[1:] if a != "--params")
-        _, v = params_for({k: (x if k in ("style", "fold") else float(x)) for k, x in args.items()})
+        _, v = params_for({k: (x if k in ("style", "fold", "feet") else float(x)) for k, x in args.items()})
         print(json.dumps(v, indent=1))
     else:
         main()

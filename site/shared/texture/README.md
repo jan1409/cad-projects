@@ -90,7 +90,8 @@ triangles straight from the meridian, without a grid or a height field:
 **Corner-ridge rule** (`overhang.js ridgeCheck`, `facets.js ridgeOk`). A slicer supports a convex edge between two
 down-facing faces when its slope is beyond 45°, even if both faces are fine. The rule only counts the edge when its
 horizontal run per unit height lies inside the cone of the two faces' horizontal normals, so it is the lowest part
-of the corner. A ring edge (horizontal) is not a ridge: its faces carry it.
+of the corner. A ring edge (horizontal) is not a ridge: its faces carry it. Edges that end at the bed (`zBed`), or
+within the first layer if its height is given (`layer1`), are left out: that layer prints on the bed.
 
 ## Textures
 

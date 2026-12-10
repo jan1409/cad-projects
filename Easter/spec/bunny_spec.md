@@ -505,6 +505,7 @@ They face up everywhere.
   they stood beside the foot ring as separate islands, which printed fine: both grow straight up from the bed.
 - **Round head:** the feet touched the foot cone right at the bed.
 - **Default:** on for the egg body, off for the round head, which stands on its 50 mm base at H 150 (30 mm before).
+- **Legs instead (2026-12-10):** the choice `feet` none / feet / legs; with legs there are no feet (see "Legs").
 
 ## Tail
 
@@ -536,6 +537,143 @@ so the bunny cannot tip backwards.
   the line runs along it; for a normal tail (zc ≥ r + 1) they are the tangent circle and the apex.
 - **On the page:** shown while the tail is on. The tail stays on the lower part whatever its shape (no "tail on the
   head").
+
+## Legs (2026-12-10)
+
+Print-in-place chain legs instead of the feet: one choice `feet` none / feet / legs ("Füße": Keine / Füße / Bewegliche
+Beine). Each leg is a chain of four parts: the hip on the lower part, two links and an upright paw, joined by three
+joints (hip, knee, ankle). The legs print where they are, on the bed in front of the lower part, and move freely
+once printed: the bunny sits with its legs stretched out or lets them hang from a shelf's edge.
+
+- **Decisions (Jan, 2026-12-09):** 3 joints; the paw upright at the leg's end, its sole facing forward (heel on the
+  bed); pads raised, in their own filament (`pad_filament`, default 2; 0: the lower part's); the legs replace the
+  feet.
+- **Fit test v1 (2026-12-09):** play 0.25 mm the best of 0.15 / 0.20 / 0.25 / 0.30; leg length (pitch 15 at H 150)
+  and paw (17 × 29 × 6) right, to grow with H.
+- **Organic v2 (printed 2026-12-10, fits, look accepted):** ball knuckles, teardrop rods, a toe-lobed paw with toe
+  domes on its back.
+
+### Frame and sizes
+
+Leg frame: u = −y forward (away from the bunny), w = x − side·xs across, z up, bed z = 0. Joint k (0 hip, 1 knee,
+2 ankle) has its axis along w at u_k = A + k·pitch, z = a. The sizes grow with s = H/150, the joint's inside with
+sj = max(s, 0.8): below H 120 the joints keep their H 120 size, the play stays c.
+
+| Size | Formula | H 100 | H 150 | H 220 |
+|---|---|---|---|---|
+| a, axis height | 4·sj | 3.20 | 4.00 | 5.87 |
+| wt, tongue width | 4.4·sj | 3.52 | 4.40 | 6.45 |
+| c, play | 0.25 | 0.25 | 0.25 | 0.25 |
+| Rk, knuckle | √(2a² + (wt/2 + c)²) + 0.02 | 4.97 | 6.18 | 9.02 |
+| pitch | max(15·s, 2(Rk + c) + 2) | 12.44 | 15.00 | 22.00 |
+| rp / hp, pins | 1.4 / 1.2 · max(sj, 1) | 1.40 / 1.20 | 1.40 / 1.20 | 2.05 / 1.76 |
+| paw w × h × t | 17·s × 29·s × max(6·s, 4.5) | 11.3 × 19.3 × 4.5 | 17 × 29 × 6 | 24.9 × 42.5 × 8.8 |
+| xs, the legs' centre planes | paw_w/2 + 1.5·s | 6.67 | 10.00 | 14.67 |
+| A, hip axis (egg / round) | fitted, see "Hip" | 20.5 / 22.9 | 29.0 / 32.4 | 42.2 / 47.3 |
+| sole from the bunny's axis (egg / round) | ub + paw_t | 56.4 / 58.8 | 73.4 / 76.9 | 107.2 / 112.2 |
+
+Parameters: `shape.leg` in `bunny_params.json` (with its `_comment`); `geom.legs`, `legs.py` and `src/bunny_legs.js`
+(`legSizes`) compute the same numbers (`bunny_check.mjs` step 1).
+
+### Joint
+
+- **Knuckle:** a sphere Rk about the joint centre, cut by the bed. The proximal part P owns its outer slices
+  |w| ≥ wt/2 + c (the cheeks, with conical sockets) and its middle behind the slot; the distal part D owns the tongue
+  |w| ≤ wt/2 with double-cone pins. The innermost cheek face cuts the bed-truncated sphere off its centre: with
+  Rk = a√2 that cut leaned more than 45° at the bed, Rk = √(2a² + (wt/2 + c)²) makes it 45°.
+- **Tongue** (x = u − u_k, y = z − a): the circle Rcam = 1.225·a in front and on top, a 45° cam line on the back
+  tangent to the circle Rs = a at 135° (it meets the circle Rcam at top_ang = 135° − acos(a/Rcam) = 99.7°), the arc Rs
+  to 180°, a 45° chamfer to the bed, the bed, a 45° tangent up to the circle's 315° point.
+- **Slot** (cut from P over |w| ≤ wt/2 + c): the line Rs + c behind the cam line, the arc Rs + c to 180°, the wall
+  x = −(Rs + c) down through the bed, everything in front; up to hip_top = Rk + 0.5 over the axis.
+- **Stops:** the cam line meets the slot's 45° line after 3.5–7° up (most at small sizes), so the legs cannot fold
+  upward; the slot's wall stops them after 92–94° down, so they hang straight from a shelf's edge (`check_legs.py`).
+- **Pins:** double cones with 45° flanks, radius rp at the tongue's face, hp high. **Sockets:** 45° cones of radius
+  r0 = rp − c + c√2 at the cheek face (the pin's cone offset by c), to the flat tip rp − hp. Both print as 45°
+  overhangs.
+- **D's end:** the rod cut back by the sphere Rk + c outside the tongue band; the tongue's bottom side edges
+  chamfered on the rod's flank planes |w| = wb + z, from 0.2 mm behind the back chamfer's foot to
+  lim = √((Rk + c)² − a²) + 0.5 in front of the axis.
+  - Where the side chamfers start, they meet the back chamfer in a 45°/45° corner (54.7°) 0.2 mm high. It ends within
+    the first layer and prints on the bed: the ridge checks leave out ridges that end at or below 0.2 mm
+    (`ridgeCheck`'s `layer1`, `check_print.py`'s `LAYER1`).
+  - A bevel over the full height met the other 45° faces in ridges of 55–66° that PrusaSlicer supported (v2
+    prototype), so the cheeks have none.
+
+### Links and hip
+
+- **Rods:** a teardrop section, a circle Rl = (a + wb)/√2 about the axis line with 45° flanks down to the flat bottom
+  |w| ≤ wb = wt/2 − 0.6 (they continue the tongue's bottom chamfers). Link k: D's end at u_k, P's end (knuckle, slot,
+  sockets) at u_{k+1}.
+- **Hip:** the rod from the bunny's axis (u = 0) and the knuckle at A are joined to the lower part before its cavity is
+  cut (the cavity takes the rod's inner part); slot and sockets are cut after the grooves.
+  - **A** is the least distance that keeps the body 0.3 mm (`clear`) off the slot: the body's front in the slot's band,
+    √(r_out(z)² − xin²) at the band's inner edge xin = xs − wt/2 − c, against the slot's back boundary, up to hip_top.
+  - **Problem "legs":** the hip's rod must lie at least 0.5 mm inside the body (`rod_inside`: r_out(z) minus the rod's
+    outer edge xs + half its width, over its height). 10.4 / 13.0 mm at H 150 (egg / round); 0.14 mm on the egg at
+    H 100, width 40 %, base 40 % (the page reports it).
+
+### Paw
+
+- **Outline** (w, z in the paw's plane, `paw_layout`): the heel circle Rh = 0.3·pw at zh = Rh/√2 (the bed cuts it at
+  45°) and the palm circle pw/2 joined by their outer tangents (12.5° from vertical); three toe lobes (radius 0.21·pw,
+  0.07·pw beyond the palm, at 140° / 90° / 40°); every concave corner closed by a notch circle 0.06·pw.
+- **Plate:** the outline extruded from the back face u = ub = u_2 + Rk + c + 2·s (the neck) to the sole ub + paw_t,
+  its rim rounded rf = 1.5·s on both faces, cut by the bed, fused to the ankle's D end by a rod that reaches to
+  ub + rf + 0.5.
+- **Domes** (`dome_axes`): an ellipsoid cap of footprint fa × fb that meets its face at 45° and stands at most h high:
+  semi-axes A = fa√2, B = fb√2 and C = min(h/(1 − 1/√2), A, B) normal to the face, its centre C/√2 inside the face.
+  - toes, on the back: three, 0.13·pw × 0.21·pw, 0.12·pw inside the lobes' centres, 1 mm high, reaching 0.02 into the
+    plate;
+  - pads, on the sole: three beans 0.115·pw × 0.14·pw, 0.06·pw inside the lobes' centres, and a heel pad
+    0.23·pw × 0.36·(zt − zh) at 58 % from the heel to the palm, 1 mm high.
+- **Pads:** in the master a body of their own per paw (`Ballen_rechts` / `Ballen_links`), standing on the sole. In the
+  port they are fused into the paw (0.02 into it) and painted by position: the triangles beyond the sole
+  y = −(ub + paw_t), where nothing else of the bunny reaches (`padFlags`).
+
+### Master and generator
+
+- **Master:** rows "Ei-Hase Beine" and "Kugelkopf Beine", the egg and round rows with legs and without feet; the leg
+  features (stage `s2_legs`, the hips in `s2_lower`) are suppressed in the other rows. Bodies `Bein_rechts_1`,
+  `Bein_rechts_2`, `Pfote_rechts`, `Ballen_rechts` and the same `_links`; the hips belong to `Unterteil`.
+- **Generator** (`src/bunny_legs.js`): `legSizes` (the port of `geom.legs`), `hipAdd` / `hipSub`, `legSolids`. The
+  lower part goes out with its legs as one object (`group`; one mesh in the 3MF, the pads painted with
+  `pad_filament`). With a surface, the hips are mesh-boolean attachments of the skinned lower part (added rod and
+  knuckle, trimmed by the inside; slot and sockets cut) with keep-outs around them, and the legs are appended to it
+  as they print (`bunny_skin.js`); a text on the belly starts above the hips.
+- **Page:** the choice under extras, `pad_filament` shown with legs; the build sheet says that the legs print in
+  place, how to free them (bend each joint up and down until it moves easily), and that the pads have their own filament.
+
+### Checks (2026-12-10)
+
+- **Joints** (`check_legs.py`: `legs.py`'s mesh model on `ref.py`'s lower part, 13 cases of both styles: H 100 / 150 /
+  220, base 40 / 80 %, widths, the supporting tail): no overlap as printed, 0.66 mm between the parts in the first
+  layer, 92–94° down, 3.5–7° up, genus 0, no facet steeper than 45.1° (pads 42°). Exception: `legs.py` makes the
+  paw's rim as a hull of balls, and the hulls leave strips 0.005 mm wide between neighbouring balls that lean up to
+  70° (they come and go with the resolution). So the paw fails only on a patch wider than a line (0.6 mm), as in
+  `check_print.py`.
+- **Master against the model** (`check_sc.py`): 19 sets of the two legs rows; every leg body within 0.22 mm³ (H 220;
+  0.07 at H 150, 0.02 at H 100), no body more. One set has the problem "legs" (egg H 100, width 40 %, base 40 %).
+- **Print** (`check_print.py`: egg and round at H 150, egg at H 100 and H 220, round at base 40 % with the tail):
+  every leg body watertight and on the bed, the legs together at most 47.8° without a patch wider than 0.6 mm or a
+  leading ridge; PrusaSlicer with the legs beside the lower part: no organic support, grid support only under the
+  detent bumps; no body overlaps another. Two lessons from it:
+  - Each paw goes on the plate with its pads as one object (manifold union): the pads alone hang in the air, and
+    PrusaSlicer crashed on them.
+  - Below the split, a grid-support move passes only within 1.5 mm in plan of a detent bump's support (3 mm more in
+    the first layer, the profile's `raft_first_layer_expansion`): a bump's column runs down past the rim and on the
+    H 100 egg lands on the bed beside the left hip (none when the plate is turned by 10°).
+- **Port against the master** (`bunny_check.mjs`, the five legs cases): all twelve bodies pass; the leg bodies
+  within 0.003 mm³ and 0.05 µm (the lower part with its hips within 0.04 mm³ and 0.5 µm). The master's pads are one
+  body of four separate domes, four solids in the STEP: the check collects all that lies beyond the sole.
+- **Generator** (`bunny_build.mjs`, sweep 14 of 14, three with legs): the lower part with its legs one closed object,
+  its pads painted; the legs take 6–9 s of the build.
+- **Surfaces** (`bunny_texture_check.mjs … --slice --slice-colours`): the egg's ridges and the round bunny's grooves
+  with text and face, each with legs and relief in filament 2: 0 supports; 578 / 321 tool changes (estimate 572 / 316).
+- **Browser** (headless Chrome, both cards with legs, with and without a surface): builds, the legs in the
+  datasheet, the pads' filament among the colours, the pads painted in the downloaded 3MF.
+- **`npm test`:** the largest round bunny with legs, the round surface with legs and the pads in filament 4, two build
+  sheets with legs.
 
 ## Face, surfaces, colours (H4)
 
@@ -775,9 +913,9 @@ volumes stayed bit-identical after the split).
 Checks:
 
 - **`node/bunny_check.mjs`** (`npm run bunny:check`, needs the venv and `check_print.py`'s exports):
-  1. `bunnyEnv` against `geom.derive` (`bunny_gen/env_json.py`) for the 12 cases of `bunny_cases.mjs`: 229–238
-     numbers each within 1e-6 (2026-12-09).
-  2. the four bodies against SolidCraft's assembled STEP, one process per case. Booleans between two solids whose
+  1. `bunnyEnv` against `geom.derive` (`bunny_gen/env_json.py`) for the 17 cases of `bunny_cases.mjs`: 460–469
+     numbers each within 1e-6 (2026-12-10, with the legs' sizes; 229–238 before).
+  2. the four bodies (with legs twelve) against SolidCraft's assembled STEP, one process per case. Booleans between two solids whose
      faces coincide within microns (our Bézier pieces against SolidCraft's fit splines) break down in OpenCascade:
      empty or whole results, minutes per cut, `SetFuzzyValue` crashes. So the bodies are compared without booleans:
      exact integrals (`VolumePropertiesGK` to 1e-9, CG and inertia flags on; `SurfaceProperties`; moments of inertia
@@ -787,15 +925,16 @@ Checks:
      ear: 129 µm there, 0–0.9 µm 1 µm beside it); it never reports less than the true distance, so a sample over 5 µm
      is measured again 1 µm beside it along the axes, d(p) ≤ d(q) + 1 µm. The ears are built as the master's
      (`dishRounds: false`, `masterFold: true`). All 12 cases pass (2026-12-09): deviations at most 1.9 µm (the egg's
-     right ear, that bound), else 1.15 µm; volumes within 0.13 mm³. About 17–28 min per case (the deviation queries
-     on SolidCraft's splines): run the cases in parallel (`node node/bunny_check_case.mjs <case>`).
-- **`node/bunny_build.mjs --sweep`** (`npm run bunny:sweep`, report `Easter/export/web/bunny_sweep.md`): 11 sets, both
+     right ear, that bound), else 1.15 µm; volumes within 0.13 mm³. The five legs cases pass too (2026-12-10, see
+     "Legs"). About 17–28 min per case (the deviation queries on SolidCraft's splines): run the cases in parallel
+     (`node node/bunny_check_case.mjs <case>`).
+- **`node/bunny_build.mjs --sweep`** (`npm run bunny:sweep`, report `Easter/export/web/bunny_sweep.md`): 14 sets, both
   styles at the corners of the ranges (H 100 / 220, widths, belly, neck, head, chin, ear sizes, spacing 20 / 45, splay
-  0 / 25, folds left / right / both at 60° / 90° / 120°, fit 0.10, feet and tail on and off). For every part and fit
+  0 / 25, folds left / right / both at 60° / 90° / 120°, fit 0.10, feet and tail on and off, three with legs). For every part and fit
   part: closed, mesh volume within 0.2 % of the B-rep's, on z 0, the lower part zs + hc and the head H − zs tall,
   within 256 mm; no overhang patch beyond 47° wider than 0.6 mm; no leading ridge beyond 47° (`ridgeCheck`); the inner
-  ears painted; the 3MF reads back (objects, triangles, paint codes); the plate on its bed without overlaps. 11 of 11
-  pass. Two rules came out of it:
+  ears painted; the 3MF reads back (objects, triangles, paint codes); the plate on its bed without overlaps. 14 of 14
+  pass (2026-12-10). Two rules came out of it:
   - Triangles on the exact 45° cone under the tail are left out of the overhang check: chords of an unevenly
     tessellated cone lean 47–50° (round H 220, belly 65: 47.7° at the cone's foot). The head's ceiling cone was left
     out as well until 2026-12-08 (see "Ceiling cone" below).

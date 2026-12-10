@@ -575,6 +575,32 @@
   {
    "command": "parameters.add",
    "params": {
+    "name": "ls",
+    "expression": "H/(150 mm)",
+    "comment": "legs: scale (H / 150 mm)",
+    "unit": ""
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "lsj",
+    "expression": "max(ls, 0.8)",
+    "comment": "legs: scale of the joints' inside (at least leg_sjmin)",
+    "unit": ""
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "lc",
+    "expression": "0.25 mm",
+    "comment": "legs: joint play (fit test 2026-12-09: 0.25 best)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
     "name": "ear_at",
     "expression": "38 deg",
     "comment": "ear root: angle from the head's top pole (fitted: geom.py moves it toward the pole for the pocket walls, the mouth and the boss blocks)"
@@ -706,6 +732,14 @@
     "name": "dvl",
     "expression": "29.0637 mm",
     "comment": "dish, folded: inner corner's centre on the side's offset (fitted)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "lA",
+    "expression": "28.9549 mm",
+    "comment": "legs: hip axis in front of the bunny's axis (fitted: the body keeps leg clear off the hip's slot)"
    }
   },
   {
@@ -1525,6 +1559,166 @@
     "name": "tzb",
     "expression": "min(trr*sqrt(2), tail_zc)",
     "comment": "tail: the cone's apex this far below the centre (the bed for a supporting tail)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "la",
+    "expression": "4 mm*lsj",
+    "comment": "legs: joint axis height"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "lwt",
+    "expression": "4.4 mm*lsj",
+    "comment": "legs: tongue width"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "le0",
+    "expression": "0.6 mm",
+    "comment": "legs: 45 deg chamfer of the tongue's bottom side edges"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "lrp",
+    "expression": "1.4 mm*max(lsj, 1)",
+    "comment": "legs: pin radius at the tongue"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "lhp",
+    "expression": "1.2 mm*max(lsj, 1)",
+    "comment": "legs: pin height"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "lRk",
+    "expression": "sqrt(2*la^2 + (lwt/2 + lc)^2) + 0.02 mm",
+    "comment": "legs: knuckle radius (the innermost cheek face cuts it at 45 deg at the bed)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "lRc",
+    "expression": "1.225*la",
+    "comment": "legs: the tongue's front circle"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "lwb",
+    "expression": "lwt/2 - le0",
+    "comment": "legs: the rod's flat bottom, half width"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "lRl",
+    "expression": "(la + lwb)/sqrt(2)",
+    "comment": "legs: rod radius (its 45 deg flanks continue the tongue's chamfers)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "lpitch",
+    "expression": "max(15 mm*ls, 2*(lRk + lc) + 2 mm)",
+    "comment": "legs: joint to joint"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ltop",
+    "expression": "135 deg - acos(la/lRc)",
+    "comment": "legs: the tongue's cam line meets its front circle at this angle"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ltm",
+    "expression": "(ltop - 45 deg)/2",
+    "comment": "legs: the front arc's middle"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "llim",
+    "expression": "sqrt((lRk + lc)^2 - la^2) + 0.5 mm",
+    "comment": "legs: the tongue's side chamfers reach this far in front of the axis"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "lr0",
+    "expression": "lrp - lc + lc*sqrt(2)",
+    "comment": "legs: socket radius at the cheek face (the pin's cone offset by lc)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "lhtop",
+    "expression": "lRk + 0.5 mm",
+    "comment": "legs: the slots' top over the axis"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "pw",
+    "expression": "17 mm*ls",
+    "comment": "legs: paw width"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "pt",
+    "expression": "max(6 mm*ls, 4.5 mm)",
+    "comment": "legs: paw thickness"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "prf",
+    "expression": "1.5 mm*ls",
+    "comment": "legs: round of the paw's rim"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "lxs",
+    "expression": "pw/2 + 1.5 mm*ls",
+    "comment": "legs: centre planes at x = +-lxs"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "lub",
+    "expression": "lA + 2*lpitch + lRk + lc + 2 mm*ls",
+    "comment": "legs: the paw's back face (the sole at lub + pt)"
    }
   },
   {

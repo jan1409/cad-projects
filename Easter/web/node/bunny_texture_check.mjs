@@ -38,8 +38,9 @@ import * as fflate from "fflate";
 import { bunnyEnv, bunnyProblems, bunnyPaint, makeLower, makeLid, makeEar, lidOuter, bunnyAttachments, printMesh, partStates, printLift, liftMesh,
   meshBox, meshArea, plateObjects } from "../src/bunny.js";
 import { bunnyRemainder, bunnyTexturedParts, bunnyPaintParts, trimMesh, weldMesh, keepDistances, KEEP } from "../src/bunny_skin.js";
+import { legSolids } from "../src/bunny_legs.js";
 import { exactVolume } from "../src/occ.js";
-import { bunnyInputs, offCone, BED_Z } from "./bunny_build.mjs";
+import { bunnyInputs, offCone, BED_Z, LAYER1 } from "./bunny_build.mjs";
 import { overhangs, MESH } from "./egg_build.mjs";
 import * as skin from "../../../site/shared/texture/skin.js";
 import * as join from "../../../site/shared/texture/join.js";
@@ -94,6 +95,19 @@ for (const part of ["lower", "lid"]) {
   }
   const att = bunnyAttachments(R, env0, part);
   base[part].att = { add: att.add.map((s) => weldMesh(s.mesh(MESH))), sub: att.sub.map((s) => weldMesh(s.mesh(MESH))), trim: trimMesh(env0, part) };
+  if (part === "lower" && env0.legs) { // the legs as they print, appended to the lower part (as bunny/worker.js sends them)
+    const legs = legSolids(R, env0).map((l) => l.solid), ms = legs.map((s) => weldMesh(s.mesh(MESH)));
+    const pos = new Float64Array(ms.reduce((n, m) => n + m.pos.length, 0)), tri = new Uint32Array(ms.reduce((n, m) => n + m.tri.length, 0));
+    let nv = 0, nt = 0;
+    for (const m of ms) {
+      pos.set(m.pos, 3 * nv);
+      for (let i = 0; i < m.tri.length; i++) tri[nt + i] = m.tri[i] + nv;
+      nv += m.pos.length / 3;
+      nt += m.tri.length;
+    }
+    base.lower.legs = { pos, tri };
+    volume.lower += legs.reduce((v, s) => v + exactVolume(R, s), 0);
+  }
   const b = base[part], z = b.loop.map((v) => b.kept.pos[3 * v + 2]);
   if (Math.max(...z.map((x) => Math.abs(x - env0.zs))) > 1e-4) problems.push(`${part}: the remainder's loop leaves the split plane`);
   console.log(`${part}: remainder ${b.kept.tri.length / 3} tri, loop of ${b.loop.length} points, ${att.add.length} added, ${att.sub.length} cut (${((performance.now() - t0) / 1000).toFixed(1)} s)`);
@@ -255,9 +269,9 @@ for (const texture of textures) {
     // the skin at aov + 0.5°; the OCC remainder and the attachments at bunny_build.mjs's aov + 2° (chords across a
     // narrow ring of a 45° cone lean 45.7°: the round bunny's shoulder cone at belly 65, neck 35)
     const skinPart = { pos: printed.pos, tri: printed.tri.subarray(3 * m.skin.t0, 3 * m.skin.t1) };
-    const restPart = { pos: printed.pos, tri: printed.tri.subarray(0, 3 * m.skin.t0) };
+    const restPart = { pos: printed.pos, tri: Uint32Array.from([...printed.tri.subarray(0, 3 * m.skin.t0), ...printed.tri.subarray(3 * m.skin.t1)]) }; // with the legs
     const leanSkin = overhangs(skinPart, lim, BED_Z), leanRest = overhangs(offCone(env, part, restPart), env.shape.aov + 2, BED_Z);
-    const ridges = ridgeCheck(printed.pos, printed.tri, lim, { zBed: BED_Z });
+    const ridges = ridgeCheck(printed.pos, printed.tri, lim, { zBed: BED_Z, layer1: LAYER1 });
     const [lo] = meshBox(printed);
     if (c.open) problems.push(`${name} ${part}: ${c.open} open edges`);
     for (const [what, o, l] of [["skin", leanSkin, lim], ["remainder", leanRest, env.shape.aov + 2]]) {

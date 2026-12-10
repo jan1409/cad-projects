@@ -6,8 +6,9 @@ that check_sc.py holds the SolidCraft master's lower part and lid against. The e
 Revolves are polygons with SEG segments per turn whose radii are scaled by sqrt(a / sin a) (a = one segment's angle),
 so every horizontal slice keeps the exact circle's area and the volumes match the exact solids to about 1e-7.
 
-  lower(g)        Unterteil: outer + collar + feet + tail - cavity - keyed grooves + detents
+  lower(g)        Unterteil: outer + collar + feet / hips + tail - cavity - keyed grooves + detents - hip slots
   lid(g)          Deckel: outer - (cavity - boss blocks) + pins - pockets; also returns the head's hull
+  legs.py         the legs' links, paws and pads (legs.leg_parts)
 """
 import math
 
@@ -15,6 +16,7 @@ import manifold3d as mf
 import numpy as np
 
 import geom
+import legs
 
 SEG = 720          # revolve segments per turn
 
@@ -63,6 +65,11 @@ def lower(g):
         half = rev(prof).scale([1, f["ay"] / f["ax"], 1])
         for s in (1, -1):
             m = m + half.translate([s * f["x"], -f["y"], 0])
+    if g["legs"]:
+        L = g["leg"]
+        hip = legs.hip_add(L)
+        for s in (1, -1):
+            m = m + legs.to_body(hip, s, L["xs"])
     rt, zc = g["tail_rr"], g["tail_c"][2]
     # top (90 deg) down to -45 deg, then the cone's apex; a supporting tail stops at the bed (gen.py: tze, tzb)
     a_end = -math.asin(min(rt / math.sqrt(2), zc) / rt)
@@ -89,6 +96,11 @@ def lower(g):
         det = mf.Manifold.extrude(cs([(g["rd"] * math.cos(2 * math.pi * i / 720), g["rd"] * math.sin(2 * math.pi * i / 720))
                                       for i in range(720)]), g["hlb"])
         m = m + det.translate([g["rdc"] * math.cos(pd), g["rdc"] * math.sin(pd), g["zlb"]])
+    if g["legs"]:
+        L = g["leg"]
+        cut = legs.hip_cut(L)
+        for s in (1, -1):
+            m = m - legs.to_body(cut, s, L["xs"])
     return m
 
 
@@ -121,5 +133,8 @@ def lid(g):
     return m, outer
 
 
-def bodies(g):
-    return {"Unterteil": lower(g), "Deckel": lid(g)[0]}
+def bodies(g, with_legs=False):
+    out = {"Unterteil": lower(g), "Deckel": lid(g)[0]}
+    if with_legs and g["legs"]:
+        out.update(legs.leg_parts(g))
+    return out

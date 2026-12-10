@@ -53,7 +53,7 @@ const STORE = `easter-bunny-${variant}-inputs`;
 const GROUPS = ["lower", "lid", "ears"]; // one worker each
 const BODY = ["lower", "lid"]; // the parts the texture worker skins
 const PROBLEM_KEYS = { rim: "bunny.problemRim", opening: "bunny.problemOpening", shoulder: "bunny.problemShoulder", pocket: "bunny.problemPocket",
-  mouth: "bunny.problemMouth", boss: "bunny.problemBoss", tail: "bunny.problemTail" };
+  mouth: "bunny.problemMouth", boss: "bunny.problemBoss", tail: "bunny.problemTail", legs: "bunny.problemLegs" };
 const NOTE_KEYS = { textWraps: "bunny.textWraps", textMissing: "bunny.textMissing", stampMoved: "bunny.stampMoved", stampTall: "bunny.stampTall",
   stampShrunk: "bunny.stampShrunk" };
 
@@ -311,6 +311,7 @@ function render() {
   const texture = inputs.pattern === "texture", hasText = Boolean(inputs.text.trim()), hasFace = inputs.face !== "none";
   const shownIf = {
     fold_at: inputs.fold !== "none", fold_angle: inputs.fold !== "none", inner_filament: inputs.inner_ear > 0, tail_support: inputs.tail,
+    pad_filament: inputs.feet === "legs",
     texture2: texture && inputs.tex_zone === "two", text_font: hasText, text_size: hasText, text_pos: hasText, face_size: hasFace,
     stamp_height: hasText || hasFace, relief_filament: texture, colour_edge: texture && inputs.relief_filament > 0, stamp_filament: hasText || hasFace,
   };
@@ -362,6 +363,7 @@ function render() {
       env.stamps.text ? t("bunny.valText", { text: env.stamps.text.replace(/\n/g, " / ") }) : null,
       env.stamps.face ? optionName("face", env.stamps.face) : null,
     ].filter(Boolean).join(", ")]] : []),
+    ...(env.legs ? [[t("bunny.rowLegs"), t("bunny.valLegs", { h: env.leg.paw_h, l: env.leg.length + env.leg.pad_h - env.b })]] : []),
     [t("bunny.rowParts"), t("bunny.valParts", { a: sz.lower[2], b: sz.lid[2] })],
   ];
   if (src?.current) {
@@ -381,7 +383,7 @@ function render() {
   }
   for (const pr of problems) chips.push(chip("signal", t(PROBLEM_KEYS[pr])));
   if (src?.current && src.kind === "texture") for (const note of textured.notes) if (NOTE_KEYS[note]) chips.push(chip("signal", t(NOTE_KEYS[note])));
-  chips.push(chip("ok", t("bunny.noSupports")), chip("ok", t("bunny.tested")));
+  chips.push(chip("ok", t("bunny.noSupports")), chip("ok", t(env.legs ? "bunny.testedLegs" : "bunny.tested")));
   $("chips").replaceChildren(...chips);
   $("build").disabled = building || problems.length > 0;
   $("build").textContent = building ? t("bunny.building") : occCurrent() ? t("bunny.rebuild") : t("bunny.build");
@@ -407,7 +409,7 @@ function changesOf(src) {
   const paint = paintOf();
   if (!src || paint.filaments.length < 2) return null;
   if (src.kind === "texture") return textured.changes ?? null;
-  const key = `${built.occKey}|${paint.lid}|${paint.ears}|${paint.inner}`;
+  const key = `${built.occKey}|${paint.lid}|${paint.ears}|${paint.inner}|${paint.pads}`;
   if (counted?.key !== key) {
     const objects = PARTS.map((k) => ({ pos: built.parts[k].pos, tri: built.parts[k].tri, dz: 0, states: statesOf(k, paint) }));
     counted = { key, value: colourChanges(filamentLayers(objects)) };
@@ -634,7 +636,7 @@ function onWorkerMessage(group, msg) {
       showParts();
     }
   } else if (msg.type === "base") {
-    pending.bases[msg.part] = { kept: msg.kept, loop: msg.loop, att: msg.att };
+    pending.bases[msg.part] = { kept: msg.kept, loop: msg.loop, att: msg.att, legs: msg.legs ?? null };
   } else if (msg.type === "done") {
     done.add(group);
     if (done.size < GROUPS.length) {
@@ -649,7 +651,7 @@ function onWorkerMessage(group, msg) {
       if (!bases.lower || !bases.lid) { setStatus("bunny.failed", { error: "no remainder for the surface" }, "err"); stop(); return; }
       const ears = Object.fromEntries(["ear_right", "ear_left"].map((k) => [k, { pos: built.parts[k].pos, tri: built.parts[k].tri, inner: built.parts[k].inner }]));
       const transfer = BODY.flatMap((h) => { const b = bases[h]; return [b.kept.pos.buffer, b.kept.tri.buffer, b.loop.buffer,
-        ...[...b.att.add, ...b.att.sub, b.att.trim].flatMap((m) => [m.pos.buffer, m.tri.buffer])]; });
+        ...[...b.att.add, ...b.att.sub, b.att.trim, ...(b.legs ? [b.legs] : [])].flatMap((m) => [m.pos.buffer, m.tri.buffer])]; });
       texWorker.postMessage({ type: "base", occKey: built.occKey, lower: bases.lower, lid: bases.lid, ears }, transfer);
     }
     setStatus("bunny.built", { s: (performance.now() - t0) / 1000 });

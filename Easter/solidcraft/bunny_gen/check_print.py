@@ -2,7 +2,8 @@
 
 For every case (a configuration row and parameter values) solidcraft-cli rebuilds the master and exports each body
 twice: laid on its print face (body.print_face) and as assembled, plus an assembled STEP, into
-Easter/export/bunny_h2/<case>/. Then:
+Easter/export/bunny_h2/<case>/; the legs' bodies (rows "... Beine") only as assembled: they print where they are,
+in front of the lower part (bunny_spec.md "Legs"). Then:
 
 1. Meshes: every body closed (watertight), the laid ones on the bed (z 0), no part larger than the X1C's 256 mm build
    volume; the laid volume equals the assembled one (within 1e-5 of it: the tessellations differ).
@@ -11,13 +12,17 @@ Easter/export/bunny_h2/<case>/. Then:
    an exact 45 deg cone whose tip tessellates into 47-50 deg facets within 1 mm of the axis (0.75 mm wide at round
    H 220; the slicer leaves it alone, as on the fit test). And the ridge rule (site/shared/texture/overhang.js
    ridgeCheck): no convex edge between two down-facing faces that leads outward as a corner and leans more than
-   aov + 2 deg (a folded ear's tip, bunny_spec.md "Fold").
+   aov + 2 deg (a folded ear's tip, bunny_spec.md "Fold"); a ridge that ends within the 0.2 mm first layer prints on
+   the bed (the legs' tongues: their side chamfers start 0.2 behind the back chamfer's foot). The legs' bodies are
+   checked together, on the bed z 0.
 3. PrusaSlicer (XL, 0.20 mm STRUCTURAL) on one plate per case: automatic organic supports, none at all; grid supports
    only under the lower part's detent bumps (0.5 mm wide flat undersides, as the egg's and the fit test's): between
-   the split and the bump, from the bump out to the outer wall, within 12 deg of it.
+   the split and the bump, from the bump out to the outer wall, within 12 deg of it. The legs go on the plate where
+   they are next to the lower part (none under them).
 4. Assembly (the rows' defaults): each ear seated in its pocket without overlap, pulled out along its tongue it meets
    the lid with its two barbs only; the keyed bayonet: the lid locked on the lower part without overlap, lowered from
    above in its entry position it drops onto the collar, turned by 110 / 125 / 235 / 250 deg a pin meets the collar.
+   With legs: no body overlaps another as printed (but a paw's pads, which stand on its sole).
 
   .venv/Scripts/python.exe check_print.py [--no-slice] [--no-export] [case ...]
 """
@@ -45,7 +50,9 @@ CLI = r"C:\Program Files\SolidCraft\solidcraft-cli.exe"
 SC = os.path.normpath(os.path.join(HERE, "..", "easter_bunny.sc"))
 OUT = os.path.join(ROOT, "Easter", "export", "bunny_h2")
 BODIES = ("Unterteil", "Deckel", "Ohr_rechts", "Ohr_links")
+LEG_BODIES = tuple(k.format(sn) for sn in ("rechts", "links") for k in ("Bein_{}_1", "Bein_{}_2", "Pfote_{}", "Ballen_{}"))
 BED = 256.0
+LAYER1 = 0.2                                     # the first layer: a ridge ending in it prints on the bed
 CASES = {
     "egg": ("Ei-Hase", {}),
     "egg_H100": ("Ei-Hase", {"H": 100}),
@@ -59,8 +66,13 @@ CASES = {
     "egg_base40": ("Ei-Hase", {"base": 0.40}),
     "round_base80": ("Kugelkopf", {"base": 0.80}),
     "egg_tailsup": ("Ei-Hase", {"tail_support": True}),
+    "egg_legs": ("Ei-Hase Beine", {}),
+    "egg_legs_H100": ("Ei-Hase Beine", {"H": 100}),
+    "egg_legs_H220": ("Ei-Hase Beine", {"H": 220}),
+    "round_legs": ("Kugelkopf Beine", {}),
+    "round_legs_base40": ("Kugelkopf Beine", {"base": 0.40, "tail_support": True}),
 }
-ASSEMBLY = ("egg", "round", "egg_fold60", "egg_fold90_75")
+ASSEMBLY = ("egg", "round", "egg_fold60", "egg_fold90_75", "egg_legs", "round_legs")
 fails = []
 
 
@@ -89,9 +101,10 @@ def export(case, row, p):
             cmds.append({"command": "timeline.suppress",
                          "params": {"features": feats, "suppressed": g["dish_kind"][s] != kind}})
     cmds.append({"command": "parameters.change", "params": {"changes": params}})
-    for b in BODIES:
-        cmds.append({"command": "file.export_stl", "params": {"path": os.path.join(d, f"{b}.stl"), "bodies": [b],
-                                                              "quality": "fine", "lay_on_print_faces": True}})
+    for b in BODIES + leg_bodies(g):
+        if b in BODIES:
+            cmds.append({"command": "file.export_stl", "params": {"path": os.path.join(d, f"{b}.stl"), "bodies": [b],
+                                                                  "quality": "fine", "lay_on_print_faces": True}})
         cmds.append({"command": "file.export_stl", "params": {"path": os.path.join(d, "assembled", f"{b}.stl"),
                                                               "bodies": [b], "quality": "fine"}})
     cmds.append({"command": "file.export", "params": {"path": os.path.join(d, "assembled", f"bunny_{case}.step")}})
@@ -104,6 +117,10 @@ def export(case, row, p):
             if "print face" in w or "as it lies" in w]           # (the mesher's triangle-shape notes are left out)
     os.remove(sp)
     return g, warn
+
+
+def leg_bodies(g):
+    return LEG_BODIES if g["legs"] else ()
 
 
 def load(case, name, assembled=False):
@@ -127,12 +144,18 @@ def meshes(case, g):
         check(ok and big < BED, f"{b:10s} laid {np.round(m.extents, 1)} mm, {m.volume:9.1f} mm3 (assembled "
                                 f"{a.volume:9.1f}), watertight {m.is_watertight}/{a.is_watertight}, bed z "
                                 f"{m.bounds[0][2]:+.4f}")
+    for b in leg_bodies(g):
+        a = load(case, b, True)
+        on_bed = abs(a.bounds[0][2]) < 1e-3 or (b.startswith("Ballen") and a.bounds[0][2] > -1e-3)
+        check(a.is_watertight and on_bed, f"{b:14s} {np.round(a.extents, 1)} mm, {a.volume:8.1f} mm3, watertight "
+                                          f"{a.is_watertight}, lowest z {a.bounds[0][2]:+.4f}")
 
 
-def ridges(m, limit):
+def ridges(m, limit, bed=None):
     """Port of site/shared/texture/overhang.js ridgeCheck: convex edges (fold >= 20 deg, >= 0.05 mm) between two
     down-facing faces, off the bed, that lead outward as a corner (the edge's run per layer lies in the cone of the two
-    faces' horizontal normals) and lean more than `limit` deg off vertical: (count, worst deg, length mm)."""
+    faces' horizontal normals) and lean more than `limit` deg off vertical: (count, worst deg, length mm). Edges that
+    end within the first layer (LAYER1 above the bed: the lowest point, or `bed`) print on the bed."""
     n = m.face_normals
     fa, ea = m.face_adjacency, m.face_adjacency_edges
     nf, ng = n[fa[:, 0]], n[fa[:, 1]]
@@ -141,7 +164,8 @@ def ridges(m, limit):
     pu, pv = m.vertices[ea[:, 0]], m.vertices[ea[:, 1]]
     e = pv - pu
     el = np.linalg.norm(e, axis=1)
-    ok &= (el >= 0.05) & (np.maximum(pu[:, 2], pv[:, 2]) > m.bounds[0][2] + 1e-6)
+    z_bed = m.bounds[0][2] if bed is None else bed
+    ok &= (el >= 0.05) & (np.maximum(pu[:, 2], pv[:, 2]) > z_bed + LAYER1 + 1e-6)
     e = np.where(e[:, 2:3] < 0, -e, e)
     ok &= e[:, 2] > 1e-9 * el
     ez = np.where(ok, e[:, 2], 1.0)
@@ -174,6 +198,14 @@ def overhangs(case, g):
               f"{' ' + str([(round(float(w), 2), round(float(z), 1)) for w, z in wide[:6]]) if wide else ''}"
               f"{f' (+ the ceiling cone tip, {tip[0][0]:.2f} mm)' if tip else ''}; "
               f"ridges beyond {lim:g} deg: {nr}{f' (worst {rworst:.1f}, {rlen:.1f} mm)' if nr else ''}")
+    if leg_bodies(g):                    # the legs as they print, all on the bed z 0
+        m = trimesh.util.concatenate([load(case, b, True) for b in leg_bodies(g)])
+        wide, npatch, worst = overhang_patches(m, lim)
+        nr, rworst, rlen = ridges(m, lim, bed=0.0)
+        check(not wide and not nr,
+              f"{'legs':10s} steepest {worst:5.1f} deg; {npatch} patch(es), {len(wide)} wider than {LEDGE} mm"
+              f"{' ' + str([(round(float(w), 2), round(float(z), 1)) for w, z in wide[:6]]) if wide else ''}; "
+              f"ridges beyond {lim:g} deg: {nr}{f' (worst {rworst:.1f}, {rlen:.1f} mm)' if nr else ''}")
 
 
 def plate(case, g, slice_it=True):
@@ -188,6 +220,16 @@ def plate(case, g, slice_it=True):
         m.apply_translation([x - lo[0], 180 - (lo[1] + hi[1]) / 2, -lo[2]])
         if b == "Unterteil":
             axis = np.array([x - lo[0] + shift[0], 180 - (lo[1] + hi[1]) / 2 + shift[1]])
+            move = shift + np.array([x - lo[0], 180 - (lo[1] + hi[1]) / 2, -lo[2]])
+            for lb in leg_bodies(g):     # the legs where they print, next to the lower part; each paw one object
+                if lb.startswith("Ballen"):  # with its pads (they hang in the air on their own)
+                    continue
+                leg = load(case, lb, True)
+                if lb.startswith("Pfote"):
+                    u = (to_mf(leg) + to_mf(load(case, lb.replace("Pfote", "Ballen"), True))).to_mesh()
+                    leg = trimesh.Trimesh(np.asarray(u.vert_properties)[:, :3], np.asarray(u.tri_verts), process=False)
+                leg.apply_translation(move)
+                objs.append((lb, leg.vertices, leg.faces))
         x += m.extents[0] + 8.0
         objs.append((b, m.vertices, m.faces))
     if x > 350:
@@ -224,19 +266,21 @@ def plate(case, g, slice_it=True):
             near = g["rdc"] - g["rd"] - 1 <= d <= g["b"] + 1 and off <= math.radians(12)
             if near and g["zs"] - 0.01 <= z <= g["zlb"] + 0.01:
                 det.append((px, py))
-            elif near and z < g["zs"]:
+            elif z < g["zs"]:
                 low.append((z, px, py))
             else:
                 bad.append((round(z, 2), round(px, 1), round(py, 1)))
         # where the grid falls on the plate, its footprint round a bump's support can reach a few hundredths past the
         # rim's edge (b); that strip runs down along the lower ellipse to a foot or the bed (egg_H100: 380 moves, none
         # when the part is turned by 2 or 5 deg). Such moves lie in plan under the bump's support: within 1.5 mm of
-        # one of its moves (the grid's lines repeat from layer to layer)
+        # one of its moves (the grid's lines repeat from layer to layer), and 3 mm more in the first layer, where the
+        # column meets the bed (the profile's raft_first_layer_expansion; egg_legs_H100: beside the left hip, none
+        # when the plate is turned by 10 deg)
         spill = 0
         if low:
             D = np.array(det) if det else np.zeros((0, 2))
             for z, px, py in low:
-                if len(D) and np.min(np.hypot(D[:, 0] - px, D[:, 1] - py)) <= 1.5:
+                if len(D) and np.min(np.hypot(D[:, 0] - px, D[:, 1] - py)) <= 1.5 + (3.0 if z <= LAYER1 + 0.01 else 0):
                     spill += 1
                 else:
                     bad.append((round(z, 2), round(px, 1), round(py, 1)))
@@ -274,6 +318,17 @@ def assembly(case, g):
     check(both < 0.01, f"ears apart: overlap {both:.3f} mm3")
     locked = vol(lid ^ low)
     check(locked < 0.5, f"bayonet locked: lid / lower part overlap {locked:.3f} mm3")
+    if leg_bodies(g):
+        parts = {"Unterteil": low, "Deckel": lid, **{b: to_mf(load(case, b, True)) for b in leg_bodies(g)}}
+        names, worst, pair = list(parts), 1e-6, ""
+        for i, p in enumerate(names):
+            for q in names[i + 1:]:
+                if {p.split("_")[0], q.split("_")[0]} == {"Pfote", "Ballen"} and p.split("_")[1] == q.split("_")[1]:
+                    continue             # the pads stand on their paw's sole
+                v = vol(parts[p] ^ parts[q])
+                if v > worst:
+                    worst, pair = v, f" ({p} / {q})"
+        check(worst < 0.01, f"legs as printed: largest overlap {worst if pair else 0:.4f} mm3{pair}")
 
     def drop(turn):
         m = rotz(lid, turn)

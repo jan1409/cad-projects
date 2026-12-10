@@ -350,6 +350,278 @@
    "params": {
     "plane": {
      "origin": [
+      "1*lxs",
+      "-(0 mm)",
+      0
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "HiprRodSk"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-lwb",
+      "0 mm"
+     ],
+     [
+      "lwb",
+      "0 mm"
+     ],
+     [
+      "(la + lwb)/2",
+      "(la - lwb)/2"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "(la + lwb)/2",
+     "(la - lwb)/2"
+    ],
+    "through": [
+     "0 mm",
+     "la + lRl"
+    ],
+    "end": [
+     "-(la + lwb)/2",
+     "(la - lwb)/2"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(la + lwb)/2",
+      "(la - lwb)/2"
+     ],
+     [
+      "-lwb",
+      "0 mm"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "HiprRodSk",
+    "distance": "lA",
+    "direction": "positive",
+    "name": "HiprRod",
+    "operation": "join",
+    "targets": [
+     "Unterteil"
+    ]
+   }
+  },
+  {
+   "command": "solid.sphere",
+   "params": {
+    "radius": "lRk",
+    "center": [
+     "1*lxs",
+     "-(lA)",
+     "la"
+    ],
+    "operation": "new",
+    "body_name": "HiprBall",
+    "name": "HiprBall"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "4*lRk",
+    "width": "4*lRk",
+    "height": "4*lRk",
+    "center": [
+     "1*lxs",
+     "-(lA)",
+     "-2*lRk"
+    ],
+    "operation": "cut",
+    "targets": [
+     "HiprBall"
+    ],
+    "name": "HiprBallCut"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Unterteil",
+    "tools": [
+     "HiprBall"
+    ],
+    "operation": "join",
+    "name": "HiprBallJoin"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      "-1*lxs",
+      "-(0 mm)",
+      0
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "HiplRodSk"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-lwb",
+      "0 mm"
+     ],
+     [
+      "lwb",
+      "0 mm"
+     ],
+     [
+      "(la + lwb)/2",
+      "(la - lwb)/2"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "(la + lwb)/2",
+     "(la - lwb)/2"
+    ],
+    "through": [
+     "0 mm",
+     "la + lRl"
+    ],
+    "end": [
+     "-(la + lwb)/2",
+     "(la - lwb)/2"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(la + lwb)/2",
+      "(la - lwb)/2"
+     ],
+     [
+      "-lwb",
+      "0 mm"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "HiplRodSk",
+    "distance": "lA",
+    "direction": "positive",
+    "name": "HiplRod",
+    "operation": "join",
+    "targets": [
+     "Unterteil"
+    ]
+   }
+  },
+  {
+   "command": "solid.sphere",
+   "params": {
+    "radius": "lRk",
+    "center": [
+     "-1*lxs",
+     "-(lA)",
+     "la"
+    ],
+    "operation": "new",
+    "body_name": "HiplBall",
+    "name": "HiplBall"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "4*lRk",
+    "width": "4*lRk",
+    "height": "4*lRk",
+    "center": [
+     "-1*lxs",
+     "-(lA)",
+     "-2*lRk"
+    ],
+    "operation": "cut",
+    "targets": [
+     "HiplBall"
+    ],
+    "name": "HiplBallCut"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Unterteil",
+    "tools": [
+     "HiplBall"
+    ],
+    "operation": "join",
+    "name": "HiplBallJoin"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
       0,
       0,
       0
@@ -940,6 +1212,300 @@
      "Unterteil"
     ],
     "name": "Detent3"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      "1*lxs",
+      0,
+      0
+     ],
+     "x_dir": [
+      0,
+      -1,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "HiprSlotSk"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "lA + lhtop - (la + lc)*sqrt(2)",
+      "la + lhtop"
+     ],
+     [
+      "lA - (la + lc)/sqrt(2)",
+      "la + (la + lc)/sqrt(2)"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "lA - (la + lc)/sqrt(2)",
+     "la + (la + lc)/sqrt(2)"
+    ],
+    "through": [
+     "lA + (la + lc)*cos(157.5 deg)",
+     "la + (la + lc)*sin(157.5 deg)"
+    ],
+    "end": [
+     "lA - (la + lc)",
+     "la"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "lA - (la + lc)",
+      "la"
+     ],
+     [
+      "lA - (la + lc)",
+      "-5 mm"
+     ],
+     [
+      "lA + 60 mm",
+      "-5 mm"
+     ],
+     [
+      "lA + 60 mm",
+      "la + lhtop"
+     ],
+     [
+      "lA + lhtop - (la + lc)*sqrt(2)",
+      "la + lhtop"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "HiprSlotSk",
+    "distance": "lwt + 2*lc",
+    "direction": "symmetric",
+    "operation": "cut",
+    "targets": [
+     "Unterteil"
+    ],
+    "name": "HiprSlot"
+   }
+  },
+  {
+   "command": "solid.cone",
+   "params": {
+    "radius": "lr0 + 0.02 mm",
+    "top_radius": "lrp - lhp",
+    "height": "lhp + lc*(sqrt(2) - 1) + 0.02 mm",
+    "base": [
+     "1*lxs + 1*(lwt/2 + lc - 0.02 mm)",
+     "-(lA)",
+     "la"
+    ],
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "operation": "cut",
+    "targets": [
+     "Unterteil"
+    ],
+    "name": "HiprSockA"
+   }
+  },
+  {
+   "command": "solid.cone",
+   "params": {
+    "radius": "lr0 + 0.02 mm",
+    "top_radius": "lrp - lhp",
+    "height": "lhp + lc*(sqrt(2) - 1) + 0.02 mm",
+    "base": [
+     "1*lxs + -1*(lwt/2 + lc - 0.02 mm)",
+     "-(lA)",
+     "la"
+    ],
+    "axis": [
+     -1,
+     0,
+     0
+    ],
+    "operation": "cut",
+    "targets": [
+     "Unterteil"
+    ],
+    "name": "HiprSockB"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      "-1*lxs",
+      0,
+      0
+     ],
+     "x_dir": [
+      0,
+      -1,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "HiplSlotSk"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "lA + lhtop - (la + lc)*sqrt(2)",
+      "la + lhtop"
+     ],
+     [
+      "lA - (la + lc)/sqrt(2)",
+      "la + (la + lc)/sqrt(2)"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "lA - (la + lc)/sqrt(2)",
+     "la + (la + lc)/sqrt(2)"
+    ],
+    "through": [
+     "lA + (la + lc)*cos(157.5 deg)",
+     "la + (la + lc)*sin(157.5 deg)"
+    ],
+    "end": [
+     "lA - (la + lc)",
+     "la"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "lA - (la + lc)",
+      "la"
+     ],
+     [
+      "lA - (la + lc)",
+      "-5 mm"
+     ],
+     [
+      "lA + 60 mm",
+      "-5 mm"
+     ],
+     [
+      "lA + 60 mm",
+      "la + lhtop"
+     ],
+     [
+      "lA + lhtop - (la + lc)*sqrt(2)",
+      "la + lhtop"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "HiplSlotSk",
+    "distance": "lwt + 2*lc",
+    "direction": "symmetric",
+    "operation": "cut",
+    "targets": [
+     "Unterteil"
+    ],
+    "name": "HiplSlot"
+   }
+  },
+  {
+   "command": "solid.cone",
+   "params": {
+    "radius": "lr0 + 0.02 mm",
+    "top_radius": "lrp - lhp",
+    "height": "lhp + lc*(sqrt(2) - 1) + 0.02 mm",
+    "base": [
+     "-1*lxs + 1*(lwt/2 + lc - 0.02 mm)",
+     "-(lA)",
+     "la"
+    ],
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "operation": "cut",
+    "targets": [
+     "Unterteil"
+    ],
+    "name": "HiplSockA"
+   }
+  },
+  {
+   "command": "solid.cone",
+   "params": {
+    "radius": "lr0 + 0.02 mm",
+    "top_radius": "lrp - lhp",
+    "height": "lhp + lc*(sqrt(2) - 1) + 0.02 mm",
+    "base": [
+     "-1*lxs + -1*(lwt/2 + lc - 0.02 mm)",
+     "-(lA)",
+     "la"
+    ],
+    "axis": [
+     -1,
+     0,
+     0
+    ],
+    "operation": "cut",
+    "targets": [
+     "Unterteil"
+    ],
+    "name": "HiplSockB"
    }
   }
  ]

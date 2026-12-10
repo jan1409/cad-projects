@@ -1,5 +1,5 @@
-// The SolidCraft master's check cases (Easter/solidcraft/bunny_gen/check_print.py CASES: rows Ei-Hase / Kugelkopf with
-// geom.py's names) and their page inputs, for bunny_check.mjs and bunny_check_case.mjs.
+// The SolidCraft master's check cases (Easter/solidcraft/bunny_gen/check_print.py CASES: rows Ei-Hase / Kugelkopf and
+// their legs rows with geom.py's names) and their page inputs, for bunny_check.mjs and bunny_check_case.mjs.
 import fs from "node:fs";
 
 export const spec = JSON.parse(fs.readFileSync(new URL("../../spec/bunny_params.json", import.meta.url)));
@@ -18,6 +18,11 @@ export const CASES = {
   egg_base40: ["egg", { base: 0.4 }],
   round_base80: ["round", { base: 0.8 }],
   egg_tailsup: ["egg", { tail_support: true }],
+  egg_legs: ["egg", { feet: "legs" }],
+  egg_legs_H100: ["egg", { feet: "legs", H: 100 }],
+  egg_legs_H220: ["egg", { feet: "legs", H: 220 }],
+  round_legs: ["round", { feet: "legs" }],
+  round_legs_base40: ["round", { feet: "legs", base: 0.4, tail_support: true }],
 };
 
 // geom.py's names -> the page's inputs [name, factor] (the page has percentages)

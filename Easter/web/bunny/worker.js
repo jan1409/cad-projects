@@ -1,16 +1,18 @@
 // Geometry worker for the Easter bunny page: loads OpenCascade (gzipped WASM in the shared vendor folder) and builds one
-// group of parts with src/bunny.js (the page runs three workers in parallel): "lower" (the lower part and its fit-test
-// ring), "lid" (the lid, its fit-test ring and the head cap with the pockets) or "ears" (both ears and their fit-test
-// stubs). Each part goes out as a welded mesh in its print pose with its exact volume, its area and (ears) the inner
-// ear's triangles; the page places the parts and writes the files. A bunny with a surface (texture, text, face:
-// env.skinned) gets its plain parts (makeLower / makeLid with plain: without feet, tail and ear pockets), which go out
-// as well as their remainders with the attachments as meshes (bunny_skin.js: bunnyRemainder, weldMesh, trimMesh) for
+// group of parts with src/bunny.js (the page runs three workers in parallel): "lower" (the lower part with its legs,
+// which print in place with it, and its fit-test ring), "lid" (the lid, its fit-test ring and the head cap with the
+// pockets) or "ears" (both ears and their fit-test stubs). Each part goes out as a welded mesh in its print pose with its
+// exact volume, its area and a flag per triangle (ears: the inner ear; the lower part: the legs' pads); the page places
+// the parts and writes the files. A bunny with a surface (texture, text, face: env.skinned) gets its plain parts
+// (makeLower / makeLid with plain: without feet, tail, hips and ear pockets), which go out as well as their remainders
+// with the attachments as meshes (bunny_skin.js: bunnyRemainder, weldMesh, trimMesh) and the legs for
 // texture_worker.js, which puts the skin on them and adds the attachments by mesh booleans.
 // Messages: in {type: "build", inputs, group: "lower" | "lid" | "ears"}; out ready / part {key, mesh} /
-// base {part, kept, loop, att: {add, sub, trim}} / done / error.
+// base {part, kept, loop, att: {add, sub, trim}, legs: {pos, tri} | null} / done / error.
 import opencascade from "./vendor/replicad_single.js";
 import * as R from "./vendor/replicad.js";
 import { bunnyEnv, makeLower, makeLid, makeEar, lidOuter, fitPart, printMesh, meshArea, bunnyAttachments } from "./src/bunny.js";
+import { legSolids } from "./src/bunny_legs.js";
 import { bunnyRemainder, weldMesh, trimMesh } from "./src/bunny_skin.js";
 import { exactVolume, cut, group } from "./src/occ.js";
 import * as join from "./vendor/texture/join.js";
@@ -35,6 +37,20 @@ ready.then(() => post({ type: "ready" }), fail);
 
 // the same mesh settings as node/bunny_build.mjs (the checked print files)
 const MESH = { tolerance: 0.01, angularTolerance: 0.1 };
+// replicad meshes ({vertices, triangles, faceGroups}) as one (the lower part and its legs)
+function catMeshes(ms) {
+  const nv = ms.reduce((n, m) => n + m.vertices.length, 0), nt = ms.reduce((n, m) => n + m.triangles.length, 0);
+  const vertices = new Float32Array(nv), triangles = new Uint32Array(nt), faceGroups = [];
+  let v = 0, k = 0;
+  for (const m of ms) {
+    vertices.set(m.vertices, v);
+    for (let i = 0; i < m.triangles.length; i++) triangles[k + i] = m.triangles[i] + v / 3;
+    for (const g of m.faceGroups) faceGroups.push({ ...g, start: g.start + k });
+    v += m.vertices.length;
+    k += m.triangles.length;
+  }
+  return { vertices, triangles, faceGroups };
+}
 
 self.onmessage = async ({ data }) => {
   if (data.type !== "build") return;
@@ -48,17 +64,22 @@ self.onmessage = async ({ data }) => {
       post({ type: "part", key, mesh: { pos, tri, inner, volume: exactVolume(R, solid), area: meshArea({ pos, tri }) } }, transfer);
     };
     // a plain part's remainder (the skin's base) and its attachments as meshes in the frame of the body
-    const sendBase = (part, solid, m) => {
+    // (the legs: their meshes as they print, appended to the skinned lower part)
+    const sendBase = (part, solid, m, legMeshes = []) => {
       const { kept, loop } = bunnyRemainder(join, env, m, part), ids = Uint32Array.from(loop), att = bunnyAttachments(R, env, part);
       const meshes = { add: att.add.map((s) => weldMesh(s.mesh(MESH))), sub: att.sub.map((s) => weldMesh(s.mesh(MESH))), trim: trimMesh(env, part) };
-      const transfer = [kept.pos.buffer, kept.tri.buffer, ids.buffer, ...[...meshes.add, ...meshes.sub, meshes.trim].flatMap((x) => [x.pos.buffer, x.tri.buffer])];
-      post({ type: "base", part, kept, loop: ids, att: meshes }, transfer);
+      const legs = legMeshes.length ? weldMesh(catMeshes(legMeshes)) : null;
+      const transfer = [kept.pos.buffer, kept.tri.buffer, ids.buffer, ...[...meshes.add, ...meshes.sub, meshes.trim, ...(legs ? [legs] : [])].flatMap((x) => [x.pos.buffer, x.tri.buffer])];
+      post({ type: "base", part, kept, loop: ids, att: meshes, legs }, transfer);
       return att;
     };
     if (data.group === "lower") {
+      // the legs print in place with the lower part: one part (a compound of the disjoint solids), its pads flagged
       const lower = makeLower(R, env, env.skinned), m = lower.mesh(MESH);
-      send("lower", lower, m);
-      if (env.skinned) sendBase("lower", lower, m);
+      const legs = env.legs ? legSolids(R, env).map((l) => l.solid) : [], legMeshes = legs.map((s) => s.mesh(MESH));
+      if (legs.length) send("lower", group(R, [lower.clone(), ...legs]), catMeshes([m, ...legMeshes]));
+      else send("lower", lower, m);
+      if (env.skinned) sendBase("lower", lower, m, legMeshes);
       send("fit_lower", fitPart(R, env, "fit_lower", lower));
     } else if (data.group === "lid") {
       const lid = makeLid(R, env, env.skinned), m = lid.mesh(MESH);

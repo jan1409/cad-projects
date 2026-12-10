@@ -3,12 +3,14 @@
 // motifs.js, paint.js) and mesh booleans by manifold-3d (passed in as MF: {Manifold, Mesh}, after setup()).
 // A textured part is the OpenCascade remainder of its plain body (makeLower / makeLid with plain: collar, bayonet,
 // cavity, bore, pins, boss blocks) with the texture skin over its outside (as the egg's, egg.js eggTexturedParts); what
-// would break the skin's rings comes on afterwards as mesh booleans: the feet and the tail are added (trimmed by the
-// part's inside, so they cannot fill the cavity), the ear pockets cut. The texture keeps off the places where those sit
-// and where the ears touch the head (keep-outs). The texture's value, the stamps' ink and the skin's extent ride through
+// would break the skin's rings comes on afterwards as mesh booleans: the feet, the tail and the legs' hips are added
+// (trimmed by the part's inside, so they cannot fill the cavity), the ear pockets and the hips' slots cut; the legs
+// themselves are appended to the lower part (they print in place with it). The texture keeps off the places where those
+// sit and where the ears touch the head (keep-outs). The texture's value, the stamps' ink and the skin's extent ride through
 // the booleans as vertex properties, for the colours and the preview.
 // Spec: Easter/spec/bunny_spec.md "Surfaces".
 import { cosine, earSide, earMatrix, coneFlips } from "./bunny.js";
+import { padFlags } from "./bunny_legs.js";
 export { SURFACE_PARAMS, surfaceEnv } from "./bunny.js";
 
 const DEG = Math.PI / 180;
@@ -198,9 +200,10 @@ export function trimMesh(env, part, n = 180) {
 // flat within KEEP.gap mm of what sits on the surface, the texture's full height KEEP.ramp mm further out
 export const KEEP = { gap: 0.6, ramp: 2.5 };
 
-// distance (mm, about) from p to the attachments of the textured parts: the feet and the tail (rest), the ears' blades
-// from their root edge in the head (v = -ear_sink: the slab must not run on through the body, where it came out at the
-// front of a small bunny's lower part) up to their fold (ears: earFrames)
+// distance (mm, about) from p to the attachments of the textured parts: the feet, the tail and the legs' hips (rest:
+// the box of the hip's knuckle and slot, |w| <= Rk up to hip_top over the axis, in front of the bunny's axis), the ears'
+// blades from their root edge in the head (v = -ear_sink: the slab must not run on through the body, where it came out
+// at the front of a small bunny's lower part) up to their fold (ears: earFrames)
 function keepDistance(env, p, ears, rest) {
   const [x, y, z] = p;
   let d = Infinity;
@@ -210,6 +213,10 @@ function keepDistance(env, p, ears, rest) {
       const qx = (x - side * f.x) / f.ax, qy = (y + f.y) / f.ay, qz = z / f.az, k2 = qx * qx + qy * qy + qz * qz;
       d = Math.min(d, (k2 - 1) / (2 * Math.hypot(qx / f.ax, qy / f.ay, qz / f.az)));
     }
+  }
+  if (rest && env.legs) {
+    const L = env.leg;
+    for (const side of [1, -1]) d = Math.min(d, Math.hypot(Math.max(0, Math.abs(x - side * L.xs) - L.Rk), Math.max(0, z - L.a - L.hip_top), Math.max(0, y)));
   }
   if (rest && env.tail && env.tail_part) {
     const [, cy, cz] = env.tail_c, r = env.tail_rr, rho = Math.hypot(x, y - cy), up = z - (cz - r * Math.SQRT2);
@@ -272,8 +279,8 @@ export const STAMP = { bevel: 0.5, margin: 1, fade: 0.6, gap: 1.5, ramp: 4, fron
 const FACE_UNITS = 53; // the faces' width in motif units (motifs.js: the eyes' outer edges)
 
 // the stamps' heights and margins on the grid: {field: {hs, cover, ink}, notes (textWraps, textMissing, stampMoved,
-// stampShrunk, stampTall), placed: [{what, s0, rows}]}. The text on the belly's front between the feet (or the foot
-// cone) and the seam, text_pos down from the seam; the face on the head's front, above the round head's chin
+// stampShrunk, stampTall), placed: [{what, s0, rows}]}. The text on the belly's front between the feet (the legs' hips,
+// or the foot cone) and the seam, text_pos down from the seam; the face on the head's front, above the round head's chin
 function bunnyStamps(T, env, prof, g, cache, fonts) {
   const st = env.stamps, rows = prof.rows, M = rows.s.length, sSeam = rows.s[prof.seam], sTip = rows.s[M - 1];
   const field = { hs: new Float32Array(g.nv), cover: new Float32Array(g.nv), ink: new Float32Array(g.nv) }, notes = new Set(), placed = [];
@@ -289,7 +296,7 @@ function bunnyStamps(T, env, prof, g, cache, fonts) {
   if (st.text) {
     const font = fonts?.[st.font];
     if (!font) throw new Error(`font "${st.font}" not loaded`);
-    const lo = Math.max(rows.s[prof.tangent], env.feet ? sAt(env.foot.az + 2) : 0), hi = sSeam - STAMP.gap;
+    const lo = Math.max(rows.s[prof.tangent], env.feet ? sAt(env.foot.az + 2) : env.legs ? sAt(env.leg.a + env.leg.hip_top + 2) : 0), hi = sSeam - STAMP.gap;
     const shapeAt = (size) => T.textShape(font, st.text, { size }), shape = shapeAt(st.size);
     if (shape.missing.length) notes.add("textMissing");
     let size = st.size, R = null;
@@ -338,7 +345,8 @@ export function bunnySheetSurface(env, t, texName = (id) => id, names = {}) {
   if (tex) {
     const zone = { lid: t("bunny.sheetZoneLid"), lower: t("bunny.sheetZoneLower"), both: t("bunny.sheetZoneBoth"),
       two: env.tex2 ? t("bunny.sheetZoneTwo", { name: texName(env.tex2.texture), n: env.tex2.N }) : "" }[env.zone];
-    const keep = t(env.feet && env.tail ? "bunny.sheetKeepOutAll" : env.feet ? "bunny.sheetKeepOutFeet" : env.tail ? "bunny.sheetKeepOutTail" : "bunny.sheetKeepOutEars");
+    const keep = t(env.legs ? (env.tail ? "bunny.sheetKeepOutLegsTail" : "bunny.sheetKeepOutLegs") : env.feet && env.tail ? "bunny.sheetKeepOutAll"
+      : env.feet ? "bunny.sheetKeepOutFeet" : env.tail ? "bunny.sheetKeepOutTail" : "bunny.sheetKeepOutEars");
     out.push("", [zone, keep].filter(Boolean).join(" "));
     const used = [...new Set([tex.texture, ...(env.tex2 ? [env.tex2.texture] : [])])], of = (k) => used.filter((id) => nm("kind", id) === k);
     if (of("pattern").length) out.push("", t("bunny.sheetPatternCredit", { names: of("pattern").map(texName).join(", ") }));
@@ -401,6 +409,17 @@ function fromManifold(man) {
   return { pos, tri, skin: { t0: ntri - nSkin, t1: ntri }, t, ink };
 }
 
+// a mesh {pos, tri, skin, t, ink} with another {pos, tri} appended (fields 0 there; the skin's range stays)
+function appendMesh(m, extra) {
+  const nv = m.pos.length / 3, pos = new Float64Array(m.pos.length + extra.pos.length), tri = new Uint32Array(m.tri.length + extra.tri.length);
+  pos.set(m.pos);
+  pos.set(extra.pos, m.pos.length);
+  tri.set(m.tri);
+  for (let i = 0; i < extra.tri.length; i++) tri[m.tri.length + i] = extra.tri[i] + nv;
+  const grow = (f) => { const out = new Float32Array(pos.length / 3); out.set(f); return out; };
+  return { ...m, pos, tri, t: grow(m.t), ink: grow(m.ink) };
+}
+
 // a skinned part with its attachments (att: {add: [mesh], sub: [mesh], trim: mesh}, meshes {pos, tri}):
 // (part ∪ (add − trim)) − sub, in manifold. fields: {t, ink} per vertex of the part (the skin's, 0 elsewhere)
 function attach(MF, part, fields, att) {
@@ -427,7 +446,8 @@ function attach(MF, part, fields, att) {
 }
 
 // both parts with the skin (env.tex in its zones, env.stamps on top) and their attachments. base: {lower, lid:
-// {kept, loop (bunnyRemainder), att: {add, sub, trim}}}; T: the texture library; MF: manifold-3d; cache: an object kept
+// {kept, loop (bunnyRemainder), att: {add, sub, trim}, legs (lower: the legs as they print, appended; or null)}}; T: the
+// texture library; MF: manifold-3d; cache: an object kept
 // between calls (the grid of one bunny shape, its keep-outs, the stamps' rasters); fonts: {id: glyph data} for a text.
 // One grid for both parts, so their seam rows are the same points. Returns {lower, lid: {pos, tri, skin: {t0, t1}, t,
 // ink}, h, g, prof, notes, placed}
@@ -445,7 +465,8 @@ export function bunnyTexturedParts(T, MF, env, base, L = 0.35, cache = {}, fonts
     });
   }
   const { prof, g, edges } = cache, { seam, tip } = prof;
-  const maskKey = JSON.stringify([env.feet, env.tail, env.tail_part, env.tail_c, env.ear_at, env.ear_splay, env.ear_L, env.ear_W, env.ear_wb, env.ear_shift, env.ear_sink, env.fold, env.fold_at]);
+  const maskKey = JSON.stringify([env.feet, env.legs && [env.leg.xs, env.leg.Rk, env.leg.a, env.leg.hip_top], env.tail, env.tail_part, env.tail_c, env.ear_at, env.ear_splay, env.ear_L,
+    env.ear_W, env.ear_wb, env.ear_shift, env.ear_sink, env.fold, env.fold_at]);
   if (cache.maskKey !== maskKey) Object.assign(cache, { maskKey, mask: keepOutMask(env, g, cache.gpos0) });
   const stamps = env.stamps ? bunnyStamps(T, env, prof, g, cache, fonts) : null;
   const { h, t } = T.surfaceHeights(g, { zones, mask: cache.mask, stamps: stamps?.field, ramp: env.tex?.ramp ?? STAMP.ramp },
@@ -468,14 +489,18 @@ export function bunnyTexturedParts(T, MF, env, base, L = 0.35, cache = {}, fonts
     const res = attach(MF, m, fields, base[part].att), P = res.pos;
     // manifold keeps float32 points: the bed and the split plane back to their exact heights (the lid prints on its rim)
     for (let i = 2; i < P.length; i += 3) if (Math.abs(P[i] - env.zs) < 2e-5) P[i] = env.zs; else if (Math.abs(P[i]) < 2e-5) P[i] = 0;
-    out[part] = res;
+    if (part === "lower" && base.lower.legs) { // the legs (float32 points: their bed back on z = 0)
+      const legs = { pos: Float64Array.from(base.lower.legs.pos, (v, i) => (i % 3 === 2 && Math.abs(v) < 2e-5 ? 0 : v)), tri: base.lower.legs.tri };
+      out[part] = appendMesh(res, legs);
+    } else out[part] = res;
   }
   return out;
 }
 
 // the textured parts in their colours (P: bunnyPaint; T with paint.js): the skin cut along the edges of the text and
-// the face (their ink at 0.5) and of the relief (the texture's value at P.edge), as egg.js eggPaint. Returns {lower,
-// lid: {mesh: {pos, tri, skin}, states, taken, layers}} (states per triangle, 0 = filament 1; null: all filament 1)
+// the face (their ink at 0.5) and of the relief (the texture's value at P.edge), as egg.js eggPaint; the legs' pads (the
+// triangles beyond the soles, P.sole) in P.pads. Returns {lower, lid: {mesh: {pos, tri, skin}, states, taken, layers}}
+// (states per triangle, 0 = filament 1; null: all filament 1)
 export const PAINT_SPECK = 0.5;
 export function bunnyPaintParts(T, P, parts) {
   const out = {};
@@ -484,18 +509,24 @@ export function bunnyPaintParts(T, P, parts) {
     const ink = P.stamps || ground, relief = P.relief || ground;
     if (ink !== ground && m.ink) layers.push({ c: m.ink, tau: 0.5, state: ink });
     if (relief !== ground && m.t) layers.push({ c: m.t, tau: P.edge, state: relief, speck: PAINT_SPECK });
-    if (!layers.length) {
-      out[part] = { mesh: m, states: ground > 1 ? new Uint8Array(m.tri.length / 3).fill(ground) : null };
-      continue;
+    if (!layers.length) out[part] = { mesh: m, states: ground > 1 ? new Uint8Array(m.tri.length / 3).fill(ground) : null };
+    else {
+      const r = T.paintRegions(m, ground, layers), n = r.states.length, sk = m.skin;
+      let t0 = 0;
+      while (t0 < n && r.origin[t0] < sk.t0) t0++;
+      let t1 = t0;
+      while (t1 < n && r.origin[t1] < sk.t1) t1++;
+      for (let f = 0; f < n; f++) if (r.states[f] === 1) r.states[f] = 0;
+      out[part] = { mesh: { pos: r.pos, tri: r.tri, skin: { t0, t1 } }, states: r.states, taken: r.taken, specks: r.specks,
+        layers: layers.map((l, i) => ({ ...l, c: r.fields[i] })) };
     }
-    const r = T.paintRegions(m, ground, layers), n = r.states.length, sk = m.skin;
-    let t0 = 0;
-    while (t0 < n && r.origin[t0] < sk.t0) t0++;
-    let t1 = t0;
-    while (t1 < n && r.origin[t1] < sk.t1) t1++;
-    for (let f = 0; f < n; f++) if (r.states[f] === 1) r.states[f] = 0;
-    out[part] = { mesh: { pos: r.pos, tri: r.tri, skin: { t0, t1 } }, states: r.states, taken: r.taken, specks: r.specks,
-      layers: layers.map((l, i) => ({ ...l, c: r.fields[i] })) };
+    if (part === "lower" && P.pads > 1 && P.sole !== null) {
+      const o = out[part], flags = padFlags(P.sole, o.mesh.pos, o.mesh.tri);
+      if (flags.some((x) => x)) {
+        o.states ??= new Uint8Array(flags.length);
+        for (let f = 0; f < flags.length; f++) if (flags[f]) o.states[f] = P.pads;
+      }
+    }
   }
   return out;
 }

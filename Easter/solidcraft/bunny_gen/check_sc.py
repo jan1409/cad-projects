@@ -1,6 +1,7 @@
-"""Build the SolidCraft master from all.json and hold its bodies against references, over parameter sets in both
+"""Build the SolidCraft master from all.json and hold its bodies against references, over parameter sets in all
 configuration rows: the lower part and the lid against the mesh model of ref.py, the ears against the browser port
-(Easter/web/node/bunny_ears_ref.mjs: ear B's rounds and drafted dish, built as gen.py builds them).
+(Easter/web/node/bunny_ears_ref.mjs: ear B's rounds and drafted dish, built as gen.py builds them), the legs' links,
+paws and pads (rows "... Beine") against legs.py.
 
   .venv/Scripts/python.exe check_sc.py             gen.py, build Easter/solidcraft/easter_bunny.sc, check all sets
   .venv/Scripts/python.exe check_sc.py --no-build  check the existing .sc
@@ -32,6 +33,8 @@ NODE_REF = os.path.normpath(os.path.join(HERE, "..", "..", "web", "node", "bunny
 SC = os.path.normpath(os.path.join(HERE, "..", "easter_bunny.sc"))
 JAN = r"D:\CreativeProjects\Solidcraft_Models\Easter_bunny_v1.sc"
 BODIES = ("Unterteil", "Deckel", "Ohr_rechts", "Ohr_links")
+LEG_BODIES = tuple(f"{k.format(sn)}" for sn in ("rechts", "links")
+                   for k in ("Bein_{}_1", "Bein_{}_2", "Pfote_{}", "Ballen_{}"))
 TOL = 0.2
 SETS = {
     "Ei-Hase": [
@@ -51,6 +54,15 @@ SETS = {
         {"t": 2.4, "H": 120}, {"ear_splay": 24.0, "ear_turn": 20.0}, {"ear_dish": 0.0},
         {"base": 0.40}, {"base": 0.80}, {"tail_support": True, "base": 0.40},
         {"kb": 0.65}, {"sr": 0.28},                             # the tail was on the lid here before the base
+    ],
+    "Ei-Hase Beine": [
+        {}, {"H": 100}, {"H": 220}, {"base": 0.40}, {"base": 0.80}, {"k": 0.40}, {"k": 0.65}, {"tail_support": True},
+        {"H": 220, "k": 0.65, "base": 0.80, "tail_support": True},
+        {"H": 100, "k": 0.40, "base": 0.40},                    # too narrow: the hip rod reaches the surface (geom: legs)
+    ],
+    "Kugelkopf Beine": [
+        {}, {"H": 100}, {"H": 220}, {"base": 0.40}, {"base": 0.80}, {"kb": 0.45}, {"kb": 0.65},
+        {"tail_support": True, "base": 0.40}, {"H": 100, "kb": 0.45, "base": 0.40},
     ],
 }
 
@@ -78,7 +90,9 @@ def build():
 
 def main():
     import gen
+    import legs
     import ref
+    legs.resolution(256)
     if "--no-build" not in sys.argv:
         build()
     quick = "--quick" in sys.argv
@@ -139,7 +153,8 @@ def main():
     with ThreadPoolExecutor(4) as pool:
         futs = {key: pool.submit(sc_eval, (i, key, states[(row, g["dish_kind"][1], g["dish_kind"][-1])], params))
                 for i, (row, key, p, full, g, params) in enumerate(todo) if g["tail_part"] == "lower"}
-        refs_all = {key: {k: m.volume() for k, m in ref.bodies(g).items()} for _, key, _, _, g, _ in todo if key in futs}
+        refs_all = {key: {k: m.volume() for k, m in ref.bodies(g, with_legs=True).items()}
+                    for _, key, _, _, g, _ in todo if key in futs}
         for row, key, p, full, g, params in todo:
             _, probs = geom.checks(g)
             if key not in futs:
@@ -173,7 +188,7 @@ def main():
             continue
         refs.update({k: er[k] for k in ("Ohr_rechts", "Ohr_links")})
         row_txt, ok_all = [], True
-        for name in BODIES:
+        for name in BODIES + (LEG_BODIES if "Bein_rechts_1" in refs else ()):
             b = got.get(name)
             if b is None:
                 row_txt.append(f"{name} missing")
@@ -182,7 +197,16 @@ def main():
             dv = b["volume_mm3"] - refs[name]
             ok = abs(dv) < TOL + 1e-5 * refs[name] and b["closed"]
             ok_all &= ok
+            if name in LEG_BODIES and ok:      # the legs: only the worst one, unless one fails
+                continue
             row_txt.append(f"{name[:6]} {b['volume_mm3']:9.1f} {dv:+7.3f}{'' if ok else ' FAIL'}")
+        if "Bein_rechts_1" in refs:
+            dl = max(abs(got[n]["volume_mm3"] - refs[n]) for n in LEG_BODIES if n in got)
+            row_txt.append(f"legs max {dl:.3f}")
+        extra_bodies = sorted(set(got) - set(BODIES) - set(LEG_BODIES))
+        if extra_bodies:
+            row_txt.append(f"extra bodies {extra_bodies} FAIL")
+            ok_all = False
         bad += not ok_all
         print(f"  {json.dumps(p):48s} " + "  ".join(row_txt) + f"  {dt:.0f} s{extra}")
     shutil.rmtree(tmp, ignore_errors=True)

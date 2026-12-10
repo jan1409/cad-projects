@@ -245,7 +245,7 @@ if (!args.includes("--skip-geometry")) {
     }
   }
   // Easter bunnies: both default bunnies, the smallest egg bunny with both ears folded at the lowest angle, the largest
-  // round bunny; every part and fit part closed, mesh volume = B-rep volume, on z = 0 and as tall as computed, no
+  // round bunny with legs; every part and fit part closed, mesh volume = B-rep volume, on z = 0 and as tall as computed, no
   // overhang beyond 47° and no ridge leading outwards, the inner ears painted, the 3MF reads back, the plate fits its
   // bed (Easter/web/node/bunny_build.mjs; the whole range: --sweep)
   {
@@ -253,7 +253,7 @@ if (!args.includes("--skip-geometry")) {
     const cfgs = [["variant=egg"], ["variant=round"],
       ["variant=egg", `height=${BP.height.min}`, `width=${BP.width.min}`, `split=${BP.split.min}`, "fold=both", `fold_angle=${BP.fold_angle.min}`],
       ["variant=round", `height=${BP.height.max}`, `belly=${BP.belly.max}`, `belly_at=${BP.belly_at.max}`, `neck=${BP.neck.max}`, `head=${BP.head.max}`,
-        `head_top=${BP.head_top.max}`, `chin=${BP.chin.max}`, "fold=right"]];
+        `head_top=${BP.head_top.max}`, `chin=${BP.chin.max}`, "fold=right", "feet=legs"]];
     for (const cfg of cfgs) {
       await step(`geometry Easter bunny ${cfg.join(" ")}`, () => {
         const out = execFileSync(process.execPath, [path.join(root, "Easter/web/node/bunny_build.mjs"), ...cfg], { encoding: "utf8", maxBuffer: 1 << 26 });
@@ -261,10 +261,10 @@ if (!args.includes("--skip-geometry")) {
         assert.ok(row?.endsWith("| ok |"), row ?? out);
       });
     }
-    // surfaces: both default bunnies with their textures, the round one with text, face and colours; closed, the
-    // keep-outs flat, the ears clear of the relief, no overhang, the colours on their sides of the edges
+    // surfaces: both default bunnies with their textures, the round one with legs, text, face and colours (the pads
+    // too); closed, the keep-outs flat, the ears clear of the relief, no overhang, the colours on their sides of the edges
     // (Easter/web/node/bunny_texture_check.mjs; with --slice and --slice-colours: PrusaSlicer)
-    for (const cfg of [["variant=egg"], ["variant=round", "text=Anna", "face=face_mouth", "relief_filament=2", "stamp_filament=3"]]) {
+    for (const cfg of [["variant=egg"], ["variant=round", "feet=legs", "text=Anna", "face=face_mouth", "relief_filament=2", "stamp_filament=3", "pad_filament=4"]]) {
       await step(`geometry Easter bunny surface ${cfg.join(" ")}`, () => {
         const out = execFileSync(process.execPath, [path.join(root, "Easter/web/node/bunny_texture_check.mjs"), ...cfg], { encoding: "utf8", maxBuffer: 1 << 26 });
         assert.ok(out.trim().endsWith("ok"), out);
@@ -877,7 +877,7 @@ await step("translations", async () => {
   }
   { // Easter bunny build sheets: both default bunnies (one colour), the smallest egg bunny with both ears folded and
     // every colour set (lid, ears, inner ears), a flat round bunny whose tail moves to the head, the largest one (plate
-    // on the 360 mm bed, too big for the smaller printers), the ears moved up
+    // on the 360 mm bed, too big for the smaller printers), the ears moved up, legs (pads in their own filament or not)
     const { bunnyEnv, bunnyBuildSheet, bunnyPaint, bunnySizes } = await import("../Easter/web/src/bunny.js");
     const P = bunnySpec.parameters, base = Object.fromEntries(Object.entries(P).map(([k, p]) => [k, p.default]));
     const of = (v, extra = {}) => ({ ...base, ...bunnySpec.variants[v].defaults, ...extra });
@@ -886,6 +886,8 @@ await step("translations", async () => {
       [of("round", { belly_at: P.belly_at.min, height: P.height.min, tail: true }), "Bambu Studio", 256],
       [of("round", { height: P.height.max, belly: P.belly.max, head: P.head.max, fold: "right", ear_filament: 2 }), "PrusaSlicer", 360],
       [of("egg", { height: P.height.min, ear_spacing: P.ear_spacing.max, ear_splay: P.ear_splay.max, fold: "none" }), "OrcaSlicer", 256],
+      [of("egg", { feet: "legs", pad_filament: 3, lid_filament: 2 }), "PrusaSlicer", 256],
+      [of("round", { feet: "legs", tail: false, pad_filament: 0, text: "Anna" }), "OrcaSlicer", 256],
       // surfaces: smooth with text and face in their own filament, textures in every zone, a pattern, a map, an image
       [of("round", { pattern: "smooth", text: "Anna\nMax", face: "face_mouth", stamp_filament: 2 }), "PrusaSlicer", 256],
       [of("egg", { text: "Ostern", text_font: "zilla", face: "face_sleepy", relief_filament: 2, stamp_filament: 3, colour_edge: 35 }), "Bambu Studio", 256],

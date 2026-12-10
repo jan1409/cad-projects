@@ -3,7 +3,8 @@
 // Two body styles, both solids of revolution about Z split at the belly z = zs and opened by the Easter egg's bayonet
 // with keyed pins (src/bayonet.js): "egg" (the egg's profile) and "round" (lower ellipse, cosine shoulder in to the neck,
 // cosine flare out to the head's equator, quarter ellipse to the pole). Ears are separate parts, printed flat and
-// plugged into pockets in the head with a barbed tongue; one ear or both can be folded.
+// plugged into pockets in the head with a barbed tongue; one ear or both can be folded. Instead of the feet the bunny can
+// have movable legs that print in place with the lower part (src/bunny_legs.js).
 // Frame: body axis = Z, foot on z = 0, front = -Y (face, feet), ears at +-X (side +1: the ear on +X, the right one seen
 // from the front), tail at +Y; the lid modelled closed and locked. An ear is built in its print frame (laid on its
 // back: x = side * across, y = along from the root, z = out of the back face) and turned into place by earToBody.
@@ -11,6 +12,7 @@
 // Node (replicad passed in as R).
 import { fuse, cut, common, group, outline, revolve, hermite } from "./occ.js";
 import { bayonetSizes, collar, grooves, boreProfile, pins, pinAngles } from "./bayonet.js";
+import { legSizes, hipAdd, hipSub, padFlags } from "./bunny_legs.js";
 
 const DEG = Math.PI / 180, RAD = 180 / Math.PI; // as Python's math.radians / math.degrees
 const N_ARC = 2000; // geom.py's samples per profile piece (surface distances, the lid cavity's radius)
@@ -586,7 +588,7 @@ export function surfaceEnv(spec, inputs, g) {
 // The searches take a few hundred ms on small bunnies: the last few results are kept
 // (by the inputs of the shape); the surface's part (surfaceEnv) is added on every call
 const envCache = new Map();
-export const COLOUR_PARAMS = ["lid_filament", "ear_filament", "inner_filament", "relief_filament", "colour_edge", "stamp_filament"];
+export const COLOUR_PARAMS = ["lid_filament", "ear_filament", "inner_filament", "pad_filament", "relief_filament", "colour_edge", "stamp_filament"];
 const NOT_SHAPE = new Set([...SURFACE_PARAMS, ...COLOUR_PARAMS, "slicer"]);
 export function bunnyEnv(spec, inputs) {
   const key = JSON.stringify(Object.keys(spec.parameters).filter((k) => !NOT_SHAPE.has(k)).map((k) => inputs[k]));
@@ -614,6 +616,9 @@ function deriveEnv(spec, inputs) {
     val = Math.min(top, val + 0.005);
   }
   const g = { ...q, ...bg, shape: s };
+  // feet: "none" | "feet" | "legs" (geom.py: True / False as feet / none)
+  const kind = q.feet === true ? "feet" : q.feet === false ? "none" : q.feet ?? "none";
+  Object.assign(g, { feet: kind === "feet", legs: kind === "legs", feet_kind: kind });
   g[`${key}_wanted`] = q[key];
   g.clamped = val > q[key] + 1e-9 ? key : null;
   g.clamp_why = why;
@@ -638,6 +643,8 @@ function deriveEnv(spec, inputs) {
   }
   if (!ok && g.boss_at !== g.ear_at) bosses(g);
   feetTail(g);
+  // the legs' sizes (also without legs, as geom.py: the master's rows need the hip axis)
+  g.leg = legSizes(s.leg, g.H, (z) => rOut(g, z));
   // the ear root point and the tongue axis (gen.py's er0, ez0, da, dv), the folds
   g.er0 = g.rH * Math.sin(g.ear_at * DEG);
   g.ez0 = g.zE + g.a3 * Math.cos(g.ear_at * DEG);
@@ -648,7 +655,8 @@ function deriveEnv(spec, inputs) {
 }
 
 // [] when the bunny can be built, else reasons (geom.checks without the section leans, which the construction keeps):
-// "rim" (lid rim under min_wall), "opening", "shoulder", "pocket", "mouth", "boss", "tail" (the ball sunk too deep)
+// "rim" (lid rim under min_wall), "opening", "shoulder", "pocket", "mouth", "boss", "tail" (the ball sunk too deep),
+// "legs" (the hip's rod would come out of the body: a narrow base)
 export function bunnyProblems(env) {
   const out = [];
   if (env.rim < env.min_wall) out.push("rim");
@@ -658,6 +666,7 @@ export function bunnyProblems(env) {
   if (env.mouth_room < 0.5 - 1e-9) out.push("mouth");
   if (env.boss_clear < env.boss_gap - 1e-9) out.push("boss");
   if (env.tail && !env.tail_ok) out.push("tail");
+  if (env.legs && env.leg.rod_inside < 0.5) out.push("legs");
   return out;
 }
 
@@ -726,22 +735,26 @@ function tailSolid(R, env) {
     .sketchOnPlane("XZ").revolve([0, 0, 1]).translate([0, env.tail_c[1], env.tail_c[2]]);
 }
 
-// the lower part (frame of the body, standing on its foot): foot and lower ellipse, collar, feet, tail, cavity (a flat
-// floor t high, the ellipse (B1, A1) from thf to thc, then 45° to the collar's inner wall), keyed grooves
+// the lower part (frame of the body, standing on its foot): foot and lower ellipse, collar, feet, tail, the hips' rods
+// and knuckles, cavity (a flat floor t high, the ellipse (B1, A1) from thf to thc, then 45° to the collar's inner
+// wall), keyed grooves, the hips' slots and sockets (the legs themselves: bunny_legs.js legSolids)
 // the feet: half-ellipsoids at the front, cut at the bed
 function feetSolids(R, env) {
   const f = env.foot, big = 4 * env.b;
   return [1, -1].map((side) => cut(R, R.makeEllipsoid(f.ax, f.ay, f.az).translate([side * f.x, -f.y, 0]), R.makeBox([-big, -big, -big], [big, big, 0])));
 }
-// plain: without feet and tail (a textured part gets them by mesh booleans: bunnyAttachments)
+// plain: without feet, tail and hips (a textured part gets them by mesh booleans: bunnyAttachments)
 export function makeLower(R, env, plain = false) {
   const { zs, b, a1, rf, rt, zt, B1, A1, thf, thc, ri, t, shape: s } = env;
   let body = fuse(R, revolve(R, [0, zs], [[0, 0], [rf, 0], [rt, zt], [[b, zs], b, a1]]), collar(R, env));
   if (env.feet && !plain) body = fuse(R, body, group(R, feetSolids(R, env)));
   if (env.tail && env.tail_part === "lower" && !plain) body = fuse(R, body, tailSolid(R, env));
+  if (env.legs && !plain) for (const side of [1, -1]) body = fuse(R, body, hipAdd(R, env, side));
   body = cut(R, body, revolve(R, [B1 * Math.sin(thc), zs - A1 * Math.cos(thc)],
     [[ri, zs - s.hw], [ri, zs + s.hc + 1], [0, zs + s.hc + 1], [0, t], [B1 * Math.sin(thf), t], [[B1 * Math.sin(thc), zs - A1 * Math.cos(thc)], B1, A1]]));
-  return grooves(R, body, env, pinAngles(s));
+  body = grooves(R, body, env, pinAngles(s));
+  if (env.legs && !plain) for (const side of [1, -1]) body = cut(R, body, hipSub(R, env, side));
+  return body;
 }
 
 // the lid (frame of the body, closed and locked): the head (with the tail on a flat bunny), hollowed but for the boss
@@ -754,11 +767,12 @@ export function makeLid(R, env, plain = false) {
   if (plain) return body;
   return cut(R, body, group(R, [1, -1].map((side) => earToBody(env, side, pocketTool(R, env, side)))));
 }
-// what a plain part (makeLower / makeLid with plain) lacks, as solids in the frame of the body: add (feet, tail), sub
-// (the ear pockets)
+// what a plain part (makeLower / makeLid with plain) lacks, as solids in the frame of the body: add (feet, tail, the
+// hips' rods and knuckles), sub (the ear pockets, the hips' slots and sockets)
 export function bunnyAttachments(R, env, part) {
   const add = [], sub = [];
   if (part === "lower" && env.feet) add.push(...feetSolids(R, env));
+  if (part === "lower" && env.legs) for (const side of [1, -1]) { add.push(hipAdd(R, env, side)); sub.push(hipSub(R, env, side)); }
   if (env.tail && env.tail_part === part) add.push(tailSolid(R, env));
   if (part === "lid") for (const side of [1, -1]) sub.push(earToBody(env, side, pocketTool(R, env, side)));
   return { add, sub };
@@ -1075,12 +1089,12 @@ function earTop(env, side) {
   return top;
 }
 // sizes: the body's and the parts' as they print [width, depth, height] (estimates before the build; the ears with
-// their tongues), the height with the ears
+// their tongues, the lower part with its legs), the height with the ears
 export function bunnySizes(env) {
   const w = 2 * env.b, earLen = env.ear_L + env.ear_sink + env.uend * 0.9;
   return {
     total: Math.max(env.H, earTop(env, 1), earTop(env, -1)),
-    lower: [w, w, env.zs + env.shape.hc], lid: [w, w, env.H - env.zs],
+    lower: [w, env.legs ? env.b + Math.max(env.b, env.leg.length + env.leg.pad_h) : w, env.zs + env.shape.hc], lid: [w, w, env.H - env.zs],
     ear: [env.ear_W, earLen, env.ear_t],
   };
 }
@@ -1211,12 +1225,13 @@ export function coneFlips(m) {
 }
 
 // a part's mesh as it prints: replicad's mesh m of the part's solid (build frame) welded (as src/paint3mf.js weld,
-// degenerate triangles dropped), moved into its print pose (the print face exactly on z = 0); an ear's inner-ear flag
-// per triangle carried along; the 45° cones of the other parts flipped first (coneFlips, in place on m). Returns
-// {mesh: {pos, tri}, inner: Uint8Array | null}
+// degenerate triangles dropped), moved into its print pose (the print face exactly on z = 0); a flag per triangle
+// carried along: an ear's inner ear, the pads of the lower part's legs (m: the lower part and its legs); the 45° cones of
+// the other parts flipped first (coneFlips, in place on m). Returns {mesh: {pos, tri}, inner: Uint8Array | null}
 export function printMesh(env, part, m) {
-  const flags = part === "ear_right" || part === "ear_left" ? innerEarFlags(env, m, sideOf(part)) : null;
-  if (!flags) coneFlips(m);
+  const ear = part === "ear_right" || part === "ear_left";
+  const flags = ear ? innerEarFlags(env, m, sideOf(part)) : part === "lower" && env.legs ? padFlags(soleY(env), m.vertices, m.triangles) : null;
+  if (!ear) coneFlips(m);
   const map = new Map(), pos = [], remap = new Int32Array(m.vertices.length / 3), dz = printLift(env, part);
   for (let i = 0; i < remap.length; i++) {
     const x = m.vertices[3 * i], y = m.vertices[3 * i + 1], z = m.vertices[3 * i + 2];
@@ -1232,27 +1247,31 @@ export function printMesh(env, part, m) {
   }
   return { mesh: { pos, tri }, inner: flags && inner.some((x) => x) ? Uint8Array.from(inner) : null };
 }
+// the y of the legs' soles (frame of the body: the pads lie beyond it)
+export const soleY = (env) => -(env.leg.ub + env.leg.paw_t);
 // the paint of a part (bunnyPaint): null on filament 1 throughout, else the filament per triangle (the lid and its fit
-// parts, the ears and their stubs, the inner ear: inner flags of printMesh)
+// parts, the ears and their stubs; the flagged triangles of printMesh: the inner ear, the pads of the lower part's legs)
 export function partStates(part, ntri, inner, paint) {
   const base = part === "lid" || part === "fit_lid" || part === "fit_head" ? paint.lid : isEar(part) ? paint.ears : 1;
-  if (base === 1 && !(inner && paint.inner > 1)) return null;
+  const mark = isEar(part) ? paint.inner : part === "lower" ? paint.pads : 0;
+  if (base === 1 && !(inner && mark > 1)) return null;
   const st = new Uint8Array(ntri).fill(base);
-  if (inner && paint.inner) for (let f = 0; f < ntri; f++) if (inner[f]) st[f] = paint.inner;
+  if (inner && mark) for (let f = 0; f < ntri; f++) if (inner[f]) st[f] = mark;
   return st;
 }
 
-// colours: filaments 1-4 of the lid, the ears, the inner ear (0: the ear's), the texture's raised parts and the text
-// and face (0: their part's ground); edge: the share of the texture's height from which it takes its colour. The lower
-// part is filament 1
+// colours: filaments 1-4 of the lid, the ears, the inner ear (0: the ear's), the legs' pads (0: the paw's), the
+// texture's raised parts and the text and face (0: their part's ground); edge: the share of the texture's height from
+// which it takes its colour; sole: the legs' soles (soleY, null without legs). The lower part is filament 1
 export function bunnyPaint(env, inputs) {
   const fil = (v, lo) => Math.max(lo, Math.min(4, Math.round(Number(v) || 0)));
   const P = {
     lid: fil(inputs.lid_filament ?? 1, 1), ears: fil(inputs.ear_filament ?? 1, 1), inner: env.dish_kind[1] || env.dish_kind[-1] ? fil(inputs.inner_filament ?? 0, 0) : 0,
+    pads: env.legs ? fil(inputs.pad_filament ?? 2, 0) : 0, sole: env.legs ? soleY(env) : null,
     relief: env.textured ? fil(inputs.relief_filament ?? 0, 0) : 0, stamps: env.stamps ? fil(inputs.stamp_filament ?? 0, 0) : 0,
     edge: (inputs.colour_edge ?? 50) / 100,
   };
-  P.filaments = [...new Set([1, P.lid, P.ears, P.inner, P.relief, P.stamps].filter((f) => f > 0))].sort((x, y) => x - y);
+  P.filaments = [...new Set([1, P.lid, P.ears, P.inner, P.pads, P.relief, P.stamps].filter((f) => f > 0))].sort((x, y) => x - y);
   return P;
 }
 
@@ -1291,7 +1310,7 @@ export function plateObjects(items, gap = 8) {
   return { objects, bed: best.bed };
 }
 
-export const bunnyTag = (env) => `${env.style === "egg" ? "egg" : "round"}_${env.H}mm${env.fold !== "none" ? `_fold-${env.fold}` : ""}`;
+export const bunnyTag = (env) => `${env.style === "egg" ? "egg" : "round"}_${env.H}mm${env.fold !== "none" ? `_fold-${env.fold}` : ""}${env.legs ? "_legs" : ""}`;
 
 // Markdown build sheet; title in the sheet's language; t: translator of src/strings.js; file(part): its STL name;
 // slicer: label of the slicer the 3MF is for; sizes: {part: [x, y, z] as printed} of the built parts; plateBed: the bed
@@ -1309,7 +1328,8 @@ export function bunnyBuildSheet(env, paint, title, printers, slicer, sizes, plat
   ];
   const foldKey = { left: "bunny.sheetFoldLeft", right: "bunny.sheetFoldRight", both: "bunny.sheetFoldBoth" }[env.fold];
   if (foldKey) lines.push("", t(foldKey, { a: env.fold_ang, p: 100 * env.fold_at }));
-  const extras = [env.feet ? t("bunny.sheetFeet") : null, env.tail ? t(env.tail_part === "lid" ? "bunny.sheetTailLid" : "bunny.sheetTail") : null].filter(Boolean);
+  const extras = [env.feet ? t("bunny.sheetFeet") : null, env.legs ? t("bunny.sheetLegs", { l: env.leg.length + env.leg.pad_h - env.b, h: env.leg.paw_h, c: env.leg.c }) : null,
+    env.tail ? t(env.tail_part === "lid" ? "bunny.sheetTailLid" : "bunny.sheetTail") : null].filter(Boolean);
   if (extras.length) lines.push("", extras.join(" "));
   if (notes.includes("widened")) lines.push("", t(env.style === "egg" ? "bunny.sheetWidenedEgg" : "bunny.sheetWidenedRound", { a: 100 * env[`${env.clamped}_wanted`], b: 100 * env[env.clamped] }));
   if (notes.includes("earsMoved")) lines.push("", t("bunny.sheetEarsMoved", { a: env.ear_at_wanted, b: env.ear_at }));
@@ -1323,6 +1343,7 @@ export function bunnyBuildSheet(env, paint, title, printers, slicer, sizes, plat
   if (nf > 1) {
     lines.push("", `## ${t("bunny.sheetColours")}`, "", `- ${t("bunny.sheetColourParts", { lid: paint.lid, ears: paint.ears })}`);
     if (paint.inner) lines.push(`- ${t("bunny.sheetColourInner", { n: paint.inner })}`);
+    if (paint.pads) lines.push(`- ${t("bunny.sheetColourPads", { n: paint.pads })}`);
     if (paint.relief) lines.push(`- ${t("bunny.sheetColourRelief", { n: paint.relief, e: 100 * paint.edge, s: extra.speck ?? 0.5 })}`);
     if (paint.stamps) lines.push(`- ${t("bunny.sheetColourStamps", { n: paint.stamps })}`);
     if (extra.changes) lines.push(`- ${t("bunny.sheetColourChanges", { n: extra.changes.changes, m: extra.changes.multi, k: extra.changes.layers })}`);
@@ -1330,13 +1351,16 @@ export function bunnyBuildSheet(env, paint, title, printers, slicer, sizes, plat
   }
   lines.push("", `## ${t("bunny.sheetPrinting")}`, "", `- ${t("bunny.sheetFitFirst")}`, `- ${t("bunny.sheetNoSupports", { a: s.aov })}`,
     `- ${t("bunny.sheetPoses")}`, `- ${t("bunny.sheetWall", { t: env.t })}`);
+  if (env.legs) lines.push(`- ${t("bunny.sheetLegsPrint", { c: env.leg.c })}`);
   if (extra.ramp !== undefined) lines.push(`- ${Number.isFinite(extra.ramp) ? t("bunny.sheetTexRamps", { r: extra.ramp }) : t("bunny.sheetTexRampsFree")}`);
   if (plateBed > 256) lines.push(`- ${t("bunny.sheetPlateBig", { bed: plateBed })}`);
   for (const [name, [x, y, z]] of Object.entries(printers)) {
     const big = Object.values(sizes).some(([a, b, c]) => Math.max(a, b) > Math.max(x, y) || Math.min(a, b) > Math.min(x, y) || c > z);
     if (big) lines.push(`- ${t("bunny.sheetTooBig", { printer: name })}`);
   }
-  lines.push("", `## ${t("bunny.sheetAssembly")}`, "", `- ${t("bunny.sheetEarsIn", { f: env.ear_fit })}`, `- ${t("bunny.sheetEarsOut")}`,
+  lines.push("", `## ${t("bunny.sheetAssembly")}`, "");
+  if (env.legs) lines.push(`- ${t("bunny.sheetLegsFree")}`);
+  lines.push(`- ${t("bunny.sheetEarsIn", { f: env.ear_fit })}`, `- ${t("bunny.sheetEarsOut")}`,
     `- ${t("bunny.sheetClose1")}`, `- ${t("bunny.sheetClose2", { lock: s.lock })}`, `- ${t("bunny.sheetClose3")}`);
   return lines.join("\n") + "\n";
 }

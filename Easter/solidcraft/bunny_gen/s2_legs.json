@@ -1,0 +1,5072 @@
+{
+ "commands": [
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      "1*lxs",
+      "-(lA)",
+      0
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "G1rRodSk"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-lwb",
+      "0 mm"
+     ],
+     [
+      "lwb",
+      "0 mm"
+     ],
+     [
+      "(la + lwb)/2",
+      "(la - lwb)/2"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "(la + lwb)/2",
+     "(la - lwb)/2"
+    ],
+    "through": [
+     "0 mm",
+     "la + lRl"
+    ],
+    "end": [
+     "-(la + lwb)/2",
+     "(la - lwb)/2"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(la + lwb)/2",
+      "(la - lwb)/2"
+     ],
+     [
+      "-lwb",
+      "0 mm"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "G1rRodSk",
+    "distance": "lpitch",
+    "direction": "positive",
+    "name": "G1rRod",
+    "operation": "new",
+    "body_name": "Bein_rechts_1"
+   }
+  },
+  {
+   "command": "solid.sphere",
+   "params": {
+    "radius": "lRk + lc",
+    "center": [
+     "1*lxs",
+     "-(lA)",
+     "la"
+    ],
+    "operation": "new",
+    "body_name": "G1rClear",
+    "name": "G1rClear"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "lwt",
+    "width": "4*lRk",
+    "height": "4*lRk",
+    "center": [
+     "1*lxs",
+     "-(lA)",
+     "la"
+    ],
+    "operation": "cut",
+    "targets": [
+     "G1rClear"
+    ],
+    "name": "G1rClearBand"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Bein_rechts_1",
+    "tools": [
+     "G1rClear",
+     "G1rClear (1)"
+    ],
+    "operation": "cut",
+    "name": "G1rClearCut"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      "1*lxs",
+      0,
+      0
+     ],
+     "x_dir": [
+      0,
+      -1,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "G1rTongueSk"
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "lA + lRc/sqrt(2)",
+     "la - lRc/sqrt(2)"
+    ],
+    "through": [
+     "lA + lRc*cos(ltm)",
+     "la + lRc*sin(ltm)"
+    ],
+    "end": [
+     "lA + lRc*cos(ltop)",
+     "la + lRc*sin(ltop)"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "lA + lRc*cos(ltop)",
+      "la + lRc*sin(ltop)"
+     ],
+     [
+      "lA - la/sqrt(2)",
+      "la + la/sqrt(2)"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "lA - la/sqrt(2)",
+     "la + la/sqrt(2)"
+    ],
+    "through": [
+     "lA + la*cos(157.5 deg)",
+     "la + la*sin(157.5 deg)"
+    ],
+    "end": [
+     "lA - la",
+     "la"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "lA - la",
+      "la"
+     ],
+     [
+      "lA",
+      "0 mm"
+     ],
+     [
+      "lA + sqrt(2)*lRc - la",
+      "0 mm"
+     ],
+     [
+      "lA + lRc/sqrt(2)",
+      "la - lRc/sqrt(2)"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "G1rTongueSk",
+    "distance": "lwt",
+    "direction": "symmetric",
+    "operation": "join",
+    "targets": [
+     "Bein_rechts_1"
+    ],
+    "name": "G1rTongue"
+   }
+  },
+  {
+   "command": "solid.cone",
+   "params": {
+    "radius": "lrp + 0.02 mm",
+    "top_radius": "lrp - lhp",
+    "height": "lhp + 0.02 mm",
+    "base": [
+     "1*lxs + 1*(lwt/2 - 0.02 mm)",
+     "-(lA)",
+     "la"
+    ],
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "operation": "join",
+    "targets": [
+     "Bein_rechts_1"
+    ],
+    "name": "G1rPinA"
+   }
+  },
+  {
+   "command": "solid.cone",
+   "params": {
+    "radius": "lrp + 0.02 mm",
+    "top_radius": "lrp - lhp",
+    "height": "lhp + 0.02 mm",
+    "base": [
+     "1*lxs + -1*(lwt/2 - 0.02 mm)",
+     "-(lA)",
+     "la"
+    ],
+    "axis": [
+     -1,
+     0,
+     0
+    ],
+    "operation": "join",
+    "targets": [
+     "Bein_rechts_1"
+    ],
+    "name": "G1rPinB"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      "1*lxs",
+      "-(lA - 0.2 mm)",
+      0
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "G1rChamSk"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(lwb - 0.5 mm)",
+      "-0.5 mm"
+     ],
+     [
+      "(lwt/2 + 0.5 mm)",
+      "-0.5 mm"
+     ],
+     [
+      "(lwt/2 + 0.5 mm)",
+      "lwt/2 + 0.5 mm - lwb"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(lwb - 0.5 mm)",
+      "-0.5 mm"
+     ],
+     [
+      "-(lwt/2 + 0.5 mm)",
+      "-0.5 mm"
+     ],
+     [
+      "-(lwt/2 + 0.5 mm)",
+      "lwt/2 + 0.5 mm - lwb"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "G1rChamSk",
+    "distance": "llim + 0.2 mm",
+    "direction": "positive",
+    "operation": "cut",
+    "targets": [
+     "Bein_rechts_1"
+    ],
+    "name": "G1rCham"
+   }
+  },
+  {
+   "command": "solid.sphere",
+   "params": {
+    "radius": "lRk",
+    "center": [
+     "1*lxs",
+     "-(lA + lpitch)",
+     "la"
+    ],
+    "operation": "new",
+    "body_name": "G1rBall",
+    "name": "G1rBall"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "4*lRk",
+    "width": "4*lRk",
+    "height": "4*lRk",
+    "center": [
+     "1*lxs",
+     "-(lA + lpitch)",
+     "-2*lRk"
+    ],
+    "operation": "cut",
+    "targets": [
+     "G1rBall"
+    ],
+    "name": "G1rBallCut"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Bein_rechts_1",
+    "tools": [
+     "G1rBall"
+    ],
+    "operation": "join",
+    "name": "G1rBallJoin"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      "1*lxs",
+      0,
+      0
+     ],
+     "x_dir": [
+      0,
+      -1,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "G1rSlotSk"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "lA + lpitch + lhtop - (la + lc)*sqrt(2)",
+      "la + lhtop"
+     ],
+     [
+      "lA + lpitch - (la + lc)/sqrt(2)",
+      "la + (la + lc)/sqrt(2)"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "lA + lpitch - (la + lc)/sqrt(2)",
+     "la + (la + lc)/sqrt(2)"
+    ],
+    "through": [
+     "lA + lpitch + (la + lc)*cos(157.5 deg)",
+     "la + (la + lc)*sin(157.5 deg)"
+    ],
+    "end": [
+     "lA + lpitch - (la + lc)",
+     "la"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "lA + lpitch - (la + lc)",
+      "la"
+     ],
+     [
+      "lA + lpitch - (la + lc)",
+      "-5 mm"
+     ],
+     [
+      "lA + lpitch + 60 mm",
+      "-5 mm"
+     ],
+     [
+      "lA + lpitch + 60 mm",
+      "la + lhtop"
+     ],
+     [
+      "lA + lpitch + lhtop - (la + lc)*sqrt(2)",
+      "la + lhtop"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "G1rSlotSk",
+    "distance": "lwt + 2*lc",
+    "direction": "symmetric",
+    "operation": "cut",
+    "targets": [
+     "Bein_rechts_1"
+    ],
+    "name": "G1rSlot"
+   }
+  },
+  {
+   "command": "solid.cone",
+   "params": {
+    "radius": "lr0 + 0.02 mm",
+    "top_radius": "lrp - lhp",
+    "height": "lhp + lc*(sqrt(2) - 1) + 0.02 mm",
+    "base": [
+     "1*lxs + 1*(lwt/2 + lc - 0.02 mm)",
+     "-(lA + lpitch)",
+     "la"
+    ],
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "operation": "cut",
+    "targets": [
+     "Bein_rechts_1"
+    ],
+    "name": "G1rSockA"
+   }
+  },
+  {
+   "command": "solid.cone",
+   "params": {
+    "radius": "lr0 + 0.02 mm",
+    "top_radius": "lrp - lhp",
+    "height": "lhp + lc*(sqrt(2) - 1) + 0.02 mm",
+    "base": [
+     "1*lxs + -1*(lwt/2 + lc - 0.02 mm)",
+     "-(lA + lpitch)",
+     "la"
+    ],
+    "axis": [
+     -1,
+     0,
+     0
+    ],
+    "operation": "cut",
+    "targets": [
+     "Bein_rechts_1"
+    ],
+    "name": "G1rSockB"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      "1*lxs",
+      "-(lA + lpitch)",
+      0
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "G2rRodSk"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-lwb",
+      "0 mm"
+     ],
+     [
+      "lwb",
+      "0 mm"
+     ],
+     [
+      "(la + lwb)/2",
+      "(la - lwb)/2"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "(la + lwb)/2",
+     "(la - lwb)/2"
+    ],
+    "through": [
+     "0 mm",
+     "la + lRl"
+    ],
+    "end": [
+     "-(la + lwb)/2",
+     "(la - lwb)/2"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(la + lwb)/2",
+      "(la - lwb)/2"
+     ],
+     [
+      "-lwb",
+      "0 mm"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "G2rRodSk",
+    "distance": "lpitch",
+    "direction": "positive",
+    "name": "G2rRod",
+    "operation": "new",
+    "body_name": "Bein_rechts_2"
+   }
+  },
+  {
+   "command": "solid.sphere",
+   "params": {
+    "radius": "lRk + lc",
+    "center": [
+     "1*lxs",
+     "-(lA + lpitch)",
+     "la"
+    ],
+    "operation": "new",
+    "body_name": "G2rClear",
+    "name": "G2rClear"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "lwt",
+    "width": "4*lRk",
+    "height": "4*lRk",
+    "center": [
+     "1*lxs",
+     "-(lA + lpitch)",
+     "la"
+    ],
+    "operation": "cut",
+    "targets": [
+     "G2rClear"
+    ],
+    "name": "G2rClearBand"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Bein_rechts_2",
+    "tools": [
+     "G2rClear",
+     "G2rClear (1)"
+    ],
+    "operation": "cut",
+    "name": "G2rClearCut"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      "1*lxs",
+      0,
+      0
+     ],
+     "x_dir": [
+      0,
+      -1,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "G2rTongueSk"
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "lA + lpitch + lRc/sqrt(2)",
+     "la - lRc/sqrt(2)"
+    ],
+    "through": [
+     "lA + lpitch + lRc*cos(ltm)",
+     "la + lRc*sin(ltm)"
+    ],
+    "end": [
+     "lA + lpitch + lRc*cos(ltop)",
+     "la + lRc*sin(ltop)"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "lA + lpitch + lRc*cos(ltop)",
+      "la + lRc*sin(ltop)"
+     ],
+     [
+      "lA + lpitch - la/sqrt(2)",
+      "la + la/sqrt(2)"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "lA + lpitch - la/sqrt(2)",
+     "la + la/sqrt(2)"
+    ],
+    "through": [
+     "lA + lpitch + la*cos(157.5 deg)",
+     "la + la*sin(157.5 deg)"
+    ],
+    "end": [
+     "lA + lpitch - la",
+     "la"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "lA + lpitch - la",
+      "la"
+     ],
+     [
+      "lA + lpitch",
+      "0 mm"
+     ],
+     [
+      "lA + lpitch + sqrt(2)*lRc - la",
+      "0 mm"
+     ],
+     [
+      "lA + lpitch + lRc/sqrt(2)",
+      "la - lRc/sqrt(2)"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "G2rTongueSk",
+    "distance": "lwt",
+    "direction": "symmetric",
+    "operation": "join",
+    "targets": [
+     "Bein_rechts_2"
+    ],
+    "name": "G2rTongue"
+   }
+  },
+  {
+   "command": "solid.cone",
+   "params": {
+    "radius": "lrp + 0.02 mm",
+    "top_radius": "lrp - lhp",
+    "height": "lhp + 0.02 mm",
+    "base": [
+     "1*lxs + 1*(lwt/2 - 0.02 mm)",
+     "-(lA + lpitch)",
+     "la"
+    ],
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "operation": "join",
+    "targets": [
+     "Bein_rechts_2"
+    ],
+    "name": "G2rPinA"
+   }
+  },
+  {
+   "command": "solid.cone",
+   "params": {
+    "radius": "lrp + 0.02 mm",
+    "top_radius": "lrp - lhp",
+    "height": "lhp + 0.02 mm",
+    "base": [
+     "1*lxs + -1*(lwt/2 - 0.02 mm)",
+     "-(lA + lpitch)",
+     "la"
+    ],
+    "axis": [
+     -1,
+     0,
+     0
+    ],
+    "operation": "join",
+    "targets": [
+     "Bein_rechts_2"
+    ],
+    "name": "G2rPinB"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      "1*lxs",
+      "-(lA + lpitch - 0.2 mm)",
+      0
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "G2rChamSk"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(lwb - 0.5 mm)",
+      "-0.5 mm"
+     ],
+     [
+      "(lwt/2 + 0.5 mm)",
+      "-0.5 mm"
+     ],
+     [
+      "(lwt/2 + 0.5 mm)",
+      "lwt/2 + 0.5 mm - lwb"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(lwb - 0.5 mm)",
+      "-0.5 mm"
+     ],
+     [
+      "-(lwt/2 + 0.5 mm)",
+      "-0.5 mm"
+     ],
+     [
+      "-(lwt/2 + 0.5 mm)",
+      "lwt/2 + 0.5 mm - lwb"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "G2rChamSk",
+    "distance": "llim + 0.2 mm",
+    "direction": "positive",
+    "operation": "cut",
+    "targets": [
+     "Bein_rechts_2"
+    ],
+    "name": "G2rCham"
+   }
+  },
+  {
+   "command": "solid.sphere",
+   "params": {
+    "radius": "lRk",
+    "center": [
+     "1*lxs",
+     "-(lA + 2*lpitch)",
+     "la"
+    ],
+    "operation": "new",
+    "body_name": "G2rBall",
+    "name": "G2rBall"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "4*lRk",
+    "width": "4*lRk",
+    "height": "4*lRk",
+    "center": [
+     "1*lxs",
+     "-(lA + 2*lpitch)",
+     "-2*lRk"
+    ],
+    "operation": "cut",
+    "targets": [
+     "G2rBall"
+    ],
+    "name": "G2rBallCut"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Bein_rechts_2",
+    "tools": [
+     "G2rBall"
+    ],
+    "operation": "join",
+    "name": "G2rBallJoin"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      "1*lxs",
+      0,
+      0
+     ],
+     "x_dir": [
+      0,
+      -1,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "G2rSlotSk"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "lA + 2*lpitch + lhtop - (la + lc)*sqrt(2)",
+      "la + lhtop"
+     ],
+     [
+      "lA + 2*lpitch - (la + lc)/sqrt(2)",
+      "la + (la + lc)/sqrt(2)"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "lA + 2*lpitch - (la + lc)/sqrt(2)",
+     "la + (la + lc)/sqrt(2)"
+    ],
+    "through": [
+     "lA + 2*lpitch + (la + lc)*cos(157.5 deg)",
+     "la + (la + lc)*sin(157.5 deg)"
+    ],
+    "end": [
+     "lA + 2*lpitch - (la + lc)",
+     "la"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "lA + 2*lpitch - (la + lc)",
+      "la"
+     ],
+     [
+      "lA + 2*lpitch - (la + lc)",
+      "-5 mm"
+     ],
+     [
+      "lA + 2*lpitch + 60 mm",
+      "-5 mm"
+     ],
+     [
+      "lA + 2*lpitch + 60 mm",
+      "la + lhtop"
+     ],
+     [
+      "lA + 2*lpitch + lhtop - (la + lc)*sqrt(2)",
+      "la + lhtop"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "G2rSlotSk",
+    "distance": "lwt + 2*lc",
+    "direction": "symmetric",
+    "operation": "cut",
+    "targets": [
+     "Bein_rechts_2"
+    ],
+    "name": "G2rSlot"
+   }
+  },
+  {
+   "command": "solid.cone",
+   "params": {
+    "radius": "lr0 + 0.02 mm",
+    "top_radius": "lrp - lhp",
+    "height": "lhp + lc*(sqrt(2) - 1) + 0.02 mm",
+    "base": [
+     "1*lxs + 1*(lwt/2 + lc - 0.02 mm)",
+     "-(lA + 2*lpitch)",
+     "la"
+    ],
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "operation": "cut",
+    "targets": [
+     "Bein_rechts_2"
+    ],
+    "name": "G2rSockA"
+   }
+  },
+  {
+   "command": "solid.cone",
+   "params": {
+    "radius": "lr0 + 0.02 mm",
+    "top_radius": "lrp - lhp",
+    "height": "lhp + lc*(sqrt(2) - 1) + 0.02 mm",
+    "base": [
+     "1*lxs + -1*(lwt/2 + lc - 0.02 mm)",
+     "-(lA + 2*lpitch)",
+     "la"
+    ],
+    "axis": [
+     -1,
+     0,
+     0
+    ],
+    "operation": "cut",
+    "targets": [
+     "Bein_rechts_2"
+    ],
+    "name": "G2rSockB"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      "1*lxs",
+      "-(lA + 2*lpitch)",
+      0
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "PrRodSk"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-lwb",
+      "0 mm"
+     ],
+     [
+      "lwb",
+      "0 mm"
+     ],
+     [
+      "(la + lwb)/2",
+      "(la - lwb)/2"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "(la + lwb)/2",
+     "(la - lwb)/2"
+    ],
+    "through": [
+     "0 mm",
+     "la + lRl"
+    ],
+    "end": [
+     "-(la + lwb)/2",
+     "(la - lwb)/2"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(la + lwb)/2",
+      "(la - lwb)/2"
+     ],
+     [
+      "-lwb",
+      "0 mm"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "PrRodSk",
+    "distance": "lub + prf + 0.5 mm - (lA + 2*lpitch)",
+    "direction": "positive",
+    "name": "PrRod",
+    "operation": "new",
+    "body_name": "Pfote_rechts"
+   }
+  },
+  {
+   "command": "solid.sphere",
+   "params": {
+    "radius": "lRk + lc",
+    "center": [
+     "1*lxs",
+     "-(lA + 2*lpitch)",
+     "la"
+    ],
+    "operation": "new",
+    "body_name": "PrClear",
+    "name": "PrClear"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "lwt",
+    "width": "4*lRk",
+    "height": "4*lRk",
+    "center": [
+     "1*lxs",
+     "-(lA + 2*lpitch)",
+     "la"
+    ],
+    "operation": "cut",
+    "targets": [
+     "PrClear"
+    ],
+    "name": "PrClearBand"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Pfote_rechts",
+    "tools": [
+     "PrClear",
+     "PrClear (1)"
+    ],
+    "operation": "cut",
+    "name": "PrClearCut"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      "1*lxs",
+      0,
+      0
+     ],
+     "x_dir": [
+      0,
+      -1,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "PrTongueSk"
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "lA + 2*lpitch + lRc/sqrt(2)",
+     "la - lRc/sqrt(2)"
+    ],
+    "through": [
+     "lA + 2*lpitch + lRc*cos(ltm)",
+     "la + lRc*sin(ltm)"
+    ],
+    "end": [
+     "lA + 2*lpitch + lRc*cos(ltop)",
+     "la + lRc*sin(ltop)"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "lA + 2*lpitch + lRc*cos(ltop)",
+      "la + lRc*sin(ltop)"
+     ],
+     [
+      "lA + 2*lpitch - la/sqrt(2)",
+      "la + la/sqrt(2)"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "lA + 2*lpitch - la/sqrt(2)",
+     "la + la/sqrt(2)"
+    ],
+    "through": [
+     "lA + 2*lpitch + la*cos(157.5 deg)",
+     "la + la*sin(157.5 deg)"
+    ],
+    "end": [
+     "lA + 2*lpitch - la",
+     "la"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "lA + 2*lpitch - la",
+      "la"
+     ],
+     [
+      "lA + 2*lpitch",
+      "0 mm"
+     ],
+     [
+      "lA + 2*lpitch + sqrt(2)*lRc - la",
+      "0 mm"
+     ],
+     [
+      "lA + 2*lpitch + lRc/sqrt(2)",
+      "la - lRc/sqrt(2)"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "PrTongueSk",
+    "distance": "lwt",
+    "direction": "symmetric",
+    "operation": "join",
+    "targets": [
+     "Pfote_rechts"
+    ],
+    "name": "PrTongue"
+   }
+  },
+  {
+   "command": "solid.cone",
+   "params": {
+    "radius": "lrp + 0.02 mm",
+    "top_radius": "lrp - lhp",
+    "height": "lhp + 0.02 mm",
+    "base": [
+     "1*lxs + 1*(lwt/2 - 0.02 mm)",
+     "-(lA + 2*lpitch)",
+     "la"
+    ],
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "operation": "join",
+    "targets": [
+     "Pfote_rechts"
+    ],
+    "name": "PrPinA"
+   }
+  },
+  {
+   "command": "solid.cone",
+   "params": {
+    "radius": "lrp + 0.02 mm",
+    "top_radius": "lrp - lhp",
+    "height": "lhp + 0.02 mm",
+    "base": [
+     "1*lxs + -1*(lwt/2 - 0.02 mm)",
+     "-(lA + 2*lpitch)",
+     "la"
+    ],
+    "axis": [
+     -1,
+     0,
+     0
+    ],
+    "operation": "join",
+    "targets": [
+     "Pfote_rechts"
+    ],
+    "name": "PrPinB"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      "1*lxs",
+      "-(lA + 2*lpitch - 0.2 mm)",
+      0
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "PrChamSk"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(lwb - 0.5 mm)",
+      "-0.5 mm"
+     ],
+     [
+      "(lwt/2 + 0.5 mm)",
+      "-0.5 mm"
+     ],
+     [
+      "(lwt/2 + 0.5 mm)",
+      "lwt/2 + 0.5 mm - lwb"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(lwb - 0.5 mm)",
+      "-0.5 mm"
+     ],
+     [
+      "-(lwt/2 + 0.5 mm)",
+      "-0.5 mm"
+     ],
+     [
+      "-(lwt/2 + 0.5 mm)",
+      "lwt/2 + 0.5 mm - lwb"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "PrChamSk",
+    "distance": "llim + 0.2 mm",
+    "direction": "positive",
+    "operation": "cut",
+    "targets": [
+     "Pfote_rechts"
+    ],
+    "name": "PrCham"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      0
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "PrPlateSk"
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "-4.97903148782 mm*ls",
+     "2.50205010695 mm*ls"
+    ],
+    "through": [
+     "-8.20142551335e-16 mm*ls",
+     "-1.49375541595 mm*ls"
+    ],
+    "end": [
+     "4.97903148782 mm*ls",
+     "2.50205010695 mm*ls"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "4.97903148782 mm*ls",
+      "2.50205010695 mm*ls"
+     ],
+     [
+      "8.29838581304 mm*ls",
+      "17.4696758715 mm*ls"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "8.29838581304 mm*ls",
+     "17.4696758715 mm*ls"
+    ],
+    "through": [
+     "8.49431950174 mm*ls",
+     "19.6207027557 mm*ls"
+    ],
+    "end": [
+     "8.14176038211 mm*ls",
+     "21.7516670289 mm*ls"
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "8.14176038211 mm*ls",
+     "21.7516670289 mm*ls"
+    ],
+    "through": [
+     "8.09886478254 mm*ls",
+     "22.0308820572 mm*ls"
+    ],
+    "end": [
+     "8.13419837551 mm*ls",
+     "22.3111544277 mm*ls"
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "8.13419837551 mm*ls",
+     "22.3111544277 mm*ls"
+    ],
+    "through": [
+     "7.42297065382 mm*ls",
+     "25.5386119379 mm*ls"
+    ],
+    "end": [
+     "4.3680488731 mm*ls",
+     "26.7994766275 mm*ls"
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "4.3680488731 mm*ls",
+     "26.7994766275 mm*ls"
+    ],
+    "through": [
+     "4.08589885562 mm*ls",
+     "26.8133486176 mm*ls"
+    ],
+    "end": [
+     "3.81837447374 mm*ls",
+     "26.9040777174 mm*ls"
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "3.81837447374 mm*ls",
+     "26.9040777174 mm*ls"
+    ],
+    "through": [
+     "3.5922552248 mm*ls",
+     "27.0136161898 mm*ls"
+    ],
+    "end": [
+     "3.36299723519 mm*ls",
+     "27.1164236111 mm*ls"
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "3.36299723519 mm*ls",
+     "27.1164236111 mm*ls"
+    ],
+    "through": [
+     "3.12153335444 mm*ls",
+     "27.263039636 mm*ls"
+    ],
+    "end": [
+     "2.92954425821 mm*ls",
+     "27.4702623457 mm*ls"
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "2.92954425821 mm*ls",
+     "27.4702623457 mm*ls"
+    ],
+    "through": [
+     "5.93341374187e-16 mm*ls",
+     "29 mm*ls"
+    ],
+    "end": [
+     "-2.92954425821 mm*ls",
+     "27.4702623457 mm*ls"
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "-2.92954425821 mm*ls",
+     "27.4702623457 mm*ls"
+    ],
+    "through": [
+     "-3.12153335444 mm*ls",
+     "27.263039636 mm*ls"
+    ],
+    "end": [
+     "-3.36299723519 mm*ls",
+     "27.1164236111 mm*ls"
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "-3.36299723519 mm*ls",
+     "27.1164236111 mm*ls"
+    ],
+    "through": [
+     "-3.5922552248 mm*ls",
+     "27.0136161898 mm*ls"
+    ],
+    "end": [
+     "-3.81837447374 mm*ls",
+     "26.9040777174 mm*ls"
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "-3.81837447374 mm*ls",
+     "26.9040777174 mm*ls"
+    ],
+    "through": [
+     "-4.08589885562 mm*ls",
+     "26.8133486176 mm*ls"
+    ],
+    "end": [
+     "-4.3680488731 mm*ls",
+     "26.7994766275 mm*ls"
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "-4.3680488731 mm*ls",
+     "26.7994766275 mm*ls"
+    ],
+    "through": [
+     "-7.42297065382 mm*ls",
+     "25.5386119379 mm*ls"
+    ],
+    "end": [
+     "-8.13419837551 mm*ls",
+     "22.3111544277 mm*ls"
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "-8.13419837551 mm*ls",
+     "22.3111544277 mm*ls"
+    ],
+    "through": [
+     "-8.09886478254 mm*ls",
+     "22.0308820572 mm*ls"
+    ],
+    "end": [
+     "-8.14176038211 mm*ls",
+     "21.7516670289 mm*ls"
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "-8.14176038211 mm*ls",
+     "21.7516670289 mm*ls"
+    ],
+    "through": [
+     "-8.49431950174 mm*ls",
+     "19.6207027557 mm*ls"
+    ],
+    "end": [
+     "-8.29838581304 mm*ls",
+     "17.4696758715 mm*ls"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-8.29838581304 mm*ls",
+      "17.4696758715 mm*ls"
+     ],
+     [
+      "-4.97903148782 mm*ls",
+      "2.50205010695 mm*ls"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "PrPlateSk",
+    "distance": "pt",
+    "direction": "positive",
+    "operation": "new",
+    "body_name": "PrPlate",
+    "name": "PrPlate"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      -0.0,
+      0.0,
+      -1.493755
+     ],
+     [
+      -0.0,
+      -6.0,
+      -1.493755
+     ],
+     [
+      6.638709,
+      0.0,
+      9.985863
+     ],
+     [
+      6.638709,
+      -6.0,
+      9.985863
+     ],
+     [
+      8.49432,
+      0.0,
+      19.620703
+     ],
+     [
+      8.49432,
+      -6.0,
+      19.620703
+     ],
+     [
+      8.098865,
+      0.0,
+      22.030882
+     ],
+     [
+      8.098865,
+      -6.0,
+      22.030882
+     ],
+     [
+      7.422971,
+      0.0,
+      25.538612
+     ],
+     [
+      7.422971,
+      -6.0,
+      25.538612
+     ],
+     [
+      4.085899,
+      0.0,
+      26.813349
+     ],
+     [
+      4.085899,
+      -6.0,
+      26.813349
+     ],
+     [
+      3.592255,
+      0.0,
+      27.013616
+     ],
+     [
+      3.592255,
+      -6.0,
+      27.013616
+     ],
+     [
+      3.121533,
+      0.0,
+      27.26304
+     ],
+     [
+      3.121533,
+      -6.0,
+      27.26304
+     ],
+     [
+      0.0,
+      0.0,
+      29.0
+     ],
+     [
+      0.0,
+      -6.0,
+      29.0
+     ],
+     [
+      -3.121533,
+      0.0,
+      27.26304
+     ],
+     [
+      -3.121533,
+      -6.0,
+      27.26304
+     ],
+     [
+      -3.592255,
+      0.0,
+      27.013616
+     ],
+     [
+      -3.592255,
+      -6.0,
+      27.013616
+     ],
+     [
+      -4.085899,
+      0.0,
+      26.813349
+     ],
+     [
+      -4.085899,
+      -6.0,
+      26.813349
+     ],
+     [
+      -7.422971,
+      0.0,
+      25.538612
+     ],
+     [
+      -7.422971,
+      -6.0,
+      25.538612
+     ],
+     [
+      -8.098865,
+      0.0,
+      22.030882
+     ],
+     [
+      -8.098865,
+      -6.0,
+      22.030882
+     ],
+     [
+      -8.49432,
+      0.0,
+      19.620703
+     ],
+     [
+      -8.49432,
+      -6.0,
+      19.620703
+     ],
+     [
+      -6.638709,
+      0.0,
+      9.985863
+     ],
+     [
+      -6.638709,
+      -6.0,
+      9.985863
+     ]
+    ],
+    "radius": "prf",
+    "body": "PrPlate",
+    "name": "PrRim"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "4*pw",
+    "width": "4*pw",
+    "height": "pw",
+    "center": [
+     0,
+     0,
+     "-pw/2"
+    ],
+    "operation": "cut",
+    "targets": [
+     "PrPlate"
+    ],
+    "name": "PrPlateBed"
+   }
+  },
+  {
+   "command": "solid.sphere",
+   "params": {
+    "radius": "3.12541197284 mm*ls",
+    "operation": "new",
+    "body_name": "PrToe1",
+    "name": "PrToe1"
+   }
+  },
+  {
+   "command": "solid.scale",
+   "params": {
+    "bodies": [
+     "PrToe1"
+    ],
+    "factors": [
+     1,
+     "(min(1 mm/(1 - 1/sqrt(2)), 3.12541197284 mm*ls, 5.04874241767 mm*ls))/(3.12541197284 mm*ls)",
+     "(5.04874241767 mm*ls)/(3.12541197284 mm*ls)"
+    ],
+    "origin": [
+     0,
+     0,
+     0
+    ],
+    "name": "PrToe1Scale"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "PrToe1"
+    ],
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "angle": "-50 deg",
+    "name": "PrToe1Turn"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "PrToe1"
+    ],
+    "translate": [
+     "-3.12546132793 mm*ls",
+     "-(0 mm + (min(1 mm/(1 - 1/sqrt(2)), 3.12541197284 mm*ls, 5.04874241767 mm*ls))/sqrt(2))",
+     "21.9325734475 mm*ls"
+    ],
+    "name": "PrToe1Place"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "4*pw",
+    "width": "2*pw",
+    "height": "4*pw",
+    "center": [
+     0,
+     "-(0.02 mm) - pw",
+     "pw"
+    ],
+    "operation": "cut",
+    "targets": [
+     "PrToe1"
+    ],
+    "name": "PrToe1Cut"
+   }
+  },
+  {
+   "command": "solid.sphere",
+   "params": {
+    "radius": "3.12541197284 mm*ls",
+    "operation": "new",
+    "body_name": "PrToe2",
+    "name": "PrToe2"
+   }
+  },
+  {
+   "command": "solid.scale",
+   "params": {
+    "bodies": [
+     "PrToe2"
+    ],
+    "factors": [
+     1,
+     "(min(1 mm/(1 - 1/sqrt(2)), 3.12541197284 mm*ls, 5.04874241767 mm*ls))/(3.12541197284 mm*ls)",
+     "(5.04874241767 mm*ls)/(3.12541197284 mm*ls)"
+    ],
+    "origin": [
+     0,
+     0,
+     0
+    ],
+    "name": "PrToe2Scale"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "PrToe2"
+    ],
+    "translate": [
+     "2.49827947026e-16 mm*ls",
+     "-(0 mm + (min(1 mm/(1 - 1/sqrt(2)), 3.12541197284 mm*ls, 5.04874241767 mm*ls))/sqrt(2))",
+     "23.39 mm*ls"
+    ],
+    "name": "PrToe2Place"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "4*pw",
+    "width": "2*pw",
+    "height": "4*pw",
+    "center": [
+     0,
+     "-(0.02 mm) - pw",
+     "pw"
+    ],
+    "operation": "cut",
+    "targets": [
+     "PrToe2"
+    ],
+    "name": "PrToe2Cut"
+   }
+  },
+  {
+   "command": "solid.sphere",
+   "params": {
+    "radius": "3.12541197284 mm*ls",
+    "operation": "new",
+    "body_name": "PrToe3",
+    "name": "PrToe3"
+   }
+  },
+  {
+   "command": "solid.scale",
+   "params": {
+    "bodies": [
+     "PrToe3"
+    ],
+    "factors": [
+     1,
+     "(min(1 mm/(1 - 1/sqrt(2)), 3.12541197284 mm*ls, 5.04874241767 mm*ls))/(3.12541197284 mm*ls)",
+     "(5.04874241767 mm*ls)/(3.12541197284 mm*ls)"
+    ],
+    "origin": [
+     0,
+     0,
+     0
+    ],
+    "name": "PrToe3Scale"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "PrToe3"
+    ],
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "angle": "50 deg",
+    "name": "PrToe3Turn"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "PrToe3"
+    ],
+    "translate": [
+     "3.12546132793 mm*ls",
+     "-(0 mm + (min(1 mm/(1 - 1/sqrt(2)), 3.12541197284 mm*ls, 5.04874241767 mm*ls))/sqrt(2))",
+     "21.9325734475 mm*ls"
+    ],
+    "name": "PrToe3Place"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "4*pw",
+    "width": "2*pw",
+    "height": "4*pw",
+    "center": [
+     0,
+     "-(0.02 mm) - pw",
+     "pw"
+    ],
+    "operation": "cut",
+    "targets": [
+     "PrToe3"
+    ],
+    "name": "PrToe3Cut"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "PrPlate",
+    "tools": [
+     "PrToe1",
+     "PrToe2",
+     "PrToe3"
+    ],
+    "operation": "join",
+    "name": "PrToes"
+   }
+  },
+  {
+   "command": "solid.sphere",
+   "params": {
+    "radius": "2.76478751444 mm*ls",
+    "operation": "new",
+    "body_name": "Ballen_rechts",
+    "name": "PrPad1"
+   }
+  },
+  {
+   "command": "solid.scale",
+   "params": {
+    "bodies": [
+     "Ballen_rechts"
+    ],
+    "factors": [
+     1,
+     "(min(1 mm/(1 - 1/sqrt(2)), 2.76478751444 mm*ls, 3.36582827845 mm*ls))/(2.76478751444 mm*ls)",
+     "(3.36582827845 mm*ls)/(2.76478751444 mm*ls)"
+    ],
+    "origin": [
+     0,
+     0,
+     0
+    ],
+    "name": "Ballen_rechtsScale"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Ballen_rechts"
+    ],
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "angle": "-50 deg",
+    "name": "Ballen_rechtsTurn"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Ballen_rechts"
+    ],
+    "translate": [
+     "-3.90682665991 mm*ls",
+     "-(pt - (min(1 mm/(1 - 1/sqrt(2)), 2.76478751444 mm*ls, 3.36582827845 mm*ls))/sqrt(2))",
+     "22.5882168094 mm*ls"
+    ],
+    "name": "Ballen_rechtsPlace"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "4*pw",
+    "width": "2*pw",
+    "height": "4*pw",
+    "center": [
+     0,
+     "-(pt) + pw",
+     "pw"
+    ],
+    "operation": "cut",
+    "targets": [
+     "Ballen_rechts"
+    ],
+    "name": "Ballen_rechtsCut"
+   }
+  },
+  {
+   "command": "solid.sphere",
+   "params": {
+    "radius": "2.76478751444 mm*ls",
+    "operation": "new",
+    "body_name": "PrPad2",
+    "name": "PrPad2"
+   }
+  },
+  {
+   "command": "solid.scale",
+   "params": {
+    "bodies": [
+     "PrPad2"
+    ],
+    "factors": [
+     1,
+     "(min(1 mm/(1 - 1/sqrt(2)), 2.76478751444 mm*ls, 3.36582827845 mm*ls))/(2.76478751444 mm*ls)",
+     "(3.36582827845 mm*ls)/(2.76478751444 mm*ls)"
+    ],
+    "origin": [
+     0,
+     0,
+     0
+    ],
+    "name": "PrPad2Scale"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "PrPad2"
+    ],
+    "translate": [
+     "3.12284933783e-16 mm*ls",
+     "-(pt - (min(1 mm/(1 - 1/sqrt(2)), 2.76478751444 mm*ls, 3.36582827845 mm*ls))/sqrt(2))",
+     "24.41 mm*ls"
+    ],
+    "name": "PrPad2Place"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "4*pw",
+    "width": "2*pw",
+    "height": "4*pw",
+    "center": [
+     0,
+     "-(pt) + pw",
+     "pw"
+    ],
+    "operation": "cut",
+    "targets": [
+     "PrPad2"
+    ],
+    "name": "PrPad2Cut"
+   }
+  },
+  {
+   "command": "solid.sphere",
+   "params": {
+    "radius": "2.76478751444 mm*ls",
+    "operation": "new",
+    "body_name": "PrPad3",
+    "name": "PrPad3"
+   }
+  },
+  {
+   "command": "solid.scale",
+   "params": {
+    "bodies": [
+     "PrPad3"
+    ],
+    "factors": [
+     1,
+     "(min(1 mm/(1 - 1/sqrt(2)), 2.76478751444 mm*ls, 3.36582827845 mm*ls))/(2.76478751444 mm*ls)",
+     "(3.36582827845 mm*ls)/(2.76478751444 mm*ls)"
+    ],
+    "origin": [
+     0,
+     0,
+     0
+    ],
+    "name": "PrPad3Scale"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "PrPad3"
+    ],
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "angle": "50 deg",
+    "name": "PrPad3Turn"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "PrPad3"
+    ],
+    "translate": [
+     "3.90682665991 mm*ls",
+     "-(pt - (min(1 mm/(1 - 1/sqrt(2)), 2.76478751444 mm*ls, 3.36582827845 mm*ls))/sqrt(2))",
+     "22.5882168094 mm*ls"
+    ],
+    "name": "PrPad3Place"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "4*pw",
+    "width": "2*pw",
+    "height": "4*pw",
+    "center": [
+     0,
+     "-(pt) + pw",
+     "pw"
+    ],
+    "operation": "cut",
+    "targets": [
+     "PrPad3"
+    ],
+    "name": "PrPad3Cut"
+   }
+  },
+  {
+   "command": "solid.sphere",
+   "params": {
+    "radius": "5.52957502888 mm*ls",
+    "operation": "new",
+    "body_name": "PrPad4",
+    "name": "PrPad4"
+   }
+  },
+  {
+   "command": "solid.scale",
+   "params": {
+    "bodies": [
+     "PrPad4"
+    ],
+    "factors": [
+     1,
+     "(min(1 mm/(1 - 1/sqrt(2)), 5.52957502888 mm*ls, 7.99504700019 mm*ls))/(5.52957502888 mm*ls)",
+     "(7.99504700019 mm*ls)/(5.52957502888 mm*ls)"
+    ],
+    "origin": [
+     0,
+     0,
+     0
+    ],
+    "name": "PrPad4Scale"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "PrPad4"
+    ],
+    "translate": [
+     "0 mm*ls",
+     "-(pt - (min(1 mm/(1 - 1/sqrt(2)), 5.52957502888 mm*ls, 7.99504700019 mm*ls))/sqrt(2))",
+     "12.7144227253 mm*ls"
+    ],
+    "name": "PrPad4Place"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "4*pw",
+    "width": "2*pw",
+    "height": "4*pw",
+    "center": [
+     0,
+     "-(pt) + pw",
+     "pw"
+    ],
+    "operation": "cut",
+    "targets": [
+     "PrPad4"
+    ],
+    "name": "PrPad4Cut"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Ballen_rechts",
+    "tools": [
+     "PrPad2",
+     "PrPad3",
+     "PrPad4"
+    ],
+    "operation": "join",
+    "touching": "one_body",
+    "name": "PrPads"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "PrPlate",
+     "Ballen_rechts"
+    ],
+    "translate": [
+     "1*lxs",
+     "-lub",
+     "0 mm"
+    ],
+    "name": "PrPlace"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Pfote_rechts",
+    "tools": [
+     "PrPlate"
+    ],
+    "operation": "join",
+    "name": "PrPlateJoin"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      "-1*lxs",
+      "-(lA)",
+      0
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "G1lRodSk"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-lwb",
+      "0 mm"
+     ],
+     [
+      "lwb",
+      "0 mm"
+     ],
+     [
+      "(la + lwb)/2",
+      "(la - lwb)/2"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "(la + lwb)/2",
+     "(la - lwb)/2"
+    ],
+    "through": [
+     "0 mm",
+     "la + lRl"
+    ],
+    "end": [
+     "-(la + lwb)/2",
+     "(la - lwb)/2"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(la + lwb)/2",
+      "(la - lwb)/2"
+     ],
+     [
+      "-lwb",
+      "0 mm"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "G1lRodSk",
+    "distance": "lpitch",
+    "direction": "positive",
+    "name": "G1lRod",
+    "operation": "new",
+    "body_name": "Bein_links_1"
+   }
+  },
+  {
+   "command": "solid.sphere",
+   "params": {
+    "radius": "lRk + lc",
+    "center": [
+     "-1*lxs",
+     "-(lA)",
+     "la"
+    ],
+    "operation": "new",
+    "body_name": "G1lClear",
+    "name": "G1lClear"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "lwt",
+    "width": "4*lRk",
+    "height": "4*lRk",
+    "center": [
+     "-1*lxs",
+     "-(lA)",
+     "la"
+    ],
+    "operation": "cut",
+    "targets": [
+     "G1lClear"
+    ],
+    "name": "G1lClearBand"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Bein_links_1",
+    "tools": [
+     "G1lClear",
+     "G1lClear (1)"
+    ],
+    "operation": "cut",
+    "name": "G1lClearCut"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      "-1*lxs",
+      0,
+      0
+     ],
+     "x_dir": [
+      0,
+      -1,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "G1lTongueSk"
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "lA + lRc/sqrt(2)",
+     "la - lRc/sqrt(2)"
+    ],
+    "through": [
+     "lA + lRc*cos(ltm)",
+     "la + lRc*sin(ltm)"
+    ],
+    "end": [
+     "lA + lRc*cos(ltop)",
+     "la + lRc*sin(ltop)"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "lA + lRc*cos(ltop)",
+      "la + lRc*sin(ltop)"
+     ],
+     [
+      "lA - la/sqrt(2)",
+      "la + la/sqrt(2)"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "lA - la/sqrt(2)",
+     "la + la/sqrt(2)"
+    ],
+    "through": [
+     "lA + la*cos(157.5 deg)",
+     "la + la*sin(157.5 deg)"
+    ],
+    "end": [
+     "lA - la",
+     "la"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "lA - la",
+      "la"
+     ],
+     [
+      "lA",
+      "0 mm"
+     ],
+     [
+      "lA + sqrt(2)*lRc - la",
+      "0 mm"
+     ],
+     [
+      "lA + lRc/sqrt(2)",
+      "la - lRc/sqrt(2)"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "G1lTongueSk",
+    "distance": "lwt",
+    "direction": "symmetric",
+    "operation": "join",
+    "targets": [
+     "Bein_links_1"
+    ],
+    "name": "G1lTongue"
+   }
+  },
+  {
+   "command": "solid.cone",
+   "params": {
+    "radius": "lrp + 0.02 mm",
+    "top_radius": "lrp - lhp",
+    "height": "lhp + 0.02 mm",
+    "base": [
+     "-1*lxs + 1*(lwt/2 - 0.02 mm)",
+     "-(lA)",
+     "la"
+    ],
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "operation": "join",
+    "targets": [
+     "Bein_links_1"
+    ],
+    "name": "G1lPinA"
+   }
+  },
+  {
+   "command": "solid.cone",
+   "params": {
+    "radius": "lrp + 0.02 mm",
+    "top_radius": "lrp - lhp",
+    "height": "lhp + 0.02 mm",
+    "base": [
+     "-1*lxs + -1*(lwt/2 - 0.02 mm)",
+     "-(lA)",
+     "la"
+    ],
+    "axis": [
+     -1,
+     0,
+     0
+    ],
+    "operation": "join",
+    "targets": [
+     "Bein_links_1"
+    ],
+    "name": "G1lPinB"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      "-1*lxs",
+      "-(lA - 0.2 mm)",
+      0
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "G1lChamSk"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(lwb - 0.5 mm)",
+      "-0.5 mm"
+     ],
+     [
+      "(lwt/2 + 0.5 mm)",
+      "-0.5 mm"
+     ],
+     [
+      "(lwt/2 + 0.5 mm)",
+      "lwt/2 + 0.5 mm - lwb"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(lwb - 0.5 mm)",
+      "-0.5 mm"
+     ],
+     [
+      "-(lwt/2 + 0.5 mm)",
+      "-0.5 mm"
+     ],
+     [
+      "-(lwt/2 + 0.5 mm)",
+      "lwt/2 + 0.5 mm - lwb"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "G1lChamSk",
+    "distance": "llim + 0.2 mm",
+    "direction": "positive",
+    "operation": "cut",
+    "targets": [
+     "Bein_links_1"
+    ],
+    "name": "G1lCham"
+   }
+  },
+  {
+   "command": "solid.sphere",
+   "params": {
+    "radius": "lRk",
+    "center": [
+     "-1*lxs",
+     "-(lA + lpitch)",
+     "la"
+    ],
+    "operation": "new",
+    "body_name": "G1lBall",
+    "name": "G1lBall"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "4*lRk",
+    "width": "4*lRk",
+    "height": "4*lRk",
+    "center": [
+     "-1*lxs",
+     "-(lA + lpitch)",
+     "-2*lRk"
+    ],
+    "operation": "cut",
+    "targets": [
+     "G1lBall"
+    ],
+    "name": "G1lBallCut"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Bein_links_1",
+    "tools": [
+     "G1lBall"
+    ],
+    "operation": "join",
+    "name": "G1lBallJoin"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      "-1*lxs",
+      0,
+      0
+     ],
+     "x_dir": [
+      0,
+      -1,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "G1lSlotSk"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "lA + lpitch + lhtop - (la + lc)*sqrt(2)",
+      "la + lhtop"
+     ],
+     [
+      "lA + lpitch - (la + lc)/sqrt(2)",
+      "la + (la + lc)/sqrt(2)"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "lA + lpitch - (la + lc)/sqrt(2)",
+     "la + (la + lc)/sqrt(2)"
+    ],
+    "through": [
+     "lA + lpitch + (la + lc)*cos(157.5 deg)",
+     "la + (la + lc)*sin(157.5 deg)"
+    ],
+    "end": [
+     "lA + lpitch - (la + lc)",
+     "la"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "lA + lpitch - (la + lc)",
+      "la"
+     ],
+     [
+      "lA + lpitch - (la + lc)",
+      "-5 mm"
+     ],
+     [
+      "lA + lpitch + 60 mm",
+      "-5 mm"
+     ],
+     [
+      "lA + lpitch + 60 mm",
+      "la + lhtop"
+     ],
+     [
+      "lA + lpitch + lhtop - (la + lc)*sqrt(2)",
+      "la + lhtop"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "G1lSlotSk",
+    "distance": "lwt + 2*lc",
+    "direction": "symmetric",
+    "operation": "cut",
+    "targets": [
+     "Bein_links_1"
+    ],
+    "name": "G1lSlot"
+   }
+  },
+  {
+   "command": "solid.cone",
+   "params": {
+    "radius": "lr0 + 0.02 mm",
+    "top_radius": "lrp - lhp",
+    "height": "lhp + lc*(sqrt(2) - 1) + 0.02 mm",
+    "base": [
+     "-1*lxs + 1*(lwt/2 + lc - 0.02 mm)",
+     "-(lA + lpitch)",
+     "la"
+    ],
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "operation": "cut",
+    "targets": [
+     "Bein_links_1"
+    ],
+    "name": "G1lSockA"
+   }
+  },
+  {
+   "command": "solid.cone",
+   "params": {
+    "radius": "lr0 + 0.02 mm",
+    "top_radius": "lrp - lhp",
+    "height": "lhp + lc*(sqrt(2) - 1) + 0.02 mm",
+    "base": [
+     "-1*lxs + -1*(lwt/2 + lc - 0.02 mm)",
+     "-(lA + lpitch)",
+     "la"
+    ],
+    "axis": [
+     -1,
+     0,
+     0
+    ],
+    "operation": "cut",
+    "targets": [
+     "Bein_links_1"
+    ],
+    "name": "G1lSockB"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      "-1*lxs",
+      "-(lA + lpitch)",
+      0
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "G2lRodSk"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-lwb",
+      "0 mm"
+     ],
+     [
+      "lwb",
+      "0 mm"
+     ],
+     [
+      "(la + lwb)/2",
+      "(la - lwb)/2"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "(la + lwb)/2",
+     "(la - lwb)/2"
+    ],
+    "through": [
+     "0 mm",
+     "la + lRl"
+    ],
+    "end": [
+     "-(la + lwb)/2",
+     "(la - lwb)/2"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(la + lwb)/2",
+      "(la - lwb)/2"
+     ],
+     [
+      "-lwb",
+      "0 mm"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "G2lRodSk",
+    "distance": "lpitch",
+    "direction": "positive",
+    "name": "G2lRod",
+    "operation": "new",
+    "body_name": "Bein_links_2"
+   }
+  },
+  {
+   "command": "solid.sphere",
+   "params": {
+    "radius": "lRk + lc",
+    "center": [
+     "-1*lxs",
+     "-(lA + lpitch)",
+     "la"
+    ],
+    "operation": "new",
+    "body_name": "G2lClear",
+    "name": "G2lClear"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "lwt",
+    "width": "4*lRk",
+    "height": "4*lRk",
+    "center": [
+     "-1*lxs",
+     "-(lA + lpitch)",
+     "la"
+    ],
+    "operation": "cut",
+    "targets": [
+     "G2lClear"
+    ],
+    "name": "G2lClearBand"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Bein_links_2",
+    "tools": [
+     "G2lClear",
+     "G2lClear (1)"
+    ],
+    "operation": "cut",
+    "name": "G2lClearCut"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      "-1*lxs",
+      0,
+      0
+     ],
+     "x_dir": [
+      0,
+      -1,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "G2lTongueSk"
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "lA + lpitch + lRc/sqrt(2)",
+     "la - lRc/sqrt(2)"
+    ],
+    "through": [
+     "lA + lpitch + lRc*cos(ltm)",
+     "la + lRc*sin(ltm)"
+    ],
+    "end": [
+     "lA + lpitch + lRc*cos(ltop)",
+     "la + lRc*sin(ltop)"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "lA + lpitch + lRc*cos(ltop)",
+      "la + lRc*sin(ltop)"
+     ],
+     [
+      "lA + lpitch - la/sqrt(2)",
+      "la + la/sqrt(2)"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "lA + lpitch - la/sqrt(2)",
+     "la + la/sqrt(2)"
+    ],
+    "through": [
+     "lA + lpitch + la*cos(157.5 deg)",
+     "la + la*sin(157.5 deg)"
+    ],
+    "end": [
+     "lA + lpitch - la",
+     "la"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "lA + lpitch - la",
+      "la"
+     ],
+     [
+      "lA + lpitch",
+      "0 mm"
+     ],
+     [
+      "lA + lpitch + sqrt(2)*lRc - la",
+      "0 mm"
+     ],
+     [
+      "lA + lpitch + lRc/sqrt(2)",
+      "la - lRc/sqrt(2)"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "G2lTongueSk",
+    "distance": "lwt",
+    "direction": "symmetric",
+    "operation": "join",
+    "targets": [
+     "Bein_links_2"
+    ],
+    "name": "G2lTongue"
+   }
+  },
+  {
+   "command": "solid.cone",
+   "params": {
+    "radius": "lrp + 0.02 mm",
+    "top_radius": "lrp - lhp",
+    "height": "lhp + 0.02 mm",
+    "base": [
+     "-1*lxs + 1*(lwt/2 - 0.02 mm)",
+     "-(lA + lpitch)",
+     "la"
+    ],
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "operation": "join",
+    "targets": [
+     "Bein_links_2"
+    ],
+    "name": "G2lPinA"
+   }
+  },
+  {
+   "command": "solid.cone",
+   "params": {
+    "radius": "lrp + 0.02 mm",
+    "top_radius": "lrp - lhp",
+    "height": "lhp + 0.02 mm",
+    "base": [
+     "-1*lxs + -1*(lwt/2 - 0.02 mm)",
+     "-(lA + lpitch)",
+     "la"
+    ],
+    "axis": [
+     -1,
+     0,
+     0
+    ],
+    "operation": "join",
+    "targets": [
+     "Bein_links_2"
+    ],
+    "name": "G2lPinB"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      "-1*lxs",
+      "-(lA + lpitch - 0.2 mm)",
+      0
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "G2lChamSk"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(lwb - 0.5 mm)",
+      "-0.5 mm"
+     ],
+     [
+      "(lwt/2 + 0.5 mm)",
+      "-0.5 mm"
+     ],
+     [
+      "(lwt/2 + 0.5 mm)",
+      "lwt/2 + 0.5 mm - lwb"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(lwb - 0.5 mm)",
+      "-0.5 mm"
+     ],
+     [
+      "-(lwt/2 + 0.5 mm)",
+      "-0.5 mm"
+     ],
+     [
+      "-(lwt/2 + 0.5 mm)",
+      "lwt/2 + 0.5 mm - lwb"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "G2lChamSk",
+    "distance": "llim + 0.2 mm",
+    "direction": "positive",
+    "operation": "cut",
+    "targets": [
+     "Bein_links_2"
+    ],
+    "name": "G2lCham"
+   }
+  },
+  {
+   "command": "solid.sphere",
+   "params": {
+    "radius": "lRk",
+    "center": [
+     "-1*lxs",
+     "-(lA + 2*lpitch)",
+     "la"
+    ],
+    "operation": "new",
+    "body_name": "G2lBall",
+    "name": "G2lBall"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "4*lRk",
+    "width": "4*lRk",
+    "height": "4*lRk",
+    "center": [
+     "-1*lxs",
+     "-(lA + 2*lpitch)",
+     "-2*lRk"
+    ],
+    "operation": "cut",
+    "targets": [
+     "G2lBall"
+    ],
+    "name": "G2lBallCut"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Bein_links_2",
+    "tools": [
+     "G2lBall"
+    ],
+    "operation": "join",
+    "name": "G2lBallJoin"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      "-1*lxs",
+      0,
+      0
+     ],
+     "x_dir": [
+      0,
+      -1,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "G2lSlotSk"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "lA + 2*lpitch + lhtop - (la + lc)*sqrt(2)",
+      "la + lhtop"
+     ],
+     [
+      "lA + 2*lpitch - (la + lc)/sqrt(2)",
+      "la + (la + lc)/sqrt(2)"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "lA + 2*lpitch - (la + lc)/sqrt(2)",
+     "la + (la + lc)/sqrt(2)"
+    ],
+    "through": [
+     "lA + 2*lpitch + (la + lc)*cos(157.5 deg)",
+     "la + (la + lc)*sin(157.5 deg)"
+    ],
+    "end": [
+     "lA + 2*lpitch - (la + lc)",
+     "la"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "lA + 2*lpitch - (la + lc)",
+      "la"
+     ],
+     [
+      "lA + 2*lpitch - (la + lc)",
+      "-5 mm"
+     ],
+     [
+      "lA + 2*lpitch + 60 mm",
+      "-5 mm"
+     ],
+     [
+      "lA + 2*lpitch + 60 mm",
+      "la + lhtop"
+     ],
+     [
+      "lA + 2*lpitch + lhtop - (la + lc)*sqrt(2)",
+      "la + lhtop"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "G2lSlotSk",
+    "distance": "lwt + 2*lc",
+    "direction": "symmetric",
+    "operation": "cut",
+    "targets": [
+     "Bein_links_2"
+    ],
+    "name": "G2lSlot"
+   }
+  },
+  {
+   "command": "solid.cone",
+   "params": {
+    "radius": "lr0 + 0.02 mm",
+    "top_radius": "lrp - lhp",
+    "height": "lhp + lc*(sqrt(2) - 1) + 0.02 mm",
+    "base": [
+     "-1*lxs + 1*(lwt/2 + lc - 0.02 mm)",
+     "-(lA + 2*lpitch)",
+     "la"
+    ],
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "operation": "cut",
+    "targets": [
+     "Bein_links_2"
+    ],
+    "name": "G2lSockA"
+   }
+  },
+  {
+   "command": "solid.cone",
+   "params": {
+    "radius": "lr0 + 0.02 mm",
+    "top_radius": "lrp - lhp",
+    "height": "lhp + lc*(sqrt(2) - 1) + 0.02 mm",
+    "base": [
+     "-1*lxs + -1*(lwt/2 + lc - 0.02 mm)",
+     "-(lA + 2*lpitch)",
+     "la"
+    ],
+    "axis": [
+     -1,
+     0,
+     0
+    ],
+    "operation": "cut",
+    "targets": [
+     "Bein_links_2"
+    ],
+    "name": "G2lSockB"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      "-1*lxs",
+      "-(lA + 2*lpitch)",
+      0
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "PlRodSk"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-lwb",
+      "0 mm"
+     ],
+     [
+      "lwb",
+      "0 mm"
+     ],
+     [
+      "(la + lwb)/2",
+      "(la - lwb)/2"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "(la + lwb)/2",
+     "(la - lwb)/2"
+    ],
+    "through": [
+     "0 mm",
+     "la + lRl"
+    ],
+    "end": [
+     "-(la + lwb)/2",
+     "(la - lwb)/2"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(la + lwb)/2",
+      "(la - lwb)/2"
+     ],
+     [
+      "-lwb",
+      "0 mm"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "PlRodSk",
+    "distance": "lub + prf + 0.5 mm - (lA + 2*lpitch)",
+    "direction": "positive",
+    "name": "PlRod",
+    "operation": "new",
+    "body_name": "Pfote_links"
+   }
+  },
+  {
+   "command": "solid.sphere",
+   "params": {
+    "radius": "lRk + lc",
+    "center": [
+     "-1*lxs",
+     "-(lA + 2*lpitch)",
+     "la"
+    ],
+    "operation": "new",
+    "body_name": "PlClear",
+    "name": "PlClear"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "lwt",
+    "width": "4*lRk",
+    "height": "4*lRk",
+    "center": [
+     "-1*lxs",
+     "-(lA + 2*lpitch)",
+     "la"
+    ],
+    "operation": "cut",
+    "targets": [
+     "PlClear"
+    ],
+    "name": "PlClearBand"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Pfote_links",
+    "tools": [
+     "PlClear",
+     "PlClear (1)"
+    ],
+    "operation": "cut",
+    "name": "PlClearCut"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      "-1*lxs",
+      0,
+      0
+     ],
+     "x_dir": [
+      0,
+      -1,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "PlTongueSk"
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "lA + 2*lpitch + lRc/sqrt(2)",
+     "la - lRc/sqrt(2)"
+    ],
+    "through": [
+     "lA + 2*lpitch + lRc*cos(ltm)",
+     "la + lRc*sin(ltm)"
+    ],
+    "end": [
+     "lA + 2*lpitch + lRc*cos(ltop)",
+     "la + lRc*sin(ltop)"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "lA + 2*lpitch + lRc*cos(ltop)",
+      "la + lRc*sin(ltop)"
+     ],
+     [
+      "lA + 2*lpitch - la/sqrt(2)",
+      "la + la/sqrt(2)"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "lA + 2*lpitch - la/sqrt(2)",
+     "la + la/sqrt(2)"
+    ],
+    "through": [
+     "lA + 2*lpitch + la*cos(157.5 deg)",
+     "la + la*sin(157.5 deg)"
+    ],
+    "end": [
+     "lA + 2*lpitch - la",
+     "la"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "lA + 2*lpitch - la",
+      "la"
+     ],
+     [
+      "lA + 2*lpitch",
+      "0 mm"
+     ],
+     [
+      "lA + 2*lpitch + sqrt(2)*lRc - la",
+      "0 mm"
+     ],
+     [
+      "lA + 2*lpitch + lRc/sqrt(2)",
+      "la - lRc/sqrt(2)"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "PlTongueSk",
+    "distance": "lwt",
+    "direction": "symmetric",
+    "operation": "join",
+    "targets": [
+     "Pfote_links"
+    ],
+    "name": "PlTongue"
+   }
+  },
+  {
+   "command": "solid.cone",
+   "params": {
+    "radius": "lrp + 0.02 mm",
+    "top_radius": "lrp - lhp",
+    "height": "lhp + 0.02 mm",
+    "base": [
+     "-1*lxs + 1*(lwt/2 - 0.02 mm)",
+     "-(lA + 2*lpitch)",
+     "la"
+    ],
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "operation": "join",
+    "targets": [
+     "Pfote_links"
+    ],
+    "name": "PlPinA"
+   }
+  },
+  {
+   "command": "solid.cone",
+   "params": {
+    "radius": "lrp + 0.02 mm",
+    "top_radius": "lrp - lhp",
+    "height": "lhp + 0.02 mm",
+    "base": [
+     "-1*lxs + -1*(lwt/2 - 0.02 mm)",
+     "-(lA + 2*lpitch)",
+     "la"
+    ],
+    "axis": [
+     -1,
+     0,
+     0
+    ],
+    "operation": "join",
+    "targets": [
+     "Pfote_links"
+    ],
+    "name": "PlPinB"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      "-1*lxs",
+      "-(lA + 2*lpitch - 0.2 mm)",
+      0
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "PlChamSk"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(lwb - 0.5 mm)",
+      "-0.5 mm"
+     ],
+     [
+      "(lwt/2 + 0.5 mm)",
+      "-0.5 mm"
+     ],
+     [
+      "(lwt/2 + 0.5 mm)",
+      "lwt/2 + 0.5 mm - lwb"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(lwb - 0.5 mm)",
+      "-0.5 mm"
+     ],
+     [
+      "-(lwt/2 + 0.5 mm)",
+      "-0.5 mm"
+     ],
+     [
+      "-(lwt/2 + 0.5 mm)",
+      "lwt/2 + 0.5 mm - lwb"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "PlChamSk",
+    "distance": "llim + 0.2 mm",
+    "direction": "positive",
+    "operation": "cut",
+    "targets": [
+     "Pfote_links"
+    ],
+    "name": "PlCham"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      0
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "PlPlateSk"
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "-4.97903148782 mm*ls",
+     "2.50205010695 mm*ls"
+    ],
+    "through": [
+     "-8.20142551335e-16 mm*ls",
+     "-1.49375541595 mm*ls"
+    ],
+    "end": [
+     "4.97903148782 mm*ls",
+     "2.50205010695 mm*ls"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "4.97903148782 mm*ls",
+      "2.50205010695 mm*ls"
+     ],
+     [
+      "8.29838581304 mm*ls",
+      "17.4696758715 mm*ls"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "8.29838581304 mm*ls",
+     "17.4696758715 mm*ls"
+    ],
+    "through": [
+     "8.49431950174 mm*ls",
+     "19.6207027557 mm*ls"
+    ],
+    "end": [
+     "8.14176038211 mm*ls",
+     "21.7516670289 mm*ls"
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "8.14176038211 mm*ls",
+     "21.7516670289 mm*ls"
+    ],
+    "through": [
+     "8.09886478254 mm*ls",
+     "22.0308820572 mm*ls"
+    ],
+    "end": [
+     "8.13419837551 mm*ls",
+     "22.3111544277 mm*ls"
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "8.13419837551 mm*ls",
+     "22.3111544277 mm*ls"
+    ],
+    "through": [
+     "7.42297065382 mm*ls",
+     "25.5386119379 mm*ls"
+    ],
+    "end": [
+     "4.3680488731 mm*ls",
+     "26.7994766275 mm*ls"
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "4.3680488731 mm*ls",
+     "26.7994766275 mm*ls"
+    ],
+    "through": [
+     "4.08589885562 mm*ls",
+     "26.8133486176 mm*ls"
+    ],
+    "end": [
+     "3.81837447374 mm*ls",
+     "26.9040777174 mm*ls"
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "3.81837447374 mm*ls",
+     "26.9040777174 mm*ls"
+    ],
+    "through": [
+     "3.5922552248 mm*ls",
+     "27.0136161898 mm*ls"
+    ],
+    "end": [
+     "3.36299723519 mm*ls",
+     "27.1164236111 mm*ls"
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "3.36299723519 mm*ls",
+     "27.1164236111 mm*ls"
+    ],
+    "through": [
+     "3.12153335444 mm*ls",
+     "27.263039636 mm*ls"
+    ],
+    "end": [
+     "2.92954425821 mm*ls",
+     "27.4702623457 mm*ls"
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "2.92954425821 mm*ls",
+     "27.4702623457 mm*ls"
+    ],
+    "through": [
+     "5.93341374187e-16 mm*ls",
+     "29 mm*ls"
+    ],
+    "end": [
+     "-2.92954425821 mm*ls",
+     "27.4702623457 mm*ls"
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "-2.92954425821 mm*ls",
+     "27.4702623457 mm*ls"
+    ],
+    "through": [
+     "-3.12153335444 mm*ls",
+     "27.263039636 mm*ls"
+    ],
+    "end": [
+     "-3.36299723519 mm*ls",
+     "27.1164236111 mm*ls"
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "-3.36299723519 mm*ls",
+     "27.1164236111 mm*ls"
+    ],
+    "through": [
+     "-3.5922552248 mm*ls",
+     "27.0136161898 mm*ls"
+    ],
+    "end": [
+     "-3.81837447374 mm*ls",
+     "26.9040777174 mm*ls"
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "-3.81837447374 mm*ls",
+     "26.9040777174 mm*ls"
+    ],
+    "through": [
+     "-4.08589885562 mm*ls",
+     "26.8133486176 mm*ls"
+    ],
+    "end": [
+     "-4.3680488731 mm*ls",
+     "26.7994766275 mm*ls"
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "-4.3680488731 mm*ls",
+     "26.7994766275 mm*ls"
+    ],
+    "through": [
+     "-7.42297065382 mm*ls",
+     "25.5386119379 mm*ls"
+    ],
+    "end": [
+     "-8.13419837551 mm*ls",
+     "22.3111544277 mm*ls"
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "-8.13419837551 mm*ls",
+     "22.3111544277 mm*ls"
+    ],
+    "through": [
+     "-8.09886478254 mm*ls",
+     "22.0308820572 mm*ls"
+    ],
+    "end": [
+     "-8.14176038211 mm*ls",
+     "21.7516670289 mm*ls"
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "-8.14176038211 mm*ls",
+     "21.7516670289 mm*ls"
+    ],
+    "through": [
+     "-8.49431950174 mm*ls",
+     "19.6207027557 mm*ls"
+    ],
+    "end": [
+     "-8.29838581304 mm*ls",
+     "17.4696758715 mm*ls"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-8.29838581304 mm*ls",
+      "17.4696758715 mm*ls"
+     ],
+     [
+      "-4.97903148782 mm*ls",
+      "2.50205010695 mm*ls"
+     ]
+    ],
+    "closed": false
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "PlPlateSk",
+    "distance": "pt",
+    "direction": "positive",
+    "operation": "new",
+    "body_name": "PlPlate",
+    "name": "PlPlate"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      -0.0,
+      0.0,
+      -1.493755
+     ],
+     [
+      -0.0,
+      -6.0,
+      -1.493755
+     ],
+     [
+      6.638709,
+      0.0,
+      9.985863
+     ],
+     [
+      6.638709,
+      -6.0,
+      9.985863
+     ],
+     [
+      8.49432,
+      0.0,
+      19.620703
+     ],
+     [
+      8.49432,
+      -6.0,
+      19.620703
+     ],
+     [
+      8.098865,
+      0.0,
+      22.030882
+     ],
+     [
+      8.098865,
+      -6.0,
+      22.030882
+     ],
+     [
+      7.422971,
+      0.0,
+      25.538612
+     ],
+     [
+      7.422971,
+      -6.0,
+      25.538612
+     ],
+     [
+      4.085899,
+      0.0,
+      26.813349
+     ],
+     [
+      4.085899,
+      -6.0,
+      26.813349
+     ],
+     [
+      3.592255,
+      0.0,
+      27.013616
+     ],
+     [
+      3.592255,
+      -6.0,
+      27.013616
+     ],
+     [
+      3.121533,
+      0.0,
+      27.26304
+     ],
+     [
+      3.121533,
+      -6.0,
+      27.26304
+     ],
+     [
+      0.0,
+      0.0,
+      29.0
+     ],
+     [
+      0.0,
+      -6.0,
+      29.0
+     ],
+     [
+      -3.121533,
+      0.0,
+      27.26304
+     ],
+     [
+      -3.121533,
+      -6.0,
+      27.26304
+     ],
+     [
+      -3.592255,
+      0.0,
+      27.013616
+     ],
+     [
+      -3.592255,
+      -6.0,
+      27.013616
+     ],
+     [
+      -4.085899,
+      0.0,
+      26.813349
+     ],
+     [
+      -4.085899,
+      -6.0,
+      26.813349
+     ],
+     [
+      -7.422971,
+      0.0,
+      25.538612
+     ],
+     [
+      -7.422971,
+      -6.0,
+      25.538612
+     ],
+     [
+      -8.098865,
+      0.0,
+      22.030882
+     ],
+     [
+      -8.098865,
+      -6.0,
+      22.030882
+     ],
+     [
+      -8.49432,
+      0.0,
+      19.620703
+     ],
+     [
+      -8.49432,
+      -6.0,
+      19.620703
+     ],
+     [
+      -6.638709,
+      0.0,
+      9.985863
+     ],
+     [
+      -6.638709,
+      -6.0,
+      9.985863
+     ]
+    ],
+    "radius": "prf",
+    "body": "PlPlate",
+    "name": "PlRim"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "4*pw",
+    "width": "4*pw",
+    "height": "pw",
+    "center": [
+     0,
+     0,
+     "-pw/2"
+    ],
+    "operation": "cut",
+    "targets": [
+     "PlPlate"
+    ],
+    "name": "PlPlateBed"
+   }
+  },
+  {
+   "command": "solid.sphere",
+   "params": {
+    "radius": "3.12541197284 mm*ls",
+    "operation": "new",
+    "body_name": "PlToe1",
+    "name": "PlToe1"
+   }
+  },
+  {
+   "command": "solid.scale",
+   "params": {
+    "bodies": [
+     "PlToe1"
+    ],
+    "factors": [
+     1,
+     "(min(1 mm/(1 - 1/sqrt(2)), 3.12541197284 mm*ls, 5.04874241767 mm*ls))/(3.12541197284 mm*ls)",
+     "(5.04874241767 mm*ls)/(3.12541197284 mm*ls)"
+    ],
+    "origin": [
+     0,
+     0,
+     0
+    ],
+    "name": "PlToe1Scale"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "PlToe1"
+    ],
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "angle": "-50 deg",
+    "name": "PlToe1Turn"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "PlToe1"
+    ],
+    "translate": [
+     "-3.12546132793 mm*ls",
+     "-(0 mm + (min(1 mm/(1 - 1/sqrt(2)), 3.12541197284 mm*ls, 5.04874241767 mm*ls))/sqrt(2))",
+     "21.9325734475 mm*ls"
+    ],
+    "name": "PlToe1Place"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "4*pw",
+    "width": "2*pw",
+    "height": "4*pw",
+    "center": [
+     0,
+     "-(0.02 mm) - pw",
+     "pw"
+    ],
+    "operation": "cut",
+    "targets": [
+     "PlToe1"
+    ],
+    "name": "PlToe1Cut"
+   }
+  },
+  {
+   "command": "solid.sphere",
+   "params": {
+    "radius": "3.12541197284 mm*ls",
+    "operation": "new",
+    "body_name": "PlToe2",
+    "name": "PlToe2"
+   }
+  },
+  {
+   "command": "solid.scale",
+   "params": {
+    "bodies": [
+     "PlToe2"
+    ],
+    "factors": [
+     1,
+     "(min(1 mm/(1 - 1/sqrt(2)), 3.12541197284 mm*ls, 5.04874241767 mm*ls))/(3.12541197284 mm*ls)",
+     "(5.04874241767 mm*ls)/(3.12541197284 mm*ls)"
+    ],
+    "origin": [
+     0,
+     0,
+     0
+    ],
+    "name": "PlToe2Scale"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "PlToe2"
+    ],
+    "translate": [
+     "2.49827947026e-16 mm*ls",
+     "-(0 mm + (min(1 mm/(1 - 1/sqrt(2)), 3.12541197284 mm*ls, 5.04874241767 mm*ls))/sqrt(2))",
+     "23.39 mm*ls"
+    ],
+    "name": "PlToe2Place"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "4*pw",
+    "width": "2*pw",
+    "height": "4*pw",
+    "center": [
+     0,
+     "-(0.02 mm) - pw",
+     "pw"
+    ],
+    "operation": "cut",
+    "targets": [
+     "PlToe2"
+    ],
+    "name": "PlToe2Cut"
+   }
+  },
+  {
+   "command": "solid.sphere",
+   "params": {
+    "radius": "3.12541197284 mm*ls",
+    "operation": "new",
+    "body_name": "PlToe3",
+    "name": "PlToe3"
+   }
+  },
+  {
+   "command": "solid.scale",
+   "params": {
+    "bodies": [
+     "PlToe3"
+    ],
+    "factors": [
+     1,
+     "(min(1 mm/(1 - 1/sqrt(2)), 3.12541197284 mm*ls, 5.04874241767 mm*ls))/(3.12541197284 mm*ls)",
+     "(5.04874241767 mm*ls)/(3.12541197284 mm*ls)"
+    ],
+    "origin": [
+     0,
+     0,
+     0
+    ],
+    "name": "PlToe3Scale"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "PlToe3"
+    ],
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "angle": "50 deg",
+    "name": "PlToe3Turn"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "PlToe3"
+    ],
+    "translate": [
+     "3.12546132793 mm*ls",
+     "-(0 mm + (min(1 mm/(1 - 1/sqrt(2)), 3.12541197284 mm*ls, 5.04874241767 mm*ls))/sqrt(2))",
+     "21.9325734475 mm*ls"
+    ],
+    "name": "PlToe3Place"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "4*pw",
+    "width": "2*pw",
+    "height": "4*pw",
+    "center": [
+     0,
+     "-(0.02 mm) - pw",
+     "pw"
+    ],
+    "operation": "cut",
+    "targets": [
+     "PlToe3"
+    ],
+    "name": "PlToe3Cut"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "PlPlate",
+    "tools": [
+     "PlToe1",
+     "PlToe2",
+     "PlToe3"
+    ],
+    "operation": "join",
+    "name": "PlToes"
+   }
+  },
+  {
+   "command": "solid.sphere",
+   "params": {
+    "radius": "2.76478751444 mm*ls",
+    "operation": "new",
+    "body_name": "Ballen_links",
+    "name": "PlPad1"
+   }
+  },
+  {
+   "command": "solid.scale",
+   "params": {
+    "bodies": [
+     "Ballen_links"
+    ],
+    "factors": [
+     1,
+     "(min(1 mm/(1 - 1/sqrt(2)), 2.76478751444 mm*ls, 3.36582827845 mm*ls))/(2.76478751444 mm*ls)",
+     "(3.36582827845 mm*ls)/(2.76478751444 mm*ls)"
+    ],
+    "origin": [
+     0,
+     0,
+     0
+    ],
+    "name": "Ballen_linksScale"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Ballen_links"
+    ],
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "angle": "-50 deg",
+    "name": "Ballen_linksTurn"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Ballen_links"
+    ],
+    "translate": [
+     "-3.90682665991 mm*ls",
+     "-(pt - (min(1 mm/(1 - 1/sqrt(2)), 2.76478751444 mm*ls, 3.36582827845 mm*ls))/sqrt(2))",
+     "22.5882168094 mm*ls"
+    ],
+    "name": "Ballen_linksPlace"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "4*pw",
+    "width": "2*pw",
+    "height": "4*pw",
+    "center": [
+     0,
+     "-(pt) + pw",
+     "pw"
+    ],
+    "operation": "cut",
+    "targets": [
+     "Ballen_links"
+    ],
+    "name": "Ballen_linksCut"
+   }
+  },
+  {
+   "command": "solid.sphere",
+   "params": {
+    "radius": "2.76478751444 mm*ls",
+    "operation": "new",
+    "body_name": "PlPad2",
+    "name": "PlPad2"
+   }
+  },
+  {
+   "command": "solid.scale",
+   "params": {
+    "bodies": [
+     "PlPad2"
+    ],
+    "factors": [
+     1,
+     "(min(1 mm/(1 - 1/sqrt(2)), 2.76478751444 mm*ls, 3.36582827845 mm*ls))/(2.76478751444 mm*ls)",
+     "(3.36582827845 mm*ls)/(2.76478751444 mm*ls)"
+    ],
+    "origin": [
+     0,
+     0,
+     0
+    ],
+    "name": "PlPad2Scale"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "PlPad2"
+    ],
+    "translate": [
+     "3.12284933783e-16 mm*ls",
+     "-(pt - (min(1 mm/(1 - 1/sqrt(2)), 2.76478751444 mm*ls, 3.36582827845 mm*ls))/sqrt(2))",
+     "24.41 mm*ls"
+    ],
+    "name": "PlPad2Place"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "4*pw",
+    "width": "2*pw",
+    "height": "4*pw",
+    "center": [
+     0,
+     "-(pt) + pw",
+     "pw"
+    ],
+    "operation": "cut",
+    "targets": [
+     "PlPad2"
+    ],
+    "name": "PlPad2Cut"
+   }
+  },
+  {
+   "command": "solid.sphere",
+   "params": {
+    "radius": "2.76478751444 mm*ls",
+    "operation": "new",
+    "body_name": "PlPad3",
+    "name": "PlPad3"
+   }
+  },
+  {
+   "command": "solid.scale",
+   "params": {
+    "bodies": [
+     "PlPad3"
+    ],
+    "factors": [
+     1,
+     "(min(1 mm/(1 - 1/sqrt(2)), 2.76478751444 mm*ls, 3.36582827845 mm*ls))/(2.76478751444 mm*ls)",
+     "(3.36582827845 mm*ls)/(2.76478751444 mm*ls)"
+    ],
+    "origin": [
+     0,
+     0,
+     0
+    ],
+    "name": "PlPad3Scale"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "PlPad3"
+    ],
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "angle": "50 deg",
+    "name": "PlPad3Turn"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "PlPad3"
+    ],
+    "translate": [
+     "3.90682665991 mm*ls",
+     "-(pt - (min(1 mm/(1 - 1/sqrt(2)), 2.76478751444 mm*ls, 3.36582827845 mm*ls))/sqrt(2))",
+     "22.5882168094 mm*ls"
+    ],
+    "name": "PlPad3Place"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "4*pw",
+    "width": "2*pw",
+    "height": "4*pw",
+    "center": [
+     0,
+     "-(pt) + pw",
+     "pw"
+    ],
+    "operation": "cut",
+    "targets": [
+     "PlPad3"
+    ],
+    "name": "PlPad3Cut"
+   }
+  },
+  {
+   "command": "solid.sphere",
+   "params": {
+    "radius": "5.52957502888 mm*ls",
+    "operation": "new",
+    "body_name": "PlPad4",
+    "name": "PlPad4"
+   }
+  },
+  {
+   "command": "solid.scale",
+   "params": {
+    "bodies": [
+     "PlPad4"
+    ],
+    "factors": [
+     1,
+     "(min(1 mm/(1 - 1/sqrt(2)), 5.52957502888 mm*ls, 7.99504700019 mm*ls))/(5.52957502888 mm*ls)",
+     "(7.99504700019 mm*ls)/(5.52957502888 mm*ls)"
+    ],
+    "origin": [
+     0,
+     0,
+     0
+    ],
+    "name": "PlPad4Scale"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "PlPad4"
+    ],
+    "translate": [
+     "0 mm*ls",
+     "-(pt - (min(1 mm/(1 - 1/sqrt(2)), 5.52957502888 mm*ls, 7.99504700019 mm*ls))/sqrt(2))",
+     "12.7144227253 mm*ls"
+    ],
+    "name": "PlPad4Place"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "4*pw",
+    "width": "2*pw",
+    "height": "4*pw",
+    "center": [
+     0,
+     "-(pt) + pw",
+     "pw"
+    ],
+    "operation": "cut",
+    "targets": [
+     "PlPad4"
+    ],
+    "name": "PlPad4Cut"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Ballen_links",
+    "tools": [
+     "PlPad2",
+     "PlPad3",
+     "PlPad4"
+    ],
+    "operation": "join",
+    "touching": "one_body",
+    "name": "PlPads"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "PlPlate",
+     "Ballen_links"
+    ],
+    "translate": [
+     "-1*lxs",
+     "-lub",
+     "0 mm"
+    ],
+    "name": "PlPlace"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Pfote_links",
+    "tools": [
+     "PlPlate"
+    ],
+    "operation": "join",
+    "name": "PlPlateJoin"
+   }
+  }
+ ]
+}

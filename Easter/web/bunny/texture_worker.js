@@ -7,7 +7,7 @@
 // print files (STL and painted 3MF streamed into a ZIP, io.js), the ears with them. Colours (paint.js, bunny_skin.js
 // bunnyPaintParts): the parts are cut along their colour edges and painted per triangle; a colour change alone only
 // paints again (skinKey: the page's key of everything else).
-// Messages in: {type: "base", occKey, lower, lid: {kept: {pos, tri}, loop, att: {add, sub: [{pos, tri}], trim}},
+// Messages in: {type: "base", occKey, lower, lid: {kept: {pos, tri}, loop, att: {add, sub: [{pos, tri}], trim}, legs},
 //               ears: {ear_right, ear_left: {pos, tri, inner}}}   (the ears as they print)
 //              {type: "image", image: {w, h, data: Uint8Array (grey, rows top down)} | null}   (texture "image")
 //              {type: "texture", id, occKey, skinKey, inputs}

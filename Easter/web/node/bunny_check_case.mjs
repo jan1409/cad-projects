@@ -1,5 +1,6 @@
-// One case of bunny_check.mjs: build the four bodies with src/bunny.js and hold them against SolidCraft's STEP of the
-// assembled bunny (Easter/export/bunny_h2/<case>/assembled/bunny_<case>.step, check_print.py's export).
+// One case of bunny_check.mjs: build the four bodies with src/bunny.js (with legs also the eight leg bodies of
+// src/bunny_legs.js, the pads apart as in the master) and hold them against SolidCraft's STEP of the assembled bunny
+// (Easter/export/bunny_h2/<case>/assembled/bunny_<case>.step, check_print.py's export).
 // Booleans between two solids whose faces coincide within microns (our Bézier pieces against SolidCraft's fit splines)
 // break down in OpenCascade (empty or whole results, minutes per cut, fuzzy values crash), and volumes of pieces cut
 // off SolidCraft's bodies carry up to ±3 mm³ of noise per 45° sector (its STEP, or the booleans on it). So the bodies
@@ -17,7 +18,8 @@ import { fileURLToPath } from "node:url";
 import opencascade from "replicad-opencascadejs";
 import * as R from "replicad";
 import { spec, CASES, caseInputs } from "./bunny_cases.mjs";
-import { bunnyEnv, makeLower, makeLid, makeEar, lidOuter, earToBody } from "../src/bunny.js";
+import { bunnyEnv, makeLower, makeLid, makeEar, lidOuter, earToBody, soleY } from "../src/bunny.js";
+import { legSolids } from "../src/bunny_legs.js";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const EXPORT = path.resolve(HERE, "../../export");
@@ -33,13 +35,31 @@ const stepFile = path.join(EXPORT, "bunny_h2", name, "assembled", `bunny_${name}
 const step = await R.importSTEP(new Blob([fs.readFileSync(stepFile)]));
 const solids = [...R.iterTopo(step.wrapped, "solid")].map((s) => R.cast(s));
 
-// SolidCraft's bodies by place: the lower part stands on z = 0, the ears reach above the lid on +-X
-const ref = {};
+// the legs (the pads apart, as the master's bodies Ballen_*), by name
+const tl0 = performance.now();
+const legs = env.legs ? legSolids(R, env, { padsApart: true }) : [];
+const tl1 = performance.now();
+const centre = (s) => { const [lo, hi] = s.boundingBox.bounds; return lo.map((x, i) => (x + hi[i]) / 2); };
+const legAt = legs.filter((l) => !l.name.startsWith("Ballen")).map((l) => [l.name, centre(l.solid)]);
+
+// SolidCraft's bodies by place: the pads lie wholly beyond the sole (a body of four separate domes per paw: four
+// solids in the STEP, taken together), a leg's other bodies where ours are (the box's centre within 1 mm), the lower
+// part stands on z = 0, the ears reach above the lid on +-X
+const ref = {}, pads = {};
 for (const s of solids) {
-  const [lo, hi] = s.boundingBox.bounds, cx = (lo[0] + hi[0]) / 2;
-  const part = lo[2] < 1 ? "lower" : Math.abs(cx) > env.b / 3 ? (cx > 0 ? "ear_right" : "ear_left") : "lid";
+  const [lo, hi] = s.boundingBox.bounds, cx = (lo[0] + hi[0]) / 2, c = centre(s);
+  if (env.legs && hi[1] <= soleY(env) + 0.01) {
+    (pads[cx > 0 ? "Ballen_rechts" : "Ballen_links"] ??= []).push(s);
+    continue;
+  }
+  const leg = legAt.find(([, q]) => Math.hypot(...q.map((x, i) => x - c[i])) < 1);
+  const part = leg ? leg[0] : lo[2] < 1 ? "lower" : Math.abs(cx) > env.b / 3 ? (cx > 0 ? "ear_right" : "ear_left") : "lid";
   if (ref[part]) throw new Error(`${name}: two solids taken for ${part}`);
   ref[part] = s;
+}
+for (const [part, list] of Object.entries(pads)) {
+  if (list.length !== env.leg.pads.length) throw new Error(`${name}: ${list.length} solids taken for ${part} (${env.leg.pads.length} pads)`);
+  ref[part] = R.makeCompound(list);
 }
 
 const t0 = performance.now(), built = {};
@@ -104,7 +124,8 @@ const DEV = 0.005; // mm
 
 let fails = 0;
 const rows = [];
-for (const part of ["lower", "lid", "ear_right", "ear_left"]) {
+for (const l of legs) built[l.name] = l.solid;
+for (const part of ["lower", "lid", "ear_right", "ear_left", ...legs.map((l) => l.name)]) {
   const a = built[part], b = ref[part];
   if (!b) { rows.push(`FAIL ${part}: not in the STEP`); fails++; continue; }
   const B = integrals(b), A = integrals(a, B.c), bb = b.boundingBox.bounds;
@@ -117,7 +138,7 @@ for (const part of ["lower", "lid", "ear_right", "ear_left"]) {
   const bad = checks.filter(([, d, lim]) => !(d <= lim));
   if (bad.length) fails++;
   if (bad.length) for (const [tag, d, p] of [["js→sc", d1, p1], ["sc→js", d2, p2]]) if (d > DEV) console.log(`  ${part} ${tag} ${(1000 * d).toFixed(1)} µm at ${p.map((x) => x.toFixed(2))}`);
-  rows.push(`${bad.length ? "FAIL" : "ok  "} ${part.padEnd(9)} V ${A.v.toFixed(2).padStart(9)} (${(A.v - B.v).toFixed(3)})  ` +
+  rows.push(`${bad.length ? "FAIL" : "ok  "} ${part.padEnd(14)} V ${A.v.toFixed(2).padStart(9)} (${(A.v - B.v).toFixed(3)})  ` +
     checks.map(([k, d, lim]) => `${k} ${(d / lim).toFixed(3)}`).join("  ") + "  (share of the tolerance)");
   if (keep) {
     const dir = path.join(EXPORT, "web", "bunny_check", name);
@@ -128,6 +149,6 @@ for (const part of ["lower", "lid", "ear_right", "ear_left"]) {
   }
 }
 const t4 = performance.now();
-console.log(`${name}: built in ${((t3 - t0) / 1000).toFixed(1)} s (lower ${((t1 - t0) / 1000).toFixed(1)}, lid ${((t2 - t1) / 1000).toFixed(1)}, ears ${((t3 - t2) / 1000).toFixed(1)}), compared in ${((t4 - t3) / 1000).toFixed(1)} s`);
+console.log(`${name}: built in ${((t3 - t0) / 1000).toFixed(1)} s (lower ${((t1 - t0) / 1000).toFixed(1)}, lid ${((t2 - t1) / 1000).toFixed(1)}, ears ${((t3 - t2) / 1000).toFixed(1)}${legs.length ? `, legs ${((tl1 - tl0) / 1000).toFixed(1)}` : ""}), compared in ${((t4 - t3) / 1000).toFixed(1)} s`);
 for (const r of rows) console.log("  " + r);
 process.exit(fails ? 1 : 0);
