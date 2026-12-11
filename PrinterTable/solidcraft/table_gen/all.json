@@ -59,6 +59,14 @@
   {
    "command": "parameters.add",
    "params": {
+    "name": "tw",
+    "expression": "6 mm",
+    "comment": "Dicke der Holzwände unten"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
     "name": "a1",
     "expression": "0 mm",
     "comment": "Schublade 1 (oben) herausgezogen um"
@@ -83,9 +91,35 @@
   {
    "command": "parameters.add",
    "params": {
+    "name": "a4",
+    "expression": "0 mm",
+    "comment": "Drybox-Schublade herausgezogen um"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
     "name": "ob",
     "expression": "0",
     "comment": "1 = Pfosten laufen für die Umhausung oben durch (setzt die Konfiguration)",
+    "unit": ""
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "nd",
+    "expression": "1",
+    "comment": "1 = zwei Schubladen über der Mittelplatte (setzt die Konfiguration)",
+    "unit": ""
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "nx",
+    "expression": "0",
+    "comment": "1 = Drybox-Schublade über der Mittelplatte (setzt die Konfiguration)",
     "unit": ""
    }
   },
@@ -164,8 +198,16 @@
   {
    "command": "parameters.add",
    "params": {
+    "name": "hx",
+    "expression": "265 mm",
+    "comment": "Höhe der Drybox-Schublade (Prusa USS Drybox)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
     "name": "hm",
-    "expression": "zO - 2*sd",
+    "expression": "zO - nd*2*sd - nx*hx",
     "comment": "Oberkante der Mittelplatte"
    }
   },
@@ -207,6 +249,24 @@
     "name": "zS",
     "expression": "zO - 480 mm",
     "comment": "Unterkante Spulenauszug"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "nX",
+    "expression": "floor((wb - 2*tb)/93 mm)",
+    "comment": "Dryboxen nebeneinander",
+    "unit": ""
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "nY",
+    "expression": "floor((SL - 2*tb)/224 mm)",
+    "comment": "Dryboxen hintereinander",
+    "unit": ""
    }
   },
   {
@@ -2974,7 +3034,7 @@
     "corner": [
      "-wb/2",
      "-B/2 - 1 mm - a1",
-     "zO - 1*sd + 15 mm"
+     "zO - 1*sd + 9 mm + 6 mm"
     ],
     "length": "tb",
     "width": "SL",
@@ -2990,7 +3050,7 @@
     "corner": [
      "wb/2 - tb",
      "-B/2 - 1 mm - a1",
-     "zO - 1*sd + 15 mm"
+     "zO - 1*sd + 9 mm + 6 mm"
     ],
     "length": "tb",
     "width": "SL",
@@ -3006,7 +3066,7 @@
     "corner": [
      "-wb/2 + tb",
      "-B/2 - 1 mm - a1",
-     "zO - 1*sd + 15 mm"
+     "zO - 1*sd + 9 mm + 6 mm"
     ],
     "length": "wb - 2*tb",
     "width": "tb",
@@ -3022,7 +3082,7 @@
     "corner": [
      "-wb/2 + tb",
      "-B/2 - 1 mm - a1 + SL - tb",
-     "zO - 1*sd + 15 mm"
+     "zO - 1*sd + 9 mm + 6 mm"
     ],
     "length": "wb - 2*tb",
     "width": "tb",
@@ -3036,7 +3096,7 @@
    "command": "sketch.create",
    "params": {
     "plane": "XY",
-    "offset": "zO - 1*sd + sd/2 - 5 mm",
+    "offset": "zO - 1*sd + sd/2 - 8 mm",
     "name": "S Griff 1"
    }
   },
@@ -3045,36 +3105,132 @@
    "params": {
     "points": [
      [
-      "-64 mm",
-      "-B/2 - 1 mm - a1 - tf - 0 mm"
+      "-71.000000000 mm",
+      "-B/2 - 1 mm - a1 - tf - 0.000000000 mm"
      ],
      [
-      "-64 mm",
-      "-B/2 - 1 mm - a1 - tf - 30 mm"
+      "-71.000000000 mm",
+      "-B/2 - 1 mm - a1 - tf - 16.000000000 mm"
      ],
      [
-      "64 mm",
-      "-B/2 - 1 mm - a1 - tf - 30 mm"
+      "-70.318516526 mm",
+      "-B/2 - 1 mm - a1 - tf - 21.176380902 mm"
      ],
      [
-      "64 mm",
-      "-B/2 - 1 mm - a1 - tf - 0 mm"
+      "-68.320508076 mm",
+      "-B/2 - 1 mm - a1 - tf - 26.000000000 mm"
      ],
      [
-      "52 mm",
-      "-B/2 - 1 mm - a1 - tf - 0 mm"
+      "-65.142135624 mm",
+      "-B/2 - 1 mm - a1 - tf - 30.142135624 mm"
      ],
      [
-      "52 mm",
-      "-B/2 - 1 mm - a1 - tf - 20 mm"
+      "-61.000000000 mm",
+      "-B/2 - 1 mm - a1 - tf - 33.320508076 mm"
      ],
      [
-      "-52 mm",
-      "-B/2 - 1 mm - a1 - tf - 20 mm"
+      "-56.176380902 mm",
+      "-B/2 - 1 mm - a1 - tf - 35.318516526 mm"
      ],
      [
-      "-52 mm",
-      "-B/2 - 1 mm - a1 - tf - 0 mm"
+      "-51.000000000 mm",
+      "-B/2 - 1 mm - a1 - tf - 36.000000000 mm"
+     ],
+     [
+      "51.000000000 mm",
+      "-B/2 - 1 mm - a1 - tf - 36.000000000 mm"
+     ],
+     [
+      "56.176380902 mm",
+      "-B/2 - 1 mm - a1 - tf - 35.318516526 mm"
+     ],
+     [
+      "61.000000000 mm",
+      "-B/2 - 1 mm - a1 - tf - 33.320508076 mm"
+     ],
+     [
+      "65.142135624 mm",
+      "-B/2 - 1 mm - a1 - tf - 30.142135624 mm"
+     ],
+     [
+      "68.320508076 mm",
+      "-B/2 - 1 mm - a1 - tf - 26.000000000 mm"
+     ],
+     [
+      "70.318516526 mm",
+      "-B/2 - 1 mm - a1 - tf - 21.176380902 mm"
+     ],
+     [
+      "71.000000000 mm",
+      "-B/2 - 1 mm - a1 - tf - 16.000000000 mm"
+     ],
+     [
+      "71.000000000 mm",
+      "-B/2 - 1 mm - a1 - tf - 0.000000000 mm"
+     ],
+     [
+      "57.000000000 mm",
+      "-B/2 - 1 mm - a1 - tf - 0.000000000 mm"
+     ],
+     [
+      "57.000000000 mm",
+      "-B/2 - 1 mm - a1 - tf - 15.000000000 mm"
+     ],
+     [
+      "56.659258263 mm",
+      "-B/2 - 1 mm - a1 - tf - 17.588190451 mm"
+     ],
+     [
+      "55.660254038 mm",
+      "-B/2 - 1 mm - a1 - tf - 20.000000000 mm"
+     ],
+     [
+      "54.071067812 mm",
+      "-B/2 - 1 mm - a1 - tf - 22.071067812 mm"
+     ],
+     [
+      "52.000000000 mm",
+      "-B/2 - 1 mm - a1 - tf - 23.660254038 mm"
+     ],
+     [
+      "49.588190451 mm",
+      "-B/2 - 1 mm - a1 - tf - 24.659258263 mm"
+     ],
+     [
+      "47.000000000 mm",
+      "-B/2 - 1 mm - a1 - tf - 25.000000000 mm"
+     ],
+     [
+      "-47.000000000 mm",
+      "-B/2 - 1 mm - a1 - tf - 25.000000000 mm"
+     ],
+     [
+      "-49.588190451 mm",
+      "-B/2 - 1 mm - a1 - tf - 24.659258263 mm"
+     ],
+     [
+      "-52.000000000 mm",
+      "-B/2 - 1 mm - a1 - tf - 23.660254038 mm"
+     ],
+     [
+      "-54.071067812 mm",
+      "-B/2 - 1 mm - a1 - tf - 22.071067812 mm"
+     ],
+     [
+      "-55.660254038 mm",
+      "-B/2 - 1 mm - a1 - tf - 20.000000000 mm"
+     ],
+     [
+      "-56.659258263 mm",
+      "-B/2 - 1 mm - a1 - tf - 17.588190451 mm"
+     ],
+     [
+      "-57.000000000 mm",
+      "-B/2 - 1 mm - a1 - tf - 15.000000000 mm"
+     ],
+     [
+      "-57.000000000 mm",
+      "-B/2 - 1 mm - a1 - tf - 0.000000000 mm"
      ]
     ],
     "closed": true
@@ -3088,7 +3244,7 @@
    "command": "solid.extrude",
    "params": {
     "sketch": "S Griff 1",
-    "distance": "14 mm",
+    "distance": "16 mm",
     "name": "Griff 1",
     "body_name": "Griff 1"
    }
@@ -3375,7 +3531,7 @@
     "corner": [
      "-wb/2",
      "-B/2 - 1 mm - a2",
-     "zO - 2*sd + 15 mm"
+     "zO - 2*sd + 9 mm + 6 mm"
     ],
     "length": "tb",
     "width": "SL",
@@ -3391,7 +3547,7 @@
     "corner": [
      "wb/2 - tb",
      "-B/2 - 1 mm - a2",
-     "zO - 2*sd + 15 mm"
+     "zO - 2*sd + 9 mm + 6 mm"
     ],
     "length": "tb",
     "width": "SL",
@@ -3407,7 +3563,7 @@
     "corner": [
      "-wb/2 + tb",
      "-B/2 - 1 mm - a2",
-     "zO - 2*sd + 15 mm"
+     "zO - 2*sd + 9 mm + 6 mm"
     ],
     "length": "wb - 2*tb",
     "width": "tb",
@@ -3423,7 +3579,7 @@
     "corner": [
      "-wb/2 + tb",
      "-B/2 - 1 mm - a2 + SL - tb",
-     "zO - 2*sd + 15 mm"
+     "zO - 2*sd + 9 mm + 6 mm"
     ],
     "length": "wb - 2*tb",
     "width": "tb",
@@ -3437,7 +3593,7 @@
    "command": "sketch.create",
    "params": {
     "plane": "XY",
-    "offset": "zO - 2*sd + sd/2 - 5 mm",
+    "offset": "zO - 2*sd + sd/2 - 8 mm",
     "name": "S Griff 2"
    }
   },
@@ -3446,36 +3602,132 @@
    "params": {
     "points": [
      [
-      "-64 mm",
-      "-B/2 - 1 mm - a2 - tf - 0 mm"
+      "-71.000000000 mm",
+      "-B/2 - 1 mm - a2 - tf - 0.000000000 mm"
      ],
      [
-      "-64 mm",
-      "-B/2 - 1 mm - a2 - tf - 30 mm"
+      "-71.000000000 mm",
+      "-B/2 - 1 mm - a2 - tf - 16.000000000 mm"
      ],
      [
-      "64 mm",
-      "-B/2 - 1 mm - a2 - tf - 30 mm"
+      "-70.318516526 mm",
+      "-B/2 - 1 mm - a2 - tf - 21.176380902 mm"
      ],
      [
-      "64 mm",
-      "-B/2 - 1 mm - a2 - tf - 0 mm"
+      "-68.320508076 mm",
+      "-B/2 - 1 mm - a2 - tf - 26.000000000 mm"
      ],
      [
-      "52 mm",
-      "-B/2 - 1 mm - a2 - tf - 0 mm"
+      "-65.142135624 mm",
+      "-B/2 - 1 mm - a2 - tf - 30.142135624 mm"
      ],
      [
-      "52 mm",
-      "-B/2 - 1 mm - a2 - tf - 20 mm"
+      "-61.000000000 mm",
+      "-B/2 - 1 mm - a2 - tf - 33.320508076 mm"
      ],
      [
-      "-52 mm",
-      "-B/2 - 1 mm - a2 - tf - 20 mm"
+      "-56.176380902 mm",
+      "-B/2 - 1 mm - a2 - tf - 35.318516526 mm"
      ],
      [
-      "-52 mm",
-      "-B/2 - 1 mm - a2 - tf - 0 mm"
+      "-51.000000000 mm",
+      "-B/2 - 1 mm - a2 - tf - 36.000000000 mm"
+     ],
+     [
+      "51.000000000 mm",
+      "-B/2 - 1 mm - a2 - tf - 36.000000000 mm"
+     ],
+     [
+      "56.176380902 mm",
+      "-B/2 - 1 mm - a2 - tf - 35.318516526 mm"
+     ],
+     [
+      "61.000000000 mm",
+      "-B/2 - 1 mm - a2 - tf - 33.320508076 mm"
+     ],
+     [
+      "65.142135624 mm",
+      "-B/2 - 1 mm - a2 - tf - 30.142135624 mm"
+     ],
+     [
+      "68.320508076 mm",
+      "-B/2 - 1 mm - a2 - tf - 26.000000000 mm"
+     ],
+     [
+      "70.318516526 mm",
+      "-B/2 - 1 mm - a2 - tf - 21.176380902 mm"
+     ],
+     [
+      "71.000000000 mm",
+      "-B/2 - 1 mm - a2 - tf - 16.000000000 mm"
+     ],
+     [
+      "71.000000000 mm",
+      "-B/2 - 1 mm - a2 - tf - 0.000000000 mm"
+     ],
+     [
+      "57.000000000 mm",
+      "-B/2 - 1 mm - a2 - tf - 0.000000000 mm"
+     ],
+     [
+      "57.000000000 mm",
+      "-B/2 - 1 mm - a2 - tf - 15.000000000 mm"
+     ],
+     [
+      "56.659258263 mm",
+      "-B/2 - 1 mm - a2 - tf - 17.588190451 mm"
+     ],
+     [
+      "55.660254038 mm",
+      "-B/2 - 1 mm - a2 - tf - 20.000000000 mm"
+     ],
+     [
+      "54.071067812 mm",
+      "-B/2 - 1 mm - a2 - tf - 22.071067812 mm"
+     ],
+     [
+      "52.000000000 mm",
+      "-B/2 - 1 mm - a2 - tf - 23.660254038 mm"
+     ],
+     [
+      "49.588190451 mm",
+      "-B/2 - 1 mm - a2 - tf - 24.659258263 mm"
+     ],
+     [
+      "47.000000000 mm",
+      "-B/2 - 1 mm - a2 - tf - 25.000000000 mm"
+     ],
+     [
+      "-47.000000000 mm",
+      "-B/2 - 1 mm - a2 - tf - 25.000000000 mm"
+     ],
+     [
+      "-49.588190451 mm",
+      "-B/2 - 1 mm - a2 - tf - 24.659258263 mm"
+     ],
+     [
+      "-52.000000000 mm",
+      "-B/2 - 1 mm - a2 - tf - 23.660254038 mm"
+     ],
+     [
+      "-54.071067812 mm",
+      "-B/2 - 1 mm - a2 - tf - 22.071067812 mm"
+     ],
+     [
+      "-55.660254038 mm",
+      "-B/2 - 1 mm - a2 - tf - 20.000000000 mm"
+     ],
+     [
+      "-56.659258263 mm",
+      "-B/2 - 1 mm - a2 - tf - 17.588190451 mm"
+     ],
+     [
+      "-57.000000000 mm",
+      "-B/2 - 1 mm - a2 - tf - 15.000000000 mm"
+     ],
+     [
+      "-57.000000000 mm",
+      "-B/2 - 1 mm - a2 - tf - 0.000000000 mm"
      ]
     ],
     "closed": true
@@ -3489,9 +3741,676 @@
    "command": "solid.extrude",
    "params": {
     "sketch": "S Griff 2",
-    "distance": "14 mm",
+    "distance": "16 mm",
     "name": "Griff 2",
     "body_name": "Griff 2"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "zO - hx + 45 mm + p/2",
+    "name": "L Querträger Drybox-Schiene"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(L/2 - p/2)",
+      "-(B/2 - p)"
+     ],
+     [
+      "-(L/2 - p/2)",
+      "B/2 - p"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(L/2 - p/2)",
+      "-(B/2 - p)"
+     ],
+     [
+      "(L/2 - p/2)",
+      "B/2 - p"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "frame.member",
+   "params": {
+    "sketch": "L Querträger Drybox-Schiene",
+    "profile_sketch": "Profil 8 40x40 leicht",
+    "body_name": "Querträger Drybox-Schiene",
+    "corner": "none",
+    "name": "P Querträger Drybox-Schiene"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "-L/2 + 1 mm",
+    "name": "S Winkel Drybox-Schiene links"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(B/2 - p - 0 mm)",
+      "(zO - hx + 45 mm - 0 mm)"
+     ],
+     [
+      "-(B/2 - p - 40 mm)",
+      "(zO - hx + 45 mm - 0 mm)"
+     ],
+     [
+      "-(B/2 - p - 40 mm)",
+      "(zO - hx + 45 mm - 6 mm)"
+     ],
+     [
+      "-(B/2 - p - 6 mm)",
+      "(zO - hx + 45 mm - 40 mm)"
+     ],
+     [
+      "-(B/2 - p - 0 mm)",
+      "(zO - hx + 45 mm - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(B/2 - p - 0 mm)",
+      "(zO - hx + 45 mm - 0 mm)"
+     ],
+     [
+      "(B/2 - p - 40 mm)",
+      "(zO - hx + 45 mm - 0 mm)"
+     ],
+     [
+      "(B/2 - p - 40 mm)",
+      "(zO - hx + 45 mm - 6 mm)"
+     ],
+     [
+      "(B/2 - p - 6 mm)",
+      "(zO - hx + 45 mm - 40 mm)"
+     ],
+     [
+      "(B/2 - p - 0 mm)",
+      "(zO - hx + 45 mm - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Winkel Drybox-Schiene links",
+    "distance": "38 mm",
+    "name": "Winkel Drybox-Schiene links",
+    "body_names": [
+     "Winkel Drybox-Schiene links V",
+     "Winkel Drybox-Schiene links H"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "L/2 - 39 mm",
+    "name": "S Winkel Drybox-Schiene rechts"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(B/2 - p - 0 mm)",
+      "(zO - hx + 45 mm - 0 mm)"
+     ],
+     [
+      "-(B/2 - p - 40 mm)",
+      "(zO - hx + 45 mm - 0 mm)"
+     ],
+     [
+      "-(B/2 - p - 40 mm)",
+      "(zO - hx + 45 mm - 6 mm)"
+     ],
+     [
+      "-(B/2 - p - 6 mm)",
+      "(zO - hx + 45 mm - 40 mm)"
+     ],
+     [
+      "-(B/2 - p - 0 mm)",
+      "(zO - hx + 45 mm - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(B/2 - p - 0 mm)",
+      "(zO - hx + 45 mm - 0 mm)"
+     ],
+     [
+      "(B/2 - p - 40 mm)",
+      "(zO - hx + 45 mm - 0 mm)"
+     ],
+     [
+      "(B/2 - p - 40 mm)",
+      "(zO - hx + 45 mm - 6 mm)"
+     ],
+     [
+      "(B/2 - p - 6 mm)",
+      "(zO - hx + 45 mm - 40 mm)"
+     ],
+     [
+      "(B/2 - p - 0 mm)",
+      "(zO - hx + 45 mm - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Winkel Drybox-Schiene rechts",
+    "distance": "38 mm",
+    "name": "Winkel Drybox-Schiene rechts",
+    "body_names": [
+     "Winkel Drybox-Schiene rechts V",
+     "Winkel Drybox-Schiene rechts H"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-(L/2 - p)",
+     "-B/2 + 2 mm",
+     "zO - hx + 42.5 mm"
+    ],
+    "length": "sp",
+    "width": "SL",
+    "height": "45 mm",
+    "body_name": "Vollauszug Drybox links",
+    "operation": "new",
+    "name": "K Vollauszug Drybox links"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "wb/2",
+     "-B/2 + 2 mm",
+     "zO - hx + 42.5 mm"
+    ],
+    "length": "sp",
+    "width": "SL",
+    "height": "45 mm",
+    "body_name": "Vollauszug Drybox rechts",
+    "operation": "new",
+    "name": "K Vollauszug Drybox rechts"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-L/2 + 1 mm",
+     "-B/2 - 1 mm - a4 - tf",
+     "zO - hx + 3 mm"
+    ],
+    "length": "L - 2 mm",
+    "width": "tf",
+    "height": "hx - 3 mm",
+    "body_name": "Drybox-Schublade Front",
+    "operation": "new",
+    "name": "K Drybox-Schublade Front"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-wb/2",
+     "-B/2 - 1 mm - a4",
+     "zO - hx + 9 mm"
+    ],
+    "length": "wb",
+    "width": "SL",
+    "height": "12 mm",
+    "body_name": "Drybox-Schublade Boden",
+    "operation": "new",
+    "name": "K Drybox-Schublade Boden"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-wb/2",
+     "-B/2 - 1 mm - a4",
+     "zO - hx + 9 mm + 12 mm"
+    ],
+    "length": "tb",
+    "width": "SL",
+    "height": "88 mm",
+    "body_name": "Drybox-Schublade links",
+    "operation": "new",
+    "name": "K Drybox-Schublade links"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "wb/2 - tb",
+     "-B/2 - 1 mm - a4",
+     "zO - hx + 9 mm + 12 mm"
+    ],
+    "length": "tb",
+    "width": "SL",
+    "height": "88 mm",
+    "body_name": "Drybox-Schublade rechts",
+    "operation": "new",
+    "name": "K Drybox-Schublade rechts"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-wb/2 + tb",
+     "-B/2 - 1 mm - a4",
+     "zO - hx + 9 mm + 12 mm"
+    ],
+    "length": "wb - 2*tb",
+    "width": "tb",
+    "height": "88 mm",
+    "body_name": "Drybox-Schublade vorn",
+    "operation": "new",
+    "name": "K Drybox-Schublade vorn"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-wb/2 + tb",
+     "-B/2 - 1 mm - a4 + SL - tb",
+     "zO - hx + 9 mm + 12 mm"
+    ],
+    "length": "wb - 2*tb",
+    "width": "tb",
+    "height": "88 mm",
+    "body_name": "Drybox-Schublade hinten",
+    "operation": "new",
+    "name": "K Drybox-Schublade hinten"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "zO - hx + 65 mm - 8 mm",
+    "name": "S Drybox-Griff"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-71.000000000 mm",
+      "-B/2 - 1 mm - a4 - tf - 0.000000000 mm"
+     ],
+     [
+      "-71.000000000 mm",
+      "-B/2 - 1 mm - a4 - tf - 16.000000000 mm"
+     ],
+     [
+      "-70.318516526 mm",
+      "-B/2 - 1 mm - a4 - tf - 21.176380902 mm"
+     ],
+     [
+      "-68.320508076 mm",
+      "-B/2 - 1 mm - a4 - tf - 26.000000000 mm"
+     ],
+     [
+      "-65.142135624 mm",
+      "-B/2 - 1 mm - a4 - tf - 30.142135624 mm"
+     ],
+     [
+      "-61.000000000 mm",
+      "-B/2 - 1 mm - a4 - tf - 33.320508076 mm"
+     ],
+     [
+      "-56.176380902 mm",
+      "-B/2 - 1 mm - a4 - tf - 35.318516526 mm"
+     ],
+     [
+      "-51.000000000 mm",
+      "-B/2 - 1 mm - a4 - tf - 36.000000000 mm"
+     ],
+     [
+      "51.000000000 mm",
+      "-B/2 - 1 mm - a4 - tf - 36.000000000 mm"
+     ],
+     [
+      "56.176380902 mm",
+      "-B/2 - 1 mm - a4 - tf - 35.318516526 mm"
+     ],
+     [
+      "61.000000000 mm",
+      "-B/2 - 1 mm - a4 - tf - 33.320508076 mm"
+     ],
+     [
+      "65.142135624 mm",
+      "-B/2 - 1 mm - a4 - tf - 30.142135624 mm"
+     ],
+     [
+      "68.320508076 mm",
+      "-B/2 - 1 mm - a4 - tf - 26.000000000 mm"
+     ],
+     [
+      "70.318516526 mm",
+      "-B/2 - 1 mm - a4 - tf - 21.176380902 mm"
+     ],
+     [
+      "71.000000000 mm",
+      "-B/2 - 1 mm - a4 - tf - 16.000000000 mm"
+     ],
+     [
+      "71.000000000 mm",
+      "-B/2 - 1 mm - a4 - tf - 0.000000000 mm"
+     ],
+     [
+      "57.000000000 mm",
+      "-B/2 - 1 mm - a4 - tf - 0.000000000 mm"
+     ],
+     [
+      "57.000000000 mm",
+      "-B/2 - 1 mm - a4 - tf - 15.000000000 mm"
+     ],
+     [
+      "56.659258263 mm",
+      "-B/2 - 1 mm - a4 - tf - 17.588190451 mm"
+     ],
+     [
+      "55.660254038 mm",
+      "-B/2 - 1 mm - a4 - tf - 20.000000000 mm"
+     ],
+     [
+      "54.071067812 mm",
+      "-B/2 - 1 mm - a4 - tf - 22.071067812 mm"
+     ],
+     [
+      "52.000000000 mm",
+      "-B/2 - 1 mm - a4 - tf - 23.660254038 mm"
+     ],
+     [
+      "49.588190451 mm",
+      "-B/2 - 1 mm - a4 - tf - 24.659258263 mm"
+     ],
+     [
+      "47.000000000 mm",
+      "-B/2 - 1 mm - a4 - tf - 25.000000000 mm"
+     ],
+     [
+      "-47.000000000 mm",
+      "-B/2 - 1 mm - a4 - tf - 25.000000000 mm"
+     ],
+     [
+      "-49.588190451 mm",
+      "-B/2 - 1 mm - a4 - tf - 24.659258263 mm"
+     ],
+     [
+      "-52.000000000 mm",
+      "-B/2 - 1 mm - a4 - tf - 23.660254038 mm"
+     ],
+     [
+      "-54.071067812 mm",
+      "-B/2 - 1 mm - a4 - tf - 22.071067812 mm"
+     ],
+     [
+      "-55.660254038 mm",
+      "-B/2 - 1 mm - a4 - tf - 20.000000000 mm"
+     ],
+     [
+      "-56.659258263 mm",
+      "-B/2 - 1 mm - a4 - tf - 17.588190451 mm"
+     ],
+     [
+      "-57.000000000 mm",
+      "-B/2 - 1 mm - a4 - tf - 15.000000000 mm"
+     ],
+     [
+      "-57.000000000 mm",
+      "-B/2 - 1 mm - a4 - tf - 0.000000000 mm"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Drybox-Griff",
+    "distance": "16 mm",
+    "name": "Drybox-Griff",
+    "body_name": "Drybox-Griff"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "-(nX - 1)*46.5 mm - 45.5 mm",
+    "name": "S Drybox"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-B/2 - 1 mm - a4 + SL/2 - (nY - 1)*112 mm + -110.000000000 mm",
+      "zO - hx + 9 mm + 12 mm + 0.000000000 mm"
+     ],
+     [
+      "-B/2 - 1 mm - a4 + SL/2 - (nY - 1)*112 mm + 110.000000000 mm",
+      "zO - hx + 9 mm + 12 mm + 0.000000000 mm"
+     ],
+     [
+      "-B/2 - 1 mm - a4 + SL/2 - (nY - 1)*112 mm + 110.000000000 mm",
+      "zO - hx + 9 mm + 12 mm + 109.000000000 mm"
+     ],
+     [
+      "-B/2 - 1 mm - a4 + SL/2 - (nY - 1)*112 mm + 109.058934751 mm",
+      "zO - hx + 9 mm + 12 mm + 123.357881144 mm"
+     ],
+     [
+      "-B/2 - 1 mm - a4 + SL/2 - (nY - 1)*112 mm + 106.251840892 mm",
+      "zO - hx + 9 mm + 12 mm + 137.470094961 mm"
+     ],
+     [
+      "-B/2 - 1 mm - a4 + SL/2 - (nY - 1)*112 mm + 101.626748576 mm",
+      "zO - hx + 9 mm + 12 mm + 151.095177560 mm"
+     ],
+     [
+      "-B/2 - 1 mm - a4 + SL/2 - (nY - 1)*112 mm + 95.262794416 mm",
+      "zO - hx + 9 mm + 12 mm + 164.000000000 mm"
+     ],
+     [
+      "-B/2 - 1 mm - a4 + SL/2 - (nY - 1)*112 mm + 87.268867432 mm",
+      "zO - hx + 9 mm + 12 mm + 175.963757191 mm"
+     ],
+     [
+      "-B/2 - 1 mm - a4 + SL/2 - (nY - 1)*112 mm + 77.781745931 mm",
+      "zO - hx + 9 mm + 12 mm + 186.781745931 mm"
+     ],
+     [
+      "-B/2 - 1 mm - a4 + SL/2 - (nY - 1)*112 mm + 66.963757191 mm",
+      "zO - hx + 9 mm + 12 mm + 196.268867432 mm"
+     ],
+     [
+      "-B/2 - 1 mm - a4 + SL/2 - (nY - 1)*112 mm + 55.000000000 mm",
+      "zO - hx + 9 mm + 12 mm + 204.262794416 mm"
+     ],
+     [
+      "-B/2 - 1 mm - a4 + SL/2 - (nY - 1)*112 mm + 42.095177560 mm",
+      "zO - hx + 9 mm + 12 mm + 210.626748576 mm"
+     ],
+     [
+      "-B/2 - 1 mm - a4 + SL/2 - (nY - 1)*112 mm + 28.470094961 mm",
+      "zO - hx + 9 mm + 12 mm + 215.251840892 mm"
+     ],
+     [
+      "-B/2 - 1 mm - a4 + SL/2 - (nY - 1)*112 mm + 14.357881144 mm",
+      "zO - hx + 9 mm + 12 mm + 218.058934751 mm"
+     ],
+     [
+      "-B/2 - 1 mm - a4 + SL/2 - (nY - 1)*112 mm + 0.000000000 mm",
+      "zO - hx + 9 mm + 12 mm + 219.000000000 mm"
+     ],
+     [
+      "-B/2 - 1 mm - a4 + SL/2 - (nY - 1)*112 mm + -14.357881144 mm",
+      "zO - hx + 9 mm + 12 mm + 218.058934751 mm"
+     ],
+     [
+      "-B/2 - 1 mm - a4 + SL/2 - (nY - 1)*112 mm + -28.470094961 mm",
+      "zO - hx + 9 mm + 12 mm + 215.251840892 mm"
+     ],
+     [
+      "-B/2 - 1 mm - a4 + SL/2 - (nY - 1)*112 mm + -42.095177560 mm",
+      "zO - hx + 9 mm + 12 mm + 210.626748576 mm"
+     ],
+     [
+      "-B/2 - 1 mm - a4 + SL/2 - (nY - 1)*112 mm + -55.000000000 mm",
+      "zO - hx + 9 mm + 12 mm + 204.262794416 mm"
+     ],
+     [
+      "-B/2 - 1 mm - a4 + SL/2 - (nY - 1)*112 mm + -66.963757191 mm",
+      "zO - hx + 9 mm + 12 mm + 196.268867432 mm"
+     ],
+     [
+      "-B/2 - 1 mm - a4 + SL/2 - (nY - 1)*112 mm + -77.781745931 mm",
+      "zO - hx + 9 mm + 12 mm + 186.781745931 mm"
+     ],
+     [
+      "-B/2 - 1 mm - a4 + SL/2 - (nY - 1)*112 mm + -87.268867432 mm",
+      "zO - hx + 9 mm + 12 mm + 175.963757191 mm"
+     ],
+     [
+      "-B/2 - 1 mm - a4 + SL/2 - (nY - 1)*112 mm + -95.262794416 mm",
+      "zO - hx + 9 mm + 12 mm + 164.000000000 mm"
+     ],
+     [
+      "-B/2 - 1 mm - a4 + SL/2 - (nY - 1)*112 mm + -101.626748576 mm",
+      "zO - hx + 9 mm + 12 mm + 151.095177560 mm"
+     ],
+     [
+      "-B/2 - 1 mm - a4 + SL/2 - (nY - 1)*112 mm + -106.251840892 mm",
+      "zO - hx + 9 mm + 12 mm + 137.470094961 mm"
+     ],
+     [
+      "-B/2 - 1 mm - a4 + SL/2 - (nY - 1)*112 mm + -109.058934751 mm",
+      "zO - hx + 9 mm + 12 mm + 123.357881144 mm"
+     ],
+     [
+      "-B/2 - 1 mm - a4 + SL/2 - (nY - 1)*112 mm + -110.000000000 mm",
+      "zO - hx + 9 mm + 12 mm + 109.000000000 mm"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "-B/2 - 1 mm - a4 + SL/2 - (nY - 1)*112 mm",
+     "zO - hx + 9 mm + 12 mm + 109 mm"
+    ],
+    "radius": "23.5 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Drybox",
+    "distance": "91 mm",
+    "name": "Drybox",
+    "body_name": "Drybox"
+   }
+  },
+  {
+   "command": "solid.pattern.rectangular",
+   "params": {
+    "bodies": [
+     "Drybox"
+    ],
+    "dir1": [
+     1,
+     0,
+     0
+    ],
+    "count1": "nX",
+    "spacing1": "93 mm",
+    "dir2": [
+     0,
+     1,
+     0
+    ],
+    "count2": "nY",
+    "spacing2": "224 mm",
+    "name": "R Drybox"
    }
   },
   {
@@ -4721,7 +5640,7 @@
    "params": {
     "plane": "YZ",
     "offset": "0 mm",
-    "name": "S Löcher oben Seiten"
+    "name": "S Löcher Scheibe oben Seiten"
    }
   },
   {
@@ -4801,7 +5720,7 @@
   {
    "command": "solid.extrude",
    "params": {
-    "sketch": "S Löcher oben Seiten",
+    "sketch": "S Löcher Scheibe oben Seiten",
     "through_all": true,
     "through_all2": true,
     "operation": "cut",
@@ -4809,7 +5728,7 @@
      "Scheibe oben links",
      "Scheibe oben rechts"
     ],
-    "name": "Löcher oben Seiten"
+    "name": "Löcher Scheibe oben Seiten"
    }
   },
   {
@@ -4817,7 +5736,7 @@
    "params": {
     "plane": "XZ",
     "offset": "0 mm",
-    "name": "S Löcher oben hinten"
+    "name": "S Löcher Scheibe oben hinten"
    }
   },
   {
@@ -4897,14 +5816,14 @@
   {
    "command": "solid.extrude",
    "params": {
-    "sketch": "S Löcher oben hinten",
+    "sketch": "S Löcher Scheibe oben hinten",
     "through_all": true,
     "through_all2": true,
     "operation": "cut",
     "targets": [
      "Scheibe oben hinten"
     ],
-    "name": "Löcher oben hinten"
+    "name": "Löcher Scheibe oben hinten"
    }
   },
   {
@@ -5048,8 +5967,8 @@
    "command": "sketch.create",
    "params": {
     "plane": "XY",
-    "offset": "H + 60 mm",
-    "name": "S Scharnier oben 1"
+    "offset": "H + 60 mm + 0 mm",
+    "name": "S Scharnier oben 1 Pfosten"
    }
   },
   {
@@ -5057,28 +5976,136 @@
    "params": {
     "points": [
      [
-      "-(L/2 - 5 mm)",
+      "-(L/2 - 3.000000000 mm)",
       "-B/2 - 0 mm"
      ],
      [
-      "-(L/2 - 28 mm)",
+      "-(L/2 - 25.000000000 mm)",
       "-B/2 - 0 mm"
      ],
      [
-      "-(L/2 - 28 mm)",
-      "-B/2 - (gd + ta)"
+      "-(L/2 - 25.000000000 mm)",
+      "-B/2 - 5 mm"
      ],
      [
-      "-(L/2 - 72 mm)",
-      "-B/2 - (gd + ta)"
+      "-(L/2 - 28.000000000 mm)",
+      "-B/2 - 8 mm"
      ],
      [
-      "-(L/2 - 72 mm)",
-      "-B/2 - (gd + ta + 6 mm)"
+      "-(L/2 - 28.000000038 mm)",
+      "-B/2 - 2.022774401 mm - gd - ta"
      ],
      [
-      "-(L/2 - 5 mm)",
-      "-B/2 - (gd + ta + 6 mm)"
+      "-(L/2 - 29.269267476 mm)",
+      "-B/2 - 1.394770078 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 30.644418376 mm)",
+      "-B/2 - 1.056555263 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 32.060180127 mm)",
+      "-B/2 - 1.024183586 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 33.449352490 mm)",
+      "-B/2 - 1.299191595 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 34.745997314 mm)",
+      "-B/2 - 1.868525820 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 35.888568340 mm)",
+      "-B/2 - 2.705162367 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 36.822832540 mm)",
+      "-B/2 - 3.769389628 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 37.504444336 mm)",
+      "-B/2 - 5.010693225 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 37.901050489 mm)",
+      "-B/2 - 6.370153713 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 37.993825781 mm)",
+      "-B/2 - 7.783243238 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 37.778366557 mm)",
+      "-B/2 - 9.182888401 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 37.264899760 mm)",
+      "-B/2 - 10.502653952 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 36.477797492 mm)",
+      "-B/2 - 11.679896187 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 35.454420176 mm)",
+      "-B/2 - 12.658736383 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 34.243343218 mm)",
+      "-B/2 - 13.392713126 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 32.902051330 mm)",
+      "-B/2 - 13.846987637 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 31.494209980 mm)",
+      "-B/2 - 13.999997421 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 30.086643458 mm)",
+      "-B/2 - 13.844479749 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 28.746163009 mm)",
+      "-B/2 - 13.387816389 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 27.536395584 mm)",
+      "-B/2 - 12.651683223 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 26.514763739 mm)",
+      "-B/2 - 11.671021389 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.729760029 mm)",
+      "-B/2 - 10.492378765 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.218645267 mm)",
+      "-B/2 - 9.171700545 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.005679915 mm)",
+      "-B/2 - 7.771673753 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.100972539 mm)",
+      "-B/2 - 6.358751754 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.500000002 mm)",
+      "-B/2 - 4.999999995 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.500000000 mm)",
+      "-B/2 - 12.5 mm"
+     ],
+     [
+      "-(L/2 - 3.000000000 mm)",
+      "-B/2 - 12.5 mm"
      ]
     ],
     "closed": true
@@ -5091,18 +6118,18 @@
   {
    "command": "solid.extrude",
    "params": {
-    "sketch": "S Scharnier oben 1",
-    "distance": "50 mm",
-    "name": "Scharnier oben 1",
-    "body_name": "Scharnier oben 1"
+    "sketch": "S Scharnier oben 1 Pfosten",
+    "distance": "34 mm",
+    "name": "Scharnier oben 1 Pfosten",
+    "body_name": "Scharnier oben 1 Pfosten"
    }
   },
   {
    "command": "sketch.create",
    "params": {
     "plane": "XY",
-    "offset": "H + hu/2 - 25 mm",
-    "name": "S Scharnier oben 2"
+    "offset": "H + 60 mm + 35 mm",
+    "name": "S Scharnier oben 1 Tür"
    }
   },
   {
@@ -5110,28 +6137,116 @@
    "params": {
     "points": [
      [
-      "-(L/2 - 5 mm)",
-      "-B/2 - 0 mm"
+      "-(L/2 - 31.000000000 mm)",
+      "-B/2 - 0.000000000 mm - gd - ta"
      ],
      [
-      "-(L/2 - 28 mm)",
-      "-B/2 - 0 mm"
+      "-(L/2 - 76.000000000 mm)",
+      "-B/2 - 0.000000000 mm - gd - ta"
      ],
      [
-      "-(L/2 - 28 mm)",
-      "-B/2 - (gd + ta)"
+      "-(L/2 - 76.000000000 mm)",
+      "-B/2 - 6.000000000 mm - gd - ta"
      ],
      [
-      "-(L/2 - 72 mm)",
-      "-B/2 - (gd + ta)"
+      "-(L/2 - 37.824555341 mm)",
+      "-B/2 - 6.000000088 mm - gd - ta"
      ],
      [
-      "-(L/2 - 72 mm)",
-      "-B/2 - (gd + ta + 6 mm)"
+      "-(L/2 - 37.997174829 mm)",
+      "-B/2 - 7.308377330 mm - gd - ta"
      ],
      [
-      "-(L/2 - 5 mm)",
-      "-B/2 - (gd + ta + 6 mm)"
+      "-(L/2 - 37.901964854 mm)",
+      "-B/2 - 8.624653728 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 37.542850206 mm)",
+      "-B/2 - 9.894569145 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 36.934634470 mm)",
+      "-B/2 - 11.065774555 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 36.102389789 mm)",
+      "-B/2 - 12.089990004 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 35.080423326 mm)",
+      "-B/2 - 12.924994821 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 33.910863043 mm)",
+      "-B/2 - 13.536368062 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 32.641921081 mm)",
+      "-B/2 - 13.898907426 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 31.325906333 mm)",
+      "-B/2 - 13.997668151 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 30.017068154 mm)",
+      "-B/2 - 13.828579077 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 28.769360057 mm)",
+      "-B/2 - 13.398610472 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 27.634215628 mm)",
+      "-B/2 - 12.725486694 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 26.658428301 mm)",
+      "-B/2 - 11.836955555 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.882222419 mm)",
+      "-B/2 - 10.769644483 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.337595089 mm)",
+      "-B/2 - 9.567550657 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.046997186 mm)",
+      "-B/2 - 8.280227327 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.022407866 mm)",
+      "-B/2 - 6.960741117 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.264840761 mm)",
+      "-B/2 - 5.663484478 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.764302193 mm)",
+      "-B/2 - 4.441933508 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 26.500203140 mm)",
+      "-B/2 - 3.346443529 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 27.442207960 mm)",
+      "-B/2 - 2.422173323 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 28.551484908 mm)",
+      "-B/2 - 1.707223571 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 29.782306871 mm)",
+      "-B/2 - 1.231066254 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 31.083936352 mm)",
+      "-B/2 - 1.013329742 mm - gd - ta"
      ]
     ],
     "closed": true
@@ -5144,18 +6259,18 @@
   {
    "command": "solid.extrude",
    "params": {
-    "sketch": "S Scharnier oben 2",
-    "distance": "50 mm",
-    "name": "Scharnier oben 2",
-    "body_name": "Scharnier oben 2"
+    "sketch": "S Scharnier oben 1 Tür",
+    "distance": "26 mm",
+    "name": "Scharnier oben 1 Tür",
+    "body_name": "Scharnier oben 1 Tür"
    }
   },
   {
    "command": "sketch.create",
    "params": {
     "plane": "XY",
-    "offset": "H + hu - 110 mm",
-    "name": "S Scharnier oben 3"
+    "offset": "H + hu/2 - 30 mm + 0 mm",
+    "name": "S Scharnier oben 2 Pfosten"
    }
   },
   {
@@ -5163,28 +6278,136 @@
    "params": {
     "points": [
      [
-      "-(L/2 - 5 mm)",
+      "-(L/2 - 3.000000000 mm)",
       "-B/2 - 0 mm"
      ],
      [
-      "-(L/2 - 28 mm)",
+      "-(L/2 - 25.000000000 mm)",
       "-B/2 - 0 mm"
      ],
      [
-      "-(L/2 - 28 mm)",
-      "-B/2 - (gd + ta)"
+      "-(L/2 - 25.000000000 mm)",
+      "-B/2 - 5 mm"
      ],
      [
-      "-(L/2 - 72 mm)",
-      "-B/2 - (gd + ta)"
+      "-(L/2 - 28.000000000 mm)",
+      "-B/2 - 8 mm"
      ],
      [
-      "-(L/2 - 72 mm)",
-      "-B/2 - (gd + ta + 6 mm)"
+      "-(L/2 - 28.000000038 mm)",
+      "-B/2 - 2.022774401 mm - gd - ta"
      ],
      [
-      "-(L/2 - 5 mm)",
-      "-B/2 - (gd + ta + 6 mm)"
+      "-(L/2 - 29.269267476 mm)",
+      "-B/2 - 1.394770078 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 30.644418376 mm)",
+      "-B/2 - 1.056555263 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 32.060180127 mm)",
+      "-B/2 - 1.024183586 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 33.449352490 mm)",
+      "-B/2 - 1.299191595 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 34.745997314 mm)",
+      "-B/2 - 1.868525820 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 35.888568340 mm)",
+      "-B/2 - 2.705162367 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 36.822832540 mm)",
+      "-B/2 - 3.769389628 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 37.504444336 mm)",
+      "-B/2 - 5.010693225 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 37.901050489 mm)",
+      "-B/2 - 6.370153713 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 37.993825781 mm)",
+      "-B/2 - 7.783243238 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 37.778366557 mm)",
+      "-B/2 - 9.182888401 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 37.264899760 mm)",
+      "-B/2 - 10.502653952 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 36.477797492 mm)",
+      "-B/2 - 11.679896187 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 35.454420176 mm)",
+      "-B/2 - 12.658736383 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 34.243343218 mm)",
+      "-B/2 - 13.392713126 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 32.902051330 mm)",
+      "-B/2 - 13.846987637 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 31.494209980 mm)",
+      "-B/2 - 13.999997421 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 30.086643458 mm)",
+      "-B/2 - 13.844479749 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 28.746163009 mm)",
+      "-B/2 - 13.387816389 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 27.536395584 mm)",
+      "-B/2 - 12.651683223 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 26.514763739 mm)",
+      "-B/2 - 11.671021389 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.729760029 mm)",
+      "-B/2 - 10.492378765 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.218645267 mm)",
+      "-B/2 - 9.171700545 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.005679915 mm)",
+      "-B/2 - 7.771673753 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.100972539 mm)",
+      "-B/2 - 6.358751754 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.500000002 mm)",
+      "-B/2 - 4.999999995 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.500000000 mm)",
+      "-B/2 - 12.5 mm"
+     ],
+     [
+      "-(L/2 - 3.000000000 mm)",
+      "-B/2 - 12.5 mm"
      ]
     ],
     "closed": true
@@ -5197,10 +6420,485 @@
   {
    "command": "solid.extrude",
    "params": {
-    "sketch": "S Scharnier oben 3",
-    "distance": "50 mm",
-    "name": "Scharnier oben 3",
-    "body_name": "Scharnier oben 3"
+    "sketch": "S Scharnier oben 2 Pfosten",
+    "distance": "34 mm",
+    "name": "Scharnier oben 2 Pfosten",
+    "body_name": "Scharnier oben 2 Pfosten"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "H + hu/2 - 30 mm + 35 mm",
+    "name": "S Scharnier oben 2 Tür"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(L/2 - 31.000000000 mm)",
+      "-B/2 - 0.000000000 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 76.000000000 mm)",
+      "-B/2 - 0.000000000 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 76.000000000 mm)",
+      "-B/2 - 6.000000000 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 37.824555341 mm)",
+      "-B/2 - 6.000000088 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 37.997174829 mm)",
+      "-B/2 - 7.308377330 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 37.901964854 mm)",
+      "-B/2 - 8.624653728 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 37.542850206 mm)",
+      "-B/2 - 9.894569145 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 36.934634470 mm)",
+      "-B/2 - 11.065774555 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 36.102389789 mm)",
+      "-B/2 - 12.089990004 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 35.080423326 mm)",
+      "-B/2 - 12.924994821 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 33.910863043 mm)",
+      "-B/2 - 13.536368062 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 32.641921081 mm)",
+      "-B/2 - 13.898907426 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 31.325906333 mm)",
+      "-B/2 - 13.997668151 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 30.017068154 mm)",
+      "-B/2 - 13.828579077 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 28.769360057 mm)",
+      "-B/2 - 13.398610472 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 27.634215628 mm)",
+      "-B/2 - 12.725486694 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 26.658428301 mm)",
+      "-B/2 - 11.836955555 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.882222419 mm)",
+      "-B/2 - 10.769644483 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.337595089 mm)",
+      "-B/2 - 9.567550657 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.046997186 mm)",
+      "-B/2 - 8.280227327 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.022407866 mm)",
+      "-B/2 - 6.960741117 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.264840761 mm)",
+      "-B/2 - 5.663484478 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.764302193 mm)",
+      "-B/2 - 4.441933508 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 26.500203140 mm)",
+      "-B/2 - 3.346443529 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 27.442207960 mm)",
+      "-B/2 - 2.422173323 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 28.551484908 mm)",
+      "-B/2 - 1.707223571 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 29.782306871 mm)",
+      "-B/2 - 1.231066254 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 31.083936352 mm)",
+      "-B/2 - 1.013329742 mm - gd - ta"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Scharnier oben 2 Tür",
+    "distance": "26 mm",
+    "name": "Scharnier oben 2 Tür",
+    "body_name": "Scharnier oben 2 Tür"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "H + hu - 121 mm + 0 mm",
+    "name": "S Scharnier oben 3 Pfosten"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(L/2 - 3.000000000 mm)",
+      "-B/2 - 0 mm"
+     ],
+     [
+      "-(L/2 - 25.000000000 mm)",
+      "-B/2 - 0 mm"
+     ],
+     [
+      "-(L/2 - 25.000000000 mm)",
+      "-B/2 - 5 mm"
+     ],
+     [
+      "-(L/2 - 28.000000000 mm)",
+      "-B/2 - 8 mm"
+     ],
+     [
+      "-(L/2 - 28.000000038 mm)",
+      "-B/2 - 2.022774401 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 29.269267476 mm)",
+      "-B/2 - 1.394770078 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 30.644418376 mm)",
+      "-B/2 - 1.056555263 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 32.060180127 mm)",
+      "-B/2 - 1.024183586 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 33.449352490 mm)",
+      "-B/2 - 1.299191595 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 34.745997314 mm)",
+      "-B/2 - 1.868525820 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 35.888568340 mm)",
+      "-B/2 - 2.705162367 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 36.822832540 mm)",
+      "-B/2 - 3.769389628 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 37.504444336 mm)",
+      "-B/2 - 5.010693225 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 37.901050489 mm)",
+      "-B/2 - 6.370153713 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 37.993825781 mm)",
+      "-B/2 - 7.783243238 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 37.778366557 mm)",
+      "-B/2 - 9.182888401 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 37.264899760 mm)",
+      "-B/2 - 10.502653952 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 36.477797492 mm)",
+      "-B/2 - 11.679896187 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 35.454420176 mm)",
+      "-B/2 - 12.658736383 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 34.243343218 mm)",
+      "-B/2 - 13.392713126 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 32.902051330 mm)",
+      "-B/2 - 13.846987637 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 31.494209980 mm)",
+      "-B/2 - 13.999997421 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 30.086643458 mm)",
+      "-B/2 - 13.844479749 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 28.746163009 mm)",
+      "-B/2 - 13.387816389 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 27.536395584 mm)",
+      "-B/2 - 12.651683223 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 26.514763739 mm)",
+      "-B/2 - 11.671021389 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.729760029 mm)",
+      "-B/2 - 10.492378765 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.218645267 mm)",
+      "-B/2 - 9.171700545 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.005679915 mm)",
+      "-B/2 - 7.771673753 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.100972539 mm)",
+      "-B/2 - 6.358751754 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.500000002 mm)",
+      "-B/2 - 4.999999995 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.500000000 mm)",
+      "-B/2 - 12.5 mm"
+     ],
+     [
+      "-(L/2 - 3.000000000 mm)",
+      "-B/2 - 12.5 mm"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Scharnier oben 3 Pfosten",
+    "distance": "34 mm",
+    "name": "Scharnier oben 3 Pfosten",
+    "body_name": "Scharnier oben 3 Pfosten"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "H + hu - 121 mm + 35 mm",
+    "name": "S Scharnier oben 3 Tür"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(L/2 - 31.000000000 mm)",
+      "-B/2 - 0.000000000 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 76.000000000 mm)",
+      "-B/2 - 0.000000000 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 76.000000000 mm)",
+      "-B/2 - 6.000000000 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 37.824555341 mm)",
+      "-B/2 - 6.000000088 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 37.997174829 mm)",
+      "-B/2 - 7.308377330 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 37.901964854 mm)",
+      "-B/2 - 8.624653728 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 37.542850206 mm)",
+      "-B/2 - 9.894569145 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 36.934634470 mm)",
+      "-B/2 - 11.065774555 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 36.102389789 mm)",
+      "-B/2 - 12.089990004 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 35.080423326 mm)",
+      "-B/2 - 12.924994821 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 33.910863043 mm)",
+      "-B/2 - 13.536368062 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 32.641921081 mm)",
+      "-B/2 - 13.898907426 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 31.325906333 mm)",
+      "-B/2 - 13.997668151 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 30.017068154 mm)",
+      "-B/2 - 13.828579077 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 28.769360057 mm)",
+      "-B/2 - 13.398610472 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 27.634215628 mm)",
+      "-B/2 - 12.725486694 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 26.658428301 mm)",
+      "-B/2 - 11.836955555 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.882222419 mm)",
+      "-B/2 - 10.769644483 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.337595089 mm)",
+      "-B/2 - 9.567550657 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.046997186 mm)",
+      "-B/2 - 8.280227327 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.022407866 mm)",
+      "-B/2 - 6.960741117 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.264840761 mm)",
+      "-B/2 - 5.663484478 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.764302193 mm)",
+      "-B/2 - 4.441933508 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 26.500203140 mm)",
+      "-B/2 - 3.346443529 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 27.442207960 mm)",
+      "-B/2 - 2.422173323 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 28.551484908 mm)",
+      "-B/2 - 1.707223571 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 29.782306871 mm)",
+      "-B/2 - 1.231066254 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 31.083936352 mm)",
+      "-B/2 - 1.013329742 mm - gd - ta"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Scharnier oben 3 Tür",
+    "distance": "26 mm",
+    "name": "Scharnier oben 3 Tür",
+    "body_name": "Scharnier oben 3 Tür"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "L/2 - 95 mm - 10 mm",
+     "-B/2 - 2.6 mm",
+     "H"
+    ],
+    "length": "20 mm",
+    "width": "29.6 mm",
+    "height": "12.5 mm",
+    "body_name": "Magnethalter oben unten",
+    "operation": "new",
+    "name": "K Magnethalter oben unten"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "L/2 - 95 mm - 10 mm",
+     "-B/2 - 2.6 mm",
+     "H + hu - 12.5 mm"
+    ],
+    "length": "20 mm",
+    "width": "29.6 mm",
+    "height": "12.5 mm",
+    "body_name": "Magnethalter oben oben",
+    "operation": "new",
+    "name": "K Magnethalter oben oben"
    }
   },
   {
@@ -5216,36 +6914,132 @@
    "params": {
     "points": [
      [
-      "-B/2 - gd - ta - 0 mm",
-      "H + hu/2 + -60 mm"
+      "-B/2 - gd - ta - 0.000000000 mm",
+      "H + hu/2 + -71.000000000 mm"
      ],
      [
-      "-B/2 - gd - ta - 30 mm",
-      "H + hu/2 + -60 mm"
+      "-B/2 - gd - ta - 16.000000000 mm",
+      "H + hu/2 + -71.000000000 mm"
      ],
      [
-      "-B/2 - gd - ta - 30 mm",
-      "H + hu/2 + 60 mm"
+      "-B/2 - gd - ta - 21.176380902 mm",
+      "H + hu/2 + -70.318516526 mm"
      ],
      [
-      "-B/2 - gd - ta - 0 mm",
-      "H + hu/2 + 60 mm"
+      "-B/2 - gd - ta - 26.000000000 mm",
+      "H + hu/2 + -68.320508076 mm"
      ],
      [
-      "-B/2 - gd - ta - 0 mm",
-      "H + hu/2 + 48 mm"
+      "-B/2 - gd - ta - 30.142135624 mm",
+      "H + hu/2 + -65.142135624 mm"
      ],
      [
-      "-B/2 - gd - ta - 20 mm",
-      "H + hu/2 + 48 mm"
+      "-B/2 - gd - ta - 33.320508076 mm",
+      "H + hu/2 + -61.000000000 mm"
      ],
      [
-      "-B/2 - gd - ta - 20 mm",
-      "H + hu/2 + -48 mm"
+      "-B/2 - gd - ta - 35.318516526 mm",
+      "H + hu/2 + -56.176380902 mm"
      ],
      [
-      "-B/2 - gd - ta - 0 mm",
-      "H + hu/2 + -48 mm"
+      "-B/2 - gd - ta - 36.000000000 mm",
+      "H + hu/2 + -51.000000000 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 36.000000000 mm",
+      "H + hu/2 + 51.000000000 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 35.318516526 mm",
+      "H + hu/2 + 56.176380902 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 33.320508076 mm",
+      "H + hu/2 + 61.000000000 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 30.142135624 mm",
+      "H + hu/2 + 65.142135624 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 26.000000000 mm",
+      "H + hu/2 + 68.320508076 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 21.176380902 mm",
+      "H + hu/2 + 70.318516526 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 16.000000000 mm",
+      "H + hu/2 + 71.000000000 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 0.000000000 mm",
+      "H + hu/2 + 71.000000000 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 0.000000000 mm",
+      "H + hu/2 + 57.000000000 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 15.000000000 mm",
+      "H + hu/2 + 57.000000000 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 17.588190451 mm",
+      "H + hu/2 + 56.659258263 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 20.000000000 mm",
+      "H + hu/2 + 55.660254038 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 22.071067812 mm",
+      "H + hu/2 + 54.071067812 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 23.660254038 mm",
+      "H + hu/2 + 52.000000000 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 24.659258263 mm",
+      "H + hu/2 + 49.588190451 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 25.000000000 mm",
+      "H + hu/2 + 47.000000000 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 25.000000000 mm",
+      "H + hu/2 + -47.000000000 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 24.659258263 mm",
+      "H + hu/2 + -49.588190451 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 23.660254038 mm",
+      "H + hu/2 + -52.000000000 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 22.071067812 mm",
+      "H + hu/2 + -54.071067812 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 20.000000000 mm",
+      "H + hu/2 + -55.660254038 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 17.588190451 mm",
+      "H + hu/2 + -56.659258263 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 15.000000000 mm",
+      "H + hu/2 + -57.000000000 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 0.000000000 mm",
+      "H + hu/2 + -57.000000000 mm"
      ]
     ],
     "closed": true
@@ -5259,9 +7053,268 @@
    "command": "solid.extrude",
    "params": {
     "sketch": "S Türgriff oben",
-    "distance": "14 mm",
+    "distance": "16 mm",
     "name": "Türgriff oben",
     "body_name": "Türgriff oben"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-L/2 - tw",
+     "-B/2",
+     "zU"
+    ],
+    "length": "tw",
+    "width": "B",
+    "height": "H - tp - (zU)",
+    "body_name": "Wand unten links",
+    "operation": "new",
+    "name": "K Wand unten links"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "L/2",
+     "-B/2",
+     "zU"
+    ],
+    "length": "tw",
+    "width": "B",
+    "height": "H - tp - (zU)",
+    "body_name": "Wand unten rechts",
+    "operation": "new",
+    "name": "K Wand unten rechts"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-L/2 - tw",
+     "B/2",
+     "zU"
+    ],
+    "length": "L + 2*tw",
+    "width": "tw",
+    "height": "H - tp - (zU)",
+    "body_name": "Wand unten hinten",
+    "operation": "new",
+    "name": "K Wand unten hinten"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "0 mm",
+    "name": "S Löcher Wand unten Seiten"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "-(B/2 - p/2)",
+     "zU + p/2"
+    ],
+    "radius": "3.5 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "-(B/2 - p/2)",
+     "(zU + zO)/2"
+    ],
+    "radius": "3.5 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "-(B/2 - p/2)",
+     "zO + p/2"
+    ],
+    "radius": "3.5 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "(B/2 - p/2)",
+     "zU + p/2"
+    ],
+    "radius": "3.5 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "(B/2 - p/2)",
+     "(zU + zO)/2"
+    ],
+    "radius": "3.5 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "(B/2 - p/2)",
+     "zO + p/2"
+    ],
+    "radius": "3.5 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "0 mm",
+     "zU + p/2"
+    ],
+    "radius": "3.5 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "0 mm",
+     "zO + p/2"
+    ],
+    "radius": "3.5 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Löcher Wand unten Seiten",
+    "through_all": true,
+    "through_all2": true,
+    "operation": "cut",
+    "targets": [
+     "Wand unten links",
+     "Wand unten rechts"
+    ],
+    "name": "Löcher Wand unten Seiten"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "0 mm",
+    "name": "S Löcher Wand unten hinten"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "-(L/2 - p/2)",
+     "-(zU + p/2)"
+    ],
+    "radius": "3.5 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "-(L/2 - p/2)",
+     "-((zU + zO)/2)"
+    ],
+    "radius": "3.5 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "-(L/2 - p/2)",
+     "-(zO + p/2)"
+    ],
+    "radius": "3.5 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "(L/2 - p/2)",
+     "-(zU + p/2)"
+    ],
+    "radius": "3.5 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "(L/2 - p/2)",
+     "-((zU + zO)/2)"
+    ],
+    "radius": "3.5 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "(L/2 - p/2)",
+     "-(zO + p/2)"
+    ],
+    "radius": "3.5 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "0 mm",
+     "-(zU + p/2)"
+    ],
+    "radius": "3.5 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "0 mm",
+     "-(zO + p/2)"
+    ],
+    "radius": "3.5 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Löcher Wand unten hinten",
+    "through_all": true,
+    "through_all2": true,
+    "operation": "cut",
+    "targets": [
+     "Wand unten hinten"
+    ],
+    "name": "Löcher Wand unten hinten"
    }
   },
   {
@@ -5317,7 +7370,7 @@
    "params": {
     "plane": "YZ",
     "offset": "0 mm",
-    "name": "S Löcher unten Seiten"
+    "name": "S Löcher Scheibe unten Seiten"
    }
   },
   {
@@ -5407,7 +7460,7 @@
   {
    "command": "solid.extrude",
    "params": {
-    "sketch": "S Löcher unten Seiten",
+    "sketch": "S Löcher Scheibe unten Seiten",
     "through_all": true,
     "through_all2": true,
     "operation": "cut",
@@ -5415,7 +7468,7 @@
      "Scheibe unten links",
      "Scheibe unten rechts"
     ],
-    "name": "Löcher unten Seiten"
+    "name": "Löcher Scheibe unten Seiten"
    }
   },
   {
@@ -5423,7 +7476,7 @@
    "params": {
     "plane": "XZ",
     "offset": "0 mm",
-    "name": "S Löcher unten hinten"
+    "name": "S Löcher Scheibe unten hinten"
    }
   },
   {
@@ -5513,14 +7566,14 @@
   {
    "command": "solid.extrude",
    "params": {
-    "sketch": "S Löcher unten hinten",
+    "sketch": "S Löcher Scheibe unten hinten",
     "through_all": true,
     "through_all2": true,
     "operation": "cut",
     "targets": [
      "Scheibe unten hinten"
     ],
-    "name": "Löcher unten hinten"
+    "name": "Löcher Scheibe unten hinten"
    }
   },
   {
@@ -5559,8 +7612,8 @@
    "command": "sketch.create",
    "params": {
     "plane": "XY",
-    "offset": "zU + p - 15 mm + 30 mm",
-    "name": "S Scharnier unten links 1"
+    "offset": "zU + p - 15 mm + 30 mm + 0 mm",
+    "name": "S Scharnier unten links 1 Pfosten"
    }
   },
   {
@@ -5568,28 +7621,136 @@
    "params": {
     "points": [
      [
-      "-(L/2 - 5 mm)",
+      "-(L/2 - 3.000000000 mm)",
       "-B/2 - 0 mm"
      ],
      [
-      "-(L/2 - 28 mm)",
+      "-(L/2 - 25.000000000 mm)",
       "-B/2 - 0 mm"
      ],
      [
-      "-(L/2 - 28 mm)",
-      "-B/2 - (gd + ta)"
+      "-(L/2 - 25.000000000 mm)",
+      "-B/2 - 5 mm"
      ],
      [
-      "-(L/2 - 72 mm)",
-      "-B/2 - (gd + ta)"
+      "-(L/2 - 28.000000000 mm)",
+      "-B/2 - 8 mm"
      ],
      [
-      "-(L/2 - 72 mm)",
-      "-B/2 - (gd + ta + 6 mm)"
+      "-(L/2 - 28.000000038 mm)",
+      "-B/2 - 2.022774401 mm - gd - ta"
      ],
      [
-      "-(L/2 - 5 mm)",
-      "-B/2 - (gd + ta + 6 mm)"
+      "-(L/2 - 29.269267476 mm)",
+      "-B/2 - 1.394770078 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 30.644418376 mm)",
+      "-B/2 - 1.056555263 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 32.060180127 mm)",
+      "-B/2 - 1.024183586 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 33.449352490 mm)",
+      "-B/2 - 1.299191595 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 34.745997314 mm)",
+      "-B/2 - 1.868525820 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 35.888568340 mm)",
+      "-B/2 - 2.705162367 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 36.822832540 mm)",
+      "-B/2 - 3.769389628 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 37.504444336 mm)",
+      "-B/2 - 5.010693225 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 37.901050489 mm)",
+      "-B/2 - 6.370153713 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 37.993825781 mm)",
+      "-B/2 - 7.783243238 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 37.778366557 mm)",
+      "-B/2 - 9.182888401 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 37.264899760 mm)",
+      "-B/2 - 10.502653952 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 36.477797492 mm)",
+      "-B/2 - 11.679896187 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 35.454420176 mm)",
+      "-B/2 - 12.658736383 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 34.243343218 mm)",
+      "-B/2 - 13.392713126 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 32.902051330 mm)",
+      "-B/2 - 13.846987637 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 31.494209980 mm)",
+      "-B/2 - 13.999997421 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 30.086643458 mm)",
+      "-B/2 - 13.844479749 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 28.746163009 mm)",
+      "-B/2 - 13.387816389 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 27.536395584 mm)",
+      "-B/2 - 12.651683223 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 26.514763739 mm)",
+      "-B/2 - 11.671021389 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.729760029 mm)",
+      "-B/2 - 10.492378765 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.218645267 mm)",
+      "-B/2 - 9.171700545 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.005679915 mm)",
+      "-B/2 - 7.771673753 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.100972539 mm)",
+      "-B/2 - 6.358751754 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.500000002 mm)",
+      "-B/2 - 4.999999995 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.500000000 mm)",
+      "-B/2 - 12.5 mm"
+     ],
+     [
+      "-(L/2 - 3.000000000 mm)",
+      "-B/2 - 12.5 mm"
      ]
     ],
     "closed": true
@@ -5602,18 +7763,18 @@
   {
    "command": "solid.extrude",
    "params": {
-    "sketch": "S Scharnier unten links 1",
-    "distance": "50 mm",
-    "name": "Scharnier unten links 1",
-    "body_name": "Scharnier unten links 1"
+    "sketch": "S Scharnier unten links 1 Pfosten",
+    "distance": "34 mm",
+    "name": "Scharnier unten links 1 Pfosten",
+    "body_name": "Scharnier unten links 1 Pfosten"
    }
   },
   {
    "command": "sketch.create",
    "params": {
     "plane": "XY",
-    "offset": "zM + 15 mm - 80 mm",
-    "name": "S Scharnier unten links 2"
+    "offset": "zU + p - 15 mm + 30 mm + 35 mm",
+    "name": "S Scharnier unten links 1 Tür"
    }
   },
   {
@@ -5621,28 +7782,116 @@
    "params": {
     "points": [
      [
-      "-(L/2 - 5 mm)",
-      "-B/2 - 0 mm"
+      "-(L/2 - 31.000000000 mm)",
+      "-B/2 - 0.000000000 mm - gd - ta"
      ],
      [
-      "-(L/2 - 28 mm)",
-      "-B/2 - 0 mm"
+      "-(L/2 - 76.000000000 mm)",
+      "-B/2 - 0.000000000 mm - gd - ta"
      ],
      [
-      "-(L/2 - 28 mm)",
-      "-B/2 - (gd + ta)"
+      "-(L/2 - 76.000000000 mm)",
+      "-B/2 - 6.000000000 mm - gd - ta"
      ],
      [
-      "-(L/2 - 72 mm)",
-      "-B/2 - (gd + ta)"
+      "-(L/2 - 37.824555341 mm)",
+      "-B/2 - 6.000000088 mm - gd - ta"
      ],
      [
-      "-(L/2 - 72 mm)",
-      "-B/2 - (gd + ta + 6 mm)"
+      "-(L/2 - 37.997174829 mm)",
+      "-B/2 - 7.308377330 mm - gd - ta"
      ],
      [
-      "-(L/2 - 5 mm)",
-      "-B/2 - (gd + ta + 6 mm)"
+      "-(L/2 - 37.901964854 mm)",
+      "-B/2 - 8.624653728 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 37.542850206 mm)",
+      "-B/2 - 9.894569145 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 36.934634470 mm)",
+      "-B/2 - 11.065774555 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 36.102389789 mm)",
+      "-B/2 - 12.089990004 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 35.080423326 mm)",
+      "-B/2 - 12.924994821 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 33.910863043 mm)",
+      "-B/2 - 13.536368062 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 32.641921081 mm)",
+      "-B/2 - 13.898907426 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 31.325906333 mm)",
+      "-B/2 - 13.997668151 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 30.017068154 mm)",
+      "-B/2 - 13.828579077 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 28.769360057 mm)",
+      "-B/2 - 13.398610472 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 27.634215628 mm)",
+      "-B/2 - 12.725486694 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 26.658428301 mm)",
+      "-B/2 - 11.836955555 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.882222419 mm)",
+      "-B/2 - 10.769644483 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.337595089 mm)",
+      "-B/2 - 9.567550657 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.046997186 mm)",
+      "-B/2 - 8.280227327 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.022407866 mm)",
+      "-B/2 - 6.960741117 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.264840761 mm)",
+      "-B/2 - 5.663484478 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.764302193 mm)",
+      "-B/2 - 4.441933508 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 26.500203140 mm)",
+      "-B/2 - 3.346443529 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 27.442207960 mm)",
+      "-B/2 - 2.422173323 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 28.551484908 mm)",
+      "-B/2 - 1.707223571 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 29.782306871 mm)",
+      "-B/2 - 1.231066254 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 31.083936352 mm)",
+      "-B/2 - 1.013329742 mm - gd - ta"
      ]
     ],
     "closed": true
@@ -5655,18 +7904,18 @@
   {
    "command": "solid.extrude",
    "params": {
-    "sketch": "S Scharnier unten links 2",
-    "distance": "50 mm",
-    "name": "Scharnier unten links 2",
-    "body_name": "Scharnier unten links 2"
+    "sketch": "S Scharnier unten links 1 Tür",
+    "distance": "26 mm",
+    "name": "Scharnier unten links 1 Tür",
+    "body_name": "Scharnier unten links 1 Tür"
    }
   },
   {
    "command": "sketch.create",
    "params": {
     "plane": "XY",
-    "offset": "zU + p - 15 mm + 30 mm",
-    "name": "S Scharnier unten rechts 1"
+    "offset": "zM + 15 mm - 91 mm + 0 mm",
+    "name": "S Scharnier unten links 2 Pfosten"
    }
   },
   {
@@ -5674,28 +7923,136 @@
    "params": {
     "points": [
      [
-      "(L/2 - 5 mm)",
+      "-(L/2 - 3.000000000 mm)",
       "-B/2 - 0 mm"
      ],
      [
-      "(L/2 - 28 mm)",
+      "-(L/2 - 25.000000000 mm)",
       "-B/2 - 0 mm"
      ],
      [
-      "(L/2 - 28 mm)",
-      "-B/2 - (gd + ta)"
+      "-(L/2 - 25.000000000 mm)",
+      "-B/2 - 5 mm"
      ],
      [
-      "(L/2 - 72 mm)",
-      "-B/2 - (gd + ta)"
+      "-(L/2 - 28.000000000 mm)",
+      "-B/2 - 8 mm"
      ],
      [
-      "(L/2 - 72 mm)",
-      "-B/2 - (gd + ta + 6 mm)"
+      "-(L/2 - 28.000000038 mm)",
+      "-B/2 - 2.022774401 mm - gd - ta"
      ],
      [
-      "(L/2 - 5 mm)",
-      "-B/2 - (gd + ta + 6 mm)"
+      "-(L/2 - 29.269267476 mm)",
+      "-B/2 - 1.394770078 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 30.644418376 mm)",
+      "-B/2 - 1.056555263 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 32.060180127 mm)",
+      "-B/2 - 1.024183586 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 33.449352490 mm)",
+      "-B/2 - 1.299191595 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 34.745997314 mm)",
+      "-B/2 - 1.868525820 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 35.888568340 mm)",
+      "-B/2 - 2.705162367 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 36.822832540 mm)",
+      "-B/2 - 3.769389628 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 37.504444336 mm)",
+      "-B/2 - 5.010693225 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 37.901050489 mm)",
+      "-B/2 - 6.370153713 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 37.993825781 mm)",
+      "-B/2 - 7.783243238 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 37.778366557 mm)",
+      "-B/2 - 9.182888401 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 37.264899760 mm)",
+      "-B/2 - 10.502653952 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 36.477797492 mm)",
+      "-B/2 - 11.679896187 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 35.454420176 mm)",
+      "-B/2 - 12.658736383 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 34.243343218 mm)",
+      "-B/2 - 13.392713126 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 32.902051330 mm)",
+      "-B/2 - 13.846987637 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 31.494209980 mm)",
+      "-B/2 - 13.999997421 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 30.086643458 mm)",
+      "-B/2 - 13.844479749 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 28.746163009 mm)",
+      "-B/2 - 13.387816389 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 27.536395584 mm)",
+      "-B/2 - 12.651683223 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 26.514763739 mm)",
+      "-B/2 - 11.671021389 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.729760029 mm)",
+      "-B/2 - 10.492378765 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.218645267 mm)",
+      "-B/2 - 9.171700545 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.005679915 mm)",
+      "-B/2 - 7.771673753 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.100972539 mm)",
+      "-B/2 - 6.358751754 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.500000002 mm)",
+      "-B/2 - 4.999999995 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.500000000 mm)",
+      "-B/2 - 12.5 mm"
+     ],
+     [
+      "-(L/2 - 3.000000000 mm)",
+      "-B/2 - 12.5 mm"
      ]
     ],
     "closed": true
@@ -5708,18 +8065,18 @@
   {
    "command": "solid.extrude",
    "params": {
-    "sketch": "S Scharnier unten rechts 1",
-    "distance": "50 mm",
-    "name": "Scharnier unten rechts 1",
-    "body_name": "Scharnier unten rechts 1"
+    "sketch": "S Scharnier unten links 2 Pfosten",
+    "distance": "34 mm",
+    "name": "Scharnier unten links 2 Pfosten",
+    "body_name": "Scharnier unten links 2 Pfosten"
    }
   },
   {
    "command": "sketch.create",
    "params": {
     "plane": "XY",
-    "offset": "zM + 15 mm - 80 mm",
-    "name": "S Scharnier unten rechts 2"
+    "offset": "zM + 15 mm - 91 mm + 35 mm",
+    "name": "S Scharnier unten links 2 Tür"
    }
   },
   {
@@ -5727,28 +8084,116 @@
    "params": {
     "points": [
      [
-      "(L/2 - 5 mm)",
-      "-B/2 - 0 mm"
+      "-(L/2 - 31.000000000 mm)",
+      "-B/2 - 0.000000000 mm - gd - ta"
      ],
      [
-      "(L/2 - 28 mm)",
-      "-B/2 - 0 mm"
+      "-(L/2 - 76.000000000 mm)",
+      "-B/2 - 0.000000000 mm - gd - ta"
      ],
      [
-      "(L/2 - 28 mm)",
-      "-B/2 - (gd + ta)"
+      "-(L/2 - 76.000000000 mm)",
+      "-B/2 - 6.000000000 mm - gd - ta"
      ],
      [
-      "(L/2 - 72 mm)",
-      "-B/2 - (gd + ta)"
+      "-(L/2 - 37.824555341 mm)",
+      "-B/2 - 6.000000088 mm - gd - ta"
      ],
      [
-      "(L/2 - 72 mm)",
-      "-B/2 - (gd + ta + 6 mm)"
+      "-(L/2 - 37.997174829 mm)",
+      "-B/2 - 7.308377330 mm - gd - ta"
      ],
      [
-      "(L/2 - 5 mm)",
-      "-B/2 - (gd + ta + 6 mm)"
+      "-(L/2 - 37.901964854 mm)",
+      "-B/2 - 8.624653728 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 37.542850206 mm)",
+      "-B/2 - 9.894569145 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 36.934634470 mm)",
+      "-B/2 - 11.065774555 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 36.102389789 mm)",
+      "-B/2 - 12.089990004 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 35.080423326 mm)",
+      "-B/2 - 12.924994821 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 33.910863043 mm)",
+      "-B/2 - 13.536368062 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 32.641921081 mm)",
+      "-B/2 - 13.898907426 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 31.325906333 mm)",
+      "-B/2 - 13.997668151 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 30.017068154 mm)",
+      "-B/2 - 13.828579077 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 28.769360057 mm)",
+      "-B/2 - 13.398610472 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 27.634215628 mm)",
+      "-B/2 - 12.725486694 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 26.658428301 mm)",
+      "-B/2 - 11.836955555 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.882222419 mm)",
+      "-B/2 - 10.769644483 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.337595089 mm)",
+      "-B/2 - 9.567550657 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.046997186 mm)",
+      "-B/2 - 8.280227327 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.022407866 mm)",
+      "-B/2 - 6.960741117 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.264840761 mm)",
+      "-B/2 - 5.663484478 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.764302193 mm)",
+      "-B/2 - 4.441933508 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 26.500203140 mm)",
+      "-B/2 - 3.346443529 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 27.442207960 mm)",
+      "-B/2 - 2.422173323 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 28.551484908 mm)",
+      "-B/2 - 1.707223571 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 29.782306871 mm)",
+      "-B/2 - 1.231066254 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 31.083936352 mm)",
+      "-B/2 - 1.013329742 mm - gd - ta"
      ]
     ],
     "closed": true
@@ -5761,10 +8206,614 @@
   {
    "command": "solid.extrude",
    "params": {
-    "sketch": "S Scharnier unten rechts 2",
-    "distance": "50 mm",
-    "name": "Scharnier unten rechts 2",
-    "body_name": "Scharnier unten rechts 2"
+    "sketch": "S Scharnier unten links 2 Tür",
+    "distance": "26 mm",
+    "name": "Scharnier unten links 2 Tür",
+    "body_name": "Scharnier unten links 2 Tür"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "zU + p - 15 mm + 30 mm + 0 mm",
+    "name": "S Scharnier unten rechts 1 Pfosten"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(L/2 - 3.000000000 mm)",
+      "-B/2 - 0 mm"
+     ],
+     [
+      "(L/2 - 25.000000000 mm)",
+      "-B/2 - 0 mm"
+     ],
+     [
+      "(L/2 - 25.000000000 mm)",
+      "-B/2 - 5 mm"
+     ],
+     [
+      "(L/2 - 28.000000000 mm)",
+      "-B/2 - 8 mm"
+     ],
+     [
+      "(L/2 - 28.000000038 mm)",
+      "-B/2 - 2.022774401 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 29.269267476 mm)",
+      "-B/2 - 1.394770078 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 30.644418376 mm)",
+      "-B/2 - 1.056555263 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 32.060180127 mm)",
+      "-B/2 - 1.024183586 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 33.449352490 mm)",
+      "-B/2 - 1.299191595 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 34.745997314 mm)",
+      "-B/2 - 1.868525820 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 35.888568340 mm)",
+      "-B/2 - 2.705162367 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 36.822832540 mm)",
+      "-B/2 - 3.769389628 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 37.504444336 mm)",
+      "-B/2 - 5.010693225 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 37.901050489 mm)",
+      "-B/2 - 6.370153713 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 37.993825781 mm)",
+      "-B/2 - 7.783243238 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 37.778366557 mm)",
+      "-B/2 - 9.182888401 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 37.264899760 mm)",
+      "-B/2 - 10.502653952 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 36.477797492 mm)",
+      "-B/2 - 11.679896187 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 35.454420176 mm)",
+      "-B/2 - 12.658736383 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 34.243343218 mm)",
+      "-B/2 - 13.392713126 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 32.902051330 mm)",
+      "-B/2 - 13.846987637 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 31.494209980 mm)",
+      "-B/2 - 13.999997421 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 30.086643458 mm)",
+      "-B/2 - 13.844479749 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 28.746163009 mm)",
+      "-B/2 - 13.387816389 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 27.536395584 mm)",
+      "-B/2 - 12.651683223 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 26.514763739 mm)",
+      "-B/2 - 11.671021389 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 25.729760029 mm)",
+      "-B/2 - 10.492378765 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 25.218645267 mm)",
+      "-B/2 - 9.171700545 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 25.005679915 mm)",
+      "-B/2 - 7.771673753 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 25.100972539 mm)",
+      "-B/2 - 6.358751754 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 25.500000002 mm)",
+      "-B/2 - 4.999999995 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 25.500000000 mm)",
+      "-B/2 - 12.5 mm"
+     ],
+     [
+      "(L/2 - 3.000000000 mm)",
+      "-B/2 - 12.5 mm"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Scharnier unten rechts 1 Pfosten",
+    "distance": "34 mm",
+    "name": "Scharnier unten rechts 1 Pfosten",
+    "body_name": "Scharnier unten rechts 1 Pfosten"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "zU + p - 15 mm + 30 mm + 35 mm",
+    "name": "S Scharnier unten rechts 1 Tür"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(L/2 - 31.000000000 mm)",
+      "-B/2 - 0.000000000 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 76.000000000 mm)",
+      "-B/2 - 0.000000000 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 76.000000000 mm)",
+      "-B/2 - 6.000000000 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 37.824555341 mm)",
+      "-B/2 - 6.000000088 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 37.997174829 mm)",
+      "-B/2 - 7.308377330 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 37.901964854 mm)",
+      "-B/2 - 8.624653728 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 37.542850206 mm)",
+      "-B/2 - 9.894569145 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 36.934634470 mm)",
+      "-B/2 - 11.065774555 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 36.102389789 mm)",
+      "-B/2 - 12.089990004 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 35.080423326 mm)",
+      "-B/2 - 12.924994821 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 33.910863043 mm)",
+      "-B/2 - 13.536368062 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 32.641921081 mm)",
+      "-B/2 - 13.898907426 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 31.325906333 mm)",
+      "-B/2 - 13.997668151 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 30.017068154 mm)",
+      "-B/2 - 13.828579077 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 28.769360057 mm)",
+      "-B/2 - 13.398610472 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 27.634215628 mm)",
+      "-B/2 - 12.725486694 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 26.658428301 mm)",
+      "-B/2 - 11.836955555 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 25.882222419 mm)",
+      "-B/2 - 10.769644483 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 25.337595089 mm)",
+      "-B/2 - 9.567550657 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 25.046997186 mm)",
+      "-B/2 - 8.280227327 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 25.022407866 mm)",
+      "-B/2 - 6.960741117 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 25.264840761 mm)",
+      "-B/2 - 5.663484478 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 25.764302193 mm)",
+      "-B/2 - 4.441933508 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 26.500203140 mm)",
+      "-B/2 - 3.346443529 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 27.442207960 mm)",
+      "-B/2 - 2.422173323 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 28.551484908 mm)",
+      "-B/2 - 1.707223571 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 29.782306871 mm)",
+      "-B/2 - 1.231066254 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 31.083936352 mm)",
+      "-B/2 - 1.013329742 mm - gd - ta"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Scharnier unten rechts 1 Tür",
+    "distance": "26 mm",
+    "name": "Scharnier unten rechts 1 Tür",
+    "body_name": "Scharnier unten rechts 1 Tür"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "zM + 15 mm - 91 mm + 0 mm",
+    "name": "S Scharnier unten rechts 2 Pfosten"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(L/2 - 3.000000000 mm)",
+      "-B/2 - 0 mm"
+     ],
+     [
+      "(L/2 - 25.000000000 mm)",
+      "-B/2 - 0 mm"
+     ],
+     [
+      "(L/2 - 25.000000000 mm)",
+      "-B/2 - 5 mm"
+     ],
+     [
+      "(L/2 - 28.000000000 mm)",
+      "-B/2 - 8 mm"
+     ],
+     [
+      "(L/2 - 28.000000038 mm)",
+      "-B/2 - 2.022774401 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 29.269267476 mm)",
+      "-B/2 - 1.394770078 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 30.644418376 mm)",
+      "-B/2 - 1.056555263 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 32.060180127 mm)",
+      "-B/2 - 1.024183586 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 33.449352490 mm)",
+      "-B/2 - 1.299191595 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 34.745997314 mm)",
+      "-B/2 - 1.868525820 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 35.888568340 mm)",
+      "-B/2 - 2.705162367 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 36.822832540 mm)",
+      "-B/2 - 3.769389628 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 37.504444336 mm)",
+      "-B/2 - 5.010693225 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 37.901050489 mm)",
+      "-B/2 - 6.370153713 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 37.993825781 mm)",
+      "-B/2 - 7.783243238 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 37.778366557 mm)",
+      "-B/2 - 9.182888401 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 37.264899760 mm)",
+      "-B/2 - 10.502653952 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 36.477797492 mm)",
+      "-B/2 - 11.679896187 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 35.454420176 mm)",
+      "-B/2 - 12.658736383 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 34.243343218 mm)",
+      "-B/2 - 13.392713126 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 32.902051330 mm)",
+      "-B/2 - 13.846987637 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 31.494209980 mm)",
+      "-B/2 - 13.999997421 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 30.086643458 mm)",
+      "-B/2 - 13.844479749 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 28.746163009 mm)",
+      "-B/2 - 13.387816389 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 27.536395584 mm)",
+      "-B/2 - 12.651683223 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 26.514763739 mm)",
+      "-B/2 - 11.671021389 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 25.729760029 mm)",
+      "-B/2 - 10.492378765 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 25.218645267 mm)",
+      "-B/2 - 9.171700545 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 25.005679915 mm)",
+      "-B/2 - 7.771673753 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 25.100972539 mm)",
+      "-B/2 - 6.358751754 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 25.500000002 mm)",
+      "-B/2 - 4.999999995 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 25.500000000 mm)",
+      "-B/2 - 12.5 mm"
+     ],
+     [
+      "(L/2 - 3.000000000 mm)",
+      "-B/2 - 12.5 mm"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Scharnier unten rechts 2 Pfosten",
+    "distance": "34 mm",
+    "name": "Scharnier unten rechts 2 Pfosten",
+    "body_name": "Scharnier unten rechts 2 Pfosten"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "zM + 15 mm - 91 mm + 35 mm",
+    "name": "S Scharnier unten rechts 2 Tür"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(L/2 - 31.000000000 mm)",
+      "-B/2 - 0.000000000 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 76.000000000 mm)",
+      "-B/2 - 0.000000000 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 76.000000000 mm)",
+      "-B/2 - 6.000000000 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 37.824555341 mm)",
+      "-B/2 - 6.000000088 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 37.997174829 mm)",
+      "-B/2 - 7.308377330 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 37.901964854 mm)",
+      "-B/2 - 8.624653728 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 37.542850206 mm)",
+      "-B/2 - 9.894569145 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 36.934634470 mm)",
+      "-B/2 - 11.065774555 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 36.102389789 mm)",
+      "-B/2 - 12.089990004 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 35.080423326 mm)",
+      "-B/2 - 12.924994821 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 33.910863043 mm)",
+      "-B/2 - 13.536368062 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 32.641921081 mm)",
+      "-B/2 - 13.898907426 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 31.325906333 mm)",
+      "-B/2 - 13.997668151 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 30.017068154 mm)",
+      "-B/2 - 13.828579077 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 28.769360057 mm)",
+      "-B/2 - 13.398610472 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 27.634215628 mm)",
+      "-B/2 - 12.725486694 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 26.658428301 mm)",
+      "-B/2 - 11.836955555 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 25.882222419 mm)",
+      "-B/2 - 10.769644483 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 25.337595089 mm)",
+      "-B/2 - 9.567550657 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 25.046997186 mm)",
+      "-B/2 - 8.280227327 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 25.022407866 mm)",
+      "-B/2 - 6.960741117 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 25.264840761 mm)",
+      "-B/2 - 5.663484478 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 25.764302193 mm)",
+      "-B/2 - 4.441933508 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 26.500203140 mm)",
+      "-B/2 - 3.346443529 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 27.442207960 mm)",
+      "-B/2 - 2.422173323 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 28.551484908 mm)",
+      "-B/2 - 1.707223571 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 29.782306871 mm)",
+      "-B/2 - 1.231066254 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 31.083936352 mm)",
+      "-B/2 - 1.013329742 mm - gd - ta"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Scharnier unten rechts 2 Tür",
+    "distance": "26 mm",
+    "name": "Scharnier unten rechts 2 Tür",
+    "body_name": "Scharnier unten rechts 2 Tür"
    }
   },
   {
@@ -5780,36 +8829,132 @@
    "params": {
     "points": [
      [
-      "-B/2 - gd - ta - 0 mm",
-      "(zU + p - 15 mm + zM + 15 mm)/2 + -60 mm"
+      "-B/2 - gd - ta - 0.000000000 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + -71.000000000 mm"
      ],
      [
-      "-B/2 - gd - ta - 30 mm",
-      "(zU + p - 15 mm + zM + 15 mm)/2 + -60 mm"
+      "-B/2 - gd - ta - 16.000000000 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + -71.000000000 mm"
      ],
      [
-      "-B/2 - gd - ta - 30 mm",
-      "(zU + p - 15 mm + zM + 15 mm)/2 + 60 mm"
+      "-B/2 - gd - ta - 21.176380902 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + -70.318516526 mm"
      ],
      [
-      "-B/2 - gd - ta - 0 mm",
-      "(zU + p - 15 mm + zM + 15 mm)/2 + 60 mm"
+      "-B/2 - gd - ta - 26.000000000 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + -68.320508076 mm"
      ],
      [
-      "-B/2 - gd - ta - 0 mm",
-      "(zU + p - 15 mm + zM + 15 mm)/2 + 48 mm"
+      "-B/2 - gd - ta - 30.142135624 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + -65.142135624 mm"
      ],
      [
-      "-B/2 - gd - ta - 20 mm",
-      "(zU + p - 15 mm + zM + 15 mm)/2 + 48 mm"
+      "-B/2 - gd - ta - 33.320508076 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + -61.000000000 mm"
      ],
      [
-      "-B/2 - gd - ta - 20 mm",
-      "(zU + p - 15 mm + zM + 15 mm)/2 + -48 mm"
+      "-B/2 - gd - ta - 35.318516526 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + -56.176380902 mm"
      ],
      [
-      "-B/2 - gd - ta - 0 mm",
-      "(zU + p - 15 mm + zM + 15 mm)/2 + -48 mm"
+      "-B/2 - gd - ta - 36.000000000 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + -51.000000000 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 36.000000000 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + 51.000000000 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 35.318516526 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + 56.176380902 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 33.320508076 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + 61.000000000 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 30.142135624 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + 65.142135624 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 26.000000000 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + 68.320508076 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 21.176380902 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + 70.318516526 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 16.000000000 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + 71.000000000 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 0.000000000 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + 71.000000000 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 0.000000000 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + 57.000000000 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 15.000000000 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + 57.000000000 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 17.588190451 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + 56.659258263 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 20.000000000 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + 55.660254038 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 22.071067812 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + 54.071067812 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 23.660254038 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + 52.000000000 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 24.659258263 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + 49.588190451 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 25.000000000 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + 47.000000000 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 25.000000000 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + -47.000000000 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 24.659258263 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + -49.588190451 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 23.660254038 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + -52.000000000 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 22.071067812 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + -54.071067812 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 20.000000000 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + -55.660254038 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 17.588190451 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + -56.659258263 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 15.000000000 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + -57.000000000 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 0.000000000 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + -57.000000000 mm"
      ]
     ],
     "closed": true
@@ -5823,7 +8968,7 @@
    "command": "solid.extrude",
    "params": {
     "sketch": "S Türgriff unten links",
-    "distance": "14 mm",
+    "distance": "16 mm",
     "name": "Türgriff unten links",
     "body_name": "Türgriff unten links"
    }
@@ -5832,7 +8977,7 @@
    "command": "sketch.create",
    "params": {
     "plane": "YZ",
-    "offset": "30 mm",
+    "offset": "28 mm",
     "name": "S Türgriff unten rechts"
    }
   },
@@ -5841,36 +8986,132 @@
    "params": {
     "points": [
      [
-      "-B/2 - gd - ta - 0 mm",
-      "(zU + p - 15 mm + zM + 15 mm)/2 + -60 mm"
+      "-B/2 - gd - ta - 0.000000000 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + -71.000000000 mm"
      ],
      [
-      "-B/2 - gd - ta - 30 mm",
-      "(zU + p - 15 mm + zM + 15 mm)/2 + -60 mm"
+      "-B/2 - gd - ta - 16.000000000 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + -71.000000000 mm"
      ],
      [
-      "-B/2 - gd - ta - 30 mm",
-      "(zU + p - 15 mm + zM + 15 mm)/2 + 60 mm"
+      "-B/2 - gd - ta - 21.176380902 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + -70.318516526 mm"
      ],
      [
-      "-B/2 - gd - ta - 0 mm",
-      "(zU + p - 15 mm + zM + 15 mm)/2 + 60 mm"
+      "-B/2 - gd - ta - 26.000000000 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + -68.320508076 mm"
      ],
      [
-      "-B/2 - gd - ta - 0 mm",
-      "(zU + p - 15 mm + zM + 15 mm)/2 + 48 mm"
+      "-B/2 - gd - ta - 30.142135624 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + -65.142135624 mm"
      ],
      [
-      "-B/2 - gd - ta - 20 mm",
-      "(zU + p - 15 mm + zM + 15 mm)/2 + 48 mm"
+      "-B/2 - gd - ta - 33.320508076 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + -61.000000000 mm"
      ],
      [
-      "-B/2 - gd - ta - 20 mm",
-      "(zU + p - 15 mm + zM + 15 mm)/2 + -48 mm"
+      "-B/2 - gd - ta - 35.318516526 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + -56.176380902 mm"
      ],
      [
-      "-B/2 - gd - ta - 0 mm",
-      "(zU + p - 15 mm + zM + 15 mm)/2 + -48 mm"
+      "-B/2 - gd - ta - 36.000000000 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + -51.000000000 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 36.000000000 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + 51.000000000 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 35.318516526 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + 56.176380902 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 33.320508076 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + 61.000000000 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 30.142135624 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + 65.142135624 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 26.000000000 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + 68.320508076 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 21.176380902 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + 70.318516526 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 16.000000000 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + 71.000000000 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 0.000000000 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + 71.000000000 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 0.000000000 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + 57.000000000 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 15.000000000 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + 57.000000000 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 17.588190451 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + 56.659258263 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 20.000000000 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + 55.660254038 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 22.071067812 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + 54.071067812 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 23.660254038 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + 52.000000000 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 24.659258263 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + 49.588190451 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 25.000000000 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + 47.000000000 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 25.000000000 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + -47.000000000 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 24.659258263 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + -49.588190451 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 23.660254038 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + -52.000000000 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 22.071067812 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + -54.071067812 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 20.000000000 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + -55.660254038 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 17.588190451 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + -56.659258263 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 15.000000000 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + -57.000000000 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 0.000000000 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + -57.000000000 mm"
      ]
     ],
     "closed": true
@@ -5884,9 +9125,73 @@
    "command": "solid.extrude",
    "params": {
     "sketch": "S Türgriff unten rechts",
-    "distance": "14 mm",
+    "distance": "16 mm",
     "name": "Türgriff unten rechts",
     "body_name": "Türgriff unten rechts"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-17 mm - 10 mm",
+     "-B/2 - 2.6 mm",
+     "zU + p + tp"
+    ],
+    "length": "20 mm",
+    "width": "29.6 mm",
+    "height": "12.5 mm",
+    "body_name": "Magnethalter unten links unten",
+    "operation": "new",
+    "name": "K Magnethalter unten links unten"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-17 mm - 10 mm",
+     "-B/2 - 2.6 mm",
+     "zM - 12.5 mm"
+    ],
+    "length": "20 mm",
+    "width": "29.6 mm",
+    "height": "12.5 mm",
+    "body_name": "Magnethalter unten links oben",
+    "operation": "new",
+    "name": "K Magnethalter unten links oben"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "17 mm - 10 mm",
+     "-B/2 - 2.6 mm",
+     "zU + p + tp"
+    ],
+    "length": "20 mm",
+    "width": "29.6 mm",
+    "height": "12.5 mm",
+    "body_name": "Magnethalter unten rechts unten",
+    "operation": "new",
+    "name": "K Magnethalter unten rechts unten"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "17 mm - 10 mm",
+     "-B/2 - 2.6 mm",
+     "zM - 12.5 mm"
+    ],
+    "length": "20 mm",
+    "width": "29.6 mm",
+    "height": "12.5 mm",
+    "body_name": "Magnethalter unten rechts oben",
+    "operation": "new",
+    "name": "K Magnethalter unten rechts oben"
    }
   },
   {
@@ -5913,6 +9218,8 @@
      "Querträger Schiene 1 (2)",
      "Querträger Schiene 2",
      "Querträger Schiene 2 (2)",
+     "Querträger Drybox-Schiene",
+     "Querträger Drybox-Schiene (2)",
      "Querträger Spulen",
      "Querträger Spulen (2)",
      "Stange 1",
@@ -5965,6 +9272,10 @@
      "Winkel Schiene 2 links H",
      "Winkel Schiene 2 rechts V",
      "Winkel Schiene 2 rechts H",
+     "Winkel Drybox-Schiene links V",
+     "Winkel Drybox-Schiene links H",
+     "Winkel Drybox-Schiene rechts V",
+     "Winkel Drybox-Schiene rechts H",
      "Winkel Spulen links V",
      "Winkel Spulen links H",
      "Winkel Spulen rechts V",
@@ -6016,6 +9327,8 @@
      "Vollauszug 1 rechts",
      "Vollauszug 2 links",
      "Vollauszug 2 rechts",
+     "Vollauszug Drybox links",
+     "Vollauszug Drybox rechts",
      "Vollauszug Spulen links",
      "Vollauszug Spulen rechts"
     ],
@@ -6027,7 +9340,8 @@
    "params": {
     "bodies": [
      "Schublade 1 Front",
-     "Schublade 2 Front"
+     "Schublade 2 Front",
+     "Drybox-Schublade Front"
     ],
     "color": "#3b4046"
    }
@@ -6046,6 +9360,11 @@
      "Schublade 2 rechts",
      "Schublade 2 vorn",
      "Schublade 2 hinten",
+     "Drybox-Schublade Boden",
+     "Drybox-Schublade links",
+     "Drybox-Schublade rechts",
+     "Drybox-Schublade vorn",
+     "Drybox-Schublade hinten",
      "Wange links",
      "Wange rechts",
      "Spulenauszug Leiste vorn",
@@ -6060,18 +9379,41 @@
     "bodies": [
      "Griff 1",
      "Griff 2",
-     "Scharnier oben 1",
-     "Scharnier oben 2",
-     "Scharnier oben 3",
+     "Drybox-Griff",
+     "Scharnier oben 1 Pfosten",
+     "Scharnier oben 1 Tür",
+     "Scharnier oben 2 Pfosten",
+     "Scharnier oben 2 Tür",
+     "Scharnier oben 3 Pfosten",
+     "Scharnier oben 3 Tür",
+     "Magnethalter oben unten",
+     "Magnethalter oben oben",
      "Türgriff oben",
-     "Scharnier unten links 1",
-     "Scharnier unten links 2",
-     "Scharnier unten rechts 1",
-     "Scharnier unten rechts 2",
+     "Scharnier unten links 1 Pfosten",
+     "Scharnier unten links 1 Tür",
+     "Scharnier unten links 2 Pfosten",
+     "Scharnier unten links 2 Tür",
+     "Scharnier unten rechts 1 Pfosten",
+     "Scharnier unten rechts 1 Tür",
+     "Scharnier unten rechts 2 Pfosten",
+     "Scharnier unten rechts 2 Tür",
      "Türgriff unten links",
-     "Türgriff unten rechts"
+     "Türgriff unten rechts",
+     "Magnethalter unten links unten",
+     "Magnethalter unten links oben",
+     "Magnethalter unten rechts unten",
+     "Magnethalter unten rechts oben"
     ],
     "color": "#e0672a"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Drybox"
+    ],
+    "color": "#e8ebee"
    }
   },
   {
@@ -6118,6 +9460,17 @@
     ],
     "color": "#8fd3ef",
     "opacity": 0.22
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Wand unten links",
+     "Wand unten rechts",
+     "Wand unten hinten"
+    ],
+    "color": "#d9bd90"
    }
   },
   {
@@ -6274,6 +9627,33 @@
   {
    "command": "timeline.group",
    "params": {
+    "name": "Drybox-Schublade",
+    "features": [
+     "L Querträger Drybox-Schiene",
+     "P Querträger Drybox-Schiene",
+     "S Winkel Drybox-Schiene links",
+     "Winkel Drybox-Schiene links",
+     "S Winkel Drybox-Schiene rechts",
+     "Winkel Drybox-Schiene rechts",
+     "K Vollauszug Drybox links",
+     "K Vollauszug Drybox rechts",
+     "K Drybox-Schublade Front",
+     "K Drybox-Schublade Boden",
+     "K Drybox-Schublade links",
+     "K Drybox-Schublade rechts",
+     "K Drybox-Schublade vorn",
+     "K Drybox-Schublade hinten",
+     "S Drybox-Griff",
+     "Drybox-Griff",
+     "S Drybox",
+     "Drybox",
+     "R Drybox"
+    ]
+   }
+  },
+  {
+   "command": "timeline.group",
+   "params": {
     "name": "Spulenauszug",
     "features": [
      "L Querträger Spulen",
@@ -6333,20 +9713,28 @@
      "K Scheibe oben links",
      "K Scheibe oben rechts",
      "K Scheibe oben hinten",
-     "S Löcher oben Seiten",
-     "Löcher oben Seiten",
-     "S Löcher oben hinten",
-     "Löcher oben hinten",
+     "S Löcher Scheibe oben Seiten",
+     "Löcher Scheibe oben Seiten",
+     "S Löcher Scheibe oben hinten",
+     "Löcher Scheibe oben hinten",
      "K Scheibe Dach",
      "S Löcher Dach",
      "Löcher Dach",
      "K Tür oben",
-     "S Scharnier oben 1",
-     "Scharnier oben 1",
-     "S Scharnier oben 2",
-     "Scharnier oben 2",
-     "S Scharnier oben 3",
-     "Scharnier oben 3",
+     "S Scharnier oben 1 Pfosten",
+     "Scharnier oben 1 Pfosten",
+     "S Scharnier oben 1 Tür",
+     "Scharnier oben 1 Tür",
+     "S Scharnier oben 2 Pfosten",
+     "Scharnier oben 2 Pfosten",
+     "S Scharnier oben 2 Tür",
+     "Scharnier oben 2 Tür",
+     "S Scharnier oben 3 Pfosten",
+     "Scharnier oben 3 Pfosten",
+     "S Scharnier oben 3 Tür",
+     "Scharnier oben 3 Tür",
+     "K Magnethalter oben unten",
+     "K Magnethalter oben oben",
      "S Türgriff oben",
      "Türgriff oben"
     ]
@@ -6355,29 +9743,64 @@
   {
    "command": "timeline.group",
    "params": {
-    "name": "Unterbau geschlossen",
+    "name": "Wände unten Sperrholz",
+    "features": [
+     "K Wand unten links",
+     "K Wand unten rechts",
+     "K Wand unten hinten",
+     "S Löcher Wand unten Seiten",
+     "Löcher Wand unten Seiten",
+     "S Löcher Wand unten hinten",
+     "Löcher Wand unten hinten"
+    ]
+   }
+  },
+  {
+   "command": "timeline.group",
+   "params": {
+    "name": "Wände unten Plexiglas",
     "features": [
      "K Scheibe unten links",
      "K Scheibe unten rechts",
      "K Scheibe unten hinten",
-     "S Löcher unten Seiten",
-     "Löcher unten Seiten",
-     "S Löcher unten hinten",
-     "Löcher unten hinten",
+     "S Löcher Scheibe unten Seiten",
+     "Löcher Scheibe unten Seiten",
+     "S Löcher Scheibe unten hinten",
+     "Löcher Scheibe unten hinten"
+    ]
+   }
+  },
+  {
+   "command": "timeline.group",
+   "params": {
+    "name": "Unterbau geschlossen",
+    "features": [
      "K Tür unten links",
      "K Tür unten rechts",
-     "S Scharnier unten links 1",
-     "Scharnier unten links 1",
-     "S Scharnier unten links 2",
-     "Scharnier unten links 2",
-     "S Scharnier unten rechts 1",
-     "Scharnier unten rechts 1",
-     "S Scharnier unten rechts 2",
-     "Scharnier unten rechts 2",
+     "S Scharnier unten links 1 Pfosten",
+     "Scharnier unten links 1 Pfosten",
+     "S Scharnier unten links 1 Tür",
+     "Scharnier unten links 1 Tür",
+     "S Scharnier unten links 2 Pfosten",
+     "Scharnier unten links 2 Pfosten",
+     "S Scharnier unten links 2 Tür",
+     "Scharnier unten links 2 Tür",
+     "S Scharnier unten rechts 1 Pfosten",
+     "Scharnier unten rechts 1 Pfosten",
+     "S Scharnier unten rechts 1 Tür",
+     "Scharnier unten rechts 1 Tür",
+     "S Scharnier unten rechts 2 Pfosten",
+     "Scharnier unten rechts 2 Pfosten",
+     "S Scharnier unten rechts 2 Tür",
+     "Scharnier unten rechts 2 Tür",
      "S Türgriff unten links",
      "Türgriff unten links",
      "S Türgriff unten rechts",
-     "Türgriff unten rechts"
+     "Türgriff unten rechts",
+     "K Magnethalter unten links unten",
+     "K Magnethalter unten links oben",
+     "K Magnethalter unten rechts unten",
+     "K Magnethalter unten rechts oben"
     ]
    }
   },
@@ -6385,13 +9808,18 @@
    "command": "config.configure",
    "params": {
     "params": [
-     "ob"
+     "ob",
+     "nd",
+     "nx"
     ],
     "folders": [
      "Mittelebene",
      "Schubladen",
+     "Drybox-Schublade",
      "Spulenauszug",
      "Umhausung oben",
+     "Wände unten Sperrholz",
+     "Wände unten Plexiglas",
      "Unterbau geschlossen"
     ]
    }
@@ -6403,10 +9831,15 @@
     "rename": "Basis",
     "values": {
      "param:ob": "0",
+     "param:nd": "1",
+     "param:nx": "0",
      "suppress_folder:Mittelebene": true,
      "suppress_folder:Schubladen": true,
+     "suppress_folder:Drybox-Schublade": true,
      "suppress_folder:Spulenauszug": true,
      "suppress_folder:Umhausung oben": true,
+     "suppress_folder:Wände unten Sperrholz": true,
+     "suppress_folder:Wände unten Plexiglas": true,
      "suppress_folder:Unterbau geschlossen": true
     },
     "reply": "short"
@@ -6418,10 +9851,15 @@
     "name": "Filament-Tisch",
     "values": {
      "param:ob": "0",
+     "param:nd": "1",
+     "param:nx": "0",
      "suppress_folder:Mittelebene": true,
      "suppress_folder:Schubladen": true,
+     "suppress_folder:Drybox-Schublade": true,
      "suppress_folder:Spulenauszug": false,
      "suppress_folder:Umhausung oben": true,
+     "suppress_folder:Wände unten Sperrholz": true,
+     "suppress_folder:Wände unten Plexiglas": true,
      "suppress_folder:Unterbau geschlossen": true
     },
     "reply": "short"
@@ -6433,10 +9871,35 @@
     "name": "Schubladen",
     "values": {
      "param:ob": "0",
+     "param:nd": "1",
+     "param:nx": "0",
      "suppress_folder:Mittelebene": false,
      "suppress_folder:Schubladen": false,
+     "suppress_folder:Drybox-Schublade": true,
      "suppress_folder:Spulenauszug": true,
      "suppress_folder:Umhausung oben": true,
+     "suppress_folder:Wände unten Sperrholz": true,
+     "suppress_folder:Wände unten Plexiglas": true,
+     "suppress_folder:Unterbau geschlossen": true
+    },
+    "reply": "short"
+   }
+  },
+  {
+   "command": "config.row",
+   "params": {
+    "name": "Drybox-Schublade",
+    "values": {
+     "param:ob": "0",
+     "param:nd": "0",
+     "param:nx": "1",
+     "suppress_folder:Mittelebene": false,
+     "suppress_folder:Schubladen": true,
+     "suppress_folder:Drybox-Schublade": false,
+     "suppress_folder:Spulenauszug": true,
+     "suppress_folder:Umhausung oben": true,
+     "suppress_folder:Wände unten Sperrholz": true,
+     "suppress_folder:Wände unten Plexiglas": true,
      "suppress_folder:Unterbau geschlossen": true
     },
     "reply": "short"
@@ -6448,10 +9911,15 @@
     "name": "Umhausung oben",
     "values": {
      "param:ob": "1",
+     "param:nd": "1",
+     "param:nx": "0",
      "suppress_folder:Mittelebene": false,
      "suppress_folder:Schubladen": false,
+     "suppress_folder:Drybox-Schublade": true,
      "suppress_folder:Spulenauszug": true,
      "suppress_folder:Umhausung oben": false,
+     "suppress_folder:Wände unten Sperrholz": true,
+     "suppress_folder:Wände unten Plexiglas": true,
      "suppress_folder:Unterbau geschlossen": true
     },
     "reply": "short"
@@ -6463,10 +9931,35 @@
     "name": "Unterbau geschlossen",
     "values": {
      "param:ob": "0",
+     "param:nd": "1",
+     "param:nx": "0",
      "suppress_folder:Mittelebene": false,
      "suppress_folder:Schubladen": false,
+     "suppress_folder:Drybox-Schublade": true,
      "suppress_folder:Spulenauszug": true,
      "suppress_folder:Umhausung oben": true,
+     "suppress_folder:Wände unten Sperrholz": false,
+     "suppress_folder:Wände unten Plexiglas": true,
+     "suppress_folder:Unterbau geschlossen": false
+    },
+    "reply": "short"
+   }
+  },
+  {
+   "command": "config.row",
+   "params": {
+    "name": "Unterbau Plexiglas",
+    "values": {
+     "param:ob": "0",
+     "param:nd": "1",
+     "param:nx": "0",
+     "suppress_folder:Mittelebene": false,
+     "suppress_folder:Schubladen": false,
+     "suppress_folder:Drybox-Schublade": true,
+     "suppress_folder:Spulenauszug": true,
+     "suppress_folder:Umhausung oben": true,
+     "suppress_folder:Wände unten Sperrholz": true,
+     "suppress_folder:Wände unten Plexiglas": false,
      "suppress_folder:Unterbau geschlossen": false
     },
     "reply": "short"
@@ -6478,10 +9971,15 @@
     "name": "Vollausbau",
     "values": {
      "param:ob": "1",
+     "param:nd": "1",
+     "param:nx": "0",
      "suppress_folder:Mittelebene": false,
      "suppress_folder:Schubladen": false,
+     "suppress_folder:Drybox-Schublade": true,
      "suppress_folder:Spulenauszug": true,
      "suppress_folder:Umhausung oben": false,
+     "suppress_folder:Wände unten Sperrholz": false,
+     "suppress_folder:Wände unten Plexiglas": true,
      "suppress_folder:Unterbau geschlossen": false
     },
     "reply": "short"

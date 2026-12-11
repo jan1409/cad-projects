@@ -8,6 +8,7 @@ cmds, folders = [], {}          # folder -> timeline features, in order
 _folder = None
 
 ALU, DARK, PLATE, WOOD, FRONT, PRINT = "#c8ccd1", "#858c93", "#3a3e44", "#b98d58", "#3b4046", "#e0672a"
+POPLAR = "#d9bd90"
 ACRYL, RUBBER, STEEL, SPOOL = "#8fd3ef", "#2a2c2f", "#9aa0a6", "#f0a23c"
 colors = {}
 
@@ -134,6 +135,17 @@ def holes(name, plane, offset, centers, targets, r="3.5 mm"):
         name=feat(name))
 
 
+def arc(cu, cv, r, a0, a1, n):
+    return [(cu + r * math.cos(math.radians(a0 + (a1 - a0) * k / n)), cv + r * math.sin(math.radians(a0 + (a1 - a0) * k / n))) for k in range(n + 1)]
+
+
+# the printed parts' outlines, as in ../../web/src/table.js (the true shapes: ../fittings_gen); the hinge's e from the door's face
+HINGE_POST = [(3, None, 0), (25, None, 0), (25, None, 5), (28, None, 8)] + [(u, e, None) for u, e in arc(31.5, 7.5, 6.5, -122.578970, 202.619865, 26)] + \
+    [(25.5, None, 12.5), (3, None, 12.5)]
+HINGE_DOOR = [(u, e, None) for u, e in [(31, 0), (76, 0), (76, 6)] + arc(31.5, 7.5, 6.5, -13.342363, 266.330000, 24)]
+BOW = [(-71, 0), *arc(-51, 16, 20, 180, 90, 6), *arc(51, 16, 20, 90, 0, 6), (71, 0), (57, 0), *arc(47, 15, 10, 0, 90, 6), *arc(-47, 15, 10, 90, 180, 6), (-57, 0)]
+
+
 X1, Y1 = "L/2 - p", "B/2 - p"                # the posts' inner faces
 PX, PY = "L/2 - p/2", "B/2 - p/2"            # the posts' axes
 
@@ -145,10 +157,14 @@ par("hu", "850 mm", "Umhausung oben: lichte Höhe über der Tischplatte")
 par("sd", "150 mm", "Höhe je Schublade (mindestens 140)")
 par("tp", "18 mm", "Dicke der Platten")
 par("ta", "5 mm", "Dicke der Plexiglas-Scheiben")
+par("tw", "6 mm", "Dicke der Holzwände unten")
 par("a1", "0 mm", "Schublade 1 (oben) herausgezogen um")
 par("a2", "0 mm", "Schublade 2 herausgezogen um")
 par("a3", "0 mm", "Spulenauszug herausgezogen um")
+par("a4", "0 mm", "Drybox-Schublade herausgezogen um")
 par("ob", "0", "1 = Pfosten laufen für die Umhausung oben durch (setzt die Konfiguration)", unit="")
+par("nd", "1", "1 = zwei Schubladen über der Mittelplatte (setzt die Konfiguration)", unit="")
+par("nx", "0", "1 = Drybox-Schublade über der Mittelplatte (setzt die Konfiguration)", unit="")
 par("p", "40 mm", "Profilmaß (Nut 8, 40x40): nicht ändern")
 par("hc", "100 mm", "Bauhöhe der Rollen")
 par("gw", "45 mm", "Abstand Pfostenende bis Unterkante Bodenrahmen (Platz für die Winkel)")
@@ -158,12 +174,15 @@ par("tf", "16 mm", "Dicke der Schubladenfronten")
 par("gd", "4 mm", "Abstand der Türen vor den Pfosten (Dichtband)")
 par("zU", "hc + gw", "Unterkante Bodenrahmen")
 par("zO", "H - tp - p", "Unterkante Tischrahmen")
-par("hm", "zO - 2*sd", "Oberkante der Mittelplatte")
+par("hx", "265 mm", "Höhe der Drybox-Schublade (Prusa USS Drybox)")
+par("hm", "zO - nd*2*sd - nx*hx", "Oberkante der Mittelplatte")
 par("zM", "hm - tp - p", "Unterkante Mittelrahmen")
 par("zT", "H - tp + ob*(tp + hu + p)", "Oberkante der Pfosten")
 par("wb", "L - 2*p - 2*sp", "Außenbreite der Schubladenkästen")
 par("SL", "max(min(floor((B - 50 mm)/50 mm)*50 mm, 700 mm), 250 mm)", "Länge der Schubladenschienen")
 par("zS", "zO - 480 mm", "Unterkante Spulenauszug")
+par("nX", "floor((wb - 2*tb)/93 mm)", "Dryboxen nebeneinander", unit="")
+par("nY", "floor((SL - 2*tb)/224 mm)", "Dryboxen hintereinander", unit="")
 par("nS", "floor((wb - 2*tb)/72 mm)", "Spulen je Reihe", unit="")
 
 # ---------------------------------------------------------------- frame
@@ -224,26 +243,45 @@ wedges("mitte", "zM")
 plate("Mittelplatte", "hm - tp", True)
 plate_holes("Schraublöcher Mittelplatte", "zM", ["Mittelplatte"])
 
+
+def drawer(n, slide, beam, zb, a, h, bottom, bh, zh):
+    """A drawer in the zone zb .. zb + h, pulled out by a; bottom, bh: the thickness of the box's bottom, the height of its walls; zh: the handle's middle."""
+    y0, z0 = f"-B/2 - 1 mm - {a}", f"{zb} + 9 mm + {bottom}"
+    level(beam, f"{zb} + 45 mm", "Y")
+    wedges(beam, f"{zb} + 45 mm", "Y")
+    for t, x in (("links", f"-({X1})"), ("rechts", "wb/2")):
+        box(f"{slide} {t}", [x, "-B/2 + 2 mm", f"{zb} + 42.5 mm"], ["sp", "SL", "45 mm"], STEEL)
+    box(f"{n} Front", ["-L/2 + 1 mm", f"{y0} - tf", f"{zb} + 3 mm"], ["L - 2 mm", "tf", f"{h} - 3 mm"], FRONT)
+    box(f"{n} Boden", ["-wb/2", y0, f"{zb} + 9 mm"], ["wb", "SL", bottom], WOOD)
+    for t, x in (("links", "-wb/2"), ("rechts", "wb/2 - tb")):
+        box(f"{n} {t}", [x, y0, z0], ["tb", "SL", bh], WOOD)
+    for t, y in (("vorn", y0), ("hinten", f"{y0} + SL - tb")):
+        box(f"{n} {t}", ["-wb/2 + tb", y, z0], ["wb - 2*tb", "tb", bh], WOOD)
+    g = n.replace("Schublade", "Griff")
+    sketch("S " + g, "XY", f"{zb} + {zh} - 8 mm")
+    poly([[f"{x:.9f} mm", f"{y0} - tf - {d:.9f} mm"] for x, d in BOW])
+    add("sketch.finish")
+    extrude(g, "S " + g, "16 mm", [g])
+    paint(PRINT, g)
+    return y0, z0
+
+
 folder("Schubladen")
 for i in (1, 2):
-    zb, y0 = f"zO - {i}*sd", f"-B/2 - 1 mm - a{i}"
-    n = f"Schublade {i}"
-    level(f"Schiene {i}", f"{zb} + 45 mm", "Y")
-    wedges(f"Schiene {i}", f"{zb} + 45 mm", "Y")
-    for t, x in (("links", f"-({X1})"), ("rechts", "wb/2")):
-        box(f"Vollauszug {i} {t}", [x, "-B/2 + 2 mm", f"{zb} + 42.5 mm"], ["sp", "SL", "45 mm"], STEEL)
-    box(f"{n} Front", ["-L/2 + 1 mm", f"{y0} - tf", f"{zb} + 3 mm"], ["L - 2 mm", "tf", "sd - 3 mm"], FRONT)
-    box(f"{n} Boden", ["-wb/2", y0, f"{zb} + 9 mm"], ["wb", "SL", "6 mm"], WOOD)
-    for t, x in (("links", "-wb/2"), ("rechts", "wb/2 - tb")):
-        box(f"{n} {t}", [x, y0, f"{zb} + 15 mm"], ["tb", "SL", "sd - 65 mm"], WOOD)
-    for t, y in (("vorn", y0), ("hinten", f"{y0} + SL - tb")):
-        box(f"{n} {t}", ["-wb/2 + tb", y, f"{zb} + 15 mm"], ["wb - 2*tb", "tb", "sd - 65 mm"], WOOD)
-    g = f"Griff {i}"
-    sketch("S " + g, "XY", f"{zb} + sd/2 - 5 mm")
-    poly([[f"{x} mm", f"{y0} - tf - {d} mm"] for x, d in ((-64, 0), (-64, 30), (64, 30), (64, 0), (52, 0), (52, 20), (-52, 20), (-52, 0))])
-    add("sketch.finish")
-    extrude(g, "S " + g, "14 mm", [g])
-    paint(PRINT, g)
+    drawer(f"Schublade {i}", f"Vollauszug {i}", f"Schiene {i}", f"zO - {i}*sd", f"a{i}", "sd", "6 mm", "sd - 65 mm", "sd/2")
+
+# ---------------------------------------------------------------- drawer for Prusa USS Dryboxes: 91 wide, 220 deep, 219 high each
+folder("Drybox-Schublade")
+y0, z0 = drawer("Drybox-Schublade", "Vollauszug Drybox", "Drybox-Schiene", "zO - hx", "a4", "hx", "12 mm", "88 mm", "65 mm")
+n = "Drybox"
+sketch("S Drybox", "YZ", "-(nX - 1)*46.5 mm - 45.5 mm")
+yc = f"{y0} + SL/2 - (nY - 1)*112 mm"
+poly([[f"{yc} + {y:.9f} mm", f"{z0} + {z:.9f} mm"] for y, z in [(-110, 0), (110, 0)] + arc(0, 109, 110, 0, 180, 24)])
+add("sketch.circle.center", center=[yc, f"{z0} + 109 mm"], radius="23.5 mm")
+add("sketch.finish")
+extrude(n, "S Drybox", "91 mm", [n])
+add("solid.pattern.rectangular", bodies=[n], dir1=[1, 0, 0], count1="nX", spacing1="93 mm", dir2=[0, 1, 0], count2="nY", spacing2="224 mm", name=feat("R Drybox"))
+paint("#e8ebee", n)
 
 # ---------------------------------------------------------------- spool pull-out: rows 175 mm apart, 110 mm higher each
 folder("Spulenauszug")
@@ -280,35 +318,41 @@ for r in range(3):
 def door_grip(n, x, y, z):
     """Printed bow handle, upright: x = its left side, y = the door's outer face, z = its middle."""
     sketch("S " + n, "YZ", x)
-    poly([[f"{y} - {d} mm", f"{z} + {h} mm"] for d, h in ((0, -60), (30, -60), (30, 60), (0, 60), (0, 48), (20, 48), (20, -48), (0, -48))])
+    poly([[f"{y} - {d:.9f} mm", f"{z} + {h:.9f} mm"] for h, d in BOW])
     add("sketch.finish")
-    extrude(n, "S " + n, "14 mm", [n])
+    extrude(n, "S " + n, "16 mm", [n])
     paint(PRINT, n)
 
 
 def hinges(name, zs, left=True):
-    """Printed hinges: on the post's slot and on the door's outer face; the door turns about the post's slot lip."""
+    """Printed hinges, 61 mm high: one part on the post's slot, one on the door's outer face, a pin M5 through both."""
     s = "-" if left else ""
     for i, z in enumerate(zs):
-        n = f"Scharnier {name} {i + 1}"
-        sketch("S " + n, "XY", z)
-        poly([[f"{s}(L/2 - {x} mm)", f"-B/2 - {d}"] for x, d in ((5, "0 mm"), (28, "0 mm"), (28, "(gd + ta)"), (72, "(gd + ta)"),
-                                                                 (72, "(gd + ta + 6 mm)"), (5, "(gd + ta + 6 mm)"))])
-        add("sketch.finish")
-        extrude(n, "S " + n, "50 mm", [n])
-        paint(PRINT, n)
+        for part, pts, off, h in (("Pfosten", HINGE_POST, "0 mm", "34 mm"), ("Tür", HINGE_DOOR, "35 mm", "26 mm")):
+            n = f"Scharnier {name} {i + 1} {part}"
+            sketch("S " + n, "XY", f"{z} + {off}")
+            poly([[f"{s}(L/2 - {u:.9f} mm)", f"-B/2 - {e:.9f} mm - gd - ta" if d is None else f"-B/2 - {d} mm"] for u, e, d in pts])
+            add("sketch.finish")
+            extrude(n, "S " + n, h, [n])
+            paint(PRINT, n)
 
 
-def panels(name, z0, z1, zh):
-    """Side and back panels outside the frame, z0..z1, screwed into the slots at the heights zh (+ beam middles)."""
-    box(f"Scheibe {name} links", ["-L/2 - ta", "-B/2", z0], ["ta", "B", f"{z1} - ({z0})"], ACRYL)
-    box(f"Scheibe {name} rechts", ["L/2", "-B/2", z0], ["ta", "B", f"{z1} - ({z0})"], ACRYL)
-    box(f"Scheibe {name} hinten", ["-L/2 - ta", "B/2", z0], ["L + 2*ta", "ta", f"{z1} - ({z0})"], ACRYL)
+def magnets(name, x, below, above):
+    """Printed magnet holders inside a door: one stands at the height below, one hangs under above; x = their middle."""
+    for t, z in (("unten", below), ("oben", f"{above} - 12.5 mm")):
+        box(f"Magnethalter {name} {t}", [f"{x} - 10 mm", "-B/2 - 2.6 mm", z], ["20 mm", "29.6 mm", "12.5 mm"], PRINT)
+
+
+def panels(name, z0, z1, zh, t="ta", color=ACRYL):
+    """Side and back panels t thick outside the frame, z0..z1, screwed into the slots at the heights zh (+ beam middles)."""
+    box(f"{name} links", [f"-L/2 - {t}", "-B/2", z0], [t, "B", f"{z1} - ({z0})"], color)
+    box(f"{name} rechts", ["L/2", "-B/2", z0], [t, "B", f"{z1} - ({z0})"], color)
+    box(f"{name} hinten", [f"-L/2 - {t}", "B/2", z0], [f"L + 2*{t}", t, f"{z1} - ({z0})"], color)
     posts, beams = zh
     holes(f"Löcher {name} Seiten", "YZ", "0 mm", [[f"{s}({PY})", z] for s in ("-", "") for z in posts] + [["0 mm", z] for z in beams],
-          [f"Scheibe {name} links", f"Scheibe {name} rechts"])
+          [f"{name} links", f"{name} rechts"])
     holes(f"Löcher {name} hinten", "XZ", "0 mm", [[f"{s}({PX})", f"-({z})"] for s in ("-", "") for z in posts] + [["0 mm", f"-({z})"] for z in beams],
-          [f"Scheibe {name} hinten"])
+          [f"{name} hinten"])
 
 
 DOOR_Y = "-B/2 - gd - ta"
@@ -321,23 +365,30 @@ for sx in ("-", ""):
         add("sketch.rectangle.two_point", p0=[f"{sx}(L/2 + 1 mm)", f"{sy}(B/2 + 1 mm)"], p1=[f"{sx}(L/2 - p - 1 mm)", f"{sy}(B/2 - p - 1 mm)"])
 add("sketch.finish")
 extrude("Ausklinkung Tischplatte", "S Ausklinkung Tischplatte", "tp + 2 mm", [], operation="cut", targets=["Tischplatte"])
-panels("oben", "H - tp", "H + hu + p", (["H + 50 mm", "H + hu/2", "H + hu - 60 mm"], ["H + hu + p/2"]))
+panels("Scheibe oben", "H - tp", "H + hu + p", (["H + 50 mm", "H + hu/2", "H + hu - 60 mm"], ["H + hu + p/2"]))
 box("Scheibe Dach", ["-L/2 - ta", "-B/2", "H + hu + p"], ["L + 2*ta", "B + ta", "ta"], ACRYL)
 holes("Löcher Dach", "XY", "0 mm", [[f"{s}L/4", f"{t}({PY})"] for s in ("-", "") for t in ("-", "")] +
       [[f"{s}({PX})", f"{t}B/4"] for s in ("-", "") for t in ("-", "")], ["Scheibe Dach"])
 box("Tür oben", ["-L/2 + 31 mm", DOOR_Y, "H - 10 mm"], ["L - 41 mm", "ta", "hu + 25 mm"], ACRYL)
-hinges("oben", ["H + 60 mm", "H + hu/2 - 25 mm", "H + hu - 110 mm"])
+hinges("oben", ["H + 60 mm", "H + hu/2 - 30 mm", "H + hu - 121 mm"])
+magnets("oben", "L/2 - 95 mm", "H", "H + hu")
 door_grip("Türgriff oben", "L/2 - 64 mm", DOOR_Y, "H + hu/2")
 
+SCREWS = (["zU + p/2", "(zU + zO)/2", "zO + p/2"], ["zU + p/2", "zO + p/2"])
+folder("Wände unten Sperrholz")
+panels("Wand unten", "zU", "H - tp", SCREWS, "tw", POPLAR)
+folder("Wände unten Plexiglas")
+panels("Scheibe unten", "zU", "H - tp", SCREWS)
 folder("Unterbau geschlossen")
-panels("unten", "zU", "H - tp", (["zU + p/2", "(zU + zO)/2", "zO + p/2"], ["zU + p/2", "zO + p/2"]))
 z0, z1 = "zU + p - 15 mm", "zM + 15 mm"
 box("Tür unten links", ["-L/2 + 31 mm", DOOR_Y, z0], ["L/2 - 32.5 mm", "ta", f"{z1} - ({z0})"], ACRYL)
 box("Tür unten rechts", ["1.5 mm", DOOR_Y, z0], ["L/2 - 32.5 mm", "ta", f"{z1} - ({z0})"], ACRYL)
-hinges("unten links", [f"{z0} + 30 mm", f"{z1} - 80 mm"])
-hinges("unten rechts", [f"{z0} + 30 mm", f"{z1} - 80 mm"], False)
+hinges("unten links", [f"{z0} + 30 mm", f"{z1} - 91 mm"])
+hinges("unten rechts", [f"{z0} + 30 mm", f"{z1} - 91 mm"], False)
 door_grip("Türgriff unten links", "-44 mm", DOOR_Y, f"({z0} + {z1})/2")
-door_grip("Türgriff unten rechts", "30 mm", DOOR_Y, f"({z0} + {z1})/2")
+door_grip("Türgriff unten rechts", "28 mm", DOOR_Y, f"({z0} + {z1})/2")
+magnets("unten links", "-17 mm", "zU + p + tp", "zM")
+magnets("unten rechts", "17 mm", "zU + p + tp", "zM")
 
 # ---------------------------------------------------------------- colours, folders, rows
 for c, bodies in colors.items():
@@ -345,15 +396,18 @@ for c, bodies in colors.items():
 for n, fs in folders.items():
     add("timeline.group", name=n, features=fs)
 
-OPT = ["Mittelebene", "Schubladen", "Spulenauszug", "Umhausung oben", "Unterbau geschlossen"]
+OPT = ["Mittelebene", "Schubladen", "Drybox-Schublade", "Spulenauszug", "Umhausung oben", "Wände unten Sperrholz", "Wände unten Plexiglas", "Unterbau geschlossen"]
 ROWS = {"Basis": [], "Filament-Tisch": ["Spulenauszug"], "Schubladen": ["Mittelebene", "Schubladen"],
+        "Drybox-Schublade": ["Mittelebene", "Drybox-Schublade"],
         "Umhausung oben": ["Mittelebene", "Schubladen", "Umhausung oben"],
-        "Unterbau geschlossen": ["Mittelebene", "Schubladen", "Unterbau geschlossen"],
-        "Vollausbau": ["Mittelebene", "Schubladen", "Umhausung oben", "Unterbau geschlossen"]}
+        "Unterbau geschlossen": ["Mittelebene", "Schubladen", "Wände unten Sperrholz", "Unterbau geschlossen"],
+        "Unterbau Plexiglas": ["Mittelebene", "Schubladen", "Wände unten Plexiglas", "Unterbau geschlossen"],
+        "Vollausbau": ["Mittelebene", "Schubladen", "Umhausung oben", "Wände unten Sperrholz", "Unterbau geschlossen"]}
 MAIN = len(cmds)
-add("config.configure", params=["ob"], folders=OPT)
+add("config.configure", params=["ob", "nd", "nx"], folders=OPT)
 for i, (name, on) in enumerate(ROWS.items()):
-    v = {"param:ob": "1" if "Umhausung oben" in on else "0", **{f"suppress_folder:{f}": f not in on for f in OPT}}
+    v = {"param:ob": "1" if "Umhausung oben" in on else "0", "param:nd": "0" if "Drybox-Schublade" in on else "1",
+         "param:nx": "1" if "Drybox-Schublade" in on else "0", **{f"suppress_folder:{f}": f not in on for f in OPT}}
     add("config.row", **({"name": "Default", "rename": name} if i == 0 else {"name": name}), values=v, reply="short")
 add("config.activate", row="Umhausung oben")
 

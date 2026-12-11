@@ -25,9 +25,11 @@ node node/table_build.mjs [key=value …] [--preset id] [--lang de] [--out dir]
 - Build sheet: the page takes the pictures from its own 3-D scene (`stepPictures` in `app.js`, one per step, new parts blue);
   `table_build.mjs --out` writes it without pictures. Every part must come on in exactly one of `buildSteps` (the test checks
   that, and that the steps together need what the list says).
-- Holes that the 3-D part leaves out go into `cut.drill` (the spool cheeks' bar holes): the DXF and the build sheet show them.
+- Holes that the 3-D part leaves out go into `cut.drill` (the spool cheeks' bar holes, the doors' hinges and handles): the DXF and the build sheet show them.
 - `table_test.mjs` compares boxes, so a part that is not a box must be split in `boxes()` (notched plates, for example).
 - item shows prices only after signing in: the user types prices in, and they stay in the browser (`localStorage`).
 - Weights and tipping are estimates (`estimate` in the parameters), and the page says so.
-- The prints (hinges, handles) are placeholders until their fit test; the lists say that the files follow.
+- Printed parts (`print/*.stl`, `assets` in `site/models.json`): made by `../solidcraft/fittings_gen/check.py`, never by hand; `printFiles`
+  picks the ones a table needs. Here they are simplified outlines (`HINGE`, `BOW`, `MAGNET` in `table.js`).
+- Dryboxes and spools stand in the view and count for weight and tipping, not on the shopping list.
 - `card.png`: SolidCraft snapshot of the row "Umhausung oben" with the drawer out, through `tools/card_image.py`.

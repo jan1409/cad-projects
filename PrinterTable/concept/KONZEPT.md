@@ -10,7 +10,7 @@ Stand 2026-12-11. Bild der vier Ausbaustufen: `entwuerfe.png`.
 | Verbindung | Winkel 8 40×40 mit Nutensteinen: Profile nur sägen. Ausnahme: M8-Gewinde unten in den vier Pfosten für Rollen oder Füße |
 | Auszüge | beide Arten wählbar: Schubladen und gestufter Spulenauszug |
 | Umhausung oben | Pfosten laufen durch, Scheiben außen angeschraubt, Plexiglastür vorn |
-| Unterbau | als zweite Option rundum mit Plexiglas geschlossen, Tür vorn |
+| Unterbau | als zweite Option rundum geschlossen, Plexiglastür vorn; Seiten und Rückwand aus Sperrholz (günstiger, Jan 2026-12-11) oder Plexiglas |
 
 Jan macht Gewinde, Bohrungen und Druckteile selbst: solche Lösungen immer mitdenken, Kaufteile nur wo nötig.
 
@@ -82,7 +82,8 @@ weil item ohne Anmeldung keine Preise zeigt.
 2. **SolidCraft-Master** `Printer_table_v1.sc` (2026-12-11 gebaut, `../solidcraft/`): Optionen als Konfigurationszeilen.
 3. **Generator** `web/` (2026-12-11 gebaut, Jan prüft): neuer Abschnitt „Werkstatt“ auf der Seite, 3D-Ansicht, Einkaufsliste, Downloads, Deutsch/Englisch.
    Maße gegen den Master geprüft.
-4. **Druckteile**: Passungstest, dann Aufnahme in den Generator.
+4. **Druckteile** (2026-12-11 gebaut): Scharnier, Griff, Türmagnet, `../spec/fittings_spec.md`; Jans Passungstest steht aus.
+   Dazu auf Jans Wunsch die Schublade für Prusa USS Dryboxen. Später möglich: direkt aus der Schublade drucken (PTFE-Auslass der Box).
 5. **Veröffentlichen**: `npm test`, Push nach Jans Freigabe.
 
 ## Teilekatalog

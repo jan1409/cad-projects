@@ -12,11 +12,11 @@ sys.stdout.reconfigure(encoding="utf-8")
 HERE = os.path.dirname(os.path.abspath(__file__))
 CLI = r"C:\Program Files\SolidCraft\solidcraft-cli.exe"
 SC = sys.argv[sys.argv.index("--in") + 1] if "--in" in sys.argv else os.path.join(HERE, "..", "..", "export", "table.sc")
-DEF = dict(L=800, B=800, H=900, hu=850, sd=150, tp=18, ta=5, p=40, hc=100, gw=45)
-ROWS = ["Basis", "Filament-Tisch", "Schubladen", "Umhausung oben", "Unterbau geschlossen", "Vollausbau"]
+DEF = dict(L=800, B=800, H=900, hu=850, sd=150, tp=18, ta=5, tw=6, p=40, hc=100, gw=45)
+ROWS = ["Basis", "Filament-Tisch", "Schubladen", "Drybox-Schublade", "Umhausung oben", "Unterbau geschlossen", "Unterbau Plexiglas", "Vollausbau"]
 SIZES = [{}, dict(L=500, B=700, H=800, hu=400), dict(L=1500, B=1000, H=1200, hu=1000), dict(L=800, B=600, H=900, sd=140),
-         dict(L=1200, B=650, H=1000, sd=220, tp=22, ta=4, hu=600), dict(tp=12, ta=6, hc=97, H=750),
-         dict(a1=650, a2=300, a3=550)]                                        # pulled out
+         dict(L=1200, B=650, H=1000, sd=220, tp=22, ta=4, tw=8, hu=600), dict(tp=12, ta=6, tw=3, hc=97, H=750),
+         dict(a1=650, a2=300, a3=550, a4=700)]                                        # pulled out
 # the pull-out's own minimum: 600 mm slides between the fronts of posts and back
 OK = {"Filament-Tisch": lambda g: g["B"] >= 650 and g["H"] - g["tp"] - 40 - 480 >= g["hc"] + g["gw"] + 40 + g["tp"] + 20}
 
@@ -24,17 +24,18 @@ OK = {"Filament-Tisch": lambda g: g["B"] >= 650 and g["H"] - g["tp"] - 40 - 480 
 def ok(row, g):
     if row in ("Basis", "Filament-Tisch"):
         return OK.get(row, lambda g: True)(g)
-    zO, zU = g["H"] - g["tp"] - 40, g["hc"] + g["gw"]
-    return zO - 2 * g["sd"] - g["tp"] - 40 - 45 >= zU + 40 + g["tp"] + 60       # room below the middle level
+    zO, zU, pulls = g["H"] - g["tp"] - 40, g["hc"] + g["gw"], 265 if row == "Drybox-Schublade" else 2 * g["sd"]
+    return zO - pulls - g["tp"] - 40 - 45 >= zU + 40 + g["tp"] + 60       # room below the middle level
 
 
 def formulas(row, g):
-    on = {"Schubladen": 1, "Umhausung oben": 1, "Unterbau geschlossen": 1, "Vollausbau": 1}.get(row, 0)
+    on = {"Schubladen": 1, "Umhausung oben": 1, "Unterbau geschlossen": 1, "Unterbau Plexiglas": 1, "Vollausbau": 1, "Drybox-Schublade": 1}.get(row, 0)
     top = row in ("Umhausung oben", "Vollausbau")
+    drawers = 4 * on if row != "Drybox-Schublade" else 2
     n = {}
     n["Pfosten"] = (4, g["H"] + g["hu"] + 40 - g["hc"] if top else g["H"] - g["tp"] - g["hc"])
     n["Längsträger"] = (4 + 2 * on + 2 * top, g["L"] - 80)
-    n["Querträger"] = (4 + 2 * on + 2 * top + 4 * on + 2 * (row == "Filament-Tisch"), g["B"] - 80)
+    n["Querträger"] = (4 + 2 * on + 2 * top + drawers + 2 * (row == "Filament-Tisch"), g["B"] - 80)
     n["Winkel"] = (2 * (n["Längsträger"][0] + n["Querträger"][0]), None)
     return n
 

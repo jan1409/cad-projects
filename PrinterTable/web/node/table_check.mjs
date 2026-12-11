@@ -1,6 +1,6 @@
 // The generator's parts against the SolidCraft master, body by body (box to 0.01 mm, volume to 0.1 mm³ + 2e-5: the master rounds its profile), for
 // every configuration row at several sizes. Needs SolidCraft's CLI and ../../solidcraft/printer_table.sc.
-// Not compared: castors and spools (drawn as overlapping solids here) beyond their number.
+// Not compared: castors, spools and dryboxes (drawn as overlapping solids here) beyond their number.
 // Usage: node table_check.mjs [file.sc]
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -13,13 +13,15 @@ const here = path.dirname(fileURLToPath(import.meta.url)), CLI = "C:/Program Fil
 const sc = process.argv[2] ?? path.join(here, "../../solidcraft/printer_table.sc");
 const spec = JSON.parse(fs.readFileSync(path.join(here, "../../spec/table_params.json"), "utf8"));
 const defaults = Object.fromEntries(Object.entries(spec.parameters).map(([k, p]) => [k, p.default]));
-const ROWS = { Basis: "basic", "Filament-Tisch": "filament", Schubladen: "drawers", "Umhausung oben": "top", "Unterbau geschlossen": "low", Vollausbau: "full" };
+// "dry": the master has no drawers above its drybox drawer; the closed base has wooden walls unless the row says otherwise
+const MORE = { "Drybox-Schublade": { drawers: 0 }, "Unterbau Plexiglas": { wall: "acrylic" } };
+const ROWS = { Basis: "basic", "Filament-Tisch": "filament", Schubladen: "drawers", "Drybox-Schublade": "dry", "Umhausung oben": "top", "Unterbau geschlossen": "low", "Unterbau Plexiglas": "low", Vollausbau: "full" };
 const SIZES = [{}, { L: 500, B: 700, H: 800, hu: 400 }, { L: 1500, B: 1000, H: 1200, hu: 1000 }, { L: 800, B: 600, H: 900, sd: 140 },
-  { L: 1200, B: 650, H: 1000, sd: 220, tp: 21, ta: 4, hu: 600 }, { tp: 15, ta: 6, H: 750 }];
+  { L: 1200, B: 650, H: 1000, sd: 220, tp: 21, ta: 4, tw: 8, hu: 600 }, { tp: 15, ta: 6, tw: 3, H: 800 }];
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "table-check-"));
 let fails = 0, cases = 0;
 for (const [row, preset] of Object.entries(ROWS)) for (const size of SIZES) {
-  const env = tableEnv(spec, { ...defaults, ...spec.presets.find((p) => p.id === preset).set, ...size });
+  const env = tableEnv(spec, { ...defaults, ...spec.presets.find((p) => p.id === preset).set, ...MORE[row], ...size });
   if (!env.ok) { console.log(`skip  ${row} ${JSON.stringify(size)}: ${env.problems.map((p) => p.code)}`); continue; }
   const f = path.join(tmp, "s.json"), out = path.join(tmp, "o.json");
   fs.writeFileSync(f, JSON.stringify({ commands: [{ command: "config.activate", params: { row } },
@@ -27,11 +29,11 @@ for (const [row, preset] of Object.entries(ROWS)) for (const size of SIZES) {
     { command: "inspect.measure", params: {} }] }));
   execFileSync(CLI, ["run", f, "--in", sc, "--results", "--quiet", "--json-out", out]);
   const res = JSON.parse(fs.readFileSync(out, "utf8")), bodies = (res.results ?? res).at(-1).bodies;
-  const bad = [], loose = { castor: 0, spool: 0 };
+  const bad = [], loose = { castor: 0, spool: 0, drybox: 0 };
   let mine = tableParts(env).map((p) => ({ kind: p.kind, box: partBox(p).flat(), vol: partVolume(p) }));
   for (const b of bodies) {
     const bb = b.bbox ?? b.bounding_box, box = [...bb.min, ...bb.max], vol = b.volume_mm3 ?? b.volume;
-    if (/^(Rad|Gabel|Spule) /.test(b.name)) { loose[b.name.startsWith("Spule") ? "spool" : "castor"]++; continue; }
+    if (/^(Rad|Gabel|Spule) |^Drybox( \(|$)/.test(b.name)) { loose[b.name.startsWith("Spule") ? "spool" : b.name.startsWith("Drybox") ? "drybox" : "castor"]++; continue; }
     const k = mine.findIndex((m) => m.box.every((x, j) => Math.abs(x - box[j]) < 0.01) && Math.abs(m.vol - vol) < 0.1 + vol * 2e-5);
     if (k < 0) bad.push(`${b.name}: not in the generator (${box.map((x) => x.toFixed(2))}; ${vol.toFixed(1)} mm³)`);
     else mine.splice(k, 1);

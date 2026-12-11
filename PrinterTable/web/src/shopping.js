@@ -21,7 +21,7 @@ export function cutLists(env, parts) {
   for (const part of parts) {
     if (["post", "beamX", "beamY"].includes(part.kind)) count(profiles, (r) => r.kind === part.kind && r.len === part.len, { kind: part.kind, len: part.len });
     const c = part.cut;
-    if (c) count(sheets, (r) => r.id === c.id && Math.abs(r.a - c.a) + Math.abs(r.b - c.b) < 1e-6, { ...c, part });
+    if (c) count(sheets, (r) => r.id === c.id && Math.abs(r.a - c.a) + Math.abs(r.b - c.b) + Math.abs(r.t - c.t) < 1e-6, { ...c, part });
   }
   // longest first into the first bar with room
   const lens = profiles.flatMap((r) => Array(r.n).fill(r.len)).sort((a, b) => b - a), bars = [];
@@ -33,6 +33,24 @@ export function cutLists(env, parts) {
   return { profiles, total: lens.reduce((a, b) => a + b, 0), bars, sheets };
 }
 export const barRest = (env, bar) => env.bar - bar.reduce((s, x) => s + x, 0) - KERF * (bar.length - 1);
+
+// how many sheets of 2440 × 1220 mm the pieces [a, b] take, sawn in rows from edge to edge (every way to turn them is tried)
+export function sheetsFor(pieces, sheet = [2440, 1220], saw = 4) {
+  let best = Infinity;
+  for (let k = 0; k < 2 ** pieces.length; k++) for (const [W, H] of [sheet, [...sheet].reverse()]) {
+    const list = pieces.map(([a, b], i) => ((k >> i) & 1 ? [b, a] : [a, b])).sort((p, q) => q[1] - p[1]), rows = [], used = []; // rows: their widths; used: each sheet's height
+    if (list.some(([w, h]) => w > W || h > H)) continue;
+    for (const [w, h] of list) {
+      const r = rows.findIndex((x) => x + saw + w <= W), s = used.findIndex((x) => x + saw + h <= H);
+      if (r >= 0) { rows[r] += saw + w; continue; }
+      rows.push(w);
+      if (s >= 0) used[s] += saw + h;
+      else used.push(h);
+    }
+    best = Math.min(best, used.length);
+  }
+  return best;
+}
 
 // ---------- shopping list ----------
 // [{id, rows: [{id, key, vars, n, unit, art, src}]}]; a row's id also keeps the price the user typed in. Counts come from the
@@ -62,34 +80,59 @@ export function shoppingList(env, parts) {
   };
   const sheets = (ids) => cuts.sheets.filter((s) => ids.includes(s.id))
     .map((s) => row(`${s.id} ${r1(s.a)} ${r1(s.b)} ${s.t}`, KEYS[s.id], s.n, { a: r1(s.a), b: r1(s.b), t: s.t }));
-  group("plates", sheets(["plate", "plateNotched"]));
+  const walls = of("wall").map((p) => p.cut), [wallSide, wallBack] = ["wallSide", "wallBack"].map((id) => walls.find((c) => c.id === id));
+  group("plates", [...sheets(["plate", "plateNotched"]),
+    wallSide && row(`wallboard ${env.tw}`, env.tw === 3 ? "table.itWallMdf" : "table.itWallPly", sheetsFor(walls.map((c) => [c.a, c.b])),
+      { t: env.tw, a: r1(wallSide.a), b: r1(wallBack.a), h: r1(wallSide.b) })]);
   const doors = cuts.sheets.filter((s) => s.id === "door");
   group("acrylic", [...sheets(["paneSide", "paneBack", "paneRoof", "door"]),
-    row("tape", "table.itTape", Math.ceil(doors.reduce((a, d) => a + d.n * 2 * (d.a + d.b), 0) / 500) / 2, { d: env.S.gd }, null, "m")]);
+    row("tape", "table.itTape", Math.ceil(doors.reduce((a, d) => a + d.n * 2 * (d.a + d.b), 0) / 500) / 2, { d: env.S.gd }, null, "m"),
+    row("magnet10", "table.itMagnet", n("magnet")), row("washer18", "table.itCatch", n("magnet"))]);
   const slides = new Map();
   for (const s of of("slide")) slides.set(s.len, (slides.get(s.len) ?? 0) + 0.5);
   const rods = of("rod");
   group("pulls", [...[...slides].map(([l, k]) => row(`slides ${l}`, "table.itSlides", k, { l })),
     ...sheets(["drawerFront", "drawerSide", "drawerEnd", "drawerBottom", "cheek", "strip"]),
     rods.length && row(`rod ${r1(rods[0].len)}`, "table.itRod", rods.length, { l: r1(rods[0].len) })]);
-  const plateBolts = 8 * n("plate"), paneBolts = of("pane").reduce((a, p) => a + p.prisms[0].holes.length, 0), slideBolts = 3 * n("slide");
+  const handles = of("handle"), doorHandles = handles.filter((p) => p.door).length, drawerHandles = handles.length - doorHandles, hinges = n("hinge") / 2;
+  const magnets = n("magnet"), through = of("magnet").filter((p) => p.through).length, thick = parts.filter((p) => p.cut?.id === "drawerBottom" && p.cut.t > 6).length;
+  const plateBolts = 8 * n("plate"), bolts = (kind) => of(kind).reduce((a, p) => a + p.prisms[0].holes.length, 0), slideBolts = 3 * n("slide");
   group("screws", [
     row(`m6cs ${env.tp}`, "table.itPlateScrew", plateBolts, { l: plateScrew(env.tp) }),
-    row("m6x16", "table.itPaneScrew", paneBolts),
+    row("m6x16", "table.itPaneScrew", bolts("pane") + (wallScrew(env.tw) === 16 ? bolts("wall") : 0)),
+    row("m6x20w", "table.itWallScrew", wallScrew(env.tw) === 20 ? bolts("wall") : 0),
     row("m6x20", "table.itRodScrew", 2 * rods.length),
-    row("m6nut", "table.itNutM6", plateBolts + paneBolts, {}, "0.0.026.23"),
+    row("m6x20p", "table.itPrintM6", hinges + magnets - through),
+    row(`m6mag ${magnetScrew(env.tp)}`, "table.itMagnetScrew", through, { l: magnetScrew(env.tp) }),
+    row("m6nut", "table.itNutM6", plateBolts + bolts("pane") + bolts("wall") + hinges + magnets, {}, "0.0.026.23"),
     row("m5x10", "table.itSlideScrew", slideBolts),
     row("m5nut", "table.itNutM5", slideBolts),
+    row("m5x70", "table.itPin", hinges),
+    row("m5x40", "table.itDrawerHandleScrew", 2 * drawerHandles),
+    row("m5x20", "table.itHingeScrew", 2 * hinges),
+    row("m5x16", "table.itDoorHandleScrew", 2 * doorHandles),
+    row("m5lock", "table.itLock", 3 * hinges),
+    row("m5w", "table.itWasherM5", 4 * hinges + 2 * doorHandles),
     row("w35x12", "table.itWood12", slideBolts),
-    row("w4x40", "table.itWood40", 8 * sheetsOf("drawerFront") + 4 * sheetsOf("cheek")),
+    row("w4x40", "table.itWood40", 8 * sheetsOf("drawerFront") + 4 * sheetsOf("cheek") + 12 * thick),
     row("w4x25", "table.itWood25", 4 * sheetsOf("drawerFront")),
-    row("w3x16", "table.itWood16", 12 * sheetsOf("drawerFront")),
+    row("w3x16", "table.itWood16", 12 * (sheetsOf("drawerFront") - thick)),
   ]);
-  group("printed", [row("handle", "table.itHandle", n("handle")), row("hinge", "table.itHinge", n("hinge"))]);
+  group("printed", [row("handle", "table.itHandle", handles.length), row("hinge", "table.itHinge", hinges, { t: env.ta }), row("magnetholder", "table.itMagnetHolder", magnets)]);
   return groups;
 }
 // countersunk M6 through the plate into the slot: 9 to 12 mm below it (4.5 mm lip, slot 12.25 deep)
 export const plateScrew = (tp) => [20, 25, 30, 35].find((l) => l >= tp + 9 && l <= tp + 12);
+// M6 with a washer through a wooden wall into the slot: at most 12 mm below it
+export const wallScrew = (tw) => (tw <= 6 ? 16 : 20);
+// M6 through a magnet holder (9 mm) and the plate below it: 8 to 12 mm into the slot
+export const magnetScrew = (tp) => (tp <= 18 ? 35 : 40);
+// the STLs in print/ (../../solidcraft/fittings_gen) that a table needs
+export function printFiles(env, parts) {
+  const has = (kind) => parts.some((p) => p.kind === kind);
+  return [...(has("handle") ? ["handle.stl"] : []), ...(has("hinge") ? [`hinge_post_${env.ta}mm.stl`, "hinge_door.stl", "door_magnet.stl", "fit_test.stl"] : [])];
+}
+export const printNotes = (t, parts) => [t("table.printedNote"), ...(parts.some((p) => p.kind === "hinge") ? [t("table.printedFit")] : [])];
 export const itemUrl = (art) => `https://www.item24.com/de-de/x-${Number(art.replaceAll(".", ""))}`;
 
 // texts of the lists, for page, CSV and build sheet
@@ -106,11 +149,11 @@ export function priceSum(groups, prices) {
 export const profileName = (t, kind) => ({ post: t("table.cutPost"), beamX: t("table.cutBeamX"), beamY: t("table.cutBeamY") })[kind];
 export const sheetName = (t, s) => ({
   plate: t("table.shPlate"), plateNotched: t("table.shPlateNotched"), paneSide: t("table.shPaneSide"), paneBack: t("table.shPaneBack"), paneRoof: t("table.shPaneRoof"),
-  door: t("table.shDoor"), drawerFront: t("table.shDrawerFront"), drawerBottom: t("table.shDrawerBottom"), drawerSide: t("table.shDrawerSide"),
+  wallSide: t("table.shWallSide"), wallBack: t("table.shWallBack"), door: t("table.shDoor"), drawerFront: t("table.shDrawerFront"), drawerBottom: t("table.shDrawerBottom"), drawerSide: t("table.shDrawerSide"),
   drawerEnd: t("table.shDrawerEnd"), cheek: t("table.shCheek"), strip: t("table.shStrip"),
 })[s.id];
 const levelName = (t, l) => ({
-  bottom: t("table.lvBottom"), top: t("table.lvTop"), mid: t("table.lvMid", { n: l.n }), drawer: t("table.lvDrawer", { n: l.n }), spools: t("table.lvSpools"),
+  bottom: t("table.lvBottom"), top: t("table.lvTop"), mid: t("table.lvMid", { n: l.n }), drawer: t("table.lvDrawer", { n: l.n }), dry: t("table.lvDry", { n: l.n }), spools: t("table.lvSpools"),
   hood: t("table.lvHood"),
 })[l.id];
 // the frames from the floor up: heights of the beams' undersides above the posts' lower ends and above the floor
@@ -125,7 +168,14 @@ export function workList(t, env) {
     out.push(t("table.wkBeams", { n: env.levels.reduce((a, l) => a + (l.x ? 4 : 0) + (l.y ? 4 : 0), 0) }), t("table.wkPosts", { x: heights("x"), y: heights("y") }));
   }
   if (env.top_plate || env.bottom_plate || env.mids.length) out.push(t("table.wkPlates"));
-  if (env.top || env.low) out.push(t("table.wkPanes"));
+  const wood = env.low && env.wall === "wood";
+  if (wood) out.push(t("table.wkWalls"));
+  if (env.top || (env.low && !wood)) out.push(t("table.wkPanes"));
+  else if (env.low) out.push(t("table.wkDoors"));
+  if ((env.top && env.top_door === "double") || (env.low && env.low_door === "double")) out.push(t("table.wkDoorPair"));
+  if (env.drawers) out.push(t("table.wkFronts", { z: env.sd / 2 - 3 }));
+  if (env.dry) out.push(t("table.wkDryFronts", { z: 62 }));
+  if (env.drawers || env.dry || env.top || env.low) out.push(t("table.wkHandles"));
   if (env.spools) out.push(t("table.wkRods"));
   return out;
 }
@@ -138,28 +188,35 @@ export function buildSteps(t, env, parts) {
   step(t("table.tiSaw"), [t("table.stSaw")]);
   step(t("table.tiPosts"), [t(env.base === "castors" ? "table.stCastors" : "table.stFeet")], (p) => ["post", "castor", "foot"].includes(p.kind));
   // the frames from the floor up, each with its plate; drawers' beams together
+  const box = (id) => id === "drawer" || id === "dry";
   for (let i = 0; i < env.levels.length; i++) {
     const first = i, { id } = env.levels[i];
-    while (id === "drawer" && env.levels[i + 1]?.id === "drawer") i++;
+    while (box(id) && box(env.levels[i + 1]?.id)) i++;
     const own = (p) => p.level >= first && p.level <= i, plate = parts.some((p) => p.kind === "plate" && own(p));
     const z = env.levels.slice(first, i + 1).map((l) => mm(t, l.z - env.hb)).join("; ");
-    const how = id === "bottom" ? t(env.bracket ? "table.stPostsBracket" : "table.stPostsScrew") : id === "drawer" || id === "spools" ? t("table.stSideBeams")
+    const how = id === "bottom" ? t(env.bracket ? "table.stPostsBracket" : "table.stPostsScrew") : box(id) || id === "spools" ? t("table.stSideBeams")
       : id === "hood" ? t("table.stHood") : t("table.stNext");
     const text = [how, t("table.stHeight", { z })];
     if (plate) text.push(id === "top" && !env.top ? t("table.stPlateOn") : t("table.stPlateIn"));
-    step(id === "drawer" ? t("table.tiDrawerBeams") : id === "spools" ? t("table.tiSpoolBeams") : levelName(t, env.levels[first]), text, own);
+    step(box(id) ? t("table.tiDrawerBeams") : id === "spools" ? t("table.tiSpoolBeams") : levelName(t, env.levels[first]), text, own);
   }
-  const pullOf = (p) => p.of ?? (p.pull ? (p.pull.id === "spools" ? "spools" : "drawers") : null);
-  if (env.drawers) step(t("table.tiDrawers"), [t("table.stSlides"), t("table.stBoxes")], (p) => pullOf(p) === "drawers");
+  const pullOf = (p) => p.of ?? (p.pull ? (p.pull.id === "spools" ? "spools" : p.pull.id.startsWith("dry") ? "dry" : "drawers") : null);
+  if (env.drawers) step(t("table.tiDrawers"), [t("table.stSlides"), t("table.stBoxes"), t("table.stDrawerHandle")], (p) => pullOf(p) === "drawers");
+  if (env.dry) step(t("table.tiDry"), [t("table.stSlides"), t("table.stDryBoxes"), t("table.stDrawerHandle"),
+    t("table.stDryFill", { n: env.dryFit.count / env.dry, per: env.dryFit.per, rows: env.dryFit.rows, ...Object.fromEntries(["w", "d", "h"].map((k, j) => [k, env.S.dry.box[j]])) })], (p) => pullOf(p) === "dry");
   if (env.spools) step(t("table.lvSpools"), [t("table.stSlides"), t("table.stCheeks"), t("table.stSpools")], (p) => pullOf(p) === "spools");
+  const has = (kind) => parts.some((p) => p.kind === kind);
+  if (has("wall")) step(t("table.tiWalls"), [t("table.stWalls", { l: wallScrew(env.tw) }), ...(env.tw === 3 ? [t("table.stWallsWhite")] : [])], (p) => p.kind === "wall");
+  if (has("pane")) step(t("table.tiPanes"), [t("table.stPanes")], (p) => p.kind === "pane");
   if (env.top || env.low) {
-    step(t("table.tiPanes"), [t("table.stPanes")], (p) => p.kind === "pane");
-    step(t("table.tiDoors"), [t("table.stDoors", { d: env.S.gd })], (p) => p.kind === "door" || p.kind === "hinge" || p.door);
+    const z = [...new Set(parts.filter((p) => p.kind === "hinge" && !p.door).map((p) => p.prisms[0].w0 - env.hb))].sort((a, b) => a - b).map((v) => mm(t, v)).join("; ");
+    step(t("table.tiDoors"), [t("table.stDoors", { d: env.S.gd }), t("table.stHinges", { z }), t("table.stHang"), t("table.stDoorHandle"), t("table.stMagnets")],
+      (p) => ["door", "hinge", "magnet"].includes(p.kind) || p.door);
   }
   return steps;
 }
 export const warningText = (t, w) => ({
-  tip: () => t("table.warnTip", w.vars), slide: () => t("table.warnSlide", w.vars), bar: () => t("table.warnBar", w.vars), door: () => t("table.warnDoor"),
+  tip: () => t("table.warnTip", w.vars), slide: () => t("table.warnSlide", w.vars), slideDry: () => t("table.warnSlideDry", w.vars), bar: () => t("table.warnBar", w.vars), door: () => t("table.warnDoor"),
 })[w.code]();
 
 // ---------- files ----------
@@ -196,9 +253,9 @@ export function dxfOf(part) {
   for (const { x, y, r } of holes) out.push("0", "CIRCLE", "8", "HOLES", "10", f(x), "20", f(y), "30", "0", "40", f(r));
   return out.concat("0", "ENDSEC", "0", "EOF").join("\r\n") + "\r\n";
 }
-const DXF_NAMES = { plate: "plate", plateNotched: "plate_notched", paneSide: "pane_side", paneBack: "pane_back", paneRoof: "pane_roof", door: "door", cheek: "spool_cheek" };
+const DXF_NAMES = { plate: "plate", plateNotched: "plate_notched", paneSide: "pane_side", paneBack: "pane_back", paneRoof: "pane_roof", wallSide: "wall_side", wallBack: "wall_back", door: "door", cheek: "spool_cheek" };
 export const dxfFiles = (cuts) => cuts.sheets.filter((s) => s.dxf).map((s) => ({
   name: `${DXF_NAMES[s.id]}_${Math.round(s.a)}x${Math.round(s.b)}x${s.t}_qty${s.n}.dxf`, data: dxfOf(s.part),
 }));
-export const tagOf = (env) => `${env.L}x${env.B}x${env.H}` + (env.drawers ? `_${env.drawers}d` : "") + (env.spools ? `_${env.spools.n}s` : "") +
+export const tagOf = (env) => `${env.L}x${env.B}x${env.H}` + (env.drawers ? `_${env.drawers}d` : "") + (env.dry ? `_${env.dry}dry` : "") + (env.spools ? `_${env.spools.n}s` : "") +
   (env.top ? "_top" : "") + (env.low ? "_low" : "");

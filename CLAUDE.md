@@ -86,8 +86,9 @@ Printers: Prusa XL (360 × 360 mm bed) and Bambu Lab X1C with AMS (256 mm, colou
   that ends within the 0.2 mm first layer prints on the bed (`ridgeCheck`'s `layer1`). PrusaSlicer crashes on an
   object that floats (the pads alone): slice them in their paw's object.
 - `PrinterTable/` – parametric 3D-printer table of aluminium profiles (slot 8, 40 × 40; site section `workshop`), for building,
-  not printing. Master `Printer_table_v1.sc` (snapshot `solidcraft/printer_table.sc`, six rows), built and checked by
-  `solidcraft/table_gen/`; rules `spec/table_spec.md`, parts and roadmap `concept/KONZEPT.md` (German). Generator `web/`
+  not printing. Master `Printer_table_v1.sc` (snapshot `solidcraft/printer_table.sc`, eight rows), built and checked by
+  `solidcraft/table_gen/`; rules `spec/table_spec.md`, parts and roadmap `concept/KONZEPT.md` (German). Printed hinge, handle and
+  door magnet: `spec/fittings_spec.md`, master `solidcraft/table_fittings.sc`, built by `solidcraft/fittings_gen/` (STLs → `web/print/`). Generator `web/`
   (README): shopping list with dealers (`src/sources.js`), cutting plan, HTML build sheet with pictures (`src/manual.js`),
   DXF, STEP; `node/table_test.mjs` (in `npm test`), `node/table_check.mjs` (against the master). It warns about tipping: a
   full spool pull-out can tip an empty table. The photos that inspired it are others' product photos: never publish.

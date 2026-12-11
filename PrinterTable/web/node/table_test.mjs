@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { translator } from "../../../site/shared/i18n.js";
 import S from "../src/strings.js";
 import { partVolume, prismBox, tableEnv, tableParts, visible } from "../src/table.js";
-import { buildSteps, cutLists, dxfFiles, flatPart, shoppingCsv, shoppingList, plateScrew } from "../src/shopping.js";
+import { buildSteps, cutLists, dxfFiles, flatPart, shoppingCsv, shoppingList, plateScrew, printFiles } from "../src/shopping.js";
 import { manualHtml } from "../src/manual.js";
 import { stepShapes } from "../src/step.js";
 
@@ -17,17 +17,26 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const spec = JSON.parse(fs.readFileSync(path.join(here, "../../spec/table_params.json"), "utf8")), P = spec.parameters;
 const defaults = Object.fromEntries(Object.entries(P).map(([k, p]) => [k, p.default]));
 
-// boxes that stand for a part: notched plates as a cross, so that the posts may pass
+// boxes that stand for a part: notched plates as a cross, so that the posts may pass; brackets as steps
 function boxes(part) {
   const list = part.prisms.map(prismBox);
   if (part.kind === "plate" && part.cut.id === "plateNotched") {
     const [[lo, hi]] = list, n = 41;
     return [[[lo[0] + n, lo[1], lo[2]], [hi[0] - n, hi[1], hi[2]]], [[lo[0], lo[1] + n, lo[2]], [hi[0], hi[1] - n, hi[2]]]];
   }
+  if (part.kind === "bracket") { // a wedge: 40 x 40, its slope as steps
+    const [[lo, hi]] = list, p = part.prisms[0], k = p.axis === "y" ? 0 : 1, at = p.poly[0][p.axis === "y" ? 1 : 0], left = Math.abs(at - lo[k]) < 1e-6;
+    return [0, 6, 12, 18, 24, 30, 36].map((d) => {
+      const a = 40 - Math.max(0, d - 6), l = [...lo], h = [...hi];
+      h[2] = hi[2] - d; l[2] = Math.max(lo[2], h[2] - 6);
+      if (left) h[k] = at + a; else l[k] = at - a;
+      return [l, h];
+    });
+  }
   return list;
 }
 // pairs whose boxes may overlap although the parts do not: round parts, hinges and handles on their doors
-const ROUND = ["castor", "foot", "spool"];
+const ROUND = ["castor", "foot", "spool"]; // and the door's leaf of a hinge, in front of the pane
 const loose = (a, b) => (ROUND.includes(a.kind) && (ROUND.includes(b.kind) || b.kind === "rod")) || (a.kind === "hinge" && (b.kind === "door" || b.kind === "handle"));
 function overlaps(parts, out) {
   const all = parts.map((part) => ({ part, boxes: boxes(part).map(([lo, hi]) => {
@@ -38,7 +47,7 @@ function overlaps(parts, out) {
   for (let i = 0; i < all.length; i++) for (let j = 0; j < i; j++) {
     const a = all[i].part, b = all[j].part;
     if (loose(a, b) || loose(b, a)) continue;
-    if (out && [a, b].some((q) => q.kind === "hinge" || q.door)) continue; // the doors stand open then, beside the pull-outs
+    if (out && [a, b].some((q) => q.kind === "hinge" || (q.door && q.kind !== "magnet"))) continue; // the doors stand open then, beside the pull-outs
     if (all[i].boxes.some((p) => all[j].boxes.some((q) => [0, 1, 2].every((k) => Math.min(p[1][k], q[1][k]) - Math.max(p[0][k], q[0][k]) > 0.01))))
       bad.push(`${a.kind} / ${b.kind} (out ${out})`);
   }
@@ -68,13 +77,24 @@ function check(inputs) {
   }
   // the cheeks' holes meet the round bars and lie in the board
   const bars = parts.filter((p) => p.kind === "rod").map((p) => p.prisms[0].circle.c.map((v) => v.toFixed(6)).join()).sort().join(" ");
-  for (const p of parts.filter((q) => q.cut?.drill)) {
+  for (const p of parts.filter((q) => q.kind === "door")) { // two holes per hinge, two for the handle, well inside the pane
+    const { holes, w, h } = flatPart(p);
+    if (holes.length < 6 || holes.some((q) => q.x < 14.9 || q.y < 14.9 || q.x > w - 14.9 || q.y > h - 14.9)) bad.push("a hole at the door's edge");
+    if (holes.some((q, i) => holes.some((r, j) => j < i && Math.hypot(q.x - r.x, q.y - r.y) < 12))) bad.push("two holes of a door meet");
+  }
+  for (const name of printFiles(env, parts)) if (!fs.existsSync(path.join(here, "../print", name))) bad.push(`no ${name}`);
+  for (const p of parts.filter((q) => q.kind === "wood" && q.cut?.drill)) {
     const { holes, w, h } = flatPart(p);
     if (p.cut.drill.map((d) => d.c.map((v) => v.toFixed(6)).join()).sort().join(" ") !== bars) bad.push("the cheeks' holes miss the round bars");
     if (holes.some((q) => q.x < 12 || q.y < 12 || q.x > w - 12 || q.y > h - 12)) bad.push("a hole at the cheek's edge");
   }
+  // wooden walls: only below, on one to three sheets, no acrylic there then
+  const wood = env.low && env.wall === "wood", board = all.find((r) => r.id.startsWith("wallboard"));
+  if (n("wall") !== (wood ? 3 : 0) || n("pane") !== (env.top ? 4 : 0) + (env.low && !wood ? 3 : 0)) bad.push(`${n("wall")} walls, ${n("pane")} panes`);
+  if (wood ? !(board?.n >= 1 && board.n <= 3 && board.src.url) : board) bad.push(`${board?.n} sheets for the walls`);
+  if (wood && env.L <= 1200 && env.B <= 1200 && parts.find((p) => p.kind === "wall").cut.b <= 800 && board.n !== 1) bad.push(`${board.n} sheets where one will do`);
   if (!plateScrew(env.tp)) bad.push(`no screw for ${env.tp} mm plates`);
-  if (n("wood") + n("plate") + n("pane") + n("door") !== cuts.sheets.reduce((a, s) => a + s.n, 0)) bad.push("a part is not on the cutting plan");
+  if (n("wood") + n("plate") + n("pane") + n("wall") + n("door") !== cuts.sheets.reduce((a, s) => a + s.n, 0)) bad.push("a part is not on the cutting plan");
   for (const f of dxfFiles(cuts)) if (!/^0\r\nSECTION[\s\S]+EOF\r\n$/.test(f.data) || /NaN|undefined/.test(f.data)) bad.push(`${f.name} is broken`);
   for (const l of ["en", "de"]) {
     const t = translator(S, l), steps = buildSteps(t, env, parts), text = manualHtml(t, env, parts, { title: spec.title[l], prices: { profile: 12.5 } }) + shoppingCsv(t, shoppingList(env, parts), { profile: 12.5 });
@@ -104,7 +124,7 @@ let fit = 0;
 for (let k = 0; k < 600; k++) {
   const inputs = Object.fromEntries(Object.entries(P).map(([key, p]) => [key, p.type === "bool" ? rand() < 0.5 : p.type === "choice" ? p.options[Math.floor(rand() * p.options.length)][0]
     : p.type === "int" ? p.min + Math.floor(rand() * (p.max - p.min + 1)) : p.min + Math.round((rand() * (p.max - p.min)) / p.step) * p.step]));
-  if (k % 2) Object.assign(inputs, { mid: Math.min(inputs.mid, 1), drawers: Math.min(inputs.drawers, 2), spool_rows: Math.min(inputs.spool_rows, 1) }); // more that fit
+  if (k % 2) Object.assign(inputs, { mid: Math.min(inputs.mid, 1), drawers: Math.min(inputs.drawers, 2), spool_rows: Math.min(inputs.spool_rows, 1), dry: k % 4 === 1 ? 0 : Math.min(inputs.dry, 1) }); // more that fit
   const r = check(inputs);
   fit += r.env.ok;
   if (r.bad.length) bad.push(...r.bad.map((b) => `${b} [${Object.entries(inputs).filter(([key]) => visible(key, inputs)).map(([key, v]) => `${key}=${v}`).join(" ")}]`));
@@ -116,7 +136,7 @@ if (process.argv.includes("--step")) {
   const R = await import("replicad");
   const { default: opencascade } = await import("replicad-opencascadejs"), wasm = fileURLToPath(import.meta.resolve("replicad-opencascadejs/wasm"));
   R.setOC(await opencascade({ locateFile: () => wasm }));
-  const set = { ...defaults, ...spec.presets.find((p) => p.id === "full").set }, parts = tableParts(tableEnv(spec, set)), shapes = stepShapes(R, parts), off = [];
+  const set = { ...defaults, ...spec.presets.find((p) => p.id === "full").set }, parts = tableParts(tableEnv(spec, set)), shapes = stepShapes(R, parts), off = []; // no spools or dryboxes in this one
   shapes.forEach((s, i) => {
     const want = partVolume(parts[i]), got = R.measureVolume(s.shape);
     if (Math.abs(want - got) > 1 + want * 1e-4) off.push(`${s.name}: ${got.toFixed(0)} instead of ${want.toFixed(0)} mm³`);

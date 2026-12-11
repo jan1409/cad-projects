@@ -8,7 +8,7 @@ import { translator, applyDom, mountLangSwitch, num, pick } from "./vendor/i18n.
 import { AXES, PROFILE, partBox, tableEnv, tableParts, visible } from "./src/table.js";
 import { COLORS } from "./src/step.js";
 import { manualHtml } from "./src/manual.js";
-import { barRest, buildSteps, cutLists, dxfFiles, groupName, itemUrl, levelRows, mm, priceSum, profileName, rowCount, rowName, sheetName, sheetSize,
+import { barRest, buildSteps, cutLists, dxfFiles, groupName, itemUrl, levelRows, mm, priceSum, printFiles, printNotes, profileName, rowCount, rowName, sheetName, sheetSize,
   shoppingCsv, shoppingList, tagOf, warningText, workList } from "./src/shopping.js";
 import { sourceHint, sourceName } from "./src/sources.js";
 import S from "./src/strings.js";
@@ -153,7 +153,8 @@ function renderData() {
     rows.push([t("table.rowSize"), t("table.valSize", { l: env.L, b: env.B, h: env.top ? env.H + env.hu + env.p + env.ta : env.H })]);
     if (env.top) rows.push([t("table.rowInner"), t("table.valSize", { l: env.L - 2 * env.p, b: env.B - env.p, h: env.hu })]);
     rows.push([t("table.rowProfile"), t("table.metres", { v: Math.ceil(cuts.total / 100) / 10 })]);
-    if (env.drawers) rows.push([t("table.rowSlides"), t("table.valMm", { v: env.SL })]);
+    if (env.drawers || env.dry) rows.push([t("table.rowSlides"), t("table.valMm", { v: env.SL })]);
+    if (env.dry) rows.push([t("table.rowDry"), num(env.dryFit.count)]);
     if (env.spools) rows.push([t("table.rowSpools"), num(env.spools.count)]);
     rows.push([t("table.rowWeight"), t("table.valWeight", { v: env.mass })]);
     if (env.tip !== null) rows.push([t("table.rowTip"), t("table.valTip", { f: env.tip })]);
@@ -161,7 +162,7 @@ function renderData() {
     if (any) rows.push([t("table.rowPrice"), t("table.valPrice", { v: sum })]);
   }
   $("sheet").replaceChildren(...rows.flatMap(([k, v]) => [el("dt", { textContent: k }), el("dd", { textContent: v })]));
-  $("tip-help").textContent = current && env.tip !== null ? t("table.tipHelp", { d: env.E.drawer_load, s: env.E.spool, p: env.load }) : "";
+  $("tip-help").textContent = current && env.tip !== null ? t("table.tipHelp", { d: env.E.drawer_load, s: env.E.spool, b: env.E.drybox, p: env.load }) : "";
 }
 
 // a table from rows of cells; a cell is text, a node, or [text or node, class]
@@ -215,7 +216,7 @@ function renderLists() {
       });
       return [[rowCount(t, r), "r n"], [el("span", {}, rowName(t, r), ...rowSource(r)), "part"], [price, "r price"], [line, "r sum"]];
     })));
-    if (g.id === "printed") out.push(note(t("table.printedNote")));
+    if (g.id === "printed") out.push(...printNotes(t, parts).map(note));
   }
   out.push(h2(t("table.total")), el("p", {}, el("strong", {}, total), " ", missingText));
   $("pane-list").replaceChildren(...out);
@@ -267,7 +268,8 @@ let stepWorker = null;
 function renderFiles() {
   const list = [
     ["zip", t("table.fileZip"), t("table.fileZipSub")], ["csv", t("table.fileCsv"), t("table.fileCsvSub")], ["manual", t("table.fileManual"), t("table.fileManualSub")],
-    ["dxf", t("table.fileDxf"), t("table.fileDxfSub")], ["step", t("table.fileStep"), t("table.fileStepSub")],
+    ["dxf", t("table.fileDxf"), t("table.fileDxfSub")], ...(env && printFiles(env, parts).length ? [["print", t("table.filePrint"), t("table.filePrintSub")]] : []),
+    ["step", t("table.fileStep"), t("table.fileStepSub")],
   ];
   $("files").replaceChildren(...list.map(([key, label, sub]) => {
     const make = (name, click) => {
@@ -294,15 +296,31 @@ function openManual() {
   opened = URL.createObjectURL(new Blob([manual()], { type: "text/html;charset=utf-8" }));
   window.open(opened, "_blank");
 }
-function download(key) {
+// the STL files beside the page, as ZIP entries
+async function prints(dir) {
+  const load = async (name) => {
+    const res = await fetch(new URL(`./${name}`, import.meta.url));
+    if (!res.ok) throw new Error(`${name}: ${res.status}`);
+    return [dir + name, new Uint8Array(await res.arrayBuffer())];
+  };
+  return Object.fromEntries(await Promise.all(printFiles(env, parts).map(load)));
+}
+async function download(key) {
   const name = `${FILE}_${tagOf(env)}`, enc = (s) => new TextEncoder().encode(s);
   const csv = () => shoppingCsv(t, shoppingList(env, parts), prices);
   const dxf = (dir) => Object.fromEntries(dxfFiles(cutLists(env, parts)).map((f) => [dir + f.name, enc(f.data)]));
   if (key === "csv") give(csv(), `${name}_shopping_list.csv`);
   else if (key === "manual") give(manual(), `${name}_BUILD_SHEET.html`);
   else if (key === "dxf") give(zipSync(dxf(""), { level: 6 }), `${name}_dxf.zip`);
-  else if (key === "zip") give(zipSync({ "shopping_list.csv": enc(csv()), "BUILD_SHEET.html": enc(manual()), ...dxf("dxf/") }, { level: 6 }), `${name}.zip`);
-  else buildStep(name);
+  else if (key === "step") buildStep(name);
+  else {
+    const texts = key === "zip" ? { "shopping_list.csv": enc(csv()), "BUILD_SHEET.html": enc(manual()), ...dxf("dxf/") } : {};
+    try {
+      give(zipSync({ ...texts, ...(await prints(key === "zip" ? "print/" : "")) }, { level: 6 }), `${name}${key === "zip" ? "" : "_print"}.zip`);
+    } catch (e) {
+      say("table.statusFailed", { error: e.message }, "err");
+    }
+  }
 }
 function buildStep(name) {
   if (stepWorker) return;
@@ -405,7 +423,7 @@ function showParts() {
       const obj = prismObject(p, part.mat, used);
       if (offset) obj.position.sub(offset);
       parent.add(obj);
-      if (part.mat === "acrylic") panes.push(obj);
+      if (part.mat === "acrylic" || part.kind === "wall") panes.push(obj);
     }
   }
   for (const [key, g] of cache) if (!used.has(key)) { g.faces.dispose(); g.edges.dispose(); }

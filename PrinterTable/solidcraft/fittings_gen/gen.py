@@ -1,0 +1,166 @@
+"""SolidCraft master of the printer table's printed fittings (hinge, handle, door magnet, fit test), as commands for
+solidcraft-cli (see README.md): writes all.json. Shapes and numbers: ../../spec/fittings_spec.md.
+
+Frames: the hinge stands as it is mounted (x: u from the table's side inwards, y: e out of the post's front, z up; the
+pin's axis is parallel to z); the magnet block beside it (x: v from the post's inner face, y: e); the handle lies on its
+side (z across its width). All print as they stand here, without supports."""
+import json
+import math
+import os
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+cmds, folders, _folder = [], {}, None
+ORANGE, DARK = "#e0672a", "#4a4f55"
+
+
+def add(command, **params):
+    cmds.append({"command": command, "params": params})
+
+
+def par(name, expr, comment):
+    add("parameters.add", name=name, expression=expr, comment=comment)
+
+
+def folder(name):
+    global _folder
+    _folder = name
+    folders[name] = []
+
+
+def feat(name):
+    folders[_folder].append(name)
+    return name
+
+
+def sketch(name, plane, offset="0 mm"):
+    add("sketch.create", plane=plane, offset=offset, name=feat(name))
+
+
+def polygon(name, pts, plane="XY", offset="0 mm"):
+    sketch("S " + name, plane, offset)
+    add("sketch.line", points=pts, closed=True)
+    add("sketch.finish")
+
+
+def extrude(name, pts, distance, plane="XY", offset="0 mm", **kw):
+    polygon(name, pts, plane, offset)
+    add("solid.extrude", sketch="S " + name, distance=distance, name=feat(name), **kw)
+
+
+def drop(x, z, d, down=True):
+    """A hole that prints lying without supports: a circle (32 flats that touch it) with a 45 deg roof. x, z: its middle,
+    expressions; d: diameter, an expression. down: the sketch's y points down (plane XZ), so the roof goes to -y."""
+    n, pts, s = 32, [], -1 if down else 1
+    for k in range(n + 1):                                                  # from 45 deg clockwise round to 135 deg
+        a = math.radians(45 - k * 270 / n)
+        f = 1 if k in (0, n) else 1 / math.cos(math.radians(135 / n))
+        pts.append((f * math.cos(a), f * math.sin(a)))
+    pts.append((0, math.sqrt(2)))
+    return [[f"{x} + ({c:.9f})*({d})/2", f"{'-' if down else ''}({z}) + ({s * q:.9f})*({d})/2"] for c, q in pts]
+
+
+def cut(name, pts, plane, offset, target, distance=None):
+    polygon(name, pts, plane, offset)
+    how = {"distance": distance} if distance else {"through_all": True, "through_all2": True}
+    add("solid.extrude", sketch="S " + name, operation="cut", targets=[target], name=feat(name), **how)
+
+
+def chamfer(name, body, d, *picks):
+    add("solid.chamfer", edges=[list(p) for p in picks], distance=d, body=body, name=feat(name))
+
+
+def fillet(name, body, r, *picks):
+    add("solid.fillet", edges=[list(p) for p in picks], radius=r, body=body, name=feat(name))
+
+
+# ---------------------------------------------------------------- parameters
+par("ta", "5 mm", "Dicke der Plexiglas-Scheiben (4, 5 oder 6)")
+par("gd", "4 mm", "Abstand der Türen vor den Pfosten (Dichtband)")
+par("hp", "34 mm", "Höhe des Scharnierteils am Pfosten")
+par("ht", "26 mm", "Höhe des Scharnierteils an der Tür")
+par("bo", "5.3 mm", "Bohrung für den Bolzen M5")
+par("nb", "7.8 mm", "Breite der Nasen in der Nut (Nut 8: 8,2)")
+par("dm", "10.2 mm", "Bohrung für den Magneten 10 x 3")
+par("gk", "4.2 mm", "Kernloch für das M5-Gewinde im Griff")
+par("fa", "0.4 mm", "Fase an den Druckkanten")
+par("wa", "1 mm", "Unterlegscheibe M5 zwischen den Scharnierteilen")
+par("zd", "hp + wa", "Unterseite des Scharnierteils an der Tür")
+par("ep", "gd + ta", "Vorderseite der Tür vor dem Pfosten")
+par("ea", "ep + 7.5 mm", "Achse des Scharniers vor dem Pfosten")
+UA, R = 31.5, 6.5                                # the axis: u, the knuckle's radius
+EA, HP, HT = 4 + 5 + 7.5, 34, 26                 # at the defaults (picks are plain numbers)
+ZD = HP + 1
+
+
+def knuckle(name, target, z, h):
+    add("solid.cylinder", radius=R, height=h, base=[UA, "ea", z], axis="Z", operation="join", targets=[target], name=feat(name))
+
+
+# ---------------------------------------------------------------- hinge, on the post
+folder("Scharnier am Pfosten")
+P = "Scharnier_Pfosten"
+extrude(P, [[3, 0], [25, 0], [25, 5], [28, 8], [28, "ea"], [25.5, "ea"], [25.5, 12.5], [3, 12.5]], "hp", body_name=P)
+knuckle("Auge Pfosten", P, 0, "hp")
+fillet("Rundung Pfosten", P, 3, (3, 12.5, HP / 2))
+mid = [(14, 0), (25, 2.5), (26.5, 6.5), (28, 9.5), (UA + R, EA), (25.5, 13.25), (14, 12.5)]
+chamfer("Fase Pfosten", P, "fa", *[(x, y, z) for z in (0, HP) for x, y in mid])
+for n, pts in (("unten", [[0.5, 0], [-2.5, 0], [-2.5, 4], [0, 6.5], [0.5, 6.5]]),
+               ("oben", [[0.5, "hp"], [-2.5, "hp"], [-2.5, "hp - 4 mm"], [0, "hp - 6.5 mm"], [0.5, "hp - 6.5 mm"]])):
+    extrude("Nase " + n, pts, "nb", "YZ", "20 mm - nb/2", operation="join", targets=[P])
+cut("M6 Pfosten", drop("20 mm", "hp/2", "6.4 mm"), "XZ", "0 mm", P)
+cut("Kopf Pfosten", drop("20 mm", "hp/2", "12 mm"), "XZ", "9 mm", P, "30 mm")
+add("solid.cylinder", diameter="bo", height="hp + 2 mm", base=[UA, "ea", -1], axis="Z", operation="cut", targets=[P], name=feat("Bolzen Pfosten"))
+
+# ---------------------------------------------------------------- hinge, on the door
+folder("Scharnier an der Tür")
+D = "Scharnier_Tuer"
+extrude(D, [[31, "ep"], [76, "ep"], [76, "ep + 6 mm"], [UA, "ep + 6 mm"]], "ht", "XY", "zd", body_name=D)
+knuckle("Auge Tür", D, "zd", "ht")
+fillet("Rundung Tür", D, 3, (76, 15, ZD + HT / 2))
+mid = [(55, 9), (76, 10.5), (UA, EA + R), (31.04, 9.5)]
+chamfer("Fase Tür", D, "fa", *[(x, y, z) for z in (ZD, ZD + HT) for x, y in mid])
+for k, u in enumerate((46, 66)):
+    cut(f"M5 Tür {k + 1}", drop(f"{u} mm", "zd + ht/2", "5.5 mm"), "XZ", "0 mm", D)
+add("solid.cylinder", diameter="bo", height="ht + 2 mm", base=[UA, "ea", "zd - 1 mm"], axis="Z", operation="cut", targets=[D], name=feat("Bolzen Tür"))
+
+# ---------------------------------------------------------------- door magnet, beside the hinge
+folder("Türmagnet")
+M, X, HM = "Tuermagnet", 100, 20
+extrude(M, [[X, -27], [X + 12.5, -27], [X + 12.5, 2.6], [X, 2.6]], f"{HM} mm", body_name=M)
+fillet("Rundung Magnet", M, 2, (X + 12.5, -27, 10), (X + 12.5, 2.6, 10))
+chamfer("Fase Magnet", M, "fa", *[(x, y, z) for z in (0, HM) for x, y in ((X, -12), (X + 5, -27), (X + 5, 2.6))])
+cut("M6 Magnet", drop("-20 mm", f"{HM / 2} mm", "6.4 mm", down=False), "YZ", "0 mm", M)
+cut("Kopf Magnet", drop("-20 mm", f"{HM / 2} mm", "12 mm", down=False), "YZ", f"{X + 9} mm", M, "10 mm")
+cut("Magnettasche", drop(f"{X + 6.5} mm", f"{HM / 2} mm", "dm"), "XZ", "-0.5 mm", M, "10 mm")
+
+# ---------------------------------------------------------------- handle, 128 mm between its screws
+folder("Griff")
+G, W = "Griff", 16
+Y = lambda d: -60 - d                                                       # noqa: E731
+extrude(G, [[-71, Y(0)], [-57, Y(0)], [-57, Y(25)], [57, Y(25)], [57, Y(0)], [71, Y(0)], [71, Y(36)], [-71, Y(36)]], f"{W} mm", body_name=G)
+fillet("Rundung Griff außen", G, 20, (-71, Y(36), 8), (71, Y(36), 8))
+fillet("Rundung Griff innen", G, 10, (-57, Y(25), 8), (57, Y(25), 8))
+chamfer("Fase Griff", G, 2.5, *[(0, Y(d), z) for d in (25, 36) for z in (0, W)])
+for k, x in enumerate((-64, 64)):
+    cut(f"Gewinde Griff {k + 1}", drop(f"{x} mm", f"{W / 2} mm", "gk"), "XZ", f"{Y(20)} mm", G, "21 mm")
+
+# ---------------------------------------------------------------- fit test: the pin, the magnet, the slot
+folder("Passprobe")
+T = "Passprobe"
+extrude(T, [[22, -135], [22, -121], [-22, -121], [-22, -133], [-20, -135]], "15 mm", body_name=T)
+chamfer("Fase Probe", T, "fa", *[(x, y, z) for z in (0, 15) for x, y in ((0, -135), (22, -128), (0, -121), (-22, -126), (-21, -134))])
+for k, (d_pin, d_mag, w) in enumerate(((5.2, 10.1, 7.6), (5.3, 10.2, 7.8), (5.4, 10.3, 8.0))):
+    x = -14 + 14 * k
+    extrude(f"Nase Probe {k + 1}", [[x - w / 2, -121.5], [x + w / 2, -121.5], [x + w / 2, -118.5], [x - w / 2, -118.5]], "15 mm", operation="join", targets=[T])
+    add("solid.cylinder", diameter=f"{d_pin} mm", height="17 mm", base=[x, -126, -1], axis="Z", operation="cut", targets=[T], name=feat(f"Bolzen Probe {k + 1}"))
+    cut(f"Magnet Probe {k + 1}", drop(f"{x} mm", "6.5 mm", f"{d_mag} mm"), "XZ", "-136 mm", T, "4.1 mm")
+
+for c, bodies in ((ORANGE, [P, D, M, G]), (DARK, [T])):
+    add("appearance.assign", bodies=bodies, color=c)
+for n, fs in folders.items():
+    add("timeline.group", name=n, features=fs)
+add("body.print_face", body=D, point=[60, 12, ZD])
+
+if __name__ == "__main__":
+    json.dump({"commands": cmds}, open(os.path.join(HERE, "all.json"), "w", encoding="utf8"), ensure_ascii=False, indent=1)
+    print(len(cmds), "commands")

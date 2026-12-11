@@ -1,7 +1,7 @@
 # Parametric printer table: construction rules
 
 Master: `D:\CreativeProjects\Solidcraft_Models\Printer_table_v1.sc` (snapshot `../solidcraft/printer_table.sc`), built by
-`../solidcraft/table_gen/gen.py`, checked by `check_sc.py` (41 cases, 2026-12-11). Decisions, parts and prices: `../concept/KONZEPT.md` (German).
+`../solidcraft/table_gen/gen.py`, checked by `check_sc.py` (55 cases, 2026-12-11). Decisions, parts and prices: `../concept/KONZEPT.md` (German).
 
 Axes: origin on the floor in the middle, X = L (front width), Y = B (depth, front at −Y), Z up. All mm.
 
@@ -10,14 +10,15 @@ Axes: origin on the floor in the middle, X = L (front width), Y = B (depth, fron
 | `L`, `B`, `H` | 800, 800, 900 | width, depth, height to the table top's upper face |
 | `hu` | 850 | clear height of the top enclosure |
 | `sd` | 150 | height per drawer, ≥ 140 |
-| `hm` | `zO − 2·sd` | upper face of the middle plate |
-| `tp`, `ta` | 18, 5 | plate and acrylic thickness |
+| `hm` | `zO − nd·2·sd − nx·hx` | upper face of the middle plate |
+| `tp`, `ta`, `tw` | 18, 5, 6 | thickness of the plates, the acrylic, the wooden walls |
 | `hc`, `gw` | 100, 45 | castor height; post end to the bottom frame (room for the brackets) |
-| `a1`, `a2`, `a3` | 0 | how far drawer 1, drawer 2, the spool pull-out stand open (display only) |
-| `ob` | row | 1 = posts run through (set by the configuration rows) |
+| `hx` | 265 | height of a drybox drawer |
+| `a1` to `a4` | 0 | how far drawer 1, drawer 2, the spool pull-out, the drybox drawer stand open (display only) |
+| `ob`, `nd`, `nx` | row | 1 = posts run through; two drawers; a drybox drawer (set by the configuration rows) |
 
-Rows: Basis, Filament-Tisch, Schubladen, Umhausung oben, Unterbau geschlossen, Vollausbau. Each switches timeline folders
-(Mittelebene, Schubladen, Spulenauszug, Umhausung oben, Unterbau geschlossen).
+Rows: Basis, Filament-Tisch, Schubladen, Drybox-Schublade, Umhausung oben, Unterbau geschlossen, Unterbau Plexiglas, Vollausbau. Each switches timeline folders
+(Mittelebene, Schubladen, Drybox-Schublade, Spulenauszug, Umhausung oben, Wände unten Sperrholz, Wände unten Plexiglas, Unterbau geschlossen).
 
 ## Frame
 
@@ -35,11 +36,21 @@ Rows: Basis, Filament-Tisch, Schubladen, Umhausung oben, Unterbau geschlossen, V
 - Drawers: the slide sits on a beam of its own, centre 65 above the drawer zone's bottom. Box outside `L − 106`, box
   height `sd − 65`, slide length `floor((B − 50)/50)·50`, 250–700. Fronts lie in front of the posts (they hide the brackets).
 - Spool pull-out: rows 175 apart and 110 higher each, zone 480 high, slides 600; spools per row `floor((L − 130)/72)`. Needs B ≥ 650.
+- Drybox drawer (below the drawers, above the middle plate): zone 265, bottom 12 mm (about 35 kg of dryboxes), walls 88, full front, handle at the
+  slides' height. The boxes stand upright, pitch 93 along the width and 224 along the depth: 7 × 3 at 800 × 800. 24 mm stay free
+  above them (brackets hang 40 below the table frame; a box at the wall clears their slope by 3 mm).
+- Prusa publishes no sizes of the USS Drybox. Used: 91 × 220 × 219 mm (upright: width, depth, height). Sources: photos with a caliper
+  (https://imgur.com/a/RltY2P2: 90.3 mm thick with its rib, about 220 × 219) and the manual collection notice-facile.com (220 × 219 × 91).
+  Full, one weighs about 1.65 kg (estimate). Slides for 45 kg carry about 21 of them; the page warns beyond.
 - Panels lie outside the frame, rectangles with ⌀7 holes over the slots. In the slots they would hit the brackets.
   The upper side panels start at the table top's underside, the lower ones end there.
+- The closed base's sides and back are plywood by default (Jan, 2026-12-11: hardly seen, and cheaper) or acrylic; its doors stay acrylic.
+  Same holes; the back covers the sides' edges, so it is `L + 2·tw` wide. Poplar plywood 4, 6 or 8 mm, or white MDF 3 mm; M6×16, at 8 mm M6×20.
+  Bought as sheets of 2440 × 1220 mm (`sheetsFor` in `shopping.js` counts them): one is enough for 800 × 800 × 900. Prices read that day:
+  6 mm plywood 52.05 € and 3 mm MDF 20.50 € per sheet (Hornbach), 5 mm acrylic for the three panels about 130 € (Plattenzuschnitt24).
 - Doors lie 4 mm in front of the posts (foam tape), left edge 31 mm from the table's side, on printed hinges.
-- Printed parts are orange in the master: hinges and handles. They are placeholders in shape; the real ones come with the fit test.
+- Printed parts are orange in the master: hinges, handles, magnet holders. Their outlines are simplified here; the parts: `fittings_spec.md`.
 
 ## Open
 
-- The generator checks tipping (`tableEnv`); open: magnets, castor screw, cable outlets, hinge design, plate screws as parts.
+- The generator checks tipping (`tableEnv`); open: castor screw, cable outlets, plate screws as parts, the fittings' fit test.

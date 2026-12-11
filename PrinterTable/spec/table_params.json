@@ -5,25 +5,28 @@
  "title": { "en": "Parametric 3D Printer Table", "de": "Parametrischer 3D-Druckertisch" },
  "shape": {
   "_comment": "constants of the master: p profile, sp room per side for a full-extension slide, tb drawer box walls, tbb drawer box bottom, tf drawer front, gd gap door - posts, gw post end to the bottom frame (bracket / screwed joint: room for the castor's screw below the access holes), hp slide centre above the drawer zone's bottom, spool pitch",
-  "p": 40, "sp": 13, "tb": 12, "tbb": 6, "tf": 16, "gd": 4, "gw": { "bracket": 45, "screw": 20 }, "spool_pitch": 72, "spool_slides": [250, 400, 600]
+  "p": 40, "sp": 13, "tb": 12, "tbb": 6, "tf": 16, "gd": 4, "gw": { "bracket": 45, "screw": 20 }, "spool_pitch": 72, "spool_slides": [250, 400, 600],
+  "_dry": "drawer for Prusa USS Dryboxes: zone height, bottom thickness, wall height, box [width, depth, height] (measured by others, not official; see table_spec.md), pitch [along the width, along the depth]",
+  "dry": { "zone": 265, "bottom": 12, "wall": 88, "box": [91, 220, 219], "pitch": [93, 224] }
  },
  "estimate": {
-  "_comment": "for the weight and the tipping check only. kg per metre of profile (item 0.0.026.33), kg per m3 for boards, acrylic, aluminium, prints; kg per bracket set, castor, slide metre (one slide); drawer_load and spool: assumed contents; castor_trail: a swivel castor pointing back stands this much behind its post",
-  "profile": 1.74, "wood": 700, "acrylic": 1190, "alu": 2700, "print": 700, "bracket": 0.1, "castor": 0.5, "slide": 1.6,
-  "drawer_load": 15, "spool": 1.25, "castor_trail": 30, "slide_max": 45, "tip_min": 1.5
+  "_comment": "for the weight and the tipping check only. kg per metre of profile (item 0.0.026.33), kg per m3 for boards, the wooden walls (poplar plywood), acrylic, aluminium, prints; kg per bracket set, castor, slide metre (one slide); drawer_load, spool and drybox (one with a full spool): assumed contents; castor_trail: a swivel castor pointing back stands this much behind its post",
+  "profile": 1.74, "wood": 700, "wall": 500, "acrylic": 1190, "alu": 2700, "print": 700, "bracket": 0.1, "castor": 0.5, "slide": 1.6,
+  "drawer_load": 15, "spool": 1.25, "drybox": 1.65, "castor_trail": 30, "slide_max": 45, "tip_min": 1.5
  },
  "presets": [
-  { "id": "basic", "label": { "en": "Basic", "de": "Basis" }, "set": { "top_plate": true, "bottom_plate": true, "mid": 0, "drawers": 0, "spool_rows": 0, "top": false, "low": false } },
-  { "id": "filament", "label": { "en": "Filament", "de": "Filament" }, "set": { "top_plate": true, "bottom_plate": true, "mid": 0, "drawers": 0, "spool_rows": 3, "top": false, "low": false } },
-  { "id": "drawers", "label": { "en": "Drawers", "de": "Schubladen" }, "set": { "top_plate": true, "bottom_plate": true, "mid": 1, "drawers": 2, "spool_rows": 0, "top": false, "low": false } },
-  { "id": "top", "label": { "en": "Enclosure on top", "de": "Umhausung oben" }, "set": { "top_plate": true, "bottom_plate": true, "mid": 1, "drawers": 2, "spool_rows": 0, "top": true, "low": false } },
-  { "id": "low", "label": { "en": "Closed base", "de": "Unterbau geschlossen" }, "set": { "top_plate": true, "bottom_plate": true, "mid": 1, "drawers": 2, "spool_rows": 0, "top": false, "low": true, "low_door": "double" } },
-  { "id": "full", "label": { "en": "Everything", "de": "Vollausbau" }, "set": { "top_plate": true, "bottom_plate": true, "mid": 1, "drawers": 2, "spool_rows": 0, "top": true, "low": true, "low_door": "double" } }
+  { "id": "basic", "label": { "en": "Basic", "de": "Basis" }, "set": { "top_plate": true, "bottom_plate": true, "mid": 0, "drawers": 0, "dry": 0, "spool_rows": 0, "top": false, "low": false } },
+  { "id": "filament", "label": { "en": "Filament", "de": "Filament" }, "set": { "top_plate": true, "bottom_plate": true, "mid": 0, "drawers": 0, "dry": 0, "spool_rows": 3, "top": false, "low": false } },
+  { "id": "drawers", "label": { "en": "Drawers", "de": "Schubladen" }, "set": { "top_plate": true, "bottom_plate": true, "mid": 1, "drawers": 2, "dry": 0, "spool_rows": 0, "top": false, "low": false } },
+  { "id": "dry", "label": { "en": "Dryboxes", "de": "Dryboxen" }, "set": { "top_plate": true, "bottom_plate": true, "mid": 1, "drawers": 1, "dry": 1, "spool_rows": 0, "top": false, "low": false } },
+  { "id": "top", "label": { "en": "Enclosure on top", "de": "Umhausung oben" }, "set": { "top_plate": true, "bottom_plate": true, "mid": 1, "drawers": 2, "dry": 0, "spool_rows": 0, "top": true, "low": false } },
+  { "id": "low", "label": { "en": "Closed base", "de": "Unterbau geschlossen" }, "set": { "top_plate": true, "bottom_plate": true, "mid": 1, "drawers": 2, "dry": 0, "spool_rows": 0, "top": false, "low": true, "low_door": "double" } },
+  { "id": "full", "label": { "en": "Everything", "de": "Vollausbau" }, "set": { "top_plate": true, "bottom_plate": true, "mid": 1, "drawers": 2, "dry": 0, "spool_rows": 0, "top": true, "low": true, "low_door": "double" } }
  ],
  "groups": [
   { "id": "size", "label": { "en": "Table", "de": "Tisch" } },
   { "id": "inside", "label": { "en": "Plates and pull-outs", "de": "Platten und Auszüge" } },
-  { "id": "acrylic", "label": { "en": "Acrylic glass", "de": "Plexiglas" } },
+  { "id": "acrylic", "label": { "en": "Enclosure", "de": "Umhausung" } },
   { "id": "make", "label": { "en": "Joints and buying", "de": "Verbindung und Einkauf" } }
  ],
  "parameters": {
@@ -61,6 +64,8 @@
    "label": { "en": "Drawers", "de": "Schubladen" }, "help": { "en": "Below the table top", "de": "Unter der Tischplatte" } },
   "sd": { "group": "inside", "type": "float", "default": 150, "min": 140, "max": 250, "step": 5, "unit": "mm",
    "label": { "en": "Drawer height", "de": "Höhe je Schublade" }, "help": { "en": "With its front; the box is 65 mm lower", "de": "Mit Front; der Kasten ist 65 mm niedriger" } },
+  "dry": { "group": "inside", "type": "int", "default": 0, "min": 0, "max": 2,
+   "label": { "en": "Drybox drawers", "de": "Drybox-Schubladen" }, "help": { "en": "For Prusa USS Dryboxes, 265 mm high each", "de": "Für Prusa USS Dryboxen, je 265 mm hoch" } },
   "spool_rows": { "group": "inside", "type": "int", "default": 0, "min": 0, "max": 3,
    "label": { "en": "Spool pull-out, rows", "de": "Spulenauszug, Reihen" }, "help": { "en": "Tiered rows of filament spools", "de": "Gestufte Reihen für Filamentspulen" } },
   "top": { "group": "acrylic", "type": "bool", "default": true,
@@ -73,6 +78,10 @@
    "label": { "en": "Closed base", "de": "Unterbau geschlossen" }, "help": { "en": "Sides, back and doors below the table top", "de": "Seiten, Rückwand und Türen unter der Tischplatte" } },
   "low_door": { "group": "acrylic", "type": "choice", "default": "double", "options": [["left", { "en": "Left", "de": "Links" }], ["right", { "en": "Right", "de": "Rechts" }], ["double", { "en": "Double", "de": "Doppelt" }]],
    "label": { "en": "Lower door", "de": "Tür unten" }, "help": { "en": "Where the hinges are", "de": "Seite der Scharniere" } },
+  "wall": { "group": "acrylic", "type": "choice", "default": "wood", "options": [["wood", { "en": "Plywood", "de": "Sperrholz" }], ["acrylic", { "en": "Acrylic", "de": "Plexiglas" }]],
+   "label": { "en": "Lower sides and back", "de": "Seiten und Rückwand unten" }, "help": { "en": "Plywood costs less; the doors stay clear", "de": "Sperrholz ist günstiger; die Türen bleiben durchsichtig" } },
+  "tw": { "group": "acrylic", "type": "choice", "default": 6, "options": [[3, { "en": "3", "de": "3" }], [4, { "en": "4", "de": "4" }], [6, { "en": "6", "de": "6" }], [8, { "en": "8", "de": "8" }]],
+   "label": { "en": "Thickness of the wood", "de": "Dicke der Holzwände" }, "help": { "en": "In mm; 3 is white MDF", "de": "In mm; 3 ist weißes MDF" } },
   "ta": { "group": "acrylic", "type": "choice", "default": 5, "options": [[4, { "en": "4", "de": "4" }], [5, { "en": "5", "de": "5" }], [6, { "en": "6", "de": "6" }]],
    "label": { "en": "Pane thickness", "de": "Dicke der Scheiben" }, "help": { "en": "In mm", "de": "In mm" } },
   "joint": { "group": "make", "type": "choice", "default": "bracket", "options": [["bracket", { "en": "Brackets", "de": "Winkel" }], ["screw", { "en": "Screwed", "de": "Verschraubt" }]],

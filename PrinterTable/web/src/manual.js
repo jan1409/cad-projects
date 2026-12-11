@@ -1,6 +1,6 @@
 // The build sheet: one HTML file to read on a screen or print on A4, complete in itself (pictures inside, no files
 // beside it). Written at download time in the page's language; the page passes the pictures it takes of its 3-D view.
-import { barRest, buildSteps, cutLists, flatPart, groupName, itemUrl, levelRows, mm, priceSum, profileName, rowCount, rowName, sheetName, sheetSize, shoppingList,
+import { barRest, buildSteps, cutLists, flatPart, groupName, itemUrl, levelRows, mm, priceSum, printNotes, profileName, rowCount, rowName, sheetName, sheetSize, shoppingList,
   warningText, workList } from "./shopping.js";
 import { sourceHint, sourceName } from "./sources.js";
 
@@ -131,7 +131,7 @@ export function manualHtml(t, env, parts, { title, prices = {}, pictures = null,
       const price = prices[r.id], from = links(r);
       return [tick(rowName(t, r)), [esc(rowCount(t, r)), "r"], [esc(rowName(t, r)) + (from && `<br><small>${from}</small>`)],
         ...(any ? [[price > 0 ? euro(price) : "", "r"], [price > 0 ? euro(price * r.n) : "", "r"]] : [])];
-    })) + `</table>${g.id === "printed" ? `<p><small>${esc(t("table.printedNote"))}</small></p>` : ""}`).join("") +
+    })) + `</table>${g.id === "printed" ? printNotes(t, parts).map((p) => `<p><small>${esc(p)}</small></p>`).join("") : ""}`).join("") +
     (any ? `<p><strong>${esc(t("table.total"))}: ${euro(sum)}</strong> ${missing ? `<span class="muted">${esc(t("table.missing", { n: missing }))}</span>` : ""}</p>` : "");
 
   const cutting = `<h3>${esc(t("table.hProfiles"))}</h3><table>${head([["", "tick"], [t("table.thCount"), "r qty"], [t("table.thPart")], [t("table.thLength"), "r"]])}` +
@@ -172,7 +172,7 @@ export function manualHtml(t, env, parts, { title, prices = {}, pictures = null,
 <p class="kicker">${esc(t("table.fileManual"))}</p>
 <h1>${esc(title)}</h1>
 <p>${esc(t("table.mdSize", { l: env.L, b: env.B, h: env.H }))} ${env.top ? esc(t("table.mdHood", { h: env.H + env.hu + env.p + env.ta })) : ""}</p>
-<p>${esc(t("table.mdWeight", { m: env.mass }))}${env.tip === null ? "" : ` ${esc(t("table.mdTip", { f: env.tip, p: env.load, d: env.E.drawer_load, s: env.E.spool }))}`}</p>
+<p>${esc(t("table.mdWeight", { m: env.mass }))}${env.tip === null ? "" : ` ${esc(t("table.mdTip", { f: env.tip, p: env.load, d: env.E.drawer_load, s: env.E.spool, b: env.E.drybox }))}`}</p>
 ${env.warnings.map((w) => `<p class="warn">${esc(warningText(t, w))}</p>`).join("")}
 <nav class="links"><a href="#list">${esc(t("table.tabList"))}</a><a href="#cut">${esc(t("table.tabCut"))}</a><a href="#build">${esc(t("table.hSteps"))}</a><button type="button" onclick="print()">${esc(t("table.mnPrint"))}</button></nav>
 </div>
