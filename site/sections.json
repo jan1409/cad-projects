@@ -30,5 +30,13 @@
       "en": "Parametric Easter models, designed in SolidCraft. Set the size and the pattern, and your browser builds the print files: support-free, with tested fits. Nothing is uploaded.",
       "de": "Parametrische Ostermodelle, entworfen in SolidCraft. Stell Größe und Muster ein, und dein Browser baut die Druckdateien: ohne Stützen, mit getesteten Passungen. Nichts wird hochgeladen."
     }
+  },
+  {
+    "id": "workshop",
+    "title": { "en": "Workshop", "de": "Werkstatt" },
+    "lede": {
+      "en": "Things to build yourself, designed in SolidCraft. Set the size and the options, and you get the shopping list, the cutting plan and the drawings. Nothing is uploaded.",
+      "de": "Dinge zum Selbstbauen, entworfen in SolidCraft. Stell Größe und Ausstattung ein, und du bekommst Einkaufsliste, Zuschnitt und Zeichnungen. Nichts wird hochgeladen."
+    }
   }
 ]

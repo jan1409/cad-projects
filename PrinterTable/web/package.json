@@ -1,0 +1,16 @@
+{
+  "name": "printertable-web",
+  "private": true,
+  "type": "module",
+  "description": "Browser generator for the parametric printer table: 3-D view, shopping list, cut lists, DXF, STEP",
+  "scripts": {
+    "check": "node node/table_check.mjs",
+    "lists": "node node/table_build.mjs"
+  },
+  "dependencies": {
+    "fflate": "0.8.2",
+    "replicad": "1.1.0",
+    "replicad-opencascadejs": "1.1.0",
+    "three": "0.160.0"
+  }
+}

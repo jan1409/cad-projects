@@ -1,0 +1,86 @@
+"""Checks of the printer table master (PrinterTable/export/table.sc, or --in FILE), headless:
+every configuration row at several sizes: no failing feature, no two parts overlapping, the cut lists against
+their formulas. Exit code 1 on a failure. `--quick`: the default size only."""
+import json
+import os
+import subprocess
+import sys
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
+
+sys.stdout.reconfigure(encoding="utf-8")
+HERE = os.path.dirname(os.path.abspath(__file__))
+CLI = r"C:\Program Files\SolidCraft\solidcraft-cli.exe"
+SC = sys.argv[sys.argv.index("--in") + 1] if "--in" in sys.argv else os.path.join(HERE, "..", "..", "export", "table.sc")
+DEF = dict(L=800, B=800, H=900, hu=850, sd=150, tp=18, ta=5, p=40, hc=100, gw=45)
+ROWS = ["Basis", "Filament-Tisch", "Schubladen", "Umhausung oben", "Unterbau geschlossen", "Vollausbau"]
+SIZES = [{}, dict(L=500, B=700, H=800, hu=400), dict(L=1500, B=1000, H=1200, hu=1000), dict(L=800, B=600, H=900, sd=140),
+         dict(L=1200, B=650, H=1000, sd=220, tp=22, ta=4, hu=600), dict(tp=12, ta=6, hc=97, H=750),
+         dict(a1=650, a2=300, a3=550)]                                        # pulled out
+# the pull-out's own minimum: 600 mm slides between the fronts of posts and back
+OK = {"Filament-Tisch": lambda g: g["B"] >= 650 and g["H"] - g["tp"] - 40 - 480 >= g["hc"] + g["gw"] + 40 + g["tp"] + 20}
+
+
+def ok(row, g):
+    if row in ("Basis", "Filament-Tisch"):
+        return OK.get(row, lambda g: True)(g)
+    zO, zU = g["H"] - g["tp"] - 40, g["hc"] + g["gw"]
+    return zO - 2 * g["sd"] - g["tp"] - 40 - 45 >= zU + 40 + g["tp"] + 60       # room below the middle level
+
+
+def formulas(row, g):
+    on = {"Schubladen": 1, "Umhausung oben": 1, "Unterbau geschlossen": 1, "Vollausbau": 1}.get(row, 0)
+    top = row in ("Umhausung oben", "Vollausbau")
+    n = {}
+    n["Pfosten"] = (4, g["H"] + g["hu"] + 40 - g["hc"] if top else g["H"] - g["tp"] - g["hc"])
+    n["Längsträger"] = (4 + 2 * on + 2 * top, g["L"] - 80)
+    n["Querträger"] = (4 + 2 * on + 2 * top + 4 * on + 2 * (row == "Filament-Tisch"), g["B"] - 80)
+    n["Winkel"] = (2 * (n["Längsträger"][0] + n["Querträger"][0]), None)
+    return n
+
+
+def case(row, size):
+    g = {**DEF, **size}
+    with tempfile.TemporaryDirectory() as d:
+        s, out = os.path.join(d, "s.json"), os.path.join(d, "o.json")
+        steps = [{"command": "config.activate", "params": {"row": row}}]
+        if size:
+            steps.append({"command": "parameters.change", "params": {"changes": {k: f"{v} mm" for k, v in size.items()}}})
+        steps += [{"command": "inspect.measure", "params": {}}, {"command": "inspect.interference", "params": {}}]
+        json.dump({"commands": steps}, open(s, "w", encoding="utf8"))
+        r = subprocess.run([CLI, "run", s, "--in", SC, "--results", "--quiet", "--json-out", out], capture_output=True, text=True,
+                           encoding="utf8")
+        if r.returncode:
+            return [f"run failed: {r.stderr[-300:]}"], 0
+        res = json.load(open(out, encoding="utf8"))
+        res = res["results"] if isinstance(res, dict) else res
+    bodies, inter = res[-2]["bodies"], res[-1]
+    bad = [f"overlap {i['a']} / {i['b']}: {i.get('volume_mm3', i.get('volume', 0)):.2f} mm³" for i in inter["interferences"]]
+    bad += [f"unchecked {u}" for u in inter.get("unchecked", [])]
+    for kind, (count, length) in formulas(row, g).items():
+        mine = [b for b in bodies if b["name"].startswith(kind + " ")]
+        if len(mine) != count:
+            bad.append(f"{kind}: {len(mine)} instead of {count}")
+        for b in mine:
+            box = b.get("bbox") or b["bounding_box"]
+            size_ = sorted(box["max"][i] - box["min"][i] for i in range(3))
+            if length is not None and (abs(size_[2] - length) > 1e-3 or abs(size_[0] - 40) > 1e-3 or abs(size_[1] - 40) > 1e-3):
+                bad.append(f"{b['name']}: {size_} instead of 40 x 40 x {length}")
+    bad += [f"{b['name']}: not closed" for b in bodies if b.get("closed") is False]
+    return bad, len(bodies)
+
+
+def main():
+    todo = [(r, s) for s in (SIZES[:1] if "--quick" in sys.argv else SIZES) for r in ROWS if ok(r, {**DEF, **s})]
+    fails = 0
+    with ThreadPoolExecutor(4) as ex:
+        for (row, size), (bad, n) in zip(todo, ex.map(lambda t: case(*t), todo)):
+            print("FAIL" if bad else "ok  ", f"{row:22}", size or "Vorgabe", f"{n} Körper")
+            for b in bad[:12]:
+                print("      ", b)
+            fails += bool(bad)
+    print(f"{len(todo)} cases, {fails} failed")
+    sys.exit(1 if fails else 0)
+
+
+main()

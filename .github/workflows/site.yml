@@ -16,6 +16,8 @@ on:
       - "Christmas/spec/**"
       - "Easter/web/**"
       - "Easter/spec/**"
+      - "PrinterTable/web/**"
+      - "PrinterTable/spec/**"
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/site.yml"

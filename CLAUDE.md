@@ -85,6 +85,12 @@ Printers: Prusa XL (360 × 360 mm bed) and Bambu Lab X1C with AMS (256 mm, colou
   `src/bunny_legs.js` (pads fused into the paw, painted by position beyond the sole, `pad_filament`). A 45°/45° corner
   that ends within the 0.2 mm first layer prints on the bed (`ridgeCheck`'s `layer1`). PrusaSlicer crashes on an
   object that floats (the pads alone): slice them in their paw's object.
+- `PrinterTable/` – parametric 3D-printer table of aluminium profiles (slot 8, 40 × 40; site section `workshop`), for building,
+  not printing. Master `Printer_table_v1.sc` (snapshot `solidcraft/printer_table.sc`, six rows), built and checked by
+  `solidcraft/table_gen/`; rules `spec/table_spec.md`, parts and roadmap `concept/KONZEPT.md` (German). Generator `web/`
+  (README): shopping list with dealers (`src/sources.js`), cutting plan, HTML build sheet with pictures (`src/manual.js`),
+  DXF, STEP; `node/table_test.mjs` (in `npm test`), `node/table_check.mjs` (against the master). It warns about tipping: a
+  full spool pull-out can tip an empty table. The photos that inspired it are others' product photos: never publish.
 - `_input/` – design input from Jan (photos, sliced plates), git-ignored: phone photos carry GPS EXIF data
 - `Gridfinity/web/` – browser generators: Rugged Case (`app/`), boxes (`bin/`), baseplates (`baseplate/`), tool insert (`insert/`),
   label jig (`jig/`: UV printing jig for 10 label plates, xTool O1 Omni 330 × 420 mm)
@@ -93,7 +99,7 @@ Printers: Prusa XL (360 × 360 mm bed) and Bambu Lab X1C with AMS (256 mm, colou
 - `site/` – generator website: overview page, `models.json` registry, `build.mjs`, `test.mjs`, self-updating server + Docker
   (see its README and DEPLOY.md), Cloudflare Worker config `wrangler.json` (CLOUD.md)
 - `.github/workflows/` – `site.yml` (push to `main` → test → release `site-<version>` → Cloudflare deploy), `server-image.yml` (→ `ghcr.io/jan1409/cad-site`)
-- npm workspaces (`Gridfinity/web`, `Christmas/web`, `Easter/web`, `site`): run `npm install`, `npm test`, `npm run build` and `npm run serve` at the repo root; packages are hoisted to the root `node_modules`
+- npm workspaces (`Gridfinity/web`, `Christmas/web`, `Easter/web`, `PrinterTable/web`, `site`): run `npm install`, `npm test`, `npm run build` and `npm run serve` at the repo root; packages are hoisted to the root `node_modules`
 
 ## Fusion
 - Fusion exposes an MCP server at `http://127.0.0.1:27182/mcp`, registered user-wide as `fusion`. Its tools only load when Fusion runs
@@ -187,7 +193,7 @@ Printers: Prusa XL (360 × 360 mm bed) and Bambu Lab X1C with AMS (256 mm, colou
   - From outside: the same build on the Cloudflare Worker `cad-site` (`https://cad-site.<subdomain>.workers.dev`, static files
     only) behind Cloudflare Access (e-mail list, one-time code; free up to 50 users). `site.yml` deploys it after the release
     when the secret `CLOUDFLARE_API_TOKEN` exists (`site/CLOUD.md`). Limits: 25 MiB per file, 20,000 files (`npm test` checks).
-  - The overview page has sections (`site/sections.json`: Gridfinity, SKÅDIS models, Christmas, Easter; later SKÅDIS parametric); every
+  - The overview page has sections (`site/sections.json`: Gridfinity, SKÅDIS models, Christmas, Easter, Workshop; later SKÅDIS parametric); every
     `models.json` entry names its `section` and a `kind`: `generator` (default) or `download`.
   - A generator page needs a `<!--site:nav-->` marker in its `index.html` and must reference the shared libraries as
     `./vendor/…`. Register it in `site/models.json` and add a smoke build to `site/test.mjs`.

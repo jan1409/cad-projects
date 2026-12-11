@@ -293,5 +293,23 @@
       { "en": "Keyed bayonet and ear plugs, fit tested in PLA", "de": "Kodiertes Bajonett und Steckohren, in PLA getestet" },
       { "en": "STL per part, 3MF, build sheet, fit test", "de": "STL je Teil, 3MF, Bauanleitung, Passprobe" }
     ]
+  },
+  {
+    "id": "printer-table",
+    "section": "workshop",
+    "title": { "en": "Parametric 3D Printer Table", "de": "Parametrischer 3D-Druckertisch" },
+    "summary": {
+      "en": "A table made of 40 × 40 aluminium profiles, with castors, plates, drawers or a pull-out for filament spools, and an acrylic enclosure above, below or both.",
+      "de": "Ein Tisch aus Aluminiumprofilen 40 × 40, mit Rollen, Platten, Schubladen oder Spulenauszug und Plexiglas-Umhausung oben, unten oder beides."
+    },
+    "app": "../PrinterTable/web/table",
+    "modules": "../PrinterTable/web/src",
+    "spec": "../PrinterTable/spec/table_params.json",
+    "image": "../PrinterTable/web/table/card.png",
+    "facts": [
+      { "en": "{L.min}–{L.max} mm wide, {B.min}–{B.max} mm deep", "de": "{L.min}–{L.max} mm breit, {B.min}–{B.max} mm tief" },
+      { "en": "Shopping list with your own prices", "de": "Einkaufsliste mit deinen Preisen" },
+      { "en": "Cutting plan, build sheet, DXF, STEP", "de": "Zuschnitt, Bauanleitung, DXF, STEP" }
+    ]
   }
 ]

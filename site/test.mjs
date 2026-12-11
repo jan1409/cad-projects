@@ -2,7 +2,7 @@
 //   geometry  smallest, default and largest case, boxes and baseplates build with watertight parts
 //             (Gridfinity/web/node/sweep.mjs --one, bin_build.mjs, plate_build.mjs); tool inserts from fixture tools
 //             (insert_build.mjs), boxes stack on each other (stack_fit.mjs); the Christmas generators, the Easter
-//             egg and the bunnies (Christmas/web/node/*_build.mjs, Easter/web/node/egg_build.mjs, bunny_build.mjs)
+//             egg and the bunnies (Christmas/web/node/*_build.mjs, Easter/web/node/egg_build.mjs, bunny_build.mjs); the printer table (PrinterTable/web/node/table_test.mjs)
 //   tracing   tools on synthetic photos of a sheet are traced to within the limits of trace_check.mjs
 //   layout    baseplate fitting and splitting (pieces fit the bed and add up, rotations dedupe)
 //   registry  models.json and sections.json fit together; download models list existing, valid, unique files
@@ -271,6 +271,13 @@ if (!args.includes("--skip-geometry")) {
       });
     }
   }
+  // printer table: every preset and 600 random tables (no overlaps, lists add up, both languages), the STEP file's
+  // volumes (PrinterTable/web/node/table_test.mjs; against the SolidCraft master: table_check.mjs, runs locally)
+  await step("geometry printer table", () => {
+    const out = execFileSync(process.execPath, [path.join(root, "PrinterTable/web/node/table_test.mjs"), "--step"], { encoding: "utf8", maxBuffer: 1 << 26 });
+    const rows = out.split("\n").filter((l) => l.startsWith("|"));
+    assert.ok(rows.length >= 8 && rows.every((r) => r.trim().endsWith("| ok |")), rows.join("\n"));
+  });
   await step("geometry boxes stack (standard, label, tool inserts)", () => {
     const out = execFileSync(process.execPath, [path.join(root, "Gridfinity/web/node/stack_fit.mjs")], { encoding: "utf8", maxBuffer: 1 << 26 });
     assert.ok(out.includes("all ok"), out.split("\n").filter((l) => /WRONG|problem/.test(l)).join("\n"));
@@ -640,6 +647,7 @@ await step("translations", async () => {
   const dlStrings = (await import("./download/strings.js")).default;
   const treeStrings = (await import("../Christmas/web/src/strings.js")).default;
   const eggStrings = (await import("../Easter/web/src/strings.js")).default;
+  const tableStrings = (await import("../PrinterTable/web/src/strings.js")).default;
   const { buildSheet: downloadSheet } = await import("./download/sheet.js");
   const problems = [];
   const holes = (s) => [...s.matchAll(/\{(\w+(?::\d)?)\}/g)].map((m) => m[1]);
@@ -656,7 +664,7 @@ await step("translations", async () => {
     const sets = LANGS.map((l) => [...new Set(forms(v[l]).flatMap(holes))].sort().join(" "));
     if (sets.some((s) => s !== sets[0])) problems.push(`${where}: placeholders ${LANGS.map((l, i) => `${l} {${sets[i]}}`).join(" vs ")}`);
   };
-  const dicts = { site: siteStrings, grid: gridStrings, portal: portalStrings, dl: dlStrings, tree: treeStrings, egg: eggStrings };
+  const dicts = { site: siteStrings, grid: gridStrings, portal: portalStrings, dl: dlStrings, tree: treeStrings, egg: eggStrings, table: tableStrings };
   for (const [name, dict] of Object.entries(dicts)) for (const [k, v] of Object.entries(dict)) text(v, `${name} ${k}`);
   for (const m of readJson("models.json")) {
     text(m.title, `models.json ${m.id} title`);
@@ -739,10 +747,20 @@ await step("translations", async () => {
     text(p.help, `bunny_params.json ${k} help`);
     for (const [o, label] of p.options ?? []) text(label, `bunny_params.json ${k} option ${o}`);
   }
+  const tableSpec = JSON.parse(fs.readFileSync(path.join(root, "PrinterTable/spec/table_params.json"), "utf8"));
+  text(tableSpec.title, "table_params.json title");
+  for (const g of tableSpec.groups) text(g.label, `table_params.json group ${g.id}`);
+  for (const p of tableSpec.presets) text(p.label, `table_params.json preset ${p.id}`);
+  for (const [k, p] of Object.entries(tableSpec.parameters)) {
+    text(p.label, `table_params.json ${k} label`);
+    text(p.help, `table_params.json ${k} help`);
+    for (const [o, label] of p.options ?? []) text(label, `table_params.json ${k} option ${o}`);
+    if (!tableSpec.groups.some((g) => g.id === p.group)) problems.push(`table_params.json ${k}: unknown group "${p.group}"`);
+  }
   // keys are only written as literals: "ns.key" in the code, data-i18n="key" and data-i18n-attr="attr:key;…" in pages
   const keysIn = (rel) => {
     const s = fs.readFileSync(path.join(root, rel), "utf8"), keys = new Set();
-    for (const m of s.matchAll(/["'](?:site|portal|update|common|case|box|plate|tool|jig|sheet|dl|tree|star|plugstar|corestar|egg|bunny)\.[A-Za-z]\w*["']/g)) keys.add(m[0].slice(1, -1));
+    for (const m of s.matchAll(/["'](?:site|portal|update|common|case|box|plate|tool|jig|sheet|dl|tree|star|plugstar|corestar|egg|bunny|table)\.[A-Za-z]\w*["']/g)) keys.add(m[0].slice(1, -1));
     for (const [, attr] of s.matchAll(/data-i18n-attr="([^"]+)"/g)) for (const pair of attr.split(";")) keys.add(pair.split(":")[1].trim());
     return [...keys].filter((k) => !/\.(m?js|json|html|css|md|png)$/.test(k)); // not file names like "portal.js"
   };
@@ -756,6 +774,7 @@ await step("translations", async () => {
       ...files("Christmas/web/src", /\.js$/).filter((f) => !f.endsWith("strings.js"))], // the Christmas pages' texts
     egg: [...files("Easter/web/egg", /^(index\.html|.*\.js)$/), ...files("Easter/web/bunny", /^(index\.html|.*\.js)$/),
       ...files("Easter/web/src", /\.js$/).filter((f) => !f.endsWith("strings.js"))], // the egg's and the bunnies' texts
+    table: [...files("PrinterTable/web/table", /^(index\.html|.*\.js)$/), ...files("PrinterTable/web/src", /\.js$/).filter((f) => !f.endsWith("strings.js"))],
     site: ["site/build.mjs"], // the nav bar
   };
   const used = new Set();

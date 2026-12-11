@@ -1,0 +1,6497 @@
+{
+ "commands": [
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "L",
+    "expression": "800 mm",
+    "comment": "Länge (Breite von vorn)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "B",
+    "expression": "800 mm",
+    "comment": "Tiefe"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "H",
+    "expression": "900 mm",
+    "comment": "Höhe bis Oberkante Tischplatte"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hu",
+    "expression": "850 mm",
+    "comment": "Umhausung oben: lichte Höhe über der Tischplatte"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sd",
+    "expression": "150 mm",
+    "comment": "Höhe je Schublade (mindestens 140)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "tp",
+    "expression": "18 mm",
+    "comment": "Dicke der Platten"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ta",
+    "expression": "5 mm",
+    "comment": "Dicke der Plexiglas-Scheiben"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "a1",
+    "expression": "0 mm",
+    "comment": "Schublade 1 (oben) herausgezogen um"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "a2",
+    "expression": "0 mm",
+    "comment": "Schublade 2 herausgezogen um"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "a3",
+    "expression": "0 mm",
+    "comment": "Spulenauszug herausgezogen um"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ob",
+    "expression": "0",
+    "comment": "1 = Pfosten laufen für die Umhausung oben durch (setzt die Konfiguration)",
+    "unit": ""
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "p",
+    "expression": "40 mm",
+    "comment": "Profilmaß (Nut 8, 40x40): nicht ändern"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hc",
+    "expression": "100 mm",
+    "comment": "Bauhöhe der Rollen"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "gw",
+    "expression": "45 mm",
+    "comment": "Abstand Pfostenende bis Unterkante Bodenrahmen (Platz für die Winkel)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sp",
+    "expression": "13 mm",
+    "comment": "Platz je Seite für den Vollauszug (12,7 + Luft)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "tb",
+    "expression": "12 mm",
+    "comment": "Wandstärke der Schubladenkästen"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "tf",
+    "expression": "16 mm",
+    "comment": "Dicke der Schubladenfronten"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "gd",
+    "expression": "4 mm",
+    "comment": "Abstand der Türen vor den Pfosten (Dichtband)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "zU",
+    "expression": "hc + gw",
+    "comment": "Unterkante Bodenrahmen"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "zO",
+    "expression": "H - tp - p",
+    "comment": "Unterkante Tischrahmen"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hm",
+    "expression": "zO - 2*sd",
+    "comment": "Oberkante der Mittelplatte"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "zM",
+    "expression": "hm - tp - p",
+    "comment": "Unterkante Mittelrahmen"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "zT",
+    "expression": "H - tp + ob*(tp + hu + p)",
+    "comment": "Oberkante der Pfosten"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "wb",
+    "expression": "L - 2*p - 2*sp",
+    "comment": "Außenbreite der Schubladenkästen"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "SL",
+    "expression": "max(min(floor((B - 50 mm)/50 mm)*50 mm, 700 mm), 250 mm)",
+    "comment": "Länge der Schubladenschienen"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "zS",
+    "expression": "zO - 480 mm",
+    "comment": "Unterkante Spulenauszug"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "nS",
+    "expression": "floor((wb - 2*tb)/72 mm)",
+    "comment": "Spulen je Reihe",
+    "unit": ""
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "0 mm",
+    "name": "Profil 8 40x40 leicht"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -20,
+      16
+     ],
+     [
+      -18.8284,
+      18.8284
+     ],
+     [
+      -16,
+      20
+     ],
+     [
+      -4.1,
+      20
+     ],
+     [
+      -4.1,
+      15.5
+     ],
+     [
+      -10,
+      15.5
+     ],
+     [
+      -10,
+      11.4142
+     ],
+     [
+      -6.3358,
+      7.75
+     ],
+     [
+      6.3358,
+      7.75
+     ],
+     [
+      10,
+      11.4142
+     ],
+     [
+      10,
+      15.5
+     ],
+     [
+      4.1,
+      15.5
+     ],
+     [
+      4.1,
+      20
+     ],
+     [
+      16,
+      20
+     ],
+     [
+      18.8284,
+      18.8284
+     ],
+     [
+      20,
+      16
+     ],
+     [
+      20,
+      4.1
+     ],
+     [
+      15.5,
+      4.1
+     ],
+     [
+      15.5,
+      10
+     ],
+     [
+      11.4142,
+      10
+     ],
+     [
+      7.75,
+      6.3358
+     ],
+     [
+      7.75,
+      -6.3358
+     ],
+     [
+      11.4142,
+      -10
+     ],
+     [
+      15.5,
+      -10
+     ],
+     [
+      15.5,
+      -4.1
+     ],
+     [
+      20,
+      -4.1
+     ],
+     [
+      20,
+      -16
+     ],
+     [
+      18.8284,
+      -18.8284
+     ],
+     [
+      16,
+      -20
+     ],
+     [
+      4.1,
+      -20
+     ],
+     [
+      4.1,
+      -15.5
+     ],
+     [
+      10,
+      -15.5
+     ],
+     [
+      10,
+      -11.4142
+     ],
+     [
+      6.3358,
+      -7.75
+     ],
+     [
+      -6.3358,
+      -7.75
+     ],
+     [
+      -10,
+      -11.4142
+     ],
+     [
+      -10,
+      -15.5
+     ],
+     [
+      -4.1,
+      -15.5
+     ],
+     [
+      -4.1,
+      -20
+     ],
+     [
+      -16,
+      -20
+     ],
+     [
+      -18.8284,
+      -18.8284
+     ],
+     [
+      -20,
+      -16
+     ],
+     [
+      -20,
+      -4.1
+     ],
+     [
+      -15.5,
+      -4.1
+     ],
+     [
+      -15.5,
+      -10
+     ],
+     [
+      -11.4142,
+      -10
+     ],
+     [
+      -7.75,
+      -6.3358
+     ],
+     [
+      -7.75,
+      6.3358
+     ],
+     [
+      -11.4142,
+      10
+     ],
+     [
+      -15.5,
+      10
+     ],
+     [
+      -15.5,
+      4.1
+     ],
+     [
+      -20,
+      4.1
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      11.3,
+      11.3
+     ],
+     [
+      11.3,
+      18.3
+     ],
+     [
+      17.1,
+      18.3
+     ],
+     [
+      18.3,
+      17.1
+     ],
+     [
+      18.3,
+      11.3
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      11.3,
+      -11.3
+     ],
+     [
+      18.3,
+      -11.3
+     ],
+     [
+      18.3,
+      -17.1
+     ],
+     [
+      17.1,
+      -18.3
+     ],
+     [
+      11.3,
+      -18.3
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -11.3,
+      -11.3
+     ],
+     [
+      -11.3,
+      -18.3
+     ],
+     [
+      -17.1,
+      -18.3
+     ],
+     [
+      -18.3,
+      -17.1
+     ],
+     [
+      -18.3,
+      -11.3
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -11.3,
+      11.3
+     ],
+     [
+      -18.3,
+      11.3
+     ],
+     [
+      -18.3,
+      17.1
+     ],
+     [
+      -17.1,
+      18.3
+     ],
+     [
+      -11.3,
+      18.3
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     0,
+     0
+    ],
+    "radius": 3.4
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "-(B/2 - p/2)",
+    "name": "L Pfosten vorn"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(L/2 - p/2)",
+      "-hc"
+     ],
+     [
+      "-(L/2 - p/2)",
+      "-zT"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(L/2 - p/2)",
+      "-hc"
+     ],
+     [
+      "(L/2 - p/2)",
+      "-zT"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "frame.member",
+   "params": {
+    "sketch": "L Pfosten vorn",
+    "profile_sketch": "Profil 8 40x40 leicht",
+    "body_name": "Pfosten vorn",
+    "corner": "none",
+    "name": "P Pfosten vorn"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "(B/2 - p/2)",
+    "name": "L Pfosten hinten"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(L/2 - p/2)",
+      "-hc"
+     ],
+     [
+      "-(L/2 - p/2)",
+      "-zT"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(L/2 - p/2)",
+      "-hc"
+     ],
+     [
+      "(L/2 - p/2)",
+      "-zT"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "frame.member",
+   "params": {
+    "sketch": "L Pfosten hinten",
+    "profile_sketch": "Profil 8 40x40 leicht",
+    "body_name": "Pfosten hinten",
+    "corner": "none",
+    "name": "P Pfosten hinten"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "zU + p/2",
+    "name": "L Längsträger unten"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(L/2 - p)",
+      "-(B/2 - p/2)"
+     ],
+     [
+      "L/2 - p",
+      "-(B/2 - p/2)"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(L/2 - p)",
+      "(B/2 - p/2)"
+     ],
+     [
+      "L/2 - p",
+      "(B/2 - p/2)"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "frame.member",
+   "params": {
+    "sketch": "L Längsträger unten",
+    "profile_sketch": "Profil 8 40x40 leicht",
+    "body_name": "Längsträger unten",
+    "corner": "none",
+    "name": "P Längsträger unten"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "zU + p/2",
+    "name": "L Querträger unten"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(L/2 - p/2)",
+      "-(B/2 - p)"
+     ],
+     [
+      "-(L/2 - p/2)",
+      "B/2 - p"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(L/2 - p/2)",
+      "-(B/2 - p)"
+     ],
+     [
+      "(L/2 - p/2)",
+      "B/2 - p"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "frame.member",
+   "params": {
+    "sketch": "L Querträger unten",
+    "profile_sketch": "Profil 8 40x40 leicht",
+    "body_name": "Querträger unten",
+    "corner": "none",
+    "name": "P Querträger unten"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "zO + p/2",
+    "name": "L Längsträger oben"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(L/2 - p)",
+      "-(B/2 - p/2)"
+     ],
+     [
+      "L/2 - p",
+      "-(B/2 - p/2)"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(L/2 - p)",
+      "(B/2 - p/2)"
+     ],
+     [
+      "L/2 - p",
+      "(B/2 - p/2)"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "frame.member",
+   "params": {
+    "sketch": "L Längsträger oben",
+    "profile_sketch": "Profil 8 40x40 leicht",
+    "body_name": "Längsträger oben",
+    "corner": "none",
+    "name": "P Längsträger oben"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "zO + p/2",
+    "name": "L Querträger oben"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(L/2 - p/2)",
+      "-(B/2 - p)"
+     ],
+     [
+      "-(L/2 - p/2)",
+      "B/2 - p"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(L/2 - p/2)",
+      "-(B/2 - p)"
+     ],
+     [
+      "(L/2 - p/2)",
+      "B/2 - p"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "frame.member",
+   "params": {
+    "sketch": "L Querträger oben",
+    "profile_sketch": "Profil 8 40x40 leicht",
+    "body_name": "Querträger oben",
+    "corner": "none",
+    "name": "P Querträger oben"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "-B/2 + 1 mm",
+    "name": "S Winkel unten vorn"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(L/2 - p - 0 mm)",
+      "-(zU - 0 mm)"
+     ],
+     [
+      "-(L/2 - p - 40 mm)",
+      "-(zU - 0 mm)"
+     ],
+     [
+      "-(L/2 - p - 40 mm)",
+      "-(zU - 6 mm)"
+     ],
+     [
+      "-(L/2 - p - 6 mm)",
+      "-(zU - 40 mm)"
+     ],
+     [
+      "-(L/2 - p - 0 mm)",
+      "-(zU - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(L/2 - p - 0 mm)",
+      "-(zU - 0 mm)"
+     ],
+     [
+      "(L/2 - p - 40 mm)",
+      "-(zU - 0 mm)"
+     ],
+     [
+      "(L/2 - p - 40 mm)",
+      "-(zU - 6 mm)"
+     ],
+     [
+      "(L/2 - p - 6 mm)",
+      "-(zU - 40 mm)"
+     ],
+     [
+      "(L/2 - p - 0 mm)",
+      "-(zU - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Winkel unten vorn",
+    "distance": "38 mm",
+    "name": "Winkel unten vorn",
+    "body_names": [
+     "Winkel unten vorn L",
+     "Winkel unten vorn R"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "B/2 - 39 mm",
+    "name": "S Winkel unten hinten"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(L/2 - p - 0 mm)",
+      "-(zU - 0 mm)"
+     ],
+     [
+      "-(L/2 - p - 40 mm)",
+      "-(zU - 0 mm)"
+     ],
+     [
+      "-(L/2 - p - 40 mm)",
+      "-(zU - 6 mm)"
+     ],
+     [
+      "-(L/2 - p - 6 mm)",
+      "-(zU - 40 mm)"
+     ],
+     [
+      "-(L/2 - p - 0 mm)",
+      "-(zU - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(L/2 - p - 0 mm)",
+      "-(zU - 0 mm)"
+     ],
+     [
+      "(L/2 - p - 40 mm)",
+      "-(zU - 0 mm)"
+     ],
+     [
+      "(L/2 - p - 40 mm)",
+      "-(zU - 6 mm)"
+     ],
+     [
+      "(L/2 - p - 6 mm)",
+      "-(zU - 40 mm)"
+     ],
+     [
+      "(L/2 - p - 0 mm)",
+      "-(zU - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Winkel unten hinten",
+    "distance": "38 mm",
+    "name": "Winkel unten hinten",
+    "body_names": [
+     "Winkel unten hinten L",
+     "Winkel unten hinten R"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "-L/2 + 1 mm",
+    "name": "S Winkel unten links"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(B/2 - p - 0 mm)",
+      "(zU - 0 mm)"
+     ],
+     [
+      "-(B/2 - p - 40 mm)",
+      "(zU - 0 mm)"
+     ],
+     [
+      "-(B/2 - p - 40 mm)",
+      "(zU - 6 mm)"
+     ],
+     [
+      "-(B/2 - p - 6 mm)",
+      "(zU - 40 mm)"
+     ],
+     [
+      "-(B/2 - p - 0 mm)",
+      "(zU - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(B/2 - p - 0 mm)",
+      "(zU - 0 mm)"
+     ],
+     [
+      "(B/2 - p - 40 mm)",
+      "(zU - 0 mm)"
+     ],
+     [
+      "(B/2 - p - 40 mm)",
+      "(zU - 6 mm)"
+     ],
+     [
+      "(B/2 - p - 6 mm)",
+      "(zU - 40 mm)"
+     ],
+     [
+      "(B/2 - p - 0 mm)",
+      "(zU - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Winkel unten links",
+    "distance": "38 mm",
+    "name": "Winkel unten links",
+    "body_names": [
+     "Winkel unten links V",
+     "Winkel unten links H"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "L/2 - 39 mm",
+    "name": "S Winkel unten rechts"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(B/2 - p - 0 mm)",
+      "(zU - 0 mm)"
+     ],
+     [
+      "-(B/2 - p - 40 mm)",
+      "(zU - 0 mm)"
+     ],
+     [
+      "-(B/2 - p - 40 mm)",
+      "(zU - 6 mm)"
+     ],
+     [
+      "-(B/2 - p - 6 mm)",
+      "(zU - 40 mm)"
+     ],
+     [
+      "-(B/2 - p - 0 mm)",
+      "(zU - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(B/2 - p - 0 mm)",
+      "(zU - 0 mm)"
+     ],
+     [
+      "(B/2 - p - 40 mm)",
+      "(zU - 0 mm)"
+     ],
+     [
+      "(B/2 - p - 40 mm)",
+      "(zU - 6 mm)"
+     ],
+     [
+      "(B/2 - p - 6 mm)",
+      "(zU - 40 mm)"
+     ],
+     [
+      "(B/2 - p - 0 mm)",
+      "(zU - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Winkel unten rechts",
+    "distance": "38 mm",
+    "name": "Winkel unten rechts",
+    "body_names": [
+     "Winkel unten rechts V",
+     "Winkel unten rechts H"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "-B/2 + 1 mm",
+    "name": "S Winkel oben vorn"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(L/2 - p - 0 mm)",
+      "-(zO - 0 mm)"
+     ],
+     [
+      "-(L/2 - p - 40 mm)",
+      "-(zO - 0 mm)"
+     ],
+     [
+      "-(L/2 - p - 40 mm)",
+      "-(zO - 6 mm)"
+     ],
+     [
+      "-(L/2 - p - 6 mm)",
+      "-(zO - 40 mm)"
+     ],
+     [
+      "-(L/2 - p - 0 mm)",
+      "-(zO - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(L/2 - p - 0 mm)",
+      "-(zO - 0 mm)"
+     ],
+     [
+      "(L/2 - p - 40 mm)",
+      "-(zO - 0 mm)"
+     ],
+     [
+      "(L/2 - p - 40 mm)",
+      "-(zO - 6 mm)"
+     ],
+     [
+      "(L/2 - p - 6 mm)",
+      "-(zO - 40 mm)"
+     ],
+     [
+      "(L/2 - p - 0 mm)",
+      "-(zO - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Winkel oben vorn",
+    "distance": "38 mm",
+    "name": "Winkel oben vorn",
+    "body_names": [
+     "Winkel oben vorn L",
+     "Winkel oben vorn R"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "B/2 - 39 mm",
+    "name": "S Winkel oben hinten"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(L/2 - p - 0 mm)",
+      "-(zO - 0 mm)"
+     ],
+     [
+      "-(L/2 - p - 40 mm)",
+      "-(zO - 0 mm)"
+     ],
+     [
+      "-(L/2 - p - 40 mm)",
+      "-(zO - 6 mm)"
+     ],
+     [
+      "-(L/2 - p - 6 mm)",
+      "-(zO - 40 mm)"
+     ],
+     [
+      "-(L/2 - p - 0 mm)",
+      "-(zO - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(L/2 - p - 0 mm)",
+      "-(zO - 0 mm)"
+     ],
+     [
+      "(L/2 - p - 40 mm)",
+      "-(zO - 0 mm)"
+     ],
+     [
+      "(L/2 - p - 40 mm)",
+      "-(zO - 6 mm)"
+     ],
+     [
+      "(L/2 - p - 6 mm)",
+      "-(zO - 40 mm)"
+     ],
+     [
+      "(L/2 - p - 0 mm)",
+      "-(zO - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Winkel oben hinten",
+    "distance": "38 mm",
+    "name": "Winkel oben hinten",
+    "body_names": [
+     "Winkel oben hinten L",
+     "Winkel oben hinten R"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "-L/2 + 1 mm",
+    "name": "S Winkel oben links"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(B/2 - p - 0 mm)",
+      "(zO - 0 mm)"
+     ],
+     [
+      "-(B/2 - p - 40 mm)",
+      "(zO - 0 mm)"
+     ],
+     [
+      "-(B/2 - p - 40 mm)",
+      "(zO - 6 mm)"
+     ],
+     [
+      "-(B/2 - p - 6 mm)",
+      "(zO - 40 mm)"
+     ],
+     [
+      "-(B/2 - p - 0 mm)",
+      "(zO - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(B/2 - p - 0 mm)",
+      "(zO - 0 mm)"
+     ],
+     [
+      "(B/2 - p - 40 mm)",
+      "(zO - 0 mm)"
+     ],
+     [
+      "(B/2 - p - 40 mm)",
+      "(zO - 6 mm)"
+     ],
+     [
+      "(B/2 - p - 6 mm)",
+      "(zO - 40 mm)"
+     ],
+     [
+      "(B/2 - p - 0 mm)",
+      "(zO - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Winkel oben links",
+    "distance": "38 mm",
+    "name": "Winkel oben links",
+    "body_names": [
+     "Winkel oben links V",
+     "Winkel oben links H"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "L/2 - 39 mm",
+    "name": "S Winkel oben rechts"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(B/2 - p - 0 mm)",
+      "(zO - 0 mm)"
+     ],
+     [
+      "-(B/2 - p - 40 mm)",
+      "(zO - 0 mm)"
+     ],
+     [
+      "-(B/2 - p - 40 mm)",
+      "(zO - 6 mm)"
+     ],
+     [
+      "-(B/2 - p - 6 mm)",
+      "(zO - 40 mm)"
+     ],
+     [
+      "-(B/2 - p - 0 mm)",
+      "(zO - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(B/2 - p - 0 mm)",
+      "(zO - 0 mm)"
+     ],
+     [
+      "(B/2 - p - 40 mm)",
+      "(zO - 0 mm)"
+     ],
+     [
+      "(B/2 - p - 40 mm)",
+      "(zO - 6 mm)"
+     ],
+     [
+      "(B/2 - p - 6 mm)",
+      "(zO - 40 mm)"
+     ],
+     [
+      "(B/2 - p - 0 mm)",
+      "(zO - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Winkel oben rechts",
+    "distance": "38 mm",
+    "name": "Winkel oben rechts",
+    "body_names": [
+     "Winkel oben rechts V",
+     "Winkel oben rechts H"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "H - tp",
+    "name": "S Tischplatte"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-L/2",
+      "-B/2"
+     ],
+     [
+      "L/2",
+      "-B/2"
+     ],
+     [
+      "L/2",
+      "B/2"
+     ],
+     [
+      "-L/2",
+      "B/2"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Tischplatte",
+    "distance": "tp",
+    "name": "Tischplatte",
+    "body_name": "Tischplatte"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "zU + p",
+    "name": "S Bodenplatte"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-L/2 + (p + 1 mm)",
+      "-B/2"
+     ],
+     [
+      "L/2 - (p + 1 mm)",
+      "-B/2"
+     ],
+     [
+      "L/2 - (p + 1 mm)",
+      "-B/2 + (p + 1 mm)"
+     ],
+     [
+      "L/2",
+      "-B/2 + (p + 1 mm)"
+     ],
+     [
+      "L/2",
+      "B/2 - (p + 1 mm)"
+     ],
+     [
+      "L/2 - (p + 1 mm)",
+      "B/2 - (p + 1 mm)"
+     ],
+     [
+      "L/2 - (p + 1 mm)",
+      "B/2"
+     ],
+     [
+      "-L/2 + (p + 1 mm)",
+      "B/2"
+     ],
+     [
+      "-L/2 + (p + 1 mm)",
+      "B/2 - (p + 1 mm)"
+     ],
+     [
+      "-L/2",
+      "B/2 - (p + 1 mm)"
+     ],
+     [
+      "-L/2",
+      "-B/2 + (p + 1 mm)"
+     ],
+     [
+      "-L/2 + (p + 1 mm)",
+      "-B/2 + (p + 1 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Bodenplatte",
+    "distance": "tp",
+    "name": "Bodenplatte",
+    "body_name": "Bodenplatte"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "zU",
+    "name": "S Schraublöcher Platten"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "-L/4",
+     "-(B/2 - p/2)"
+    ],
+    "radius": "3.3 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "-L/4",
+     "(B/2 - p/2)"
+    ],
+    "radius": "3.3 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "L/4",
+     "-(B/2 - p/2)"
+    ],
+    "radius": "3.3 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "L/4",
+     "(B/2 - p/2)"
+    ],
+    "radius": "3.3 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "-(L/2 - p/2)",
+     "-B/4"
+    ],
+    "radius": "3.3 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "-(L/2 - p/2)",
+     "B/4"
+    ],
+    "radius": "3.3 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "(L/2 - p/2)",
+     "-B/4"
+    ],
+    "radius": "3.3 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "(L/2 - p/2)",
+     "B/4"
+    ],
+    "radius": "3.3 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Schraublöcher Platten",
+    "through_all": true,
+    "operation": "cut",
+    "targets": [
+     "Tischplatte",
+     "Bodenplatte"
+    ],
+    "name": "Schraublöcher Platten"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "75 mm",
+    "height": "28 mm",
+    "base": [
+     "-(L/2 - p/2) - 14 mm",
+     "-(B/2 - p/2) + 30 mm",
+     "37.5 mm"
+    ],
+    "axis": "X",
+    "operation": "new",
+    "body_name": "Rad VL",
+    "name": "K Rad VL"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "50 mm",
+    "height": "hc - 84 mm",
+    "base": [
+     "-(L/2 - p/2)",
+     "-(B/2 - p/2)",
+     "84 mm"
+    ],
+    "operation": "new",
+    "body_name": "Gabel VL",
+    "name": "K Gabel VL"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-(L/2 - p/2) - 20 mm",
+     "-(B/2 - p/2) - 22 mm",
+     "79 mm"
+    ],
+    "length": "40 mm",
+    "width": "66 mm",
+    "height": "5 mm",
+    "operation": "join",
+    "targets": [
+     "Gabel VL"
+    ],
+    "name": "K Gabel VL 1"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-(L/2 - p/2) - 20 mm",
+     "-(B/2 - p/2) + 10 mm",
+     "28 mm"
+    ],
+    "length": "4 mm",
+    "width": "34 mm",
+    "height": "52 mm",
+    "operation": "join",
+    "targets": [
+     "Gabel VL"
+    ],
+    "name": "K Gabel VL 2"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-(L/2 - p/2) + 16 mm",
+     "-(B/2 - p/2) + 10 mm",
+     "28 mm"
+    ],
+    "length": "4 mm",
+    "width": "34 mm",
+    "height": "52 mm",
+    "operation": "join",
+    "targets": [
+     "Gabel VL"
+    ],
+    "name": "K Gabel VL 3"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "75 mm",
+    "height": "28 mm",
+    "base": [
+     "(L/2 - p/2) - 14 mm",
+     "-(B/2 - p/2) + 30 mm",
+     "37.5 mm"
+    ],
+    "axis": "X",
+    "operation": "new",
+    "body_name": "Rad VR",
+    "name": "K Rad VR"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "50 mm",
+    "height": "hc - 84 mm",
+    "base": [
+     "(L/2 - p/2)",
+     "-(B/2 - p/2)",
+     "84 mm"
+    ],
+    "operation": "new",
+    "body_name": "Gabel VR",
+    "name": "K Gabel VR"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "(L/2 - p/2) - 20 mm",
+     "-(B/2 - p/2) - 22 mm",
+     "79 mm"
+    ],
+    "length": "40 mm",
+    "width": "66 mm",
+    "height": "5 mm",
+    "operation": "join",
+    "targets": [
+     "Gabel VR"
+    ],
+    "name": "K Gabel VR 1"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "(L/2 - p/2) - 20 mm",
+     "-(B/2 - p/2) + 10 mm",
+     "28 mm"
+    ],
+    "length": "4 mm",
+    "width": "34 mm",
+    "height": "52 mm",
+    "operation": "join",
+    "targets": [
+     "Gabel VR"
+    ],
+    "name": "K Gabel VR 2"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "(L/2 - p/2) + 16 mm",
+     "-(B/2 - p/2) + 10 mm",
+     "28 mm"
+    ],
+    "length": "4 mm",
+    "width": "34 mm",
+    "height": "52 mm",
+    "operation": "join",
+    "targets": [
+     "Gabel VR"
+    ],
+    "name": "K Gabel VR 3"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "75 mm",
+    "height": "28 mm",
+    "base": [
+     "-(L/2 - p/2) - 14 mm",
+     "(B/2 - p/2) + 30 mm",
+     "37.5 mm"
+    ],
+    "axis": "X",
+    "operation": "new",
+    "body_name": "Rad HL",
+    "name": "K Rad HL"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "50 mm",
+    "height": "hc - 84 mm",
+    "base": [
+     "-(L/2 - p/2)",
+     "(B/2 - p/2)",
+     "84 mm"
+    ],
+    "operation": "new",
+    "body_name": "Gabel HL",
+    "name": "K Gabel HL"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-(L/2 - p/2) - 20 mm",
+     "(B/2 - p/2) - 22 mm",
+     "79 mm"
+    ],
+    "length": "40 mm",
+    "width": "66 mm",
+    "height": "5 mm",
+    "operation": "join",
+    "targets": [
+     "Gabel HL"
+    ],
+    "name": "K Gabel HL 1"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-(L/2 - p/2) - 20 mm",
+     "(B/2 - p/2) + 10 mm",
+     "28 mm"
+    ],
+    "length": "4 mm",
+    "width": "34 mm",
+    "height": "52 mm",
+    "operation": "join",
+    "targets": [
+     "Gabel HL"
+    ],
+    "name": "K Gabel HL 2"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-(L/2 - p/2) + 16 mm",
+     "(B/2 - p/2) + 10 mm",
+     "28 mm"
+    ],
+    "length": "4 mm",
+    "width": "34 mm",
+    "height": "52 mm",
+    "operation": "join",
+    "targets": [
+     "Gabel HL"
+    ],
+    "name": "K Gabel HL 3"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "75 mm",
+    "height": "28 mm",
+    "base": [
+     "(L/2 - p/2) - 14 mm",
+     "(B/2 - p/2) + 30 mm",
+     "37.5 mm"
+    ],
+    "axis": "X",
+    "operation": "new",
+    "body_name": "Rad HR",
+    "name": "K Rad HR"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "50 mm",
+    "height": "hc - 84 mm",
+    "base": [
+     "(L/2 - p/2)",
+     "(B/2 - p/2)",
+     "84 mm"
+    ],
+    "operation": "new",
+    "body_name": "Gabel HR",
+    "name": "K Gabel HR"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "(L/2 - p/2) - 20 mm",
+     "(B/2 - p/2) - 22 mm",
+     "79 mm"
+    ],
+    "length": "40 mm",
+    "width": "66 mm",
+    "height": "5 mm",
+    "operation": "join",
+    "targets": [
+     "Gabel HR"
+    ],
+    "name": "K Gabel HR 1"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "(L/2 - p/2) - 20 mm",
+     "(B/2 - p/2) + 10 mm",
+     "28 mm"
+    ],
+    "length": "4 mm",
+    "width": "34 mm",
+    "height": "52 mm",
+    "operation": "join",
+    "targets": [
+     "Gabel HR"
+    ],
+    "name": "K Gabel HR 2"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "(L/2 - p/2) + 16 mm",
+     "(B/2 - p/2) + 10 mm",
+     "28 mm"
+    ],
+    "length": "4 mm",
+    "width": "34 mm",
+    "height": "52 mm",
+    "operation": "join",
+    "targets": [
+     "Gabel HR"
+    ],
+    "name": "K Gabel HR 3"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "zM + p/2",
+    "name": "L Längsträger mitte"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(L/2 - p)",
+      "-(B/2 - p/2)"
+     ],
+     [
+      "L/2 - p",
+      "-(B/2 - p/2)"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(L/2 - p)",
+      "(B/2 - p/2)"
+     ],
+     [
+      "L/2 - p",
+      "(B/2 - p/2)"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "frame.member",
+   "params": {
+    "sketch": "L Längsträger mitte",
+    "profile_sketch": "Profil 8 40x40 leicht",
+    "body_name": "Längsträger mitte",
+    "corner": "none",
+    "name": "P Längsträger mitte"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "zM + p/2",
+    "name": "L Querträger mitte"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(L/2 - p/2)",
+      "-(B/2 - p)"
+     ],
+     [
+      "-(L/2 - p/2)",
+      "B/2 - p"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(L/2 - p/2)",
+      "-(B/2 - p)"
+     ],
+     [
+      "(L/2 - p/2)",
+      "B/2 - p"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "frame.member",
+   "params": {
+    "sketch": "L Querträger mitte",
+    "profile_sketch": "Profil 8 40x40 leicht",
+    "body_name": "Querträger mitte",
+    "corner": "none",
+    "name": "P Querträger mitte"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "-B/2 + 1 mm",
+    "name": "S Winkel mitte vorn"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(L/2 - p - 0 mm)",
+      "-(zM - 0 mm)"
+     ],
+     [
+      "-(L/2 - p - 40 mm)",
+      "-(zM - 0 mm)"
+     ],
+     [
+      "-(L/2 - p - 40 mm)",
+      "-(zM - 6 mm)"
+     ],
+     [
+      "-(L/2 - p - 6 mm)",
+      "-(zM - 40 mm)"
+     ],
+     [
+      "-(L/2 - p - 0 mm)",
+      "-(zM - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(L/2 - p - 0 mm)",
+      "-(zM - 0 mm)"
+     ],
+     [
+      "(L/2 - p - 40 mm)",
+      "-(zM - 0 mm)"
+     ],
+     [
+      "(L/2 - p - 40 mm)",
+      "-(zM - 6 mm)"
+     ],
+     [
+      "(L/2 - p - 6 mm)",
+      "-(zM - 40 mm)"
+     ],
+     [
+      "(L/2 - p - 0 mm)",
+      "-(zM - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Winkel mitte vorn",
+    "distance": "38 mm",
+    "name": "Winkel mitte vorn",
+    "body_names": [
+     "Winkel mitte vorn L",
+     "Winkel mitte vorn R"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "B/2 - 39 mm",
+    "name": "S Winkel mitte hinten"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(L/2 - p - 0 mm)",
+      "-(zM - 0 mm)"
+     ],
+     [
+      "-(L/2 - p - 40 mm)",
+      "-(zM - 0 mm)"
+     ],
+     [
+      "-(L/2 - p - 40 mm)",
+      "-(zM - 6 mm)"
+     ],
+     [
+      "-(L/2 - p - 6 mm)",
+      "-(zM - 40 mm)"
+     ],
+     [
+      "-(L/2 - p - 0 mm)",
+      "-(zM - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(L/2 - p - 0 mm)",
+      "-(zM - 0 mm)"
+     ],
+     [
+      "(L/2 - p - 40 mm)",
+      "-(zM - 0 mm)"
+     ],
+     [
+      "(L/2 - p - 40 mm)",
+      "-(zM - 6 mm)"
+     ],
+     [
+      "(L/2 - p - 6 mm)",
+      "-(zM - 40 mm)"
+     ],
+     [
+      "(L/2 - p - 0 mm)",
+      "-(zM - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Winkel mitte hinten",
+    "distance": "38 mm",
+    "name": "Winkel mitte hinten",
+    "body_names": [
+     "Winkel mitte hinten L",
+     "Winkel mitte hinten R"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "-L/2 + 1 mm",
+    "name": "S Winkel mitte links"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(B/2 - p - 0 mm)",
+      "(zM - 0 mm)"
+     ],
+     [
+      "-(B/2 - p - 40 mm)",
+      "(zM - 0 mm)"
+     ],
+     [
+      "-(B/2 - p - 40 mm)",
+      "(zM - 6 mm)"
+     ],
+     [
+      "-(B/2 - p - 6 mm)",
+      "(zM - 40 mm)"
+     ],
+     [
+      "-(B/2 - p - 0 mm)",
+      "(zM - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(B/2 - p - 0 mm)",
+      "(zM - 0 mm)"
+     ],
+     [
+      "(B/2 - p - 40 mm)",
+      "(zM - 0 mm)"
+     ],
+     [
+      "(B/2 - p - 40 mm)",
+      "(zM - 6 mm)"
+     ],
+     [
+      "(B/2 - p - 6 mm)",
+      "(zM - 40 mm)"
+     ],
+     [
+      "(B/2 - p - 0 mm)",
+      "(zM - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Winkel mitte links",
+    "distance": "38 mm",
+    "name": "Winkel mitte links",
+    "body_names": [
+     "Winkel mitte links V",
+     "Winkel mitte links H"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "L/2 - 39 mm",
+    "name": "S Winkel mitte rechts"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(B/2 - p - 0 mm)",
+      "(zM - 0 mm)"
+     ],
+     [
+      "-(B/2 - p - 40 mm)",
+      "(zM - 0 mm)"
+     ],
+     [
+      "-(B/2 - p - 40 mm)",
+      "(zM - 6 mm)"
+     ],
+     [
+      "-(B/2 - p - 6 mm)",
+      "(zM - 40 mm)"
+     ],
+     [
+      "-(B/2 - p - 0 mm)",
+      "(zM - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(B/2 - p - 0 mm)",
+      "(zM - 0 mm)"
+     ],
+     [
+      "(B/2 - p - 40 mm)",
+      "(zM - 0 mm)"
+     ],
+     [
+      "(B/2 - p - 40 mm)",
+      "(zM - 6 mm)"
+     ],
+     [
+      "(B/2 - p - 6 mm)",
+      "(zM - 40 mm)"
+     ],
+     [
+      "(B/2 - p - 0 mm)",
+      "(zM - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Winkel mitte rechts",
+    "distance": "38 mm",
+    "name": "Winkel mitte rechts",
+    "body_names": [
+     "Winkel mitte rechts V",
+     "Winkel mitte rechts H"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "hm - tp",
+    "name": "S Mittelplatte"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-L/2 + (p + 1 mm)",
+      "-B/2"
+     ],
+     [
+      "L/2 - (p + 1 mm)",
+      "-B/2"
+     ],
+     [
+      "L/2 - (p + 1 mm)",
+      "-B/2 + (p + 1 mm)"
+     ],
+     [
+      "L/2",
+      "-B/2 + (p + 1 mm)"
+     ],
+     [
+      "L/2",
+      "B/2 - (p + 1 mm)"
+     ],
+     [
+      "L/2 - (p + 1 mm)",
+      "B/2 - (p + 1 mm)"
+     ],
+     [
+      "L/2 - (p + 1 mm)",
+      "B/2"
+     ],
+     [
+      "-L/2 + (p + 1 mm)",
+      "B/2"
+     ],
+     [
+      "-L/2 + (p + 1 mm)",
+      "B/2 - (p + 1 mm)"
+     ],
+     [
+      "-L/2",
+      "B/2 - (p + 1 mm)"
+     ],
+     [
+      "-L/2",
+      "-B/2 + (p + 1 mm)"
+     ],
+     [
+      "-L/2 + (p + 1 mm)",
+      "-B/2 + (p + 1 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Mittelplatte",
+    "distance": "tp",
+    "name": "Mittelplatte",
+    "body_name": "Mittelplatte"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "zM",
+    "name": "S Schraublöcher Mittelplatte"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "-L/4",
+     "-(B/2 - p/2)"
+    ],
+    "radius": "3.3 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "-L/4",
+     "(B/2 - p/2)"
+    ],
+    "radius": "3.3 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "L/4",
+     "-(B/2 - p/2)"
+    ],
+    "radius": "3.3 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "L/4",
+     "(B/2 - p/2)"
+    ],
+    "radius": "3.3 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "-(L/2 - p/2)",
+     "-B/4"
+    ],
+    "radius": "3.3 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "-(L/2 - p/2)",
+     "B/4"
+    ],
+    "radius": "3.3 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "(L/2 - p/2)",
+     "-B/4"
+    ],
+    "radius": "3.3 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "(L/2 - p/2)",
+     "B/4"
+    ],
+    "radius": "3.3 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Schraublöcher Mittelplatte",
+    "through_all": true,
+    "operation": "cut",
+    "targets": [
+     "Mittelplatte"
+    ],
+    "name": "Schraublöcher Mittelplatte"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "zO - 1*sd + 45 mm + p/2",
+    "name": "L Querträger Schiene 1"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(L/2 - p/2)",
+      "-(B/2 - p)"
+     ],
+     [
+      "-(L/2 - p/2)",
+      "B/2 - p"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(L/2 - p/2)",
+      "-(B/2 - p)"
+     ],
+     [
+      "(L/2 - p/2)",
+      "B/2 - p"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "frame.member",
+   "params": {
+    "sketch": "L Querträger Schiene 1",
+    "profile_sketch": "Profil 8 40x40 leicht",
+    "body_name": "Querträger Schiene 1",
+    "corner": "none",
+    "name": "P Querträger Schiene 1"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "-L/2 + 1 mm",
+    "name": "S Winkel Schiene 1 links"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(B/2 - p - 0 mm)",
+      "(zO - 1*sd + 45 mm - 0 mm)"
+     ],
+     [
+      "-(B/2 - p - 40 mm)",
+      "(zO - 1*sd + 45 mm - 0 mm)"
+     ],
+     [
+      "-(B/2 - p - 40 mm)",
+      "(zO - 1*sd + 45 mm - 6 mm)"
+     ],
+     [
+      "-(B/2 - p - 6 mm)",
+      "(zO - 1*sd + 45 mm - 40 mm)"
+     ],
+     [
+      "-(B/2 - p - 0 mm)",
+      "(zO - 1*sd + 45 mm - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(B/2 - p - 0 mm)",
+      "(zO - 1*sd + 45 mm - 0 mm)"
+     ],
+     [
+      "(B/2 - p - 40 mm)",
+      "(zO - 1*sd + 45 mm - 0 mm)"
+     ],
+     [
+      "(B/2 - p - 40 mm)",
+      "(zO - 1*sd + 45 mm - 6 mm)"
+     ],
+     [
+      "(B/2 - p - 6 mm)",
+      "(zO - 1*sd + 45 mm - 40 mm)"
+     ],
+     [
+      "(B/2 - p - 0 mm)",
+      "(zO - 1*sd + 45 mm - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Winkel Schiene 1 links",
+    "distance": "38 mm",
+    "name": "Winkel Schiene 1 links",
+    "body_names": [
+     "Winkel Schiene 1 links V",
+     "Winkel Schiene 1 links H"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "L/2 - 39 mm",
+    "name": "S Winkel Schiene 1 rechts"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(B/2 - p - 0 mm)",
+      "(zO - 1*sd + 45 mm - 0 mm)"
+     ],
+     [
+      "-(B/2 - p - 40 mm)",
+      "(zO - 1*sd + 45 mm - 0 mm)"
+     ],
+     [
+      "-(B/2 - p - 40 mm)",
+      "(zO - 1*sd + 45 mm - 6 mm)"
+     ],
+     [
+      "-(B/2 - p - 6 mm)",
+      "(zO - 1*sd + 45 mm - 40 mm)"
+     ],
+     [
+      "-(B/2 - p - 0 mm)",
+      "(zO - 1*sd + 45 mm - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(B/2 - p - 0 mm)",
+      "(zO - 1*sd + 45 mm - 0 mm)"
+     ],
+     [
+      "(B/2 - p - 40 mm)",
+      "(zO - 1*sd + 45 mm - 0 mm)"
+     ],
+     [
+      "(B/2 - p - 40 mm)",
+      "(zO - 1*sd + 45 mm - 6 mm)"
+     ],
+     [
+      "(B/2 - p - 6 mm)",
+      "(zO - 1*sd + 45 mm - 40 mm)"
+     ],
+     [
+      "(B/2 - p - 0 mm)",
+      "(zO - 1*sd + 45 mm - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Winkel Schiene 1 rechts",
+    "distance": "38 mm",
+    "name": "Winkel Schiene 1 rechts",
+    "body_names": [
+     "Winkel Schiene 1 rechts V",
+     "Winkel Schiene 1 rechts H"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-(L/2 - p)",
+     "-B/2 + 2 mm",
+     "zO - 1*sd + 42.5 mm"
+    ],
+    "length": "sp",
+    "width": "SL",
+    "height": "45 mm",
+    "body_name": "Vollauszug 1 links",
+    "operation": "new",
+    "name": "K Vollauszug 1 links"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "wb/2",
+     "-B/2 + 2 mm",
+     "zO - 1*sd + 42.5 mm"
+    ],
+    "length": "sp",
+    "width": "SL",
+    "height": "45 mm",
+    "body_name": "Vollauszug 1 rechts",
+    "operation": "new",
+    "name": "K Vollauszug 1 rechts"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-L/2 + 1 mm",
+     "-B/2 - 1 mm - a1 - tf",
+     "zO - 1*sd + 3 mm"
+    ],
+    "length": "L - 2 mm",
+    "width": "tf",
+    "height": "sd - 3 mm",
+    "body_name": "Schublade 1 Front",
+    "operation": "new",
+    "name": "K Schublade 1 Front"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-wb/2",
+     "-B/2 - 1 mm - a1",
+     "zO - 1*sd + 9 mm"
+    ],
+    "length": "wb",
+    "width": "SL",
+    "height": "6 mm",
+    "body_name": "Schublade 1 Boden",
+    "operation": "new",
+    "name": "K Schublade 1 Boden"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-wb/2",
+     "-B/2 - 1 mm - a1",
+     "zO - 1*sd + 15 mm"
+    ],
+    "length": "tb",
+    "width": "SL",
+    "height": "sd - 65 mm",
+    "body_name": "Schublade 1 links",
+    "operation": "new",
+    "name": "K Schublade 1 links"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "wb/2 - tb",
+     "-B/2 - 1 mm - a1",
+     "zO - 1*sd + 15 mm"
+    ],
+    "length": "tb",
+    "width": "SL",
+    "height": "sd - 65 mm",
+    "body_name": "Schublade 1 rechts",
+    "operation": "new",
+    "name": "K Schublade 1 rechts"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-wb/2 + tb",
+     "-B/2 - 1 mm - a1",
+     "zO - 1*sd + 15 mm"
+    ],
+    "length": "wb - 2*tb",
+    "width": "tb",
+    "height": "sd - 65 mm",
+    "body_name": "Schublade 1 vorn",
+    "operation": "new",
+    "name": "K Schublade 1 vorn"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-wb/2 + tb",
+     "-B/2 - 1 mm - a1 + SL - tb",
+     "zO - 1*sd + 15 mm"
+    ],
+    "length": "wb - 2*tb",
+    "width": "tb",
+    "height": "sd - 65 mm",
+    "body_name": "Schublade 1 hinten",
+    "operation": "new",
+    "name": "K Schublade 1 hinten"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "zO - 1*sd + sd/2 - 5 mm",
+    "name": "S Griff 1"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-64 mm",
+      "-B/2 - 1 mm - a1 - tf - 0 mm"
+     ],
+     [
+      "-64 mm",
+      "-B/2 - 1 mm - a1 - tf - 30 mm"
+     ],
+     [
+      "64 mm",
+      "-B/2 - 1 mm - a1 - tf - 30 mm"
+     ],
+     [
+      "64 mm",
+      "-B/2 - 1 mm - a1 - tf - 0 mm"
+     ],
+     [
+      "52 mm",
+      "-B/2 - 1 mm - a1 - tf - 0 mm"
+     ],
+     [
+      "52 mm",
+      "-B/2 - 1 mm - a1 - tf - 20 mm"
+     ],
+     [
+      "-52 mm",
+      "-B/2 - 1 mm - a1 - tf - 20 mm"
+     ],
+     [
+      "-52 mm",
+      "-B/2 - 1 mm - a1 - tf - 0 mm"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Griff 1",
+    "distance": "14 mm",
+    "name": "Griff 1",
+    "body_name": "Griff 1"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "zO - 2*sd + 45 mm + p/2",
+    "name": "L Querträger Schiene 2"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(L/2 - p/2)",
+      "-(B/2 - p)"
+     ],
+     [
+      "-(L/2 - p/2)",
+      "B/2 - p"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(L/2 - p/2)",
+      "-(B/2 - p)"
+     ],
+     [
+      "(L/2 - p/2)",
+      "B/2 - p"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "frame.member",
+   "params": {
+    "sketch": "L Querträger Schiene 2",
+    "profile_sketch": "Profil 8 40x40 leicht",
+    "body_name": "Querträger Schiene 2",
+    "corner": "none",
+    "name": "P Querträger Schiene 2"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "-L/2 + 1 mm",
+    "name": "S Winkel Schiene 2 links"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(B/2 - p - 0 mm)",
+      "(zO - 2*sd + 45 mm - 0 mm)"
+     ],
+     [
+      "-(B/2 - p - 40 mm)",
+      "(zO - 2*sd + 45 mm - 0 mm)"
+     ],
+     [
+      "-(B/2 - p - 40 mm)",
+      "(zO - 2*sd + 45 mm - 6 mm)"
+     ],
+     [
+      "-(B/2 - p - 6 mm)",
+      "(zO - 2*sd + 45 mm - 40 mm)"
+     ],
+     [
+      "-(B/2 - p - 0 mm)",
+      "(zO - 2*sd + 45 mm - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(B/2 - p - 0 mm)",
+      "(zO - 2*sd + 45 mm - 0 mm)"
+     ],
+     [
+      "(B/2 - p - 40 mm)",
+      "(zO - 2*sd + 45 mm - 0 mm)"
+     ],
+     [
+      "(B/2 - p - 40 mm)",
+      "(zO - 2*sd + 45 mm - 6 mm)"
+     ],
+     [
+      "(B/2 - p - 6 mm)",
+      "(zO - 2*sd + 45 mm - 40 mm)"
+     ],
+     [
+      "(B/2 - p - 0 mm)",
+      "(zO - 2*sd + 45 mm - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Winkel Schiene 2 links",
+    "distance": "38 mm",
+    "name": "Winkel Schiene 2 links",
+    "body_names": [
+     "Winkel Schiene 2 links V",
+     "Winkel Schiene 2 links H"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "L/2 - 39 mm",
+    "name": "S Winkel Schiene 2 rechts"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(B/2 - p - 0 mm)",
+      "(zO - 2*sd + 45 mm - 0 mm)"
+     ],
+     [
+      "-(B/2 - p - 40 mm)",
+      "(zO - 2*sd + 45 mm - 0 mm)"
+     ],
+     [
+      "-(B/2 - p - 40 mm)",
+      "(zO - 2*sd + 45 mm - 6 mm)"
+     ],
+     [
+      "-(B/2 - p - 6 mm)",
+      "(zO - 2*sd + 45 mm - 40 mm)"
+     ],
+     [
+      "-(B/2 - p - 0 mm)",
+      "(zO - 2*sd + 45 mm - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(B/2 - p - 0 mm)",
+      "(zO - 2*sd + 45 mm - 0 mm)"
+     ],
+     [
+      "(B/2 - p - 40 mm)",
+      "(zO - 2*sd + 45 mm - 0 mm)"
+     ],
+     [
+      "(B/2 - p - 40 mm)",
+      "(zO - 2*sd + 45 mm - 6 mm)"
+     ],
+     [
+      "(B/2 - p - 6 mm)",
+      "(zO - 2*sd + 45 mm - 40 mm)"
+     ],
+     [
+      "(B/2 - p - 0 mm)",
+      "(zO - 2*sd + 45 mm - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Winkel Schiene 2 rechts",
+    "distance": "38 mm",
+    "name": "Winkel Schiene 2 rechts",
+    "body_names": [
+     "Winkel Schiene 2 rechts V",
+     "Winkel Schiene 2 rechts H"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-(L/2 - p)",
+     "-B/2 + 2 mm",
+     "zO - 2*sd + 42.5 mm"
+    ],
+    "length": "sp",
+    "width": "SL",
+    "height": "45 mm",
+    "body_name": "Vollauszug 2 links",
+    "operation": "new",
+    "name": "K Vollauszug 2 links"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "wb/2",
+     "-B/2 + 2 mm",
+     "zO - 2*sd + 42.5 mm"
+    ],
+    "length": "sp",
+    "width": "SL",
+    "height": "45 mm",
+    "body_name": "Vollauszug 2 rechts",
+    "operation": "new",
+    "name": "K Vollauszug 2 rechts"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-L/2 + 1 mm",
+     "-B/2 - 1 mm - a2 - tf",
+     "zO - 2*sd + 3 mm"
+    ],
+    "length": "L - 2 mm",
+    "width": "tf",
+    "height": "sd - 3 mm",
+    "body_name": "Schublade 2 Front",
+    "operation": "new",
+    "name": "K Schublade 2 Front"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-wb/2",
+     "-B/2 - 1 mm - a2",
+     "zO - 2*sd + 9 mm"
+    ],
+    "length": "wb",
+    "width": "SL",
+    "height": "6 mm",
+    "body_name": "Schublade 2 Boden",
+    "operation": "new",
+    "name": "K Schublade 2 Boden"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-wb/2",
+     "-B/2 - 1 mm - a2",
+     "zO - 2*sd + 15 mm"
+    ],
+    "length": "tb",
+    "width": "SL",
+    "height": "sd - 65 mm",
+    "body_name": "Schublade 2 links",
+    "operation": "new",
+    "name": "K Schublade 2 links"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "wb/2 - tb",
+     "-B/2 - 1 mm - a2",
+     "zO - 2*sd + 15 mm"
+    ],
+    "length": "tb",
+    "width": "SL",
+    "height": "sd - 65 mm",
+    "body_name": "Schublade 2 rechts",
+    "operation": "new",
+    "name": "K Schublade 2 rechts"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-wb/2 + tb",
+     "-B/2 - 1 mm - a2",
+     "zO - 2*sd + 15 mm"
+    ],
+    "length": "wb - 2*tb",
+    "width": "tb",
+    "height": "sd - 65 mm",
+    "body_name": "Schublade 2 vorn",
+    "operation": "new",
+    "name": "K Schublade 2 vorn"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-wb/2 + tb",
+     "-B/2 - 1 mm - a2 + SL - tb",
+     "zO - 2*sd + 15 mm"
+    ],
+    "length": "wb - 2*tb",
+    "width": "tb",
+    "height": "sd - 65 mm",
+    "body_name": "Schublade 2 hinten",
+    "operation": "new",
+    "name": "K Schublade 2 hinten"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "zO - 2*sd + sd/2 - 5 mm",
+    "name": "S Griff 2"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-64 mm",
+      "-B/2 - 1 mm - a2 - tf - 0 mm"
+     ],
+     [
+      "-64 mm",
+      "-B/2 - 1 mm - a2 - tf - 30 mm"
+     ],
+     [
+      "64 mm",
+      "-B/2 - 1 mm - a2 - tf - 30 mm"
+     ],
+     [
+      "64 mm",
+      "-B/2 - 1 mm - a2 - tf - 0 mm"
+     ],
+     [
+      "52 mm",
+      "-B/2 - 1 mm - a2 - tf - 0 mm"
+     ],
+     [
+      "52 mm",
+      "-B/2 - 1 mm - a2 - tf - 20 mm"
+     ],
+     [
+      "-52 mm",
+      "-B/2 - 1 mm - a2 - tf - 20 mm"
+     ],
+     [
+      "-52 mm",
+      "-B/2 - 1 mm - a2 - tf - 0 mm"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Griff 2",
+    "distance": "14 mm",
+    "name": "Griff 2",
+    "body_name": "Griff 2"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "zS + 20 mm + p/2",
+    "name": "L Querträger Spulen"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(L/2 - p/2)",
+      "-(B/2 - p)"
+     ],
+     [
+      "-(L/2 - p/2)",
+      "B/2 - p"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(L/2 - p/2)",
+      "-(B/2 - p)"
+     ],
+     [
+      "(L/2 - p/2)",
+      "B/2 - p"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "frame.member",
+   "params": {
+    "sketch": "L Querträger Spulen",
+    "profile_sketch": "Profil 8 40x40 leicht",
+    "body_name": "Querträger Spulen",
+    "corner": "none",
+    "name": "P Querträger Spulen"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "-L/2 + 1 mm",
+    "name": "S Winkel Spulen links"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(B/2 - p - 0 mm)",
+      "(zS + 20 mm - 0 mm)"
+     ],
+     [
+      "-(B/2 - p - 40 mm)",
+      "(zS + 20 mm - 0 mm)"
+     ],
+     [
+      "-(B/2 - p - 40 mm)",
+      "(zS + 20 mm - 6 mm)"
+     ],
+     [
+      "-(B/2 - p - 6 mm)",
+      "(zS + 20 mm - 40 mm)"
+     ],
+     [
+      "-(B/2 - p - 0 mm)",
+      "(zS + 20 mm - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(B/2 - p - 0 mm)",
+      "(zS + 20 mm - 0 mm)"
+     ],
+     [
+      "(B/2 - p - 40 mm)",
+      "(zS + 20 mm - 0 mm)"
+     ],
+     [
+      "(B/2 - p - 40 mm)",
+      "(zS + 20 mm - 6 mm)"
+     ],
+     [
+      "(B/2 - p - 6 mm)",
+      "(zS + 20 mm - 40 mm)"
+     ],
+     [
+      "(B/2 - p - 0 mm)",
+      "(zS + 20 mm - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Winkel Spulen links",
+    "distance": "38 mm",
+    "name": "Winkel Spulen links",
+    "body_names": [
+     "Winkel Spulen links V",
+     "Winkel Spulen links H"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "L/2 - 39 mm",
+    "name": "S Winkel Spulen rechts"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(B/2 - p - 0 mm)",
+      "(zS + 20 mm - 0 mm)"
+     ],
+     [
+      "-(B/2 - p - 40 mm)",
+      "(zS + 20 mm - 0 mm)"
+     ],
+     [
+      "-(B/2 - p - 40 mm)",
+      "(zS + 20 mm - 6 mm)"
+     ],
+     [
+      "-(B/2 - p - 6 mm)",
+      "(zS + 20 mm - 40 mm)"
+     ],
+     [
+      "-(B/2 - p - 0 mm)",
+      "(zS + 20 mm - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(B/2 - p - 0 mm)",
+      "(zS + 20 mm - 0 mm)"
+     ],
+     [
+      "(B/2 - p - 40 mm)",
+      "(zS + 20 mm - 0 mm)"
+     ],
+     [
+      "(B/2 - p - 40 mm)",
+      "(zS + 20 mm - 6 mm)"
+     ],
+     [
+      "(B/2 - p - 6 mm)",
+      "(zS + 20 mm - 40 mm)"
+     ],
+     [
+      "(B/2 - p - 0 mm)",
+      "(zS + 20 mm - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Winkel Spulen rechts",
+    "distance": "38 mm",
+    "name": "Winkel Spulen rechts",
+    "body_names": [
+     "Winkel Spulen rechts V",
+     "Winkel Spulen rechts H"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-(L/2 - p)",
+     "-B/2 + 2 mm",
+     "zS + 17.5 mm"
+    ],
+    "length": "sp",
+    "width": "600 mm",
+    "height": "45 mm",
+    "body_name": "Vollauszug Spulen links",
+    "operation": "new",
+    "name": "K Vollauszug Spulen links"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "wb/2",
+     "-B/2 + 2 mm",
+     "zS + 17.5 mm"
+    ],
+    "length": "sp",
+    "width": "600 mm",
+    "height": "45 mm",
+    "body_name": "Vollauszug Spulen rechts",
+    "operation": "new",
+    "name": "K Vollauszug Spulen rechts"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "-wb/2",
+    "name": "S Wange links"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-B/2 + 5 mm - a3 + 0 mm",
+      "zS + 0 mm"
+     ],
+     [
+      "-B/2 + 5 mm - a3 + 600 mm",
+      "zS + 0 mm"
+     ],
+     [
+      "-B/2 + 5 mm - a3 + 600 mm",
+      "zS + 270 mm"
+     ],
+     [
+      "-B/2 + 5 mm - a3 + 370 mm",
+      "zS + 270 mm"
+     ],
+     [
+      "-B/2 + 5 mm - a3 + 0 mm",
+      "zS + 62 mm"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Wange links",
+    "distance": "tb",
+    "name": "Wange links",
+    "body_name": "Wange links"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "wb/2 - tb",
+    "name": "S Wange rechts"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-B/2 + 5 mm - a3 + 0 mm",
+      "zS + 0 mm"
+     ],
+     [
+      "-B/2 + 5 mm - a3 + 600 mm",
+      "zS + 0 mm"
+     ],
+     [
+      "-B/2 + 5 mm - a3 + 600 mm",
+      "zS + 270 mm"
+     ],
+     [
+      "-B/2 + 5 mm - a3 + 370 mm",
+      "zS + 270 mm"
+     ],
+     [
+      "-B/2 + 5 mm - a3 + 0 mm",
+      "zS + 62 mm"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Wange rechts",
+    "distance": "tb",
+    "name": "Wange rechts",
+    "body_name": "Wange rechts"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-wb/2 + tb",
+     "-B/2 + 5 mm - a3 + 0 mm",
+     "zS"
+    ],
+    "length": "wb - 2*tb",
+    "width": "12 mm",
+    "height": "60 mm",
+    "body_name": "Spulenauszug Leiste vorn",
+    "operation": "new",
+    "name": "K Spulenauszug Leiste vorn"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-wb/2 + tb",
+     "-B/2 + 5 mm - a3 + 588 mm",
+     "zS"
+    ],
+    "length": "wb - 2*tb",
+    "width": "12 mm",
+    "height": "120 mm",
+    "body_name": "Spulenauszug Leiste hinten",
+    "operation": "new",
+    "name": "K Spulenauszug Leiste hinten"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "16 mm",
+    "height": "wb - 2*tb",
+    "axis": "X",
+    "operation": "new",
+    "body_name": "Stange 1",
+    "name": "K Stange 1",
+    "base": [
+     "-wb/2 + tb",
+     "-B/2 + 5 mm - a3 + 53 mm",
+     "zS + 22.5 mm"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "16 mm",
+    "height": "wb - 2*tb",
+    "axis": "X",
+    "operation": "new",
+    "body_name": "Stange 2",
+    "name": "K Stange 2",
+    "base": [
+     "-wb/2 + tb",
+     "-B/2 + 5 mm - a3 + 177 mm",
+     "zS + 22.5 mm"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "180 mm",
+    "height": "60 mm",
+    "axis": "X",
+    "name": "K Spule 1 0",
+    "base": [
+     "-(nS - 1)*36 mm + -30 mm",
+     "-B/2 + 5 mm - a3 + 115 mm",
+     "zS + 111 mm"
+    ],
+    "operation": "new",
+    "body_name": "Spule 1"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "200 mm",
+    "height": "5 mm",
+    "axis": "X",
+    "name": "K Spule 1 1",
+    "base": [
+     "-(nS - 1)*36 mm + -33 mm",
+     "-B/2 + 5 mm - a3 + 115 mm",
+     "zS + 111 mm"
+    ],
+    "operation": "join",
+    "targets": [
+     "Spule 1"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "200 mm",
+    "height": "5 mm",
+    "axis": "X",
+    "name": "K Spule 1 2",
+    "base": [
+     "-(nS - 1)*36 mm + 28 mm",
+     "-B/2 + 5 mm - a3 + 115 mm",
+     "zS + 111 mm"
+    ],
+    "operation": "join",
+    "targets": [
+     "Spule 1"
+    ]
+   }
+  },
+  {
+   "command": "solid.pattern.rectangular",
+   "params": {
+    "bodies": [
+     "Spule 1"
+    ],
+    "dir1": [
+     1,
+     0,
+     0
+    ],
+    "count1": "nS",
+    "spacing1": "72 mm",
+    "name": "R Spule 1"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "16 mm",
+    "height": "wb - 2*tb",
+    "axis": "X",
+    "operation": "new",
+    "body_name": "Stange 3",
+    "name": "K Stange 3",
+    "base": [
+     "-wb/2 + tb",
+     "-B/2 + 5 mm - a3 + 228 mm",
+     "zS + 132.5 mm"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "16 mm",
+    "height": "wb - 2*tb",
+    "axis": "X",
+    "operation": "new",
+    "body_name": "Stange 4",
+    "name": "K Stange 4",
+    "base": [
+     "-wb/2 + tb",
+     "-B/2 + 5 mm - a3 + 352 mm",
+     "zS + 132.5 mm"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "180 mm",
+    "height": "60 mm",
+    "axis": "X",
+    "name": "K Spule 2 0",
+    "base": [
+     "-(nS - 1)*36 mm + -30 mm",
+     "-B/2 + 5 mm - a3 + 290 mm",
+     "zS + 221 mm"
+    ],
+    "operation": "new",
+    "body_name": "Spule 2"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "200 mm",
+    "height": "5 mm",
+    "axis": "X",
+    "name": "K Spule 2 1",
+    "base": [
+     "-(nS - 1)*36 mm + -33 mm",
+     "-B/2 + 5 mm - a3 + 290 mm",
+     "zS + 221 mm"
+    ],
+    "operation": "join",
+    "targets": [
+     "Spule 2"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "200 mm",
+    "height": "5 mm",
+    "axis": "X",
+    "name": "K Spule 2 2",
+    "base": [
+     "-(nS - 1)*36 mm + 28 mm",
+     "-B/2 + 5 mm - a3 + 290 mm",
+     "zS + 221 mm"
+    ],
+    "operation": "join",
+    "targets": [
+     "Spule 2"
+    ]
+   }
+  },
+  {
+   "command": "solid.pattern.rectangular",
+   "params": {
+    "bodies": [
+     "Spule 2"
+    ],
+    "dir1": [
+     1,
+     0,
+     0
+    ],
+    "count1": "nS",
+    "spacing1": "72 mm",
+    "name": "R Spule 2"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "16 mm",
+    "height": "wb - 2*tb",
+    "axis": "X",
+    "operation": "new",
+    "body_name": "Stange 5",
+    "name": "K Stange 5",
+    "base": [
+     "-wb/2 + tb",
+     "-B/2 + 5 mm - a3 + 403 mm",
+     "zS + 242.5 mm"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "16 mm",
+    "height": "wb - 2*tb",
+    "axis": "X",
+    "operation": "new",
+    "body_name": "Stange 6",
+    "name": "K Stange 6",
+    "base": [
+     "-wb/2 + tb",
+     "-B/2 + 5 mm - a3 + 527 mm",
+     "zS + 242.5 mm"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "180 mm",
+    "height": "60 mm",
+    "axis": "X",
+    "name": "K Spule 3 0",
+    "base": [
+     "-(nS - 1)*36 mm + -30 mm",
+     "-B/2 + 5 mm - a3 + 465 mm",
+     "zS + 331 mm"
+    ],
+    "operation": "new",
+    "body_name": "Spule 3"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "200 mm",
+    "height": "5 mm",
+    "axis": "X",
+    "name": "K Spule 3 1",
+    "base": [
+     "-(nS - 1)*36 mm + -33 mm",
+     "-B/2 + 5 mm - a3 + 465 mm",
+     "zS + 331 mm"
+    ],
+    "operation": "join",
+    "targets": [
+     "Spule 3"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "200 mm",
+    "height": "5 mm",
+    "axis": "X",
+    "name": "K Spule 3 2",
+    "base": [
+     "-(nS - 1)*36 mm + 28 mm",
+     "-B/2 + 5 mm - a3 + 465 mm",
+     "zS + 331 mm"
+    ],
+    "operation": "join",
+    "targets": [
+     "Spule 3"
+    ]
+   }
+  },
+  {
+   "command": "solid.pattern.rectangular",
+   "params": {
+    "bodies": [
+     "Spule 3"
+    ],
+    "dir1": [
+     1,
+     0,
+     0
+    ],
+    "count1": "nS",
+    "spacing1": "72 mm",
+    "name": "R Spule 3"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "H + hu + p/2",
+    "name": "L Längsträger Haube"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(L/2 - p)",
+      "-(B/2 - p/2)"
+     ],
+     [
+      "L/2 - p",
+      "-(B/2 - p/2)"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(L/2 - p)",
+      "(B/2 - p/2)"
+     ],
+     [
+      "L/2 - p",
+      "(B/2 - p/2)"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "frame.member",
+   "params": {
+    "sketch": "L Längsträger Haube",
+    "profile_sketch": "Profil 8 40x40 leicht",
+    "body_name": "Längsträger Haube",
+    "corner": "none",
+    "name": "P Längsträger Haube"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "H + hu + p/2",
+    "name": "L Querträger Haube"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(L/2 - p/2)",
+      "-(B/2 - p)"
+     ],
+     [
+      "-(L/2 - p/2)",
+      "B/2 - p"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(L/2 - p/2)",
+      "-(B/2 - p)"
+     ],
+     [
+      "(L/2 - p/2)",
+      "B/2 - p"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "frame.member",
+   "params": {
+    "sketch": "L Querträger Haube",
+    "profile_sketch": "Profil 8 40x40 leicht",
+    "body_name": "Querträger Haube",
+    "corner": "none",
+    "name": "P Querträger Haube"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "-B/2 + 1 mm",
+    "name": "S Winkel Haube vorn"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(L/2 - p - 0 mm)",
+      "-(H + hu - 0 mm)"
+     ],
+     [
+      "-(L/2 - p - 40 mm)",
+      "-(H + hu - 0 mm)"
+     ],
+     [
+      "-(L/2 - p - 40 mm)",
+      "-(H + hu - 6 mm)"
+     ],
+     [
+      "-(L/2 - p - 6 mm)",
+      "-(H + hu - 40 mm)"
+     ],
+     [
+      "-(L/2 - p - 0 mm)",
+      "-(H + hu - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(L/2 - p - 0 mm)",
+      "-(H + hu - 0 mm)"
+     ],
+     [
+      "(L/2 - p - 40 mm)",
+      "-(H + hu - 0 mm)"
+     ],
+     [
+      "(L/2 - p - 40 mm)",
+      "-(H + hu - 6 mm)"
+     ],
+     [
+      "(L/2 - p - 6 mm)",
+      "-(H + hu - 40 mm)"
+     ],
+     [
+      "(L/2 - p - 0 mm)",
+      "-(H + hu - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Winkel Haube vorn",
+    "distance": "38 mm",
+    "name": "Winkel Haube vorn",
+    "body_names": [
+     "Winkel Haube vorn L",
+     "Winkel Haube vorn R"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "B/2 - 39 mm",
+    "name": "S Winkel Haube hinten"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(L/2 - p - 0 mm)",
+      "-(H + hu - 0 mm)"
+     ],
+     [
+      "-(L/2 - p - 40 mm)",
+      "-(H + hu - 0 mm)"
+     ],
+     [
+      "-(L/2 - p - 40 mm)",
+      "-(H + hu - 6 mm)"
+     ],
+     [
+      "-(L/2 - p - 6 mm)",
+      "-(H + hu - 40 mm)"
+     ],
+     [
+      "-(L/2 - p - 0 mm)",
+      "-(H + hu - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(L/2 - p - 0 mm)",
+      "-(H + hu - 0 mm)"
+     ],
+     [
+      "(L/2 - p - 40 mm)",
+      "-(H + hu - 0 mm)"
+     ],
+     [
+      "(L/2 - p - 40 mm)",
+      "-(H + hu - 6 mm)"
+     ],
+     [
+      "(L/2 - p - 6 mm)",
+      "-(H + hu - 40 mm)"
+     ],
+     [
+      "(L/2 - p - 0 mm)",
+      "-(H + hu - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Winkel Haube hinten",
+    "distance": "38 mm",
+    "name": "Winkel Haube hinten",
+    "body_names": [
+     "Winkel Haube hinten L",
+     "Winkel Haube hinten R"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "-L/2 + 1 mm",
+    "name": "S Winkel Haube links"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(B/2 - p - 0 mm)",
+      "(H + hu - 0 mm)"
+     ],
+     [
+      "-(B/2 - p - 40 mm)",
+      "(H + hu - 0 mm)"
+     ],
+     [
+      "-(B/2 - p - 40 mm)",
+      "(H + hu - 6 mm)"
+     ],
+     [
+      "-(B/2 - p - 6 mm)",
+      "(H + hu - 40 mm)"
+     ],
+     [
+      "-(B/2 - p - 0 mm)",
+      "(H + hu - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(B/2 - p - 0 mm)",
+      "(H + hu - 0 mm)"
+     ],
+     [
+      "(B/2 - p - 40 mm)",
+      "(H + hu - 0 mm)"
+     ],
+     [
+      "(B/2 - p - 40 mm)",
+      "(H + hu - 6 mm)"
+     ],
+     [
+      "(B/2 - p - 6 mm)",
+      "(H + hu - 40 mm)"
+     ],
+     [
+      "(B/2 - p - 0 mm)",
+      "(H + hu - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Winkel Haube links",
+    "distance": "38 mm",
+    "name": "Winkel Haube links",
+    "body_names": [
+     "Winkel Haube links V",
+     "Winkel Haube links H"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "L/2 - 39 mm",
+    "name": "S Winkel Haube rechts"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(B/2 - p - 0 mm)",
+      "(H + hu - 0 mm)"
+     ],
+     [
+      "-(B/2 - p - 40 mm)",
+      "(H + hu - 0 mm)"
+     ],
+     [
+      "-(B/2 - p - 40 mm)",
+      "(H + hu - 6 mm)"
+     ],
+     [
+      "-(B/2 - p - 6 mm)",
+      "(H + hu - 40 mm)"
+     ],
+     [
+      "-(B/2 - p - 0 mm)",
+      "(H + hu - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(B/2 - p - 0 mm)",
+      "(H + hu - 0 mm)"
+     ],
+     [
+      "(B/2 - p - 40 mm)",
+      "(H + hu - 0 mm)"
+     ],
+     [
+      "(B/2 - p - 40 mm)",
+      "(H + hu - 6 mm)"
+     ],
+     [
+      "(B/2 - p - 6 mm)",
+      "(H + hu - 40 mm)"
+     ],
+     [
+      "(B/2 - p - 0 mm)",
+      "(H + hu - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Winkel Haube rechts",
+    "distance": "38 mm",
+    "name": "Winkel Haube rechts",
+    "body_names": [
+     "Winkel Haube rechts V",
+     "Winkel Haube rechts H"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "H - tp - 1 mm",
+    "name": "S Ausklinkung Tischplatte"
+   }
+  },
+  {
+   "command": "sketch.rectangle.two_point",
+   "params": {
+    "p0": [
+     "-(L/2 + 1 mm)",
+     "-(B/2 + 1 mm)"
+    ],
+    "p1": [
+     "-(L/2 - p - 1 mm)",
+     "-(B/2 - p - 1 mm)"
+    ]
+   }
+  },
+  {
+   "command": "sketch.rectangle.two_point",
+   "params": {
+    "p0": [
+     "-(L/2 + 1 mm)",
+     "(B/2 + 1 mm)"
+    ],
+    "p1": [
+     "-(L/2 - p - 1 mm)",
+     "(B/2 - p - 1 mm)"
+    ]
+   }
+  },
+  {
+   "command": "sketch.rectangle.two_point",
+   "params": {
+    "p0": [
+     "(L/2 + 1 mm)",
+     "-(B/2 + 1 mm)"
+    ],
+    "p1": [
+     "(L/2 - p - 1 mm)",
+     "-(B/2 - p - 1 mm)"
+    ]
+   }
+  },
+  {
+   "command": "sketch.rectangle.two_point",
+   "params": {
+    "p0": [
+     "(L/2 + 1 mm)",
+     "(B/2 + 1 mm)"
+    ],
+    "p1": [
+     "(L/2 - p - 1 mm)",
+     "(B/2 - p - 1 mm)"
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Ausklinkung Tischplatte",
+    "distance": "tp + 2 mm",
+    "name": "Ausklinkung Tischplatte",
+    "operation": "cut",
+    "targets": [
+     "Tischplatte"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-L/2 - ta",
+     "-B/2",
+     "H - tp"
+    ],
+    "length": "ta",
+    "width": "B",
+    "height": "H + hu + p - (H - tp)",
+    "body_name": "Scheibe oben links",
+    "operation": "new",
+    "name": "K Scheibe oben links"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "L/2",
+     "-B/2",
+     "H - tp"
+    ],
+    "length": "ta",
+    "width": "B",
+    "height": "H + hu + p - (H - tp)",
+    "body_name": "Scheibe oben rechts",
+    "operation": "new",
+    "name": "K Scheibe oben rechts"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-L/2 - ta",
+     "B/2",
+     "H - tp"
+    ],
+    "length": "L + 2*ta",
+    "width": "ta",
+    "height": "H + hu + p - (H - tp)",
+    "body_name": "Scheibe oben hinten",
+    "operation": "new",
+    "name": "K Scheibe oben hinten"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "0 mm",
+    "name": "S Löcher oben Seiten"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "-(B/2 - p/2)",
+     "H + 50 mm"
+    ],
+    "radius": "3.5 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "-(B/2 - p/2)",
+     "H + hu/2"
+    ],
+    "radius": "3.5 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "-(B/2 - p/2)",
+     "H + hu - 60 mm"
+    ],
+    "radius": "3.5 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "(B/2 - p/2)",
+     "H + 50 mm"
+    ],
+    "radius": "3.5 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "(B/2 - p/2)",
+     "H + hu/2"
+    ],
+    "radius": "3.5 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "(B/2 - p/2)",
+     "H + hu - 60 mm"
+    ],
+    "radius": "3.5 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "0 mm",
+     "H + hu + p/2"
+    ],
+    "radius": "3.5 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Löcher oben Seiten",
+    "through_all": true,
+    "through_all2": true,
+    "operation": "cut",
+    "targets": [
+     "Scheibe oben links",
+     "Scheibe oben rechts"
+    ],
+    "name": "Löcher oben Seiten"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "0 mm",
+    "name": "S Löcher oben hinten"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "-(L/2 - p/2)",
+     "-(H + 50 mm)"
+    ],
+    "radius": "3.5 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "-(L/2 - p/2)",
+     "-(H + hu/2)"
+    ],
+    "radius": "3.5 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "-(L/2 - p/2)",
+     "-(H + hu - 60 mm)"
+    ],
+    "radius": "3.5 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "(L/2 - p/2)",
+     "-(H + 50 mm)"
+    ],
+    "radius": "3.5 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "(L/2 - p/2)",
+     "-(H + hu/2)"
+    ],
+    "radius": "3.5 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "(L/2 - p/2)",
+     "-(H + hu - 60 mm)"
+    ],
+    "radius": "3.5 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "0 mm",
+     "-(H + hu + p/2)"
+    ],
+    "radius": "3.5 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Löcher oben hinten",
+    "through_all": true,
+    "through_all2": true,
+    "operation": "cut",
+    "targets": [
+     "Scheibe oben hinten"
+    ],
+    "name": "Löcher oben hinten"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-L/2 - ta",
+     "-B/2",
+     "H + hu + p"
+    ],
+    "length": "L + 2*ta",
+    "width": "B + ta",
+    "height": "ta",
+    "body_name": "Scheibe Dach",
+    "operation": "new",
+    "name": "K Scheibe Dach"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "0 mm",
+    "name": "S Löcher Dach"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "-L/4",
+     "-(B/2 - p/2)"
+    ],
+    "radius": "3.5 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "-L/4",
+     "(B/2 - p/2)"
+    ],
+    "radius": "3.5 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "L/4",
+     "-(B/2 - p/2)"
+    ],
+    "radius": "3.5 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "L/4",
+     "(B/2 - p/2)"
+    ],
+    "radius": "3.5 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "-(L/2 - p/2)",
+     "-B/4"
+    ],
+    "radius": "3.5 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "-(L/2 - p/2)",
+     "B/4"
+    ],
+    "radius": "3.5 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "(L/2 - p/2)",
+     "-B/4"
+    ],
+    "radius": "3.5 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "(L/2 - p/2)",
+     "B/4"
+    ],
+    "radius": "3.5 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Löcher Dach",
+    "through_all": true,
+    "through_all2": true,
+    "operation": "cut",
+    "targets": [
+     "Scheibe Dach"
+    ],
+    "name": "Löcher Dach"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-L/2 + 31 mm",
+     "-B/2 - gd - ta",
+     "H - 10 mm"
+    ],
+    "length": "L - 41 mm",
+    "width": "ta",
+    "height": "hu + 25 mm",
+    "body_name": "Tür oben",
+    "operation": "new",
+    "name": "K Tür oben"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "H + 60 mm",
+    "name": "S Scharnier oben 1"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(L/2 - 5 mm)",
+      "-B/2 - 0 mm"
+     ],
+     [
+      "-(L/2 - 28 mm)",
+      "-B/2 - 0 mm"
+     ],
+     [
+      "-(L/2 - 28 mm)",
+      "-B/2 - (gd + ta)"
+     ],
+     [
+      "-(L/2 - 72 mm)",
+      "-B/2 - (gd + ta)"
+     ],
+     [
+      "-(L/2 - 72 mm)",
+      "-B/2 - (gd + ta + 6 mm)"
+     ],
+     [
+      "-(L/2 - 5 mm)",
+      "-B/2 - (gd + ta + 6 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Scharnier oben 1",
+    "distance": "50 mm",
+    "name": "Scharnier oben 1",
+    "body_name": "Scharnier oben 1"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "H + hu/2 - 25 mm",
+    "name": "S Scharnier oben 2"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(L/2 - 5 mm)",
+      "-B/2 - 0 mm"
+     ],
+     [
+      "-(L/2 - 28 mm)",
+      "-B/2 - 0 mm"
+     ],
+     [
+      "-(L/2 - 28 mm)",
+      "-B/2 - (gd + ta)"
+     ],
+     [
+      "-(L/2 - 72 mm)",
+      "-B/2 - (gd + ta)"
+     ],
+     [
+      "-(L/2 - 72 mm)",
+      "-B/2 - (gd + ta + 6 mm)"
+     ],
+     [
+      "-(L/2 - 5 mm)",
+      "-B/2 - (gd + ta + 6 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Scharnier oben 2",
+    "distance": "50 mm",
+    "name": "Scharnier oben 2",
+    "body_name": "Scharnier oben 2"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "H + hu - 110 mm",
+    "name": "S Scharnier oben 3"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(L/2 - 5 mm)",
+      "-B/2 - 0 mm"
+     ],
+     [
+      "-(L/2 - 28 mm)",
+      "-B/2 - 0 mm"
+     ],
+     [
+      "-(L/2 - 28 mm)",
+      "-B/2 - (gd + ta)"
+     ],
+     [
+      "-(L/2 - 72 mm)",
+      "-B/2 - (gd + ta)"
+     ],
+     [
+      "-(L/2 - 72 mm)",
+      "-B/2 - (gd + ta + 6 mm)"
+     ],
+     [
+      "-(L/2 - 5 mm)",
+      "-B/2 - (gd + ta + 6 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Scharnier oben 3",
+    "distance": "50 mm",
+    "name": "Scharnier oben 3",
+    "body_name": "Scharnier oben 3"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "L/2 - 64 mm",
+    "name": "S Türgriff oben"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-B/2 - gd - ta - 0 mm",
+      "H + hu/2 + -60 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 30 mm",
+      "H + hu/2 + -60 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 30 mm",
+      "H + hu/2 + 60 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 0 mm",
+      "H + hu/2 + 60 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 0 mm",
+      "H + hu/2 + 48 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 20 mm",
+      "H + hu/2 + 48 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 20 mm",
+      "H + hu/2 + -48 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 0 mm",
+      "H + hu/2 + -48 mm"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Türgriff oben",
+    "distance": "14 mm",
+    "name": "Türgriff oben",
+    "body_name": "Türgriff oben"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-L/2 - ta",
+     "-B/2",
+     "zU"
+    ],
+    "length": "ta",
+    "width": "B",
+    "height": "H - tp - (zU)",
+    "body_name": "Scheibe unten links",
+    "operation": "new",
+    "name": "K Scheibe unten links"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "L/2",
+     "-B/2",
+     "zU"
+    ],
+    "length": "ta",
+    "width": "B",
+    "height": "H - tp - (zU)",
+    "body_name": "Scheibe unten rechts",
+    "operation": "new",
+    "name": "K Scheibe unten rechts"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-L/2 - ta",
+     "B/2",
+     "zU"
+    ],
+    "length": "L + 2*ta",
+    "width": "ta",
+    "height": "H - tp - (zU)",
+    "body_name": "Scheibe unten hinten",
+    "operation": "new",
+    "name": "K Scheibe unten hinten"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "0 mm",
+    "name": "S Löcher unten Seiten"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "-(B/2 - p/2)",
+     "zU + p/2"
+    ],
+    "radius": "3.5 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "-(B/2 - p/2)",
+     "(zU + zO)/2"
+    ],
+    "radius": "3.5 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "-(B/2 - p/2)",
+     "zO + p/2"
+    ],
+    "radius": "3.5 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "(B/2 - p/2)",
+     "zU + p/2"
+    ],
+    "radius": "3.5 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "(B/2 - p/2)",
+     "(zU + zO)/2"
+    ],
+    "radius": "3.5 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "(B/2 - p/2)",
+     "zO + p/2"
+    ],
+    "radius": "3.5 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "0 mm",
+     "zU + p/2"
+    ],
+    "radius": "3.5 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "0 mm",
+     "zO + p/2"
+    ],
+    "radius": "3.5 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Löcher unten Seiten",
+    "through_all": true,
+    "through_all2": true,
+    "operation": "cut",
+    "targets": [
+     "Scheibe unten links",
+     "Scheibe unten rechts"
+    ],
+    "name": "Löcher unten Seiten"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "0 mm",
+    "name": "S Löcher unten hinten"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "-(L/2 - p/2)",
+     "-(zU + p/2)"
+    ],
+    "radius": "3.5 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "-(L/2 - p/2)",
+     "-((zU + zO)/2)"
+    ],
+    "radius": "3.5 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "-(L/2 - p/2)",
+     "-(zO + p/2)"
+    ],
+    "radius": "3.5 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "(L/2 - p/2)",
+     "-(zU + p/2)"
+    ],
+    "radius": "3.5 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "(L/2 - p/2)",
+     "-((zU + zO)/2)"
+    ],
+    "radius": "3.5 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "(L/2 - p/2)",
+     "-(zO + p/2)"
+    ],
+    "radius": "3.5 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "0 mm",
+     "-(zU + p/2)"
+    ],
+    "radius": "3.5 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "0 mm",
+     "-(zO + p/2)"
+    ],
+    "radius": "3.5 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Löcher unten hinten",
+    "through_all": true,
+    "through_all2": true,
+    "operation": "cut",
+    "targets": [
+     "Scheibe unten hinten"
+    ],
+    "name": "Löcher unten hinten"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-L/2 + 31 mm",
+     "-B/2 - gd - ta",
+     "zU + p - 15 mm"
+    ],
+    "length": "L/2 - 32.5 mm",
+    "width": "ta",
+    "height": "zM + 15 mm - (zU + p - 15 mm)",
+    "body_name": "Tür unten links",
+    "operation": "new",
+    "name": "K Tür unten links"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "1.5 mm",
+     "-B/2 - gd - ta",
+     "zU + p - 15 mm"
+    ],
+    "length": "L/2 - 32.5 mm",
+    "width": "ta",
+    "height": "zM + 15 mm - (zU + p - 15 mm)",
+    "body_name": "Tür unten rechts",
+    "operation": "new",
+    "name": "K Tür unten rechts"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "zU + p - 15 mm + 30 mm",
+    "name": "S Scharnier unten links 1"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(L/2 - 5 mm)",
+      "-B/2 - 0 mm"
+     ],
+     [
+      "-(L/2 - 28 mm)",
+      "-B/2 - 0 mm"
+     ],
+     [
+      "-(L/2 - 28 mm)",
+      "-B/2 - (gd + ta)"
+     ],
+     [
+      "-(L/2 - 72 mm)",
+      "-B/2 - (gd + ta)"
+     ],
+     [
+      "-(L/2 - 72 mm)",
+      "-B/2 - (gd + ta + 6 mm)"
+     ],
+     [
+      "-(L/2 - 5 mm)",
+      "-B/2 - (gd + ta + 6 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Scharnier unten links 1",
+    "distance": "50 mm",
+    "name": "Scharnier unten links 1",
+    "body_name": "Scharnier unten links 1"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "zM + 15 mm - 80 mm",
+    "name": "S Scharnier unten links 2"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(L/2 - 5 mm)",
+      "-B/2 - 0 mm"
+     ],
+     [
+      "-(L/2 - 28 mm)",
+      "-B/2 - 0 mm"
+     ],
+     [
+      "-(L/2 - 28 mm)",
+      "-B/2 - (gd + ta)"
+     ],
+     [
+      "-(L/2 - 72 mm)",
+      "-B/2 - (gd + ta)"
+     ],
+     [
+      "-(L/2 - 72 mm)",
+      "-B/2 - (gd + ta + 6 mm)"
+     ],
+     [
+      "-(L/2 - 5 mm)",
+      "-B/2 - (gd + ta + 6 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Scharnier unten links 2",
+    "distance": "50 mm",
+    "name": "Scharnier unten links 2",
+    "body_name": "Scharnier unten links 2"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "zU + p - 15 mm + 30 mm",
+    "name": "S Scharnier unten rechts 1"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(L/2 - 5 mm)",
+      "-B/2 - 0 mm"
+     ],
+     [
+      "(L/2 - 28 mm)",
+      "-B/2 - 0 mm"
+     ],
+     [
+      "(L/2 - 28 mm)",
+      "-B/2 - (gd + ta)"
+     ],
+     [
+      "(L/2 - 72 mm)",
+      "-B/2 - (gd + ta)"
+     ],
+     [
+      "(L/2 - 72 mm)",
+      "-B/2 - (gd + ta + 6 mm)"
+     ],
+     [
+      "(L/2 - 5 mm)",
+      "-B/2 - (gd + ta + 6 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Scharnier unten rechts 1",
+    "distance": "50 mm",
+    "name": "Scharnier unten rechts 1",
+    "body_name": "Scharnier unten rechts 1"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "zM + 15 mm - 80 mm",
+    "name": "S Scharnier unten rechts 2"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(L/2 - 5 mm)",
+      "-B/2 - 0 mm"
+     ],
+     [
+      "(L/2 - 28 mm)",
+      "-B/2 - 0 mm"
+     ],
+     [
+      "(L/2 - 28 mm)",
+      "-B/2 - (gd + ta)"
+     ],
+     [
+      "(L/2 - 72 mm)",
+      "-B/2 - (gd + ta)"
+     ],
+     [
+      "(L/2 - 72 mm)",
+      "-B/2 - (gd + ta + 6 mm)"
+     ],
+     [
+      "(L/2 - 5 mm)",
+      "-B/2 - (gd + ta + 6 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Scharnier unten rechts 2",
+    "distance": "50 mm",
+    "name": "Scharnier unten rechts 2",
+    "body_name": "Scharnier unten rechts 2"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "-44 mm",
+    "name": "S Türgriff unten links"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-B/2 - gd - ta - 0 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + -60 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 30 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + -60 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 30 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + 60 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 0 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + 60 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 0 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + 48 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 20 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + 48 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 20 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + -48 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 0 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + -48 mm"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Türgriff unten links",
+    "distance": "14 mm",
+    "name": "Türgriff unten links",
+    "body_name": "Türgriff unten links"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "30 mm",
+    "name": "S Türgriff unten rechts"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-B/2 - gd - ta - 0 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + -60 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 30 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + -60 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 30 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + 60 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 0 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + 60 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 0 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + 48 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 20 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + 48 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 20 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + -48 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 0 mm",
+      "(zU + p - 15 mm + zM + 15 mm)/2 + -48 mm"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Türgriff unten rechts",
+    "distance": "14 mm",
+    "name": "Türgriff unten rechts",
+    "body_name": "Türgriff unten rechts"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Pfosten vorn",
+     "Pfosten vorn (2)",
+     "Pfosten hinten",
+     "Pfosten hinten (2)",
+     "Längsträger unten",
+     "Längsträger unten (2)",
+     "Querträger unten",
+     "Querträger unten (2)",
+     "Längsträger oben",
+     "Längsträger oben (2)",
+     "Querträger oben",
+     "Querträger oben (2)",
+     "Längsträger mitte",
+     "Längsträger mitte (2)",
+     "Querträger mitte",
+     "Querträger mitte (2)",
+     "Querträger Schiene 1",
+     "Querträger Schiene 1 (2)",
+     "Querträger Schiene 2",
+     "Querträger Schiene 2 (2)",
+     "Querträger Spulen",
+     "Querträger Spulen (2)",
+     "Stange 1",
+     "Stange 2",
+     "Stange 3",
+     "Stange 4",
+     "Stange 5",
+     "Stange 6",
+     "Längsträger Haube",
+     "Längsträger Haube (2)",
+     "Querträger Haube",
+     "Querträger Haube (2)"
+    ],
+    "color": "#c8ccd1"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Winkel unten vorn L",
+     "Winkel unten vorn R",
+     "Winkel unten hinten L",
+     "Winkel unten hinten R",
+     "Winkel unten links V",
+     "Winkel unten links H",
+     "Winkel unten rechts V",
+     "Winkel unten rechts H",
+     "Winkel oben vorn L",
+     "Winkel oben vorn R",
+     "Winkel oben hinten L",
+     "Winkel oben hinten R",
+     "Winkel oben links V",
+     "Winkel oben links H",
+     "Winkel oben rechts V",
+     "Winkel oben rechts H",
+     "Winkel mitte vorn L",
+     "Winkel mitte vorn R",
+     "Winkel mitte hinten L",
+     "Winkel mitte hinten R",
+     "Winkel mitte links V",
+     "Winkel mitte links H",
+     "Winkel mitte rechts V",
+     "Winkel mitte rechts H",
+     "Winkel Schiene 1 links V",
+     "Winkel Schiene 1 links H",
+     "Winkel Schiene 1 rechts V",
+     "Winkel Schiene 1 rechts H",
+     "Winkel Schiene 2 links V",
+     "Winkel Schiene 2 links H",
+     "Winkel Schiene 2 rechts V",
+     "Winkel Schiene 2 rechts H",
+     "Winkel Spulen links V",
+     "Winkel Spulen links H",
+     "Winkel Spulen rechts V",
+     "Winkel Spulen rechts H",
+     "Winkel Haube vorn L",
+     "Winkel Haube vorn R",
+     "Winkel Haube hinten L",
+     "Winkel Haube hinten R",
+     "Winkel Haube links V",
+     "Winkel Haube links H",
+     "Winkel Haube rechts V",
+     "Winkel Haube rechts H"
+    ],
+    "color": "#858c93"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Tischplatte",
+     "Bodenplatte",
+     "Mittelplatte"
+    ],
+    "color": "#3a3e44"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Rad VL",
+     "Rad VR",
+     "Rad HL",
+     "Rad HR"
+    ],
+    "color": "#2a2c2f"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Gabel VL",
+     "Gabel VR",
+     "Gabel HL",
+     "Gabel HR",
+     "Vollauszug 1 links",
+     "Vollauszug 1 rechts",
+     "Vollauszug 2 links",
+     "Vollauszug 2 rechts",
+     "Vollauszug Spulen links",
+     "Vollauszug Spulen rechts"
+    ],
+    "color": "#9aa0a6"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Schublade 1 Front",
+     "Schublade 2 Front"
+    ],
+    "color": "#3b4046"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Schublade 1 Boden",
+     "Schublade 1 links",
+     "Schublade 1 rechts",
+     "Schublade 1 vorn",
+     "Schublade 1 hinten",
+     "Schublade 2 Boden",
+     "Schublade 2 links",
+     "Schublade 2 rechts",
+     "Schublade 2 vorn",
+     "Schublade 2 hinten",
+     "Wange links",
+     "Wange rechts",
+     "Spulenauszug Leiste vorn",
+     "Spulenauszug Leiste hinten"
+    ],
+    "color": "#b98d58"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Griff 1",
+     "Griff 2",
+     "Scharnier oben 1",
+     "Scharnier oben 2",
+     "Scharnier oben 3",
+     "Türgriff oben",
+     "Scharnier unten links 1",
+     "Scharnier unten links 2",
+     "Scharnier unten rechts 1",
+     "Scharnier unten rechts 2",
+     "Türgriff unten links",
+     "Türgriff unten rechts"
+    ],
+    "color": "#e0672a"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Spule 1"
+    ],
+    "color": "#f0a23c"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Spule 2"
+    ],
+    "color": "#3b7dd8"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Spule 3"
+    ],
+    "color": "#57a64a"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Scheibe oben links",
+     "Scheibe oben rechts",
+     "Scheibe oben hinten",
+     "Scheibe Dach",
+     "Tür oben",
+     "Scheibe unten links",
+     "Scheibe unten rechts",
+     "Scheibe unten hinten",
+     "Tür unten links",
+     "Tür unten rechts"
+    ],
+    "color": "#8fd3ef",
+    "opacity": 0.22
+   }
+  },
+  {
+   "command": "timeline.group",
+   "params": {
+    "name": "Gestell",
+    "features": [
+     "Profil 8 40x40 leicht",
+     "L Pfosten vorn",
+     "P Pfosten vorn",
+     "L Pfosten hinten",
+     "P Pfosten hinten",
+     "L Längsträger unten",
+     "P Längsträger unten",
+     "L Querträger unten",
+     "P Querträger unten",
+     "L Längsträger oben",
+     "P Längsträger oben",
+     "L Querträger oben",
+     "P Querträger oben"
+    ]
+   }
+  },
+  {
+   "command": "timeline.group",
+   "params": {
+    "name": "Winkel",
+    "features": [
+     "S Winkel unten vorn",
+     "Winkel unten vorn",
+     "S Winkel unten hinten",
+     "Winkel unten hinten",
+     "S Winkel unten links",
+     "Winkel unten links",
+     "S Winkel unten rechts",
+     "Winkel unten rechts",
+     "S Winkel oben vorn",
+     "Winkel oben vorn",
+     "S Winkel oben hinten",
+     "Winkel oben hinten",
+     "S Winkel oben links",
+     "Winkel oben links",
+     "S Winkel oben rechts",
+     "Winkel oben rechts"
+    ]
+   }
+  },
+  {
+   "command": "timeline.group",
+   "params": {
+    "name": "Platten",
+    "features": [
+     "S Tischplatte",
+     "Tischplatte",
+     "S Bodenplatte",
+     "Bodenplatte",
+     "S Schraublöcher Platten",
+     "Schraublöcher Platten"
+    ]
+   }
+  },
+  {
+   "command": "timeline.group",
+   "params": {
+    "name": "Rollen",
+    "features": [
+     "K Rad VL",
+     "K Gabel VL",
+     "K Gabel VL 1",
+     "K Gabel VL 2",
+     "K Gabel VL 3",
+     "K Rad VR",
+     "K Gabel VR",
+     "K Gabel VR 1",
+     "K Gabel VR 2",
+     "K Gabel VR 3",
+     "K Rad HL",
+     "K Gabel HL",
+     "K Gabel HL 1",
+     "K Gabel HL 2",
+     "K Gabel HL 3",
+     "K Rad HR",
+     "K Gabel HR",
+     "K Gabel HR 1",
+     "K Gabel HR 2",
+     "K Gabel HR 3"
+    ]
+   }
+  },
+  {
+   "command": "timeline.group",
+   "params": {
+    "name": "Mittelebene",
+    "features": [
+     "L Längsträger mitte",
+     "P Längsträger mitte",
+     "L Querträger mitte",
+     "P Querträger mitte",
+     "S Winkel mitte vorn",
+     "Winkel mitte vorn",
+     "S Winkel mitte hinten",
+     "Winkel mitte hinten",
+     "S Winkel mitte links",
+     "Winkel mitte links",
+     "S Winkel mitte rechts",
+     "Winkel mitte rechts",
+     "S Mittelplatte",
+     "Mittelplatte",
+     "S Schraublöcher Mittelplatte",
+     "Schraublöcher Mittelplatte"
+    ]
+   }
+  },
+  {
+   "command": "timeline.group",
+   "params": {
+    "name": "Schubladen",
+    "features": [
+     "L Querträger Schiene 1",
+     "P Querträger Schiene 1",
+     "S Winkel Schiene 1 links",
+     "Winkel Schiene 1 links",
+     "S Winkel Schiene 1 rechts",
+     "Winkel Schiene 1 rechts",
+     "K Vollauszug 1 links",
+     "K Vollauszug 1 rechts",
+     "K Schublade 1 Front",
+     "K Schublade 1 Boden",
+     "K Schublade 1 links",
+     "K Schublade 1 rechts",
+     "K Schublade 1 vorn",
+     "K Schublade 1 hinten",
+     "S Griff 1",
+     "Griff 1",
+     "L Querträger Schiene 2",
+     "P Querträger Schiene 2",
+     "S Winkel Schiene 2 links",
+     "Winkel Schiene 2 links",
+     "S Winkel Schiene 2 rechts",
+     "Winkel Schiene 2 rechts",
+     "K Vollauszug 2 links",
+     "K Vollauszug 2 rechts",
+     "K Schublade 2 Front",
+     "K Schublade 2 Boden",
+     "K Schublade 2 links",
+     "K Schublade 2 rechts",
+     "K Schublade 2 vorn",
+     "K Schublade 2 hinten",
+     "S Griff 2",
+     "Griff 2"
+    ]
+   }
+  },
+  {
+   "command": "timeline.group",
+   "params": {
+    "name": "Spulenauszug",
+    "features": [
+     "L Querträger Spulen",
+     "P Querträger Spulen",
+     "S Winkel Spulen links",
+     "Winkel Spulen links",
+     "S Winkel Spulen rechts",
+     "Winkel Spulen rechts",
+     "K Vollauszug Spulen links",
+     "K Vollauszug Spulen rechts",
+     "S Wange links",
+     "Wange links",
+     "S Wange rechts",
+     "Wange rechts",
+     "K Spulenauszug Leiste vorn",
+     "K Spulenauszug Leiste hinten",
+     "K Stange 1",
+     "K Stange 2",
+     "K Spule 1 0",
+     "K Spule 1 1",
+     "K Spule 1 2",
+     "R Spule 1",
+     "K Stange 3",
+     "K Stange 4",
+     "K Spule 2 0",
+     "K Spule 2 1",
+     "K Spule 2 2",
+     "R Spule 2",
+     "K Stange 5",
+     "K Stange 6",
+     "K Spule 3 0",
+     "K Spule 3 1",
+     "K Spule 3 2",
+     "R Spule 3"
+    ]
+   }
+  },
+  {
+   "command": "timeline.group",
+   "params": {
+    "name": "Umhausung oben",
+    "features": [
+     "L Längsträger Haube",
+     "P Längsträger Haube",
+     "L Querträger Haube",
+     "P Querträger Haube",
+     "S Winkel Haube vorn",
+     "Winkel Haube vorn",
+     "S Winkel Haube hinten",
+     "Winkel Haube hinten",
+     "S Winkel Haube links",
+     "Winkel Haube links",
+     "S Winkel Haube rechts",
+     "Winkel Haube rechts",
+     "S Ausklinkung Tischplatte",
+     "Ausklinkung Tischplatte",
+     "K Scheibe oben links",
+     "K Scheibe oben rechts",
+     "K Scheibe oben hinten",
+     "S Löcher oben Seiten",
+     "Löcher oben Seiten",
+     "S Löcher oben hinten",
+     "Löcher oben hinten",
+     "K Scheibe Dach",
+     "S Löcher Dach",
+     "Löcher Dach",
+     "K Tür oben",
+     "S Scharnier oben 1",
+     "Scharnier oben 1",
+     "S Scharnier oben 2",
+     "Scharnier oben 2",
+     "S Scharnier oben 3",
+     "Scharnier oben 3",
+     "S Türgriff oben",
+     "Türgriff oben"
+    ]
+   }
+  },
+  {
+   "command": "timeline.group",
+   "params": {
+    "name": "Unterbau geschlossen",
+    "features": [
+     "K Scheibe unten links",
+     "K Scheibe unten rechts",
+     "K Scheibe unten hinten",
+     "S Löcher unten Seiten",
+     "Löcher unten Seiten",
+     "S Löcher unten hinten",
+     "Löcher unten hinten",
+     "K Tür unten links",
+     "K Tür unten rechts",
+     "S Scharnier unten links 1",
+     "Scharnier unten links 1",
+     "S Scharnier unten links 2",
+     "Scharnier unten links 2",
+     "S Scharnier unten rechts 1",
+     "Scharnier unten rechts 1",
+     "S Scharnier unten rechts 2",
+     "Scharnier unten rechts 2",
+     "S Türgriff unten links",
+     "Türgriff unten links",
+     "S Türgriff unten rechts",
+     "Türgriff unten rechts"
+    ]
+   }
+  },
+  {
+   "command": "config.configure",
+   "params": {
+    "params": [
+     "ob"
+    ],
+    "folders": [
+     "Mittelebene",
+     "Schubladen",
+     "Spulenauszug",
+     "Umhausung oben",
+     "Unterbau geschlossen"
+    ]
+   }
+  },
+  {
+   "command": "config.row",
+   "params": {
+    "name": "Default",
+    "rename": "Basis",
+    "values": {
+     "param:ob": "0",
+     "suppress_folder:Mittelebene": true,
+     "suppress_folder:Schubladen": true,
+     "suppress_folder:Spulenauszug": true,
+     "suppress_folder:Umhausung oben": true,
+     "suppress_folder:Unterbau geschlossen": true
+    },
+    "reply": "short"
+   }
+  },
+  {
+   "command": "config.row",
+   "params": {
+    "name": "Filament-Tisch",
+    "values": {
+     "param:ob": "0",
+     "suppress_folder:Mittelebene": true,
+     "suppress_folder:Schubladen": true,
+     "suppress_folder:Spulenauszug": false,
+     "suppress_folder:Umhausung oben": true,
+     "suppress_folder:Unterbau geschlossen": true
+    },
+    "reply": "short"
+   }
+  },
+  {
+   "command": "config.row",
+   "params": {
+    "name": "Schubladen",
+    "values": {
+     "param:ob": "0",
+     "suppress_folder:Mittelebene": false,
+     "suppress_folder:Schubladen": false,
+     "suppress_folder:Spulenauszug": true,
+     "suppress_folder:Umhausung oben": true,
+     "suppress_folder:Unterbau geschlossen": true
+    },
+    "reply": "short"
+   }
+  },
+  {
+   "command": "config.row",
+   "params": {
+    "name": "Umhausung oben",
+    "values": {
+     "param:ob": "1",
+     "suppress_folder:Mittelebene": false,
+     "suppress_folder:Schubladen": false,
+     "suppress_folder:Spulenauszug": true,
+     "suppress_folder:Umhausung oben": false,
+     "suppress_folder:Unterbau geschlossen": true
+    },
+    "reply": "short"
+   }
+  },
+  {
+   "command": "config.row",
+   "params": {
+    "name": "Unterbau geschlossen",
+    "values": {
+     "param:ob": "0",
+     "suppress_folder:Mittelebene": false,
+     "suppress_folder:Schubladen": false,
+     "suppress_folder:Spulenauszug": true,
+     "suppress_folder:Umhausung oben": true,
+     "suppress_folder:Unterbau geschlossen": false
+    },
+    "reply": "short"
+   }
+  },
+  {
+   "command": "config.row",
+   "params": {
+    "name": "Vollausbau",
+    "values": {
+     "param:ob": "1",
+     "suppress_folder:Mittelebene": false,
+     "suppress_folder:Schubladen": false,
+     "suppress_folder:Spulenauszug": true,
+     "suppress_folder:Umhausung oben": false,
+     "suppress_folder:Unterbau geschlossen": false
+    },
+    "reply": "short"
+   }
+  },
+  {
+   "command": "config.activate",
+   "params": {
+    "row": "Umhausung oben"
+   }
+  }
+ ]
+}

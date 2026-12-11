@@ -9,7 +9,7 @@ Access, so that the people on the list can use it from anywhere ([CLOUD.md](CLOU
 | Path | Content |
 |---|---|
 | `models.json` | Registry of the models on the overview page (see below) |
-| `sections.json` | Sections of the overview page, in order: `{id, title {en,de}, lede {en,de}}` (Gridfinity, SKÅDIS models) |
+| `sections.json` | Sections of the overview page, in order: `{id, title {en,de}, lede {en,de}}` (Gridfinity, SKÅDIS models, Christmas, Easter, Workshop) |
 | `portal/` | Overview page (`index.html`, `portal.js`, `strings.js`): a heading and card grid per section, site version, update panel |
 | `download/` | The shared page of every download model (`index.html`, `download.js`, `sheet.js`, `strings.js`): gallery, files, ZIP with build sheet, print settings, steps |
 | `shared/i18n.js` | Languages (English, German) for every page: choice, translator, EN/DE switch; built to `vendor/i18n.js` |

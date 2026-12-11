@@ -1,0 +1,201 @@
+<title>Parametric 3D Printer Table</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Same workbench layout and tokens as the Gridfinity pages (Gridfinity/web/jig/index.html), plus the list tabs. */
+:root {
+  --paper: #eef1f3;
+  --panel: #f8fafb;
+  --ink: #17202a;
+  --muted: #5a6571;
+  --line: #cdd4db;
+  --accent: #2357c6;
+  --accent-ink: #ffffff;
+  --signal: #95570a;
+  --ok: #2e7d4f;
+  --err: #b3261e;
+  --display: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #101418; --panel: #161b21; --ink: #e3e8ee; --muted: #93a0ad; --line: #2a323b; --accent: #6e98f0;
+    --accent-ink: #0d1220; --signal: #e0a548; --ok: #5dbb83; --err: #f2867c; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #101418; --panel: #161b21; --ink: #e3e8ee; --muted: #93a0ad; --line: #2a323b; --accent: #6e98f0;
+  --accent-ink: #0d1220; --signal: #e0a548; --ok: #5dbb83; --err: #f2867c; color-scheme: dark;
+}
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.5 var(--body); }
+.app {
+  display: grid; grid-template-columns: minmax(320px, 400px) 1fr; gap: 20px; min-height: 100%; box-sizing: border-box;
+  padding-block: 20px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.spec { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+h1 { font: 700 2.1rem/1 var(--display); letter-spacing: .01em; text-transform: uppercase; margin: 0; text-wrap: balance; hyphens: auto; }
+.title-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.lang { display: inline-flex; flex: none; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--panel); }
+.lang button { border: 0; background: none; color: var(--muted); padding: 3px 9px; font: 600 .78rem var(--body); letter-spacing: .04em; cursor: pointer; }
+.lang button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.lede { margin: 6px 0 0; color: var(--muted); max-width: 44ch; }
+.site-nav { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; font-size: .85rem; color: var(--muted); }
+.site-nav a { color: var(--accent); font-weight: 600; text-decoration: none; }
+.site-nav a:hover { text-decoration: underline; }
+.label { font: 600 .8rem/1.2 var(--display); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+section { display: flex; flex-direction: column; gap: 10px; }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.presets button {
+  min-height: 34px; padding: 0 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--ink); font: 600 .88rem var(--body); cursor: pointer;
+}
+.presets button:hover { border-color: var(--accent); }
+.presets button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+.params { display: grid; grid-template-columns: 1fr auto; gap: 12px 16px; align-items: center; }
+.stepper { display: flex; align-items: center; justify-self: end; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); }
+.stepper button { width: 36px; height: 36px; border: 0; background: none; color: var(--ink); font: 500 1.2rem var(--mono); cursor: pointer; }
+.stepper button:disabled { color: var(--line); cursor: default; }
+.stepper output { min-width: 2.2ch; text-align: center; font: 500 1.05rem var(--mono); font-variant-numeric: tabular-nums; }
+.param-name { display: flex; flex-direction: column; min-width: 0; line-height: 1.35; }
+.param-name small { color: var(--muted); font-size: .82rem; }
+.num { display: inline-flex; align-items: center; gap: 6px; justify-self: end; }
+.num span { width: 2.4ch; color: var(--muted); font-size: .85rem; }
+input[type="number"] {
+  width: 84px; height: 36px; box-sizing: border-box; padding: 0 8px; border: 1px solid var(--line); border-radius: 6px;
+  background: var(--panel); color: var(--ink); font: 500 1rem var(--mono); font-variant-numeric: tabular-nums;
+}
+input[type="checkbox"] { width: 22px; height: 22px; margin: 0 7px; accent-color: var(--accent); justify-self: end; }
+button:focus-visible, input:focus-visible, a:focus-visible, .list:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sheet { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; }
+.sheet dt { color: var(--muted); }
+.sheet dd { margin: 0; text-align: right; font-family: var(--mono); font-size: .92rem; font-variant-numeric: tabular-nums; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips:empty { display: none; }
+.chip { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; border: 1px solid currentColor; font-size: .85rem; color: var(--ok); }
+.notice { margin: 0; padding: 8px 12px; border: 1px solid currentColor; border-radius: 6px; font-size: .9rem; color: var(--muted); }
+.notice.signal { color: var(--signal); }
+.notice.err { color: var(--err); font-weight: 600; }
+.files { display: flex; flex-direction: column; gap: 8px; }
+.file { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
+.file strong { font-weight: 600; }
+.file small { color: var(--muted); grid-column: 1; font-size: .84rem; }
+.buttons { grid-row: 1 / span 2; grid-column: 2; display: flex; gap: 6px; }
+.file button {
+  min-height: 34px; padding: 0 12px; border: 1px solid var(--accent); border-radius: 6px;
+  background: none; color: var(--accent); font: 600 .9rem var(--body); cursor: pointer;
+}
+.file button:disabled { border-color: var(--line); color: var(--muted); cursor: default; }
+.file.primary button { background: var(--accent); color: var(--accent-ink); }
+.file.primary button:disabled { background: none; color: var(--muted); }
+.note { color: var(--muted); font-size: .85rem; margin: 0; max-width: 72ch; }
+.stage {
+  position: sticky; top: calc(env(safe-area-inset-top, 0px) + 20px); align-self: start; height: calc(100dvh - 40px); min-height: 420px;
+  min-width: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); overflow: hidden; display: flex; flex-direction: column;
+}
+.hud { display: flex; justify-content: space-between; align-items: center; gap: 8px 12px; flex-wrap: wrap; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.status { font-family: var(--mono); font-size: .85rem; color: var(--muted); }
+.status.busy { color: var(--signal); }
+.status.err { color: var(--err); }
+.tabs, .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--panel); }
+.seg { justify-self: end; }
+.tabs button, .seg button { border: 0; background: none; color: var(--muted); padding: 7px 12px; font: 600 .85rem var(--body); cursor: pointer; }
+.tabs button[aria-selected="true"], .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.pane { position: relative; flex: 1; min-height: 0; }
+.pane canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.views { position: absolute; left: 12px; bottom: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
+.views button { min-height: 34px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--ink); padding: 0 12px; font: 600 .85rem var(--body); cursor: pointer; }
+.views button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.list { flex: 1; min-height: 0; overflow: auto; padding: 16px 20px 28px; }
+.list h2 { font: 700 1.25rem/1.1 var(--display); letter-spacing: .02em; margin: 22px 0 8px; }
+.list h2:first-child, .list .note + h2 { margin-top: 10px; }
+.list table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.list th { text-align: left; font: 600 .78rem var(--body); color: var(--muted); padding: 4px 10px 4px 0; border-bottom: 1px solid var(--line); }
+.list td { padding: 6px 10px 6px 0; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.list .r { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.list th.r { font: 600 .78rem var(--body); white-space: normal; }
+.list .n { width: 4.5em; }
+.list .part small { display: block; color: var(--muted); font-size: .84rem; }
+.list .price { width: 6.5em; }
+.list .sum { width: 7em; }
+.list input[type="number"] { width: 82px; height: 32px; font-size: .9rem; text-align: right; }
+.list a { color: var(--accent); }
+.list tfoot td { border-bottom: 0; font-weight: 600; padding-top: 12px; }
+.list ul, .list ol { margin: 0; padding-left: 1.4em; max-width: 78ch; }
+.list li { margin: 5px 0; }
+.bars { display: flex; flex-direction: column; gap: 6px; }
+.bar { display: grid; grid-template-columns: 6em 1fr 8em; gap: 10px; align-items: center; font-size: .86rem; }
+.bar .track { display: flex; height: 26px; gap: 2px; background: var(--paper); border-radius: 3px; overflow: hidden; }
+.bar .track span { background: var(--accent); color: var(--accent-ink); font: 500 .78rem/26px var(--mono); text-align: center; overflow: hidden; white-space: nowrap; min-width: 0; }
+.bar small { color: var(--muted); text-align: right; font-size: .82rem; }
+@media (max-width: 900px) {
+  .app { grid-template-columns: 1fr; }
+  .stage { position: relative; top: auto; order: -1; min-height: 0; height: 72vh; }
+  .list { padding: 12px 12px 20px; }
+  .list .sum { display: none; }
+  .list table { font-size: .88rem; }
+  .list td a { display: inline-block; padding: 3px 0; }
+  .list .n { width: 3.2em; }
+  .list .price { width: 84px; padding-right: 0; }
+  .list input[type="number"] { width: 76px; }
+  .bar { grid-template-columns: 1fr auto; }
+  .bar .track { grid-column: 1 / -1; order: 1; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="app">
+  <aside class="spec">
+    <header>
+      <!--site:nav-->
+      <div class="title-row"><h1 id="title">Parametric 3D Printer Table</h1><div class="lang" data-lang-switch></div></div>
+      <p class="lede" data-i18n="table.lede">A table for your 3D printer made of slot-8 aluminium profiles.</p>
+    </header>
+
+    <section aria-labelledby="presets-h">
+      <div class="label" id="presets-h" data-i18n="table.presets">Start from</div>
+      <div class="presets" id="presets"></div>
+    </section>
+
+    <div id="groups" style="display: contents"></div>
+
+    <section aria-labelledby="data-h">
+      <div class="label" id="data-h" data-i18n="table.datasheet">Datasheet</div>
+      <div id="notices" style="display: contents" aria-live="polite"></div>
+      <dl class="sheet" id="sheet"></dl>
+      <div class="chips" id="chips"></div>
+      <p class="note" id="tip-help"></p>
+    </section>
+
+    <section aria-labelledby="files-h">
+      <div class="label" id="files-h" data-i18n="table.files">Files</div>
+      <div class="files" id="files"></div>
+    </section>
+  </aside>
+
+  <main class="stage">
+    <div class="hud">
+      <div class="tabs" role="tablist" id="tabs">
+        <button type="button" role="tab" id="tab-view" aria-controls="pane-view" aria-selected="true" data-tab="view" data-i18n="table.tab3d">3-D view</button>
+        <button type="button" role="tab" id="tab-list" aria-controls="pane-list" aria-selected="false" data-tab="list" data-i18n="table.tabList">Shopping list</button>
+        <button type="button" role="tab" id="tab-cut" aria-controls="pane-cut" aria-selected="false" data-tab="cut" data-i18n="table.tabCut">Cutting plan</button>
+      </div>
+      <span class="status" id="status" role="status" aria-live="polite"></span>
+    </div>
+    <div class="pane" id="pane-view" role="tabpanel" aria-labelledby="tab-view">
+      <canvas id="view" aria-label="3-D preview" data-i18n-attr="aria-label:table.preview"></canvas>
+      <div class="views">
+        <button type="button" id="open-pulls" aria-pressed="false" data-i18n="table.pulls">Pull-outs open</button>
+        <button type="button" id="open-doors" aria-pressed="false" data-i18n="table.doors">Doors open</button>
+        <button type="button" id="hide-panes" aria-pressed="false" data-i18n="table.panes">Hide the acrylic</button>
+      </div>
+    </div>
+    <div class="list" id="pane-list" role="tabpanel" aria-labelledby="tab-list" tabindex="0" hidden></div>
+    <div class="list" id="pane-cut" role="tabpanel" aria-labelledby="tab-cut" tabindex="0" hidden></div>
+  </main>
+</div>
+
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+<script type="module" src="./app.js"></script>

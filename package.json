@@ -6,6 +6,7 @@
     "Gridfinity/web",
     "Christmas/web",
     "Easter/web",
+    "PrinterTable/web",
     "site"
   ],
   "scripts": {

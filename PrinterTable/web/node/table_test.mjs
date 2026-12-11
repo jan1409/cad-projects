@@ -1,0 +1,129 @@
+// The printer table generator over its whole range (npm test): every preset at its default size and 600 random tables.
+// A table either names its problem (too low, too shallow ...) or all of this holds: every number is finite, no two parts
+// overlap (boxes round the parts; with the pull-outs in, half out and out), the profile list adds up, every part that is
+// cut has a size, the DXFs close, both languages write their lists without gaps. --step: also the STEP file's volumes
+// (replicad). Prints one row per preset and one for the random tables; "| ok |" at the end means it passed.
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { translator } from "../../../site/shared/i18n.js";
+import S from "../src/strings.js";
+import { partVolume, prismBox, tableEnv, tableParts, visible } from "../src/table.js";
+import { buildSteps, cutLists, dxfFiles, flatPart, shoppingCsv, shoppingList, plateScrew } from "../src/shopping.js";
+import { manualHtml } from "../src/manual.js";
+import { stepShapes } from "../src/step.js";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const spec = JSON.parse(fs.readFileSync(path.join(here, "../../spec/table_params.json"), "utf8")), P = spec.parameters;
+const defaults = Object.fromEntries(Object.entries(P).map(([k, p]) => [k, p.default]));
+
+// boxes that stand for a part: notched plates as a cross, so that the posts may pass
+function boxes(part) {
+  const list = part.prisms.map(prismBox);
+  if (part.kind === "plate" && part.cut.id === "plateNotched") {
+    const [[lo, hi]] = list, n = 41;
+    return [[[lo[0] + n, lo[1], lo[2]], [hi[0] - n, hi[1], hi[2]]], [[lo[0], lo[1] + n, lo[2]], [hi[0], hi[1] - n, hi[2]]]];
+  }
+  return list;
+}
+// pairs whose boxes may overlap although the parts do not: round parts, hinges and handles on their doors
+const ROUND = ["castor", "foot", "spool"];
+const loose = (a, b) => (ROUND.includes(a.kind) && (ROUND.includes(b.kind) || b.kind === "rod")) || (a.kind === "hinge" && (b.kind === "door" || b.kind === "handle"));
+function overlaps(parts, out) {
+  const all = parts.map((part) => ({ part, boxes: boxes(part).map(([lo, hi]) => {
+    const d = part.pull ? -part.pull.travel * out : 0;
+    return [[lo[0], lo[1] + d, lo[2]], [hi[0], hi[1] + d, hi[2]]];
+  }) }));
+  const bad = [];
+  for (let i = 0; i < all.length; i++) for (let j = 0; j < i; j++) {
+    const a = all[i].part, b = all[j].part;
+    if (loose(a, b) || loose(b, a)) continue;
+    if (out && [a, b].some((q) => q.kind === "hinge" || q.door)) continue; // the doors stand open then, beside the pull-outs
+    if (all[i].boxes.some((p) => all[j].boxes.some((q) => [0, 1, 2].every((k) => Math.min(p[1][k], q[1][k]) - Math.max(p[0][k], q[0][k]) > 0.01))))
+      bad.push(`${a.kind} / ${b.kind} (out ${out})`);
+  }
+  return bad;
+}
+
+function check(inputs) {
+  const env = tableEnv(spec, inputs);
+  if (!env.ok) return { env, bad: env.problems.some((p) => Object.values(p.vars).some((v) => !Number.isFinite(v))) ? ["problem without a number"] : [] };
+  const parts = tableParts(env), bad = [];
+  if (JSON.stringify(parts).includes("null")) bad.push("a number is missing");
+  for (const p of parts) if (!(partVolume(p) > 0) || p.prisms.some((q) => !(q.len > 0))) bad.push(`${p.kind}: no volume`);
+  for (const out of [0, 0.5, 1]) bad.push(...overlaps(parts, out));
+  const low = Math.min(...parts.flatMap((p) => p.prisms.map((q) => prismBox(q)[0][2])));
+  if (Math.abs(low) > 1e-9) bad.push(`stands at z ${low}`);
+  const cuts = cutLists(env, parts), n = (kind) => parts.filter((p) => p.kind === kind).length;
+  const total = 4 * env.post + env.levels.reduce((a, l) => a + (l.x ? 2 * (env.L - 80) : 0) + (l.y ? 2 * (env.B - 80) : 0), 0);
+  if (Math.abs(cuts.total - total) > 1e-6) bad.push(`profiles add up to ${cuts.total}, not ${total}`);
+  if (cuts.bars.some((b) => b.length > 1 && b.reduce((a, l) => a + l + 3, -3) > env.bar)) bad.push("a bar is too full");
+  if (env.bracket && n("bracket") !== 2 * (n("beamX") + n("beamY"))) bad.push(`${n("bracket")} brackets`);
+  // the steps together need what the list says
+  const t = translator(S, "en"), sums = new Map(), all = shoppingList(env, parts).flatMap((g) => g.rows);
+  for (const s of buildSteps(t, env, parts)) for (const r of shoppingList(env, s.add).flatMap((g) => g.rows)) sums.set(r.id, (sums.get(r.id) ?? 0) + r.n);
+  for (const r of all) {
+    if (r.unit === "pc" && sums.get(r.id) !== r.n) bad.push(`${r.id}: ${r.n} on the list, ${sums.get(r.id)} in the steps`);
+    if (r.src && !r.src.diy && !(r.src.shop && /^https:\/\/\S+$/.test(r.src.url))) bad.push(`${r.id}: broken dealer`);
+  }
+  // the cheeks' holes meet the round bars and lie in the board
+  const bars = parts.filter((p) => p.kind === "rod").map((p) => p.prisms[0].circle.c.map((v) => v.toFixed(6)).join()).sort().join(" ");
+  for (const p of parts.filter((q) => q.cut?.drill)) {
+    const { holes, w, h } = flatPart(p);
+    if (p.cut.drill.map((d) => d.c.map((v) => v.toFixed(6)).join()).sort().join(" ") !== bars) bad.push("the cheeks' holes miss the round bars");
+    if (holes.some((q) => q.x < 12 || q.y < 12 || q.x > w - 12 || q.y > h - 12)) bad.push("a hole at the cheek's edge");
+  }
+  if (!plateScrew(env.tp)) bad.push(`no screw for ${env.tp} mm plates`);
+  if (n("wood") + n("plate") + n("pane") + n("door") !== cuts.sheets.reduce((a, s) => a + s.n, 0)) bad.push("a part is not on the cutting plan");
+  for (const f of dxfFiles(cuts)) if (!/^0\r\nSECTION[\s\S]+EOF\r\n$/.test(f.data) || /NaN|undefined/.test(f.data)) bad.push(`${f.name} is broken`);
+  for (const l of ["en", "de"]) {
+    const t = translator(S, l), steps = buildSteps(t, env, parts), text = manualHtml(t, env, parts, { title: spec.title[l], prices: { profile: 12.5 } }) + shoppingCsv(t, shoppingList(env, parts), { profile: 12.5 });
+    const gap = /undefined|NaN|null|\{\w+(?::\d)?\}|\btable\.[a-z]\w*/.exec(text);
+    if (gap) bad.push(`${l}: "${gap[0]}" in the lists`);
+    for (const p of parts) if (steps.filter((s) => s.add.includes(p)).length !== 1) bad.push(`${p.kind}: not in one building step`);
+    for (const s of steps.slice(1)) if (!s.add.length) bad.push(`building step "${s.title}" adds nothing`);
+    if ((text.match(/<(section|div|table|ul|li|svg|p)\b/g) ?? []).length !== (text.match(/<\/(section|div|table|ul|li|svg|p)>/g) ?? []).length) bad.push(`${l}: the build sheet's tags do not match`);
+  }
+  return { env, parts, bad };
+}
+
+let failed = false;
+const row = (name, n, bad) => {
+  failed ||= bad.length > 0;
+  console.log(`| ${name} | ${n} | ${bad.length ? `FAIL ${[...new Set(bad)].slice(0, 6).join("; ")}` : "ok"} |`);
+};
+for (const p of spec.presets) {
+  const r = check({ ...defaults, ...p.set });
+  row(`preset ${p.id}`, r.parts?.length ?? 0, r.env.ok ? r.bad : ["does not fit", ...r.bad]);
+}
+// random tables (seeded, so a failure comes back)
+let seed = 7;
+const rand = () => ((seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296);
+const bad = [];
+let fit = 0;
+for (let k = 0; k < 600; k++) {
+  const inputs = Object.fromEntries(Object.entries(P).map(([key, p]) => [key, p.type === "bool" ? rand() < 0.5 : p.type === "choice" ? p.options[Math.floor(rand() * p.options.length)][0]
+    : p.type === "int" ? p.min + Math.floor(rand() * (p.max - p.min + 1)) : p.min + Math.round((rand() * (p.max - p.min)) / p.step) * p.step]));
+  if (k % 2) Object.assign(inputs, { mid: Math.min(inputs.mid, 1), drawers: Math.min(inputs.drawers, 2), spool_rows: Math.min(inputs.spool_rows, 1) }); // more that fit
+  const r = check(inputs);
+  fit += r.env.ok;
+  if (r.bad.length) bad.push(...r.bad.map((b) => `${b} [${Object.entries(inputs).filter(([key]) => visible(key, inputs)).map(([key, v]) => `${key}=${v}`).join(" ")}]`));
+}
+if (fit < 150) bad.push(`only ${fit} of 600 fit`);
+row("600 random tables", fit, bad);
+
+if (process.argv.includes("--step")) {
+  const R = await import("replicad");
+  const { default: opencascade } = await import("replicad-opencascadejs"), wasm = fileURLToPath(import.meta.resolve("replicad-opencascadejs/wasm"));
+  R.setOC(await opencascade({ locateFile: () => wasm }));
+  const set = { ...defaults, ...spec.presets.find((p) => p.id === "full").set }, parts = tableParts(tableEnv(spec, set)), shapes = stepShapes(R, parts), off = [];
+  shapes.forEach((s, i) => {
+    const want = partVolume(parts[i]), got = R.measureVolume(s.shape);
+    if (Math.abs(want - got) > 1 + want * 1e-4) off.push(`${s.name}: ${got.toFixed(0)} instead of ${want.toFixed(0)} mm³`);
+  });
+  const file = Buffer.from(await R.exportSTEP(shapes, { unit: "MM", modelUnit: "MM" }).arrayBuffer());
+  if (!file.toString("latin1", 0, 20).startsWith("ISO-10303-21")) off.push("no STEP file");
+  if (process.argv.includes("--write")) fs.writeFileSync(path.join(here, "../../export/table_web.step"), file);
+  row(`STEP, ${(file.length / 1e6).toFixed(1)} MB`, shapes.length, off);
+}
+process.exit(failed ? 1 : 0);
