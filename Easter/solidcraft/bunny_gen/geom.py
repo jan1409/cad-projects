@@ -96,14 +96,16 @@ DEFAULTS = {
     "tail_support_sink": 0.45,  # ... sunk this fraction of its radius into the body at its centre's height
     # chain legs (bunny_spec.md "Legs"; Jan's fit tests 2026-12-09 / 2026-12-10): sizes at H 150, they grow with
     # s = H / 150; the joint's inside keeps at least leg_sjmin of its size (sj), the pins never shrink, the play stays
-    "leg_c": 0.25,      # joint play (fit test v1: 0.25 best of 0.15 / 0.20 / 0.25 / 0.30)
+    "leg_c": 0.30,      # play of the pins in their sockets, normal to the cones (0.25 fused in a full print, 2026-12-11;
+                        # fit test v3, 2026-12-12: 0.30 best, 0.25 tight and stiff, 0.35 / 0.40 looser)
+    "leg_cx": 0.15,     # the joint's other faces (cheeks, slot, knuckle) have that much more play: cf = leg_c + leg_cx
     "leg_a": 4.0,       # joint axis height (* sj)
     "leg_wt": 4.4,      # tongue width (* sj)
     "leg_e0": 0.6,      # 45 deg chamfer of the tongue's bottom side edges (the rod's flanks continue it)
     "leg_cam": 1.225,   # the tongue's front circle / a (its cam line on the back gives the upward stop)
-    "leg_rp": 1.4, "leg_hp": 1.2,   # double-cone pins: radius at the tongue, height (* max(sj, 1))
+    "leg_rp": 1.6, "leg_hp": 1.4,   # double-cone pins: radius at the tongue, height (* max(sj, 1))
     "leg_sjmin": 0.8,
-    "leg_pitch": 15.0,  # joint to joint (* s; at least the knuckles' diameter + 2 mm)
+    "leg_pitch": 15.0,  # joint to joint (* s; at least 2 (Rk + cf) + 1.4 mm)
     "leg_gap": 1.5,     # half the gap between the paws (* s): the legs' centre planes at x = +-(paw_w / 2 + leg_gap)
     "leg_hip_top": 0.5,  # the hip's slot reaches this far over the knuckle
     "paw_w": 17.0, "paw_h": 29.0, "paw_t": 6.0, "paw_tmin": 4.5,   # paw width, height, thickness (* s; >= paw_tmin)
@@ -1056,9 +1058,9 @@ def leg_rod_half(L, z):
 
 
 def slot_back(L, y):
-    """The back boundary (x relative to the joint axis) of the slot S at height y above the axis: the wall x = -(Rs + c)
-    below the axis, the arc Rs + c up to 135 deg, then the 45 deg line."""
-    R = L["Rs"] + L["c"]
+    """The back boundary (x relative to the joint axis) of the slot S at height y above the axis: the wall x = -(Rs + cf)
+    below the axis, the arc Rs + cf up to 135 deg, then the 45 deg line."""
+    R = L["Rs"] + L["cf"]
     if y <= 0:
         return -R
     if y <= R / S2:
@@ -1069,21 +1071,25 @@ def slot_back(L, y):
 def legs(g):
     """The chain legs' sizes and places (bunny_spec.md "Legs"), g["leg"] (also without legs: the master's rows need the
     fitted hip axis). Frame of a leg: u = -y forward, w = x - side * xs across, z up. The hip axis lies u = A in front of the bunny's axis: the least
-    distance that keeps the body clear of the hip's slot by leg_clear (the slot is cut in the band |w| <= wt/2 + c up to
+    distance that keeps the body clear of the hip's slot by leg_clear (the slot is cut in the band |w| <= wt/2 + cf up to
     hip_top over the axis; the body's front there: sqrt(r_out(z)^2 - xin^2) at the band's inner edge xin)."""
     s = g["H"] / 150.0
     sj = max(s, g["leg_sjmin"])
     a, wt, c = g["leg_a"] * sj, g["leg_wt"] * sj, g["leg_c"]
-    L = dict(s=s, sj=sj, a=a, wt=wt, c=c, e0=g["leg_e0"], rp=g["leg_rp"] * max(sj, 1.0),
+    cf = c + g["leg_cx"]
+    L = dict(s=s, sj=sj, a=a, wt=wt, c=c, cf=cf, e0=g["leg_e0"], rp=g["leg_rp"] * max(sj, 1.0),
              hp=g["leg_hp"] * max(sj, 1.0), Rs=a)
-    L["Rk"] = math.sqrt(2 * a * a + (wt / 2 + c) ** 2) + 0.02   # the innermost cheek face cuts it at 45 deg at the bed
+    # the cheeks and the knuckle's middle behind the slot meet within the first layer (z 0.2): where the cheeks were islands
+    # for two layers, PrusaSlicer's grid put supports beside their tips. The innermost cheek face cuts the sphere at
+    # the bed at less than 45 deg as soon as Rk^2 >= 2 a^2 + (wt/2 + cf)^2
+    L["Rk"] = math.sqrt((a - 0.2) ** 2 + (a + cf) ** 2 + (wt / 2 + cf) ** 2) + 0.02
     L["Rcam"] = g["leg_cam"] * a
     L["wb"] = wt / 2 - L["e0"]
     L["Rl"] = (a + L["wb"]) / S2                                 # the flanks continue the tongue's chamfers
-    L["pitch"] = max(g["leg_pitch"] * s, 2 * (L["Rk"] + c) + 2.0)
+    L["pitch"] = max(g["leg_pitch"] * s, 2 * (L["Rk"] + cf) + 1.4)
     L["top_ang"] = 135.0 - math.degrees(math.acos(a / L["Rcam"]))  # the cam line meets the circle Rcam
-    L["lim"] = math.sqrt((L["Rk"] + c) ** 2 - a * a) + 0.5      # the tongue's side chamfers end there
-    L["r0"] = L["rp"] - c + c * S2                               # the socket at the cheek face
+    L["lim"] = math.sqrt((L["Rk"] + cf) ** 2 - a * a) + 0.5      # the tongue's side chamfers end there
+    L["r0"] = L["rp"] - cf + c * S2                              # the socket at the cheek face
     L["hip_top"] = L["Rk"] + g["leg_hip_top"]
     L["paw_w"], L["paw_h"] = g["paw_w"] * s, g["paw_h"] * s
     L["paw_t"] = max(g["paw_t"] * s, g["paw_tmin"])
@@ -1092,7 +1098,7 @@ def legs(g):
     L["xs"] = L["paw_w"] / 2 + g["leg_gap"] * s
     L["clear"] = 0.3
     # hip axis: the body clear of the slot's back boundary in the band
-    xin = L["xs"] - wt / 2 - c
+    xin = L["xs"] - wt / 2 - cf
     best = -1e9
     n = 1200
     for i in range(n + 1):
@@ -1102,7 +1108,7 @@ def legs(g):
             best = max(best, math.sqrt(r * r - xin * xin) - slot_back(L, z - a))
     L["A"] = best + L["clear"]
     L["uj"] = [L["A"] + k * L["pitch"] for k in range(3)]     # hip, knee, ankle
-    L["ub"] = L["uj"][2] + L["Rk"] + c + L["neck"]             # the paw's back face (the sole at ub + paw_t)
+    L["ub"] = L["uj"][2] + L["Rk"] + cf + L["neck"]             # the paw's back face (the sole at ub + paw_t)
     L["paw"] = P = paw_layout(L)
     L["pads"], L["toes"] = paw_domes(L, P, "pads"), paw_domes(L, P, "toes")
     # the hip's rod runs from the bunny's axis (u = 0, inside the lower part: the cavity cut takes what lies in it)

@@ -594,8 +594,16 @@
    "command": "parameters.add",
    "params": {
     "name": "lc",
-    "expression": "0.25 mm",
-    "comment": "legs: joint play (fit test 2026-12-09: 0.25 best)"
+    "expression": "0.3 mm",
+    "comment": "legs: play of the pins in their sockets (0.25 fused in a full print)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "lcf",
+    "expression": "lc + 0.15 mm",
+    "comment": "legs: play between the joint's other faces"
    }
   },
   {
@@ -738,7 +746,7 @@
    "command": "parameters.add",
    "params": {
     "name": "lA",
-    "expression": "28.9549 mm",
+    "expression": "29.2418 mm",
     "comment": "legs: hip axis in front of the bunny's axis (fitted: the body keeps leg clear off the hip's slot)"
    }
   },
@@ -1589,7 +1597,7 @@
    "command": "parameters.add",
    "params": {
     "name": "lrp",
-    "expression": "1.4 mm*max(lsj, 1)",
+    "expression": "1.6 mm*max(lsj, 1)",
     "comment": "legs: pin radius at the tongue"
    }
   },
@@ -1597,7 +1605,7 @@
    "command": "parameters.add",
    "params": {
     "name": "lhp",
-    "expression": "1.2 mm*max(lsj, 1)",
+    "expression": "1.4 mm*max(lsj, 1)",
     "comment": "legs: pin height"
    }
   },
@@ -1605,8 +1613,8 @@
    "command": "parameters.add",
    "params": {
     "name": "lRk",
-    "expression": "sqrt(2*la^2 + (lwt/2 + lc)^2) + 0.02 mm",
-    "comment": "legs: knuckle radius (the innermost cheek face cuts it at 45 deg at the bed)"
+    "expression": "sqrt((la - 0.2 mm)^2 + (la + lcf)^2 + (lwt/2 + lcf)^2) + 0.02 mm",
+    "comment": "legs: knuckle radius (the cheeks meet the middle in the first layer; the innermost cheek face cuts it at 45 deg at the bed)"
    }
   },
   {
@@ -1637,7 +1645,7 @@
    "command": "parameters.add",
    "params": {
     "name": "lpitch",
-    "expression": "max(15 mm*ls, 2*(lRk + lc) + 2 mm)",
+    "expression": "max(15 mm*ls, 2*(lRk + lcf) + 1.4 mm)",
     "comment": "legs: joint to joint"
    }
   },
@@ -1661,7 +1669,7 @@
    "command": "parameters.add",
    "params": {
     "name": "llim",
-    "expression": "sqrt((lRk + lc)^2 - la^2) + 0.5 mm",
+    "expression": "sqrt((lRk + lcf)^2 - la^2) + 0.5 mm",
     "comment": "legs: the tongue's side chamfers reach this far in front of the axis"
    }
   },
@@ -1669,7 +1677,7 @@
    "command": "parameters.add",
    "params": {
     "name": "lr0",
-    "expression": "lrp - lc + lc*sqrt(2)",
+    "expression": "lrp - lcf + lc*sqrt(2)",
     "comment": "legs: socket radius at the cheek face (the pin's cone offset by lc)"
    }
   },
@@ -1717,7 +1725,7 @@
    "command": "parameters.add",
    "params": {
     "name": "lub",
-    "expression": "lA + 2*lpitch + lRk + lc + 2 mm*ls",
+    "expression": "lA + 2*lpitch + lRk + lcf + 2 mm*ls",
     "comment": "legs: the paw's back face (the sole at lub + pt)"
    }
   },

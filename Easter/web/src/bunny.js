@@ -37,7 +37,7 @@ export function bunnyParams(spec, inputs) {
     fold: inputs.fold, fold_at: inputs.fold_at / 100, fold_ang: inputs.fold_angle, fold_tilt: s.fold_tilt, fold_r: s.fold_r,
     tk: s.tk, wt: s.wt, sw: s.sw, bd: s.bd, bl: s.bl, lp: s.lp, ear_fit: inputs.ear_fit, pocket_play: s.pocket_play,
     pocket_wall: s.pocket_wall, boss_gap: s.boss_gap,
-    feet: inputs.feet, foot_ax: s.foot.ax, foot_ay: s.foot.ay, foot_az: s.foot.az, foot_x: s.foot.x, foot_y: s.foot.y,
+    feet: inputs.feet, leg_play: inputs.leg_play, foot_ax: s.foot.ax, foot_ay: s.foot.ay, foot_az: s.foot.az, foot_x: s.foot.x, foot_y: s.foot.y,
     tail: inputs.tail, tail_r: s.tail_r, tail_z: s.tail_z, tail_support: inputs.tail_support, tail_support_sink: s.tail_support_sink,
   };
 }
@@ -644,7 +644,7 @@ function deriveEnv(spec, inputs) {
   if (!ok && g.boss_at !== g.ear_at) bosses(g);
   feetTail(g);
   // the legs' sizes (also without legs, as geom.py: the master's rows need the hip axis)
-  g.leg = legSizes(s.leg, g.H, (z) => rOut(g, z));
+  g.leg = legSizes(s.leg, g.H, (z) => rOut(g, z), q.leg_play);
   // the ear root point and the tongue axis (gen.py's er0, ez0, da, dv), the folds
   g.er0 = g.rH * Math.sin(g.ear_at * DEG);
   g.ez0 = g.zE + g.a3 * Math.cos(g.ear_at * DEG);

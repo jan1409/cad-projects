@@ -239,15 +239,31 @@ def plate(case, g, slice_it=True):
     if not slice_it:
         return
     gc = os.path.join(OUT, case, "_plate.gcode")
+    legs_ = [o for o in objs if o[0].startswith(("Bein", "Pfote"))]
     for style in ("default", "grid"):
         extra = [] if style == "default" else ["--support-material-style", "grid"]
-        r = subprocess.run([PRUSA, *PRUSA_ARGS, "--support-material", "--support-material-auto", "--no-binary-gcode",
-                            *extra, "--dont-arrange", "--export-gcode", "-o", gc, path], capture_output=True, text=True)
-        if r.returncode:
-            check(False, f"PrusaSlicer: {r.stderr[-800:]}")
-            return
-        txt = open(gc, encoding="utf-8", errors="replace").read()
-        os.remove(gc)
+        # grid: the legs on a plate of their own. Where a detent bump's spill (below) meets the bed beside a hip, its
+        # first-layer pad (raft_first_layer_expansion) can reach under the thigh link's first layer, and PrusaSlicer
+        # 2.9.6 crashes on the "gcode path conflicts" between the two objects (egg_legs_H100, 2026-12-11)
+        plates = [path]
+        if style == "grid" and legs_:
+            plates = []
+            for tag, part in (("body", [o for o in objs if not o[0].startswith(("Bein", "Pfote"))]), ("legs", legs_)):
+                plates.append(os.path.join(OUT, case, f"_grid_{tag}.3mf"))
+                write_3mf(plates[-1], part, title=f"Easter bunny {case} {tag}")
+        txt = ""
+        for p in plates:
+            r = subprocess.run([PRUSA, *PRUSA_ARGS, "--support-material", "--support-material-auto",
+                                "--no-binary-gcode", *extra, "--dont-arrange", "--export-gcode", "-o", gc, p],
+                               capture_output=True, text=True)
+            if p != path:
+                os.remove(p)
+            if r.returncode:
+                msg = " | ".join(((r.stdout or "") + (r.stderr or "")).strip().splitlines()[-3:])
+                check(False, f"PrusaSlicer ({style}, exit {r.returncode & 0xFFFFFFFF:#x}): {msg[-800:]}")
+                return
+            txt += open(gc, encoding="utf-8", errors="replace").read()
+            os.remove(gc)
         if style == "default":
             sup = txt.count(";TYPE:Support material")
             tm = re.search(r"; estimated printing time \(normal mode\) = (.*)", txt)

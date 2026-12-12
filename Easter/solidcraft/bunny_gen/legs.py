@@ -6,14 +6,15 @@ Frame of a leg: u along the leg away from the body (u = -y), w across (the joint
 z = 0. Joint k at u_k has its axis along w at z = a; at a joint x = u - u_k, y = z - a.
 
 - Knuckle: a sphere of radius Rk about the joint centre, cut by the bed. P (the proximal part) owns its outer slices
-  |w| >= wt/2 + c (the cheeks, with conical sockets) and its middle behind the slot S; D (the distal part) owns the
+  |w| >= wt/2 + cf (the cheeks, with conical sockets) and its middle behind the slot S; D (the distal part) owns the
   tongue |w| <= wt/2 with double-cone pins.
 - Rods: a circle Rl about the axis line, 45 deg flanks down to a flat bottom |w| <= wb (they continue the tongue's
-  bottom chamfers). D's rod outside the tongue band is cut back by the sphere Rk + c.
+  bottom chamfers). D's rod outside the tongue band is cut back by the sphere Rk + cf.
 - Tongue (x, y): circle Rcam in front and on top, a 45 deg cam line on the back tangent to the circle Rs (= a) at 135
   deg, the arc Rs to 180 deg, a 45 deg chamfer to the bed, a 45 deg tangent from the bed to the circle's 315 deg point.
-- Slot S (cut from P for |w| <= wt/2 + c): the line at distance Rs + c behind the cam line, the arc Rs + c from 135 to
-  180 deg, a wall x = -(Rs + c) down to the bed, everything in front; up to `top` over the axis.
+- Slot S (cut from P for |w| <= wt/2 + cf): the line at distance Rs + cf behind the cam line, the arc Rs + cf from 135
+  to 180 deg, a wall x = -(Rs + cf) down to the bed, everything in front; up to `top` over the axis.
+- Play: c between the pins and their sockets (normal to the cones), cf = c + leg_cx between all other faces.
 - Hip: the rod from the bunny's axis (u = 0) to the hip axis A and the knuckle are joined to the lower part before its
   cavity is cut; slot and sockets after.
 - Paw: the outline (heel and palm circles, three toe lobes, closed by rn) as a plate ub..ub + paw_t with its rim
@@ -136,7 +137,7 @@ def tongue_profile(L, uk):
 
 def slot_profile(L, uk, top=60.0):
     """P's slot S in (u, z), up to y = top above the axis"""
-    a, R = L["a"], L["Rs"] + L["c"]
+    a, R = L["a"], L["Rs"] + L["cf"]
     big = 60
     pts = [(top - R * S2, top)]                                    # the line y = x + R*sqrt2, from the top
     pts += arc(0, 0, R, 135, 180)
@@ -153,10 +154,10 @@ def pins(L, uk):
 
 
 def sockets(L, uk):
-    """the pins' sockets: 45 deg cones of radius r0 = rp - c + c*sqrt2 at the cheek faces |w| = wt/2 + c (the pin's
-    cone offset by c), to the flat tip rp - hp (they start 0.02 inside the slot)"""
-    wt, c, rp, hp, r0 = L["wt"], L["c"], L["rp"], L["hp"], L["r0"]
-    w0, h = wt / 2 + c - 0.02, hp + c * (S2 - 1) + 0.02
+    """the pins' sockets: 45 deg cones of radius r0 = rp - cf + c*sqrt2 at the cheek faces |w| = wt/2 + cf (the
+    pin's cone offset by c), to the flat tip rp - hp (they start 0.02 inside the slot)"""
+    wt, c, cf, rp, hp, r0 = L["wt"], L["c"], L["cf"], L["rp"], L["hp"], L["r0"]
+    w0, h = wt / 2 + cf - 0.02, hp + c * S2 - cf + 0.02
     return (cone_w(w0, r0 + 0.02, w0 + h, rp - hp, uk, L["a"]) + cone_w(-w0, r0 + 0.02, -w0 - h, rp - hp, uk, L["a"]))
 
 
@@ -171,10 +172,10 @@ def side_chamfers(L, u0, u1):
 
 
 def d_end(L, uk, body):
-    """the distal end at joint k: body (a rod starting at u_k) cut by the sphere Rk + c outside the tongue band, plus
+    """the distal end at joint k: body (a rod starting at u_k) cut by the sphere Rk + cf outside the tongue band, plus
     the tongue and its pins, the tongue's bottom side edges chamfered from 0.2 behind its back chamfer's foot"""
     wt, a = L["wt"], L["a"]
-    clear = sphere(L["Rk"] + L["c"], (uk, 0, a)) - box(uk - 50, uk + 50, -wt / 2, wt / 2, -50, 50)
+    clear = sphere(L["Rk"] + L["cf"], (uk, 0, a)) - box(uk - 50, uk + 50, -wt / 2, wt / 2, -50, 50)
     m = body - clear
     m = m + slab(tongue_profile(L, uk), -wt / 2, wt / 2)
     m = m + pins(L, uk)
@@ -183,9 +184,9 @@ def d_end(L, uk, body):
 
 def p_end(L, uk, body, top=60.0):
     """the proximal end at joint k: body (ending at u_k) plus the knuckle sphere, minus the slot and the sockets"""
-    wt, c = L["wt"], L["c"]
+    wt, cf = L["wt"], L["cf"]
     m = body + knuckle(L, uk, L["Rk"])
-    m = m - slab(slot_profile(L, uk, top), -wt / 2 - c, wt / 2 + c)
+    m = m - slab(slot_profile(L, uk, top), -wt / 2 - cf, wt / 2 + cf)
     return m - sockets(L, uk)
 
 
@@ -276,8 +277,8 @@ def hip_add(L):
 
 def hip_cut(L):
     """what the hip cuts from the lower part afterwards (leg frame): the slot up to hip_top and the sockets"""
-    wt, c = L["wt"], L["c"]
-    return slab(slot_profile(L, L["A"], L["hip_top"]), -wt / 2 - c, wt / 2 + c) + sockets(L, L["A"])
+    wt, cf = L["wt"], L["cf"]
+    return slab(slot_profile(L, L["A"], L["hip_top"]), -wt / 2 - cf, wt / 2 + cf) + sockets(L, L["A"])
 
 
 def leg_parts(g):

@@ -190,10 +190,11 @@ for name in ("foot_ax", "foot_ay", "foot_az", "foot_x", "foot_y"):
                                           "foot_az": "height", "foot_x": "centre off the middle",
                                           "foot_y": "centre to the front"}[name] + " / belly radius b", "")
 par("tail_r", f"{D['tail_r']:g}", "tail ball radius / b", "")
-# chain legs (bunny_spec.md "Legs"): sizes at H 150 that grow with H; the joint's play is Jan's fit test's
+# chain legs (bunny_spec.md "Legs"): sizes at H 150 that grow with H, the joint's play fixed
 par("ls", "H/(150 mm)", "legs: scale (H / 150 mm)", "")
 par("lsj", f"max(ls, {D['leg_sjmin']:g})", "legs: scale of the joints' inside (at least leg_sjmin)", "")
-par("lc", mm(D["leg_c"]), "legs: joint play (fit test 2026-12-09: 0.25 best)")
+par("lc", mm(D["leg_c"]), "legs: play of the pins in their sockets (0.25 fused in a full print)")
+par("lcf", f"lc + {D['leg_cx']:g} mm", "legs: play between the joint's other faces")
 # fitted: found by search in geom.py, set per row (gen.py --params gives them for other values)
 FITTED = {
     "ear_at": ("deg", "ear root: angle from the head's top pole (fitted: geom.py moves it toward the pole for the "
@@ -356,22 +357,22 @@ par("lwt", f"{D['leg_wt']:g} mm*lsj", "legs: tongue width")
 par("le0", mm(D["leg_e0"]), "legs: 45 deg chamfer of the tongue's bottom side edges")
 par("lrp", f"{D['leg_rp']:g} mm*max(lsj, 1)", "legs: pin radius at the tongue")
 par("lhp", f"{D['leg_hp']:g} mm*max(lsj, 1)", "legs: pin height")
-par("lRk", "sqrt(2*la^2 + (lwt/2 + lc)^2) + 0.02 mm", "legs: knuckle radius (the innermost cheek face cuts it at 45 deg "
+par("lRk", "sqrt((la - 0.2 mm)^2 + (la + lcf)^2 + (lwt/2 + lcf)^2) + 0.02 mm", "legs: knuckle radius (the cheeks meet the middle in the first layer; the innermost cheek face cuts it at 45 deg "
     "at the bed)")
 par("lRc", f"{D['leg_cam']:g}*la", "legs: the tongue's front circle")
 par("lwb", "lwt/2 - le0", "legs: the rod's flat bottom, half width")
 par("lRl", "(la + lwb)/sqrt(2)", "legs: rod radius (its 45 deg flanks continue the tongue's chamfers)")
-par("lpitch", f"max({D['leg_pitch']:g} mm*ls, 2*(lRk + lc) + 2 mm)", "legs: joint to joint")
+par("lpitch", f"max({D['leg_pitch']:g} mm*ls, 2*(lRk + lcf) + 1.4 mm)", "legs: joint to joint")
 par("ltop", "135 deg - acos(la/lRc)", "legs: the tongue's cam line meets its front circle at this angle")
 par("ltm", "(ltop - 45 deg)/2", "legs: the front arc's middle")
-par("llim", "sqrt((lRk + lc)^2 - la^2) + 0.5 mm", "legs: the tongue's side chamfers reach this far in front of the axis")
-par("lr0", "lrp - lc + lc*sqrt(2)", "legs: socket radius at the cheek face (the pin's cone offset by lc)")
+par("llim", "sqrt((lRk + lcf)^2 - la^2) + 0.5 mm", "legs: the tongue's side chamfers reach this far in front of the axis")
+par("lr0", "lrp - lcf + lc*sqrt(2)", "legs: socket radius at the cheek face (the pin's cone offset by lc)")
 par("lhtop", f"lRk + {D['leg_hip_top']:g} mm", "legs: the slots' top over the axis")
 par("pw", f"{D['paw_w']:g} mm*ls", "legs: paw width")
 par("pt", f"max({D['paw_t']:g} mm*ls, {D['paw_tmin']:g} mm)", "legs: paw thickness")
 par("prf", f"{D['paw_rf']:g} mm*ls", "legs: round of the paw's rim")
 par("lxs", f"pw/2 + {D['leg_gap']:g} mm*ls", "legs: centre planes at x = +-lxs")
-par("lub", f"lA + 2*lpitch + lRk + lc + {D['paw_neck']:g} mm*ls", "legs: the paw's back face (the sole at lub + pt)")
+par("lub", f"lA + 2*lpitch + lRk + lcf + {D['paw_neck']:g} mm*ls", "legs: the paw's back face (the sole at lub + pt)")
 for s in SIDES:
     k = SK[s]
     par(f"bzi_{k}", f"bza_{k} + bra_{k} - brin_{k}", f"boss block {SN[s]}: top of its 45 deg face")
@@ -435,9 +436,9 @@ def leg_ball(tag, side, u, radius, target):
 
 
 def leg_slot(tag, side, u, target):
-    """P's slot S: the line lRs + lc behind the cam line, the arc to 180 deg, the wall down below the bed, everything in
-    front of it, up to lhtop over the axis; |w| <= lwt/2 + lc"""
-    R = "(la + lc)"
+    """P's slot S: the line lRs + lcf behind the cam line, the arc to 180 deg, the wall down below the bed, everything in
+    front of it, up to lhtop over the axis; |w| <= lwt/2 + lcf"""
+    R = "(la + lcf)"
     leg_sketch(f"{tag}SlotSk", plane_uz(side))
     a0 = [f"{u} - {R}/sqrt(2)", f"la + {R}/sqrt(2)"]
     a1 = [f"{u} - {R}", "la"]
@@ -447,16 +448,16 @@ def leg_slot(tag, side, u, target):
     line([a1, [f"{u} - {R}", "-5 mm"], [f"{u} + 60 mm", "-5 mm"], [f"{u} + 60 mm", "la + lhtop"],
           [f"{u} + lhtop - {R}*sqrt(2)", "la + lhtop"]])
     finish()
-    legc("solid.extrude", {"sketch": f"{tag}SlotSk", "distance": "lwt + 2*lc", "direction": "symmetric",
+    legc("solid.extrude", {"sketch": f"{tag}SlotSk", "distance": "lwt + 2*lcf", "direction": "symmetric",
                            "operation": "cut", "targets": [target], "name": f"{tag}Slot"})
 
 
 def leg_cones(tag, side, u, target, socket):
     """the pins (join, radius lrp at |w| = lwt/2, tip lrp - lhp) or their sockets (cut: the pin's cone offset by lc,
-    lr0 at the cheek faces |w| = lwt/2 + lc, to the flat tip lrp - lhp); each starts 0.02 inside its neighbour"""
+    lr0 at the cheek faces |w| = lwt/2 + lcf, to the flat tip lrp - lhp); each starts 0.02 inside its neighbour"""
     for key, sg in (("A", 1), ("B", -1)):
         if socket:
-            w0, r, h, op = "lwt/2 + lc - 0.02 mm", "lr0 + 0.02 mm", "lhp + lc*(sqrt(2) - 1) + 0.02 mm", "cut"
+            w0, r, h, op = "lwt/2 + lcf - 0.02 mm", "lr0 + 0.02 mm", "lhp + lc*sqrt(2) - lcf + 0.02 mm", "cut"
         else:
             w0, r, h, op = "lwt/2 - 0.02 mm", "lrp + 0.02 mm", "lhp + 0.02 mm", "join"
         legc("solid.cone", {"radius": r, "top_radius": "lrp - lhp", "height": h,
@@ -465,9 +466,9 @@ def leg_cones(tag, side, u, target, socket):
 
 
 def leg_d_end(tag, side, u, target):
-    """D's end at the joint u: the rod cut back by the sphere lRk + lc outside the tongue band, the tongue, its pins,
+    """D's end at the joint u: the rod cut back by the sphere lRk + lcf outside the tongue band, the tongue, its pins,
     the tongue's bottom side edges chamfered (on the rod's flank planes) from 0.2 behind its back chamfer's foot"""
-    legc("solid.sphere", {"radius": "lRk + lc", "center": [f"{side}*lxs", f"-({u})", "la"], "operation": "new",
+    legc("solid.sphere", {"radius": "lRk + lcf", "center": [f"{side}*lxs", f"-({u})", "la"], "operation": "new",
                           "body_name": f"{tag}Clear", "name": f"{tag}Clear"})
     legc("solid.box", {"length": "lwt", "width": "4*lRk", "height": "4*lRk", "center": [f"{side}*lxs", f"-({u})", "la"],
                        "operation": "cut", "targets": [f"{tag}Clear"], "name": f"{tag}ClearBand"})
@@ -1114,11 +1115,11 @@ def params_for(p):
                       ("ear_dish", "ear_dish"), ("ear_splay", "ear_splay"), ("ear_lean", "ear_lean"),
                       ("ear_turn", "ear_turn"), ("fold_at", "fold_at"), ("fold_ang", "fold_ang"),
                       ("fold_tilt", "fold_tilt"), ("lp", "lp"), ("ear_fit", "ear_fit"), ("tail_r", "tail_r"),
-                      ("base", "base"),
+                      ("base", "base"), ("leg_c", "lc"),
                       ("di", "di"), ("cr", "cr")):
         x = g[key]
         unit = {"aon": " deg", "ear_splay": " deg", "ear_lean": " deg", "ear_turn": " deg", "fold_ang": " deg",
-                "fold_tilt": " deg"}.get(key, " mm" if key in ("H", "t", "ear_t", "ear_dish", "lp", "ear_fit", "di",
+                "fold_tilt": " deg"}.get(key, " mm" if key in ("H", "t", "ear_t", "ear_dish", "lp", "ear_fit", "leg_c", "di",
                                                                "cr") else "")
         v[name] = f"{r6(x):g}{unit}"
     return g, v

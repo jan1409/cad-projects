@@ -79,12 +79,14 @@ Printers: Prusa XL (360 × 360 mm bed) and Bambu Lab X1C with AMS (256 mm, colou
   OCC B-reps; between smooth and a surface the page builds again. Checks: `node/bunny_texture_check.mjs [variant=…]
   [text=… face=… relief_filament=2] [--slice] [--slice-colours]`.
   Legs (`bunny_spec.md` "Legs", choice `feet` none / feet / legs; Jan's fit tests 2026-12-09/10): print-in-place
-  chains (hip on the lower part, two links, upright paw; ball knuckles with double-cone pins, play 0.25) that print
-  where they are, in front of the lower part. Mesh model `bunny_gen/legs.py`, joint checks `check_legs.py`; master
+  chains (hip on the lower part, two links, upright paw; ball knuckles with double-cone pins) that print where they
+  are, in front of the lower part. Play 0.25 everywhere fused in Jan's full print (at 45° faces the next layer's bead
+  is only 0.13 mm away): now two plays, `leg_play` 0.30 for the pins (fit test v3, 2026-12-12), + 0.15 for all faces that guide nothing. Mesh model `bunny_gen/legs.py`, joint checks `check_legs.py`; master
   rows "Ei-Hase Beine" / "Kugelkopf Beine" (bodies `Bein_*`, `Pfote_*`, `Ballen_*`: the pads apart); port
   `src/bunny_legs.js` (pads fused into the paw, painted by position beyond the sole, `pad_filament`). A 45°/45° corner
   that ends within the 0.2 mm first layer prints on the bed (`ridgeCheck`'s `layer1`). PrusaSlicer crashes on an
-  object that floats (the pads alone): slice them in their paw's object.
+  object that floats (the pads alone): slice them in their paw's object. It also crashes when one object's support
+  paths cross another object's ("gcode path conflicts"): `check_print.py` slices the legs apart for its grid pass.
 - `PrinterTable/` – parametric 3D-printer table of aluminium profiles (slot 8, 40 × 40; site section `workshop`), for building,
   not printing. Master `Printer_table_v1.sc` (snapshot `solidcraft/printer_table.sc`, eight rows), built and checked by
   `solidcraft/table_gen/`; rules `spec/table_spec.md`, parts and roadmap `concept/KONZEPT.md` (German). Printed hinge, handle and

@@ -94,7 +94,7 @@
   {
    "command": "solid.sphere",
    "params": {
-    "radius": "lRk + lc",
+    "radius": "lRk + lcf",
     "center": [
      "1*lxs",
      "-(lA)",
@@ -446,12 +446,12 @@
    "params": {
     "points": [
      [
-      "lA + lpitch + lhtop - (la + lc)*sqrt(2)",
+      "lA + lpitch + lhtop - (la + lcf)*sqrt(2)",
       "la + lhtop"
      ],
      [
-      "lA + lpitch - (la + lc)/sqrt(2)",
-      "la + (la + lc)/sqrt(2)"
+      "lA + lpitch - (la + lcf)/sqrt(2)",
+      "la + (la + lcf)/sqrt(2)"
      ]
     ],
     "closed": false
@@ -461,15 +461,15 @@
    "command": "sketch.arc.three_point",
    "params": {
     "start": [
-     "lA + lpitch - (la + lc)/sqrt(2)",
-     "la + (la + lc)/sqrt(2)"
+     "lA + lpitch - (la + lcf)/sqrt(2)",
+     "la + (la + lcf)/sqrt(2)"
     ],
     "through": [
-     "lA + lpitch + (la + lc)*cos(157.5 deg)",
-     "la + (la + lc)*sin(157.5 deg)"
+     "lA + lpitch + (la + lcf)*cos(157.5 deg)",
+     "la + (la + lcf)*sin(157.5 deg)"
     ],
     "end": [
-     "lA + lpitch - (la + lc)",
+     "lA + lpitch - (la + lcf)",
      "la"
     ]
    }
@@ -479,11 +479,11 @@
    "params": {
     "points": [
      [
-      "lA + lpitch - (la + lc)",
+      "lA + lpitch - (la + lcf)",
       "la"
      ],
      [
-      "lA + lpitch - (la + lc)",
+      "lA + lpitch - (la + lcf)",
       "-5 mm"
      ],
      [
@@ -495,7 +495,7 @@
       "la + lhtop"
      ],
      [
-      "lA + lpitch + lhtop - (la + lc)*sqrt(2)",
+      "lA + lpitch + lhtop - (la + lcf)*sqrt(2)",
       "la + lhtop"
      ]
     ],
@@ -510,7 +510,7 @@
    "command": "solid.extrude",
    "params": {
     "sketch": "G1rSlotSk",
-    "distance": "lwt + 2*lc",
+    "distance": "lwt + 2*lcf",
     "direction": "symmetric",
     "operation": "cut",
     "targets": [
@@ -524,9 +524,9 @@
    "params": {
     "radius": "lr0 + 0.02 mm",
     "top_radius": "lrp - lhp",
-    "height": "lhp + lc*(sqrt(2) - 1) + 0.02 mm",
+    "height": "lhp + lc*sqrt(2) - lcf + 0.02 mm",
     "base": [
-     "1*lxs + 1*(lwt/2 + lc - 0.02 mm)",
+     "1*lxs + 1*(lwt/2 + lcf - 0.02 mm)",
      "-(lA + lpitch)",
      "la"
     ],
@@ -547,9 +547,9 @@
    "params": {
     "radius": "lr0 + 0.02 mm",
     "top_radius": "lrp - lhp",
-    "height": "lhp + lc*(sqrt(2) - 1) + 0.02 mm",
+    "height": "lhp + lc*sqrt(2) - lcf + 0.02 mm",
     "base": [
-     "1*lxs + -1*(lwt/2 + lc - 0.02 mm)",
+     "1*lxs + -1*(lwt/2 + lcf - 0.02 mm)",
      "-(lA + lpitch)",
      "la"
     ],
@@ -659,7 +659,7 @@
   {
    "command": "solid.sphere",
    "params": {
-    "radius": "lRk + lc",
+    "radius": "lRk + lcf",
     "center": [
      "1*lxs",
      "-(lA + lpitch)",
@@ -1011,12 +1011,12 @@
    "params": {
     "points": [
      [
-      "lA + 2*lpitch + lhtop - (la + lc)*sqrt(2)",
+      "lA + 2*lpitch + lhtop - (la + lcf)*sqrt(2)",
       "la + lhtop"
      ],
      [
-      "lA + 2*lpitch - (la + lc)/sqrt(2)",
-      "la + (la + lc)/sqrt(2)"
+      "lA + 2*lpitch - (la + lcf)/sqrt(2)",
+      "la + (la + lcf)/sqrt(2)"
      ]
     ],
     "closed": false
@@ -1026,15 +1026,15 @@
    "command": "sketch.arc.three_point",
    "params": {
     "start": [
-     "lA + 2*lpitch - (la + lc)/sqrt(2)",
-     "la + (la + lc)/sqrt(2)"
+     "lA + 2*lpitch - (la + lcf)/sqrt(2)",
+     "la + (la + lcf)/sqrt(2)"
     ],
     "through": [
-     "lA + 2*lpitch + (la + lc)*cos(157.5 deg)",
-     "la + (la + lc)*sin(157.5 deg)"
+     "lA + 2*lpitch + (la + lcf)*cos(157.5 deg)",
+     "la + (la + lcf)*sin(157.5 deg)"
     ],
     "end": [
-     "lA + 2*lpitch - (la + lc)",
+     "lA + 2*lpitch - (la + lcf)",
      "la"
     ]
    }
@@ -1044,11 +1044,11 @@
    "params": {
     "points": [
      [
-      "lA + 2*lpitch - (la + lc)",
+      "lA + 2*lpitch - (la + lcf)",
       "la"
      ],
      [
-      "lA + 2*lpitch - (la + lc)",
+      "lA + 2*lpitch - (la + lcf)",
       "-5 mm"
      ],
      [
@@ -1060,7 +1060,7 @@
       "la + lhtop"
      ],
      [
-      "lA + 2*lpitch + lhtop - (la + lc)*sqrt(2)",
+      "lA + 2*lpitch + lhtop - (la + lcf)*sqrt(2)",
       "la + lhtop"
      ]
     ],
@@ -1075,7 +1075,7 @@
    "command": "solid.extrude",
    "params": {
     "sketch": "G2rSlotSk",
-    "distance": "lwt + 2*lc",
+    "distance": "lwt + 2*lcf",
     "direction": "symmetric",
     "operation": "cut",
     "targets": [
@@ -1089,9 +1089,9 @@
    "params": {
     "radius": "lr0 + 0.02 mm",
     "top_radius": "lrp - lhp",
-    "height": "lhp + lc*(sqrt(2) - 1) + 0.02 mm",
+    "height": "lhp + lc*sqrt(2) - lcf + 0.02 mm",
     "base": [
-     "1*lxs + 1*(lwt/2 + lc - 0.02 mm)",
+     "1*lxs + 1*(lwt/2 + lcf - 0.02 mm)",
      "-(lA + 2*lpitch)",
      "la"
     ],
@@ -1112,9 +1112,9 @@
    "params": {
     "radius": "lr0 + 0.02 mm",
     "top_radius": "lrp - lhp",
-    "height": "lhp + lc*(sqrt(2) - 1) + 0.02 mm",
+    "height": "lhp + lc*sqrt(2) - lcf + 0.02 mm",
     "base": [
-     "1*lxs + -1*(lwt/2 + lc - 0.02 mm)",
+     "1*lxs + -1*(lwt/2 + lcf - 0.02 mm)",
      "-(lA + 2*lpitch)",
      "la"
     ],
@@ -1224,7 +1224,7 @@
   {
    "command": "solid.sphere",
    "params": {
-    "radius": "lRk + lc",
+    "radius": "lRk + lcf",
     "center": [
      "1*lxs",
      "-(lA + 2*lpitch)",
@@ -2628,7 +2628,7 @@
   {
    "command": "solid.sphere",
    "params": {
-    "radius": "lRk + lc",
+    "radius": "lRk + lcf",
     "center": [
      "-1*lxs",
      "-(lA)",
@@ -2980,12 +2980,12 @@
    "params": {
     "points": [
      [
-      "lA + lpitch + lhtop - (la + lc)*sqrt(2)",
+      "lA + lpitch + lhtop - (la + lcf)*sqrt(2)",
       "la + lhtop"
      ],
      [
-      "lA + lpitch - (la + lc)/sqrt(2)",
-      "la + (la + lc)/sqrt(2)"
+      "lA + lpitch - (la + lcf)/sqrt(2)",
+      "la + (la + lcf)/sqrt(2)"
      ]
     ],
     "closed": false
@@ -2995,15 +2995,15 @@
    "command": "sketch.arc.three_point",
    "params": {
     "start": [
-     "lA + lpitch - (la + lc)/sqrt(2)",
-     "la + (la + lc)/sqrt(2)"
+     "lA + lpitch - (la + lcf)/sqrt(2)",
+     "la + (la + lcf)/sqrt(2)"
     ],
     "through": [
-     "lA + lpitch + (la + lc)*cos(157.5 deg)",
-     "la + (la + lc)*sin(157.5 deg)"
+     "lA + lpitch + (la + lcf)*cos(157.5 deg)",
+     "la + (la + lcf)*sin(157.5 deg)"
     ],
     "end": [
-     "lA + lpitch - (la + lc)",
+     "lA + lpitch - (la + lcf)",
      "la"
     ]
    }
@@ -3013,11 +3013,11 @@
    "params": {
     "points": [
      [
-      "lA + lpitch - (la + lc)",
+      "lA + lpitch - (la + lcf)",
       "la"
      ],
      [
-      "lA + lpitch - (la + lc)",
+      "lA + lpitch - (la + lcf)",
       "-5 mm"
      ],
      [
@@ -3029,7 +3029,7 @@
       "la + lhtop"
      ],
      [
-      "lA + lpitch + lhtop - (la + lc)*sqrt(2)",
+      "lA + lpitch + lhtop - (la + lcf)*sqrt(2)",
       "la + lhtop"
      ]
     ],
@@ -3044,7 +3044,7 @@
    "command": "solid.extrude",
    "params": {
     "sketch": "G1lSlotSk",
-    "distance": "lwt + 2*lc",
+    "distance": "lwt + 2*lcf",
     "direction": "symmetric",
     "operation": "cut",
     "targets": [
@@ -3058,9 +3058,9 @@
    "params": {
     "radius": "lr0 + 0.02 mm",
     "top_radius": "lrp - lhp",
-    "height": "lhp + lc*(sqrt(2) - 1) + 0.02 mm",
+    "height": "lhp + lc*sqrt(2) - lcf + 0.02 mm",
     "base": [
-     "-1*lxs + 1*(lwt/2 + lc - 0.02 mm)",
+     "-1*lxs + 1*(lwt/2 + lcf - 0.02 mm)",
      "-(lA + lpitch)",
      "la"
     ],
@@ -3081,9 +3081,9 @@
    "params": {
     "radius": "lr0 + 0.02 mm",
     "top_radius": "lrp - lhp",
-    "height": "lhp + lc*(sqrt(2) - 1) + 0.02 mm",
+    "height": "lhp + lc*sqrt(2) - lcf + 0.02 mm",
     "base": [
-     "-1*lxs + -1*(lwt/2 + lc - 0.02 mm)",
+     "-1*lxs + -1*(lwt/2 + lcf - 0.02 mm)",
      "-(lA + lpitch)",
      "la"
     ],
@@ -3193,7 +3193,7 @@
   {
    "command": "solid.sphere",
    "params": {
-    "radius": "lRk + lc",
+    "radius": "lRk + lcf",
     "center": [
      "-1*lxs",
      "-(lA + lpitch)",
@@ -3545,12 +3545,12 @@
    "params": {
     "points": [
      [
-      "lA + 2*lpitch + lhtop - (la + lc)*sqrt(2)",
+      "lA + 2*lpitch + lhtop - (la + lcf)*sqrt(2)",
       "la + lhtop"
      ],
      [
-      "lA + 2*lpitch - (la + lc)/sqrt(2)",
-      "la + (la + lc)/sqrt(2)"
+      "lA + 2*lpitch - (la + lcf)/sqrt(2)",
+      "la + (la + lcf)/sqrt(2)"
      ]
     ],
     "closed": false
@@ -3560,15 +3560,15 @@
    "command": "sketch.arc.three_point",
    "params": {
     "start": [
-     "lA + 2*lpitch - (la + lc)/sqrt(2)",
-     "la + (la + lc)/sqrt(2)"
+     "lA + 2*lpitch - (la + lcf)/sqrt(2)",
+     "la + (la + lcf)/sqrt(2)"
     ],
     "through": [
-     "lA + 2*lpitch + (la + lc)*cos(157.5 deg)",
-     "la + (la + lc)*sin(157.5 deg)"
+     "lA + 2*lpitch + (la + lcf)*cos(157.5 deg)",
+     "la + (la + lcf)*sin(157.5 deg)"
     ],
     "end": [
-     "lA + 2*lpitch - (la + lc)",
+     "lA + 2*lpitch - (la + lcf)",
      "la"
     ]
    }
@@ -3578,11 +3578,11 @@
    "params": {
     "points": [
      [
-      "lA + 2*lpitch - (la + lc)",
+      "lA + 2*lpitch - (la + lcf)",
       "la"
      ],
      [
-      "lA + 2*lpitch - (la + lc)",
+      "lA + 2*lpitch - (la + lcf)",
       "-5 mm"
      ],
      [
@@ -3594,7 +3594,7 @@
       "la + lhtop"
      ],
      [
-      "lA + 2*lpitch + lhtop - (la + lc)*sqrt(2)",
+      "lA + 2*lpitch + lhtop - (la + lcf)*sqrt(2)",
       "la + lhtop"
      ]
     ],
@@ -3609,7 +3609,7 @@
    "command": "solid.extrude",
    "params": {
     "sketch": "G2lSlotSk",
-    "distance": "lwt + 2*lc",
+    "distance": "lwt + 2*lcf",
     "direction": "symmetric",
     "operation": "cut",
     "targets": [
@@ -3623,9 +3623,9 @@
    "params": {
     "radius": "lr0 + 0.02 mm",
     "top_radius": "lrp - lhp",
-    "height": "lhp + lc*(sqrt(2) - 1) + 0.02 mm",
+    "height": "lhp + lc*sqrt(2) - lcf + 0.02 mm",
     "base": [
-     "-1*lxs + 1*(lwt/2 + lc - 0.02 mm)",
+     "-1*lxs + 1*(lwt/2 + lcf - 0.02 mm)",
      "-(lA + 2*lpitch)",
      "la"
     ],
@@ -3646,9 +3646,9 @@
    "params": {
     "radius": "lr0 + 0.02 mm",
     "top_radius": "lrp - lhp",
-    "height": "lhp + lc*(sqrt(2) - 1) + 0.02 mm",
+    "height": "lhp + lc*sqrt(2) - lcf + 0.02 mm",
     "base": [
-     "-1*lxs + -1*(lwt/2 + lc - 0.02 mm)",
+     "-1*lxs + -1*(lwt/2 + lcf - 0.02 mm)",
      "-(lA + 2*lpitch)",
      "la"
     ],
@@ -3758,7 +3758,7 @@
   {
    "command": "solid.sphere",
    "params": {
-    "radius": "lRk + lc",
+    "radius": "lRk + lcf",
     "center": [
      "-1*lxs",
      "-(lA + 2*lpitch)",

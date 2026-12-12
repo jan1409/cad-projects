@@ -2,10 +2,12 @@
 // ankle) and an upright paw, a port of the SolidCraft master's (Easter/solidcraft/bunny_gen/gen.py leg_*), sizes as
 // geom.py's legs / paw_layout / paw_domes with the same names (bunny_check.mjs compares them), reference model legs.py.
 // Frame of a leg: u forward (-Y), w across (x - side * xs), z up, the bed z = 0; joint k has its axis along w at
-// u_k = A + k * pitch, z = a. The proximal part P owns the knuckle's cheeks (|w| >= wt/2 + c, with conical sockets) and
-// the slot S behind them; the distal part D the tongue (|w| <= wt/2) with double-cone pins. The hip's rod and knuckle
-// belong to the lower part (joined before its cavity is cut, the slot and sockets after), the paw is an upright plate
-// with a rounded rim, toe domes on its back and pads (their own filament) on its sole.
+// u_k = A + k * pitch, z = a. The proximal part P owns the knuckle's cheeks (|w| >= wt/2 + cf, with conical sockets)
+// and the slot S behind them; the distal part D the tongue (|w| <= wt/2) with double-cone pins.
+// The play: c between the pins and their sockets, cf = c + cx (more) between all other faces, which need not guide
+// anything: at 45° a layer's edge comes 0.2 mm nearer to the next layer's, so 0.25 mm there fused in a full print.
+// The hip's rod and knuckle belong to the lower part (joined before its cavity is cut, the slot and sockets after), the
+// paw is an upright plate with a rounded rim, toe domes on its back and pads (their own filament) on its sole.
 // The solids are built at w = 0 in the frame of the body (x = w, y = -u, z) and moved to x = side * xs: a leg is
 // symmetric in w, so the left one is the right one moved. Runs in the page's workers and in Node (replicad passed in
 // as R).
@@ -98,7 +100,7 @@ function rodHalf(L, z) {
 }
 // the back boundary (x relative to the joint axis) of the slot S at height y above the axis (geom.slot_back)
 function slotBack(L, y) {
-  const R = L.Rs + L.c;
+  const R = L.Rs + L.cf;
   if (y <= 0) return -R;
   if (y <= R / S2) return -Math.sqrt(R * R - y * y);
   return y - R * S2;
@@ -106,18 +108,19 @@ function slotBack(L, y) {
 
 // the legs' sizes and places (geom.legs): k the shape constants (bunny_params.json shape.leg), H the bunny's height,
 // rOut(z) its outer radius. The hip axis A: the least distance in front of the bunny's axis that keeps the body clear of
-// the hip's slot (the band |w| <= wt/2 + c up to hip_top over the axis) by k.clear
-export function legSizes(k, H, rOut) {
-  const s = H / 150, sj = Math.max(s, k.sjmin), a = k.a * sj, wt = k.wt * sj, c = k.c;
-  const L = { s, sj, a, wt, c, e0: k.e0, rp: k.rp * Math.max(sj, 1), hp: k.hp * Math.max(sj, 1), Rs: a };
-  L.Rk = Math.sqrt(2 * a * a + (wt / 2 + c) ** 2) + 0.02; // the innermost cheek face cuts it at 45° at the bed
+// the hip's slot (the band |w| <= wt/2 + cf up to hip_top over the axis) by k.clear. play: the pins' play c
+export function legSizes(k, H, rOut, play = k.c) {
+  const s = H / 150, sj = Math.max(s, k.sjmin), a = k.a * sj, wt = k.wt * sj, c = play, cf = c + k.cx;
+  const L = { s, sj, a, wt, c, cf, e0: k.e0, rp: k.rp * Math.max(sj, 1), hp: k.hp * Math.max(sj, 1), Rs: a };
+  // the cheeks and the knuckle's middle behind the slot meet within the first layer (z 0.2)
+  L.Rk = Math.sqrt((a - 0.2) ** 2 + (a + cf) ** 2 + (wt / 2 + cf) ** 2) + 0.02;
   L.Rcam = k.cam * a;
   L.wb = wt / 2 - L.e0;
   L.Rl = (a + L.wb) / S2; // the flanks continue the tongue's chamfers
-  L.pitch = Math.max(k.pitch * s, 2 * (L.Rk + c) + 2);
+  L.pitch = Math.max(k.pitch * s, 2 * (L.Rk + cf) + 1.4);
   L.top_ang = 135 - Math.acos(a / L.Rcam) / DEG; // the cam line meets the circle Rcam
-  L.lim = Math.sqrt((L.Rk + c) ** 2 - a * a) + 0.5; // the tongue's side chamfers end there
-  L.r0 = L.rp - c + c * S2; // the socket at the cheek face
+  L.lim = Math.sqrt((L.Rk + cf) ** 2 - a * a) + 0.5; // the tongue's side chamfers end there
+  L.r0 = L.rp - cf + c * S2; // the socket at the cheek face
   L.hip_top = L.Rk + k.hip_top;
   L.paw_w = k.paw_w * s; L.paw_h = k.paw_h * s;
   L.paw_t = Math.max(k.paw_t * s, k.paw_tmin);
@@ -125,7 +128,7 @@ export function legSizes(k, H, rOut) {
   L.pad_h = k.pad_h; L.toe_h = k.toe_h;
   L.xs = L.paw_w / 2 + k.gap * s;
   L.clear = k.clear;
-  const xin = L.xs - wt / 2 - c, n = 1200;
+  const xin = L.xs - wt / 2 - cf, n = 1200;
   let best = -1e9;
   for (let i = 0; i <= n; i++) {
     const z = ((a + L.hip_top) * i) / n, r = rOut(z);
@@ -133,7 +136,7 @@ export function legSizes(k, H, rOut) {
   }
   L.A = best + L.clear;
   L.uj = [0, 1, 2].map((j) => L.A + j * L.pitch); // hip, knee, ankle
-  L.ub = L.uj[2] + L.Rk + c + L.neck; // the paw's back face (the sole at ub + paw_t)
+  L.ub = L.uj[2] + L.Rk + cf + L.neck; // the paw's back face (the sole at ub + paw_t)
   L.paw = pawLayout(L, k.paw);
   L.pads = pawDomes(L, L.paw, k.paw, "pads");
   L.toes = pawDomes(L, L.paw, k.paw, "toes");
@@ -170,12 +173,12 @@ function tongue(R, L, uk) {
     .lineTo(polar(P, Rs, 135)).threePointsArcTo(polar(P, Rs, 180), polar(P, Rs, 157.5))
     .lineTo(P(a - Rs, -a)).lineTo(P(S2 * Rc - a, -a)).close(), L.wt / 2);
 }
-// P's slot S at joint uk (|w| <= wt/2 + c): the line Rs + c behind the cam line, the arc Rs + c to 180°, the wall down
+// P's slot S at joint uk (|w| <= wt/2 + cf): the line Rs + cf behind the cam line, the arc Rs + cf to 180°, the wall down
 // below the bed, everything in front, up to hip_top over the axis
 function slot(R, L, uk) {
-  const { a, c, hip_top: top } = L, Rr = L.Rs + c, P = P2(uk, a);
+  const { a, cf, hip_top: top } = L, Rr = L.Rs + cf, P = P2(uk, a);
   return slab(R, R.draw(P(top - Rr * S2, top)).lineTo(polar(P, Rr, 135)).threePointsArcTo(polar(P, Rr, 180), polar(P, Rr, 157.5))
-    .lineTo(P(-Rr, -a - 5)).lineTo(P(60, -a - 5)).lineTo(P(60, top)).close(), L.wt / 2 + c);
+    .lineTo(P(-Rr, -a - 5)).lineTo(P(60, -a - 5)).lineTo(P(60, top)).close(), L.wt / 2 + cf);
 }
 // a cone about the joint axis (along X) at uk from radius r0 at x = w0 to r1 at x = w1 (a revolved trapezoid)
 function coneW(R, L, uk, w0, r0, w1, r1) {
@@ -183,10 +186,10 @@ function coneW(R, L, uk, w0, r0, w1, r1) {
     .sketchOnPlane("XY", [0, 0, L.a]).revolve([1, 0, 0], { origin: [0, -uk, L.a] });
 }
 // the double-cone pins (radius rp at |w| = wt/2, the tip rp - hp; they start 0.02 inside the tongue) or their sockets
-// (45° cones of radius r0 at the cheek faces |w| = wt/2 + c, to the flat tip rp - hp; 0.02 inside the slot)
+// (45° cones of radius r0 at the cheek faces |w| = wt/2 + cf, to the flat tip rp - hp; 0.02 inside the slot)
 function cones(R, L, uk, socket) {
-  const { wt, c, rp, hp, r0 } = L;
-  const [w0, ra, h] = socket ? [wt / 2 + c - 0.02, r0 + 0.02, hp + c * (S2 - 1) + 0.02] : [wt / 2 - 0.02, rp + 0.02, hp + 0.02];
+  const { wt, c, cf, rp, hp, r0 } = L;
+  const [w0, ra, h] = socket ? [wt / 2 + cf - 0.02, r0 + 0.02, hp + c * S2 - cf + 0.02] : [wt / 2 - 0.02, rp + 0.02, hp + 0.02];
   return [1, -1].map((sg) => coneW(R, L, uk, sg * w0, ra, sg * (w0 + h), rp - hp));
 }
 // 45° prisms cutting the tongue's bottom side edges over u0..u1: their faces lie on the rod's flank planes |w| = wb + z
@@ -198,11 +201,11 @@ function sideChamfers(R, L, u0, u1) {
 const fuseAll = (R, body, parts) => parts.reduce((m, p) => fuse(R, m, p), body);
 const cutAll = (R, body, parts) => parts.reduce((m, p) => cut(R, m, p), body);
 
-// D's end at joint uk: body (a rod starting at uk) cut back by the sphere Rk + c outside the tongue band, the tongue and
+// D's end at joint uk: body (a rod starting at uk) cut back by the sphere Rk + cf outside the tongue band, the tongue and
 // its pins, the tongue's bottom side edges chamfered from 0.2 behind its back chamfer's foot
 function dEnd(R, L, uk, body) {
-  const { a, wt, c, Rk } = L, big = 4 * Rk;
-  const ball = R.makeSphere(Rk + c).translate([0, -uk, a]);
+  const { a, wt, cf, Rk } = L, big = 4 * Rk;
+  const ball = R.makeSphere(Rk + cf).translate([0, -uk, a]);
   const caps = cut(R, ball, R.makeBox([-wt / 2, -uk - big, a - big], [wt / 2, -uk + big, a + big]));
   const m = fuseAll(R, fuse(R, cut(R, body, caps), tongue(R, L, uk)), cones(R, L, uk, false));
   return cutAll(R, m, sideChamfers(R, L, uk + a - L.Rs - 0.2, uk + L.lim));

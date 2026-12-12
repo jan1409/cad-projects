@@ -1242,12 +1242,12 @@
    "params": {
     "points": [
      [
-      "lA + lhtop - (la + lc)*sqrt(2)",
+      "lA + lhtop - (la + lcf)*sqrt(2)",
       "la + lhtop"
      ],
      [
-      "lA - (la + lc)/sqrt(2)",
-      "la + (la + lc)/sqrt(2)"
+      "lA - (la + lcf)/sqrt(2)",
+      "la + (la + lcf)/sqrt(2)"
      ]
     ],
     "closed": false
@@ -1257,15 +1257,15 @@
    "command": "sketch.arc.three_point",
    "params": {
     "start": [
-     "lA - (la + lc)/sqrt(2)",
-     "la + (la + lc)/sqrt(2)"
+     "lA - (la + lcf)/sqrt(2)",
+     "la + (la + lcf)/sqrt(2)"
     ],
     "through": [
-     "lA + (la + lc)*cos(157.5 deg)",
-     "la + (la + lc)*sin(157.5 deg)"
+     "lA + (la + lcf)*cos(157.5 deg)",
+     "la + (la + lcf)*sin(157.5 deg)"
     ],
     "end": [
-     "lA - (la + lc)",
+     "lA - (la + lcf)",
      "la"
     ]
    }
@@ -1275,11 +1275,11 @@
    "params": {
     "points": [
      [
-      "lA - (la + lc)",
+      "lA - (la + lcf)",
       "la"
      ],
      [
-      "lA - (la + lc)",
+      "lA - (la + lcf)",
       "-5 mm"
      ],
      [
@@ -1291,7 +1291,7 @@
       "la + lhtop"
      ],
      [
-      "lA + lhtop - (la + lc)*sqrt(2)",
+      "lA + lhtop - (la + lcf)*sqrt(2)",
       "la + lhtop"
      ]
     ],
@@ -1306,7 +1306,7 @@
    "command": "solid.extrude",
    "params": {
     "sketch": "HiprSlotSk",
-    "distance": "lwt + 2*lc",
+    "distance": "lwt + 2*lcf",
     "direction": "symmetric",
     "operation": "cut",
     "targets": [
@@ -1320,9 +1320,9 @@
    "params": {
     "radius": "lr0 + 0.02 mm",
     "top_radius": "lrp - lhp",
-    "height": "lhp + lc*(sqrt(2) - 1) + 0.02 mm",
+    "height": "lhp + lc*sqrt(2) - lcf + 0.02 mm",
     "base": [
-     "1*lxs + 1*(lwt/2 + lc - 0.02 mm)",
+     "1*lxs + 1*(lwt/2 + lcf - 0.02 mm)",
      "-(lA)",
      "la"
     ],
@@ -1343,9 +1343,9 @@
    "params": {
     "radius": "lr0 + 0.02 mm",
     "top_radius": "lrp - lhp",
-    "height": "lhp + lc*(sqrt(2) - 1) + 0.02 mm",
+    "height": "lhp + lc*sqrt(2) - lcf + 0.02 mm",
     "base": [
-     "1*lxs + -1*(lwt/2 + lc - 0.02 mm)",
+     "1*lxs + -1*(lwt/2 + lcf - 0.02 mm)",
      "-(lA)",
      "la"
     ],
@@ -1389,12 +1389,12 @@
    "params": {
     "points": [
      [
-      "lA + lhtop - (la + lc)*sqrt(2)",
+      "lA + lhtop - (la + lcf)*sqrt(2)",
       "la + lhtop"
      ],
      [
-      "lA - (la + lc)/sqrt(2)",
-      "la + (la + lc)/sqrt(2)"
+      "lA - (la + lcf)/sqrt(2)",
+      "la + (la + lcf)/sqrt(2)"
      ]
     ],
     "closed": false
@@ -1404,15 +1404,15 @@
    "command": "sketch.arc.three_point",
    "params": {
     "start": [
-     "lA - (la + lc)/sqrt(2)",
-     "la + (la + lc)/sqrt(2)"
+     "lA - (la + lcf)/sqrt(2)",
+     "la + (la + lcf)/sqrt(2)"
     ],
     "through": [
-     "lA + (la + lc)*cos(157.5 deg)",
-     "la + (la + lc)*sin(157.5 deg)"
+     "lA + (la + lcf)*cos(157.5 deg)",
+     "la + (la + lcf)*sin(157.5 deg)"
     ],
     "end": [
-     "lA - (la + lc)",
+     "lA - (la + lcf)",
      "la"
     ]
    }
@@ -1422,11 +1422,11 @@
    "params": {
     "points": [
      [
-      "lA - (la + lc)",
+      "lA - (la + lcf)",
       "la"
      ],
      [
-      "lA - (la + lc)",
+      "lA - (la + lcf)",
       "-5 mm"
      ],
      [
@@ -1438,7 +1438,7 @@
       "la + lhtop"
      ],
      [
-      "lA + lhtop - (la + lc)*sqrt(2)",
+      "lA + lhtop - (la + lcf)*sqrt(2)",
       "la + lhtop"
      ]
     ],
@@ -1453,7 +1453,7 @@
    "command": "solid.extrude",
    "params": {
     "sketch": "HiplSlotSk",
-    "distance": "lwt + 2*lc",
+    "distance": "lwt + 2*lcf",
     "direction": "symmetric",
     "operation": "cut",
     "targets": [
@@ -1467,9 +1467,9 @@
    "params": {
     "radius": "lr0 + 0.02 mm",
     "top_radius": "lrp - lhp",
-    "height": "lhp + lc*(sqrt(2) - 1) + 0.02 mm",
+    "height": "lhp + lc*sqrt(2) - lcf + 0.02 mm",
     "base": [
-     "-1*lxs + 1*(lwt/2 + lc - 0.02 mm)",
+     "-1*lxs + 1*(lwt/2 + lcf - 0.02 mm)",
      "-(lA)",
      "la"
     ],
@@ -1490,9 +1490,9 @@
    "params": {
     "radius": "lr0 + 0.02 mm",
     "top_radius": "lrp - lhp",
-    "height": "lhp + lc*(sqrt(2) - 1) + 0.02 mm",
+    "height": "lhp + lc*sqrt(2) - lcf + 0.02 mm",
     "base": [
-     "-1*lxs + -1*(lwt/2 + lc - 0.02 mm)",
+     "-1*lxs + -1*(lwt/2 + lcf - 0.02 mm)",
      "-(lA)",
      "la"
     ],

@@ -41,7 +41,7 @@ const P = spec.parameters;
 const FILE_PARAMS = ["slicer"]; // it changes the files, not the bunny: it sits with the files
 // COLOUR_PARAMS (bunny.js): they paint the bunny again, without a build
 const EAR_PARAMS = ["ear_length", "ear_width", "ear_spacing", "ear_splay", "fold", "fold_at", "fold_angle", "inner_ear", "ear_fit"];
-const EXTRA_PARAMS = ["feet", "tail", "tail_support"];
+const EXTRA_PARAMS = ["feet", "leg_play", "tail", "tail_support"];
 // the surface (SURFACE_PARAMS, bunny.js): the texture's inputs (shown for the texture only) and the stamps' (text and
 // face); they re-skin the built bunny at once (the texture worker), without OpenCascade
 const TEX_PARAMS = SURFACE_PARAMS.filter((k) => k === "texture" || k === "texture2" || k.startsWith("tex_"));
@@ -311,7 +311,7 @@ function render() {
   const texture = inputs.pattern === "texture", hasText = Boolean(inputs.text.trim()), hasFace = inputs.face !== "none";
   const shownIf = {
     fold_at: inputs.fold !== "none", fold_angle: inputs.fold !== "none", inner_filament: inputs.inner_ear > 0, tail_support: inputs.tail,
-    pad_filament: inputs.feet === "legs",
+    pad_filament: inputs.feet === "legs", leg_play: inputs.feet === "legs",
     texture2: texture && inputs.tex_zone === "two", text_font: hasText, text_size: hasText, text_pos: hasText, face_size: hasFace,
     stamp_height: hasText || hasFace, relief_filament: texture, colour_edge: texture && inputs.relief_filament > 0, stamp_filament: hasText || hasFace,
   };

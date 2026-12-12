@@ -29,7 +29,7 @@ export const CASES = {
 const NAMES = { H: ["height", 1], t: ["wall", 1], k: ["width", 100], s: ["split", 100], kb: ["belly", 100], sr: ["belly_at", 100],
   kn: ["neck", 100], kh: ["head", 100], eh: ["head_top", 100], aon: ["chin", 1], ear_len: ["ear_length", 100], ear_w: ["ear_width", 100],
   ear_at: ["ear_spacing", 1], ear_splay: ["ear_splay", 1], fold: ["fold", 1], fold_at: ["fold_at", 100],
-  fold_ang: ["fold_angle", 1], ear_dish: ["inner_ear", 1], ear_fit: ["ear_fit", 1], feet: ["feet", 1], tail: ["tail", 1],
+  fold_ang: ["fold_angle", 1], ear_dish: ["inner_ear", 1], ear_fit: ["ear_fit", 1], feet: ["feet", 1], leg_c: ["leg_play", 1], tail: ["tail", 1],
   base: ["base", 100], tail_support: ["tail_support", 1] };
 
 // the page's inputs of a variant ("egg" / "round") with geom.py-named changes p

@@ -19,8 +19,9 @@ sheets.
 | `env_json.py` | – | `geom.derive` as JSON for one or more cases (`'{"case": {geom params}}'`): the reference of `Easter/web/node/bunny_check.mjs` step 1 (the browser port's `bunnyEnv`) |
 | `ref.py` | – | independent manifold3d model of the four bodies from `geom.py` (area-true revolves, the ear outline, fold with bend and foot, tongue; `with_legs`: the hips on the lower part and the leg bodies of `legs.py`) |
 | `legs.py` | – | independent manifold3d model of the legs from `geom.py`'s sizes: knuckles, tongues, slots, pins and sockets, rods, paw with toe domes, pads (area-true circles and spheres, the paw's rim a hull of balls); `rot_about` turns a part about a joint axis |
-| `check_legs.py` | – | joint checks over the size range of both styles (~1–2 min per case): no overlap as printed, the first layer's gap, the downward swing (≥ 90°) and the upward stop (≤ 12°), every part's steepest facet (≤ 47°), genus |
-| `check_sc.py` | `Easter/solidcraft/easter_bunny.sc` (and `Easter_bunny_v1.sc` if missing) | builds the master and holds its bodies against `ref.py` over 63 parameter sets in the four rows (22 + 22, legs 10 + 9; 4 at a time, ~30 min; `--quick` defaults only, `--no-build`); with legs also the eight leg bodies, and no body more |
+| `check_legs.py` | – | joint checks over the size range of both styles (~1–2 min per case): no overlap as printed, the first layer's gap, the downward swing (≥ 90°) and the upward stop (≤ 20°), every part's steepest facet (≤ 47°), genus |
+| `legs_fit.py` | `Easter/export/fit_test_legs/Easter_bunny_legs_fit_test_v3.3mf`, `.stl` | fit test v3 of the leg joints: four legs on short blocks (grooves 1–4), 1 the old joint (play 0.25 everywhere) as the control, 2 / 3 / 4 with `leg_c` 0.30 / 0.35 / 0.40; checks that every joint is free by its play and swings ≥ 90° |
+| `check_sc.py` | `Easter/solidcraft/easter_bunny.sc` (and `Easter_bunny_v1.sc` if missing) | builds the master and holds its bodies against `ref.py` over 65 parameter sets in the four rows (22 + 22, legs 12 + 9; 4 at a time, ~30 min; `--quick` defaults only, `--no-build`); with legs also the eight leg bodies, and no body more |
 | `check_print.py` | `Easter/export/bunny_h2/<case>/`: laid STLs, `assembled/` (STLs, STEP), plate 3MF | 17 cases (rows at H 100 / 150 / 220, fold 60° / 90°, steep shoulder, base 40 / 80 %, supporting tail; legs at H 100 / 150 / 220, round, round base 40 % with the tail): watertight, laid on the bed (the legs as assembled: they print where they are), ≤ 256 mm, overhang patches and ridges, PrusaSlicer organic and grid supports; at the defaults and folds also the ears seated / pulled out and the keyed bayonet, with legs no overlap as printed (`--no-slice`, `--no-export`, case names) |
 
 `python geom.py` prints a report:
@@ -63,6 +64,10 @@ Rules the code keeps:
   shape hanging from the ceiling: printed on its rim, its lowest point would be an island.
 - PrusaSlicer's organic supports shrink a small island to one stub layer on the bed. `check_fit.py` therefore also
   slices with grid supports and allows them only under the ring's detent bumps (0.5 mm wide, as the egg's).
+  `check_print.py` slices the legs for the grid pass on a plate of their own: where a bump's support spills past
+  the rim down to the bed beside a hip, its first-layer pad reached under the thigh link (egg_legs_H100), and
+  PrusaSlicer 2.9.6 crashed on the "gcode path conflicts" between the two objects. The organic pass slices the
+  whole plate.
 - `checks` tests every boundary face of both half sections in the print pose (`face_leans`). Run the parameter
   grid after every change to the profile; it must report 0 problems. The grid is in the spec under "Checks".
 - `python -I` cannot import `geom` from here: the scripts put their own folder on `sys.path`.

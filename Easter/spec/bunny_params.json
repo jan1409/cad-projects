@@ -7,7 +7,7 @@
   "de": "Parametrischer Osterhase"
  },
  "shape": {
-  "_comment": "Constants that do not scale with the bunny. The bayonet is the Easter egg's (egg_params.json, same names and the values of Jan's fit test 2026-12-05: cr 0.25, di 0.2), with keyed pins: pin angles 0/110/235 deg instead of 0/120/240, so the lid locks in one position only (face and feet to the front). aov foot cone lean, aon max lean of the round head's underside (the lid prints standing on its rim). Ear tongue = the plug star's barbed tongue (Christmas/spec/plugstar_spec.md): tk thickness, wt width, sw slit, bd barb depth, bl barb land, lp prong length to the catch (H1 fit test: 10 and 12 both work, 10 needs less depth), pocket_play the pocket's play per side (fixed, the plug star's), ear_fit the ear's play per side: the tongue grows by pocket_play - ear_fit (fit test H1, printed 2026-12-07: 0.15 seats and holds best, does not loosen when the head is turned by an ear; 0.10 / 0.20 work too), pocket_wall least wall beside the pocket; the boss round each pocket is a block from the pocket into the lid wall with a 45 deg underside rising from the wall; boss_gap least gap between a block and the collar top (zs + hc), the ears move toward the pole until it is reached. ear_wmin least ear width (narrower ears leave the pocket mouth uncovered); Ear B (bunny_spec.md \"Ears\"): ear_c the widest point along the ear (fraction of its length), ear_base the root width / the widest (at least the pocket's mouth + 3 mm + the back chamfer at both sides, at most the width; it widens up to 0.65 of the width where the mouth needs it), ear_neck the lower part's half-width ~ sin^neck, ear_curve the axis bends outward (cx = ear_curve v^2 / L), ear_asym the outer side is that much wider than the middle, the inner side narrower; ear_er front edge round, ear_ec back edge chamfer 45 deg along the outline, not on the root sides (both at most 0.6 of the tip's radius). dish: the inner ear, a drafted dish in the front face (depth = the parameter inner_ear), see its comment. fold_tilt the fold line rises outward in the ear plane, fold_r inner bend radius of a folded ear, fold_collar no back chamfer this far to each side of the fold line (a band with upright flanks in the cut face). Checks: min_wall (lid rim b - rb - ce), every face of both half sections <= 45 deg in its print pose, pocket walls, tail sink <= 0.7 r. min_open least opening 2 ri: the egg body widens (k), the round head's neck widens (kn) until it is reached. max_shoulder steepest shoulder of the round head (deg from vertical, Jan's H0 checkpoint): steeper, the neck widens (kn) as well. leg: the movable legs (bunny_spec.md \"Legs\"; geom.py DEFAULTS leg_* / paw_* and PAW): print-in-place chain legs with three joints (hip, knee, ankle), the joint play c fixed by Jan's fit test (2026-12-09: 0.25 best of 0.15 / 0.20 / 0.25 / 0.30); sizes scale with s = H / 150, the joint's inside with sj = max(s, sjmin), the pins with max(sj, 1); paw: the outline's and the domes' fractions of the paw width.",
+  "_comment": "Constants that do not scale with the bunny. The bayonet is the Easter egg's (egg_params.json, same names and the values of Jan's fit test 2026-12-05: cr 0.25, di 0.2), with keyed pins: pin angles 0/110/235 deg instead of 0/120/240, so the lid locks in one position only (face and feet to the front). aov foot cone lean, aon max lean of the round head's underside (the lid prints standing on its rim). Ear tongue = the plug star's barbed tongue (Christmas/spec/plugstar_spec.md): tk thickness, wt width, sw slit, bd barb depth, bl barb land, lp prong length to the catch (H1 fit test: 10 and 12 both work, 10 needs less depth), pocket_play the pocket's play per side (fixed, the plug star's), ear_fit the ear's play per side: the tongue grows by pocket_play - ear_fit (fit test H1, printed 2026-12-07: 0.15 seats and holds best, does not loosen when the head is turned by an ear; 0.10 / 0.20 work too), pocket_wall least wall beside the pocket; the boss round each pocket is a block from the pocket into the lid wall with a 45 deg underside rising from the wall; boss_gap least gap between a block and the collar top (zs + hc), the ears move toward the pole until it is reached. ear_wmin least ear width (narrower ears leave the pocket mouth uncovered); Ear B (bunny_spec.md \"Ears\"): ear_c the widest point along the ear (fraction of its length), ear_base the root width / the widest (at least the pocket's mouth + 3 mm + the back chamfer at both sides, at most the width; it widens up to 0.65 of the width where the mouth needs it), ear_neck the lower part's half-width ~ sin^neck, ear_curve the axis bends outward (cx = ear_curve v^2 / L), ear_asym the outer side is that much wider than the middle, the inner side narrower; ear_er front edge round, ear_ec back edge chamfer 45 deg along the outline, not on the root sides (both at most 0.6 of the tip's radius). dish: the inner ear, a drafted dish in the front face (depth = the parameter inner_ear), see its comment. fold_tilt the fold line rises outward in the ear plane, fold_r inner bend radius of a folded ear, fold_collar no back chamfer this far to each side of the fold line (a band with upright flanks in the cut face). Checks: min_wall (lid rim b - rb - ce), every face of both half sections <= 45 deg in its print pose, pocket walls, tail sink <= 0.7 r. min_open least opening 2 ri: the egg body widens (k), the round head's neck widens (kn) until it is reached. max_shoulder steepest shoulder of the round head (deg from vertical, Jan's H0 checkpoint): steeper, the neck widens (kn) as well. leg: the movable legs (bunny_spec.md \"Legs\"; geom.py DEFAULTS leg_* / paw_* and PAW): print-in-place chain legs with three joints (hip, knee, ankle), c the pins' play in their sockets (the parameter leg_play), cx how much more the joint's other faces have (cf = c + cx; 0.25 everywhere passed the fit tests of 2026-12-09/10 but fused in a full print; fit test v3, 2026-12-12: c 0.30 moves best, 0.35 / 0.40 looser); sizes scale with s = H / 150, the joint's inside with sj = max(s, sjmin), the pins with max(sj, 1); paw: the outline's and the domes' fractions of the paw width.",
   "aov": 45,
   "aon_max": 45,
   "hc": 8,
@@ -83,13 +83,14 @@
   "foot_h": 0.5,
   "tail_support_sink": 0.45,
   "leg": {
-   "c": 0.25,
+   "c": 0.3,
+   "cx": 0.15,
    "a": 4.0,
    "wt": 4.4,
    "e0": 0.6,
    "cam": 1.225,
-   "rp": 1.4,
-   "hp": 1.2,
+   "rp": 1.6,
+   "hp": 1.4,
    "sjmin": 0.8,
    "pitch": 15.0,
    "gap": 1.5,
@@ -642,6 +643,41 @@
    "help": {
     "en": "two half ellipsoids at the front of the lower part, or two legs with three joints each that print in place with it, with paws",
     "de": "zwei halbe Ellipsoide vorn am Unterteil, oder zwei Beine mit je drei Gelenken, die beweglich mit ihm gedruckt werden, mit Pfoten"
+   }
+  },
+  "leg_play": {
+   "type": "choice",
+   "default": 0.3,
+   "options": [
+    [
+     0.3,
+     {
+      "en": "Normal (0.30)",
+      "de": "Normal (0,30)"
+     }
+    ],
+    [
+     0.35,
+     {
+      "en": "Loose (0.35)",
+      "de": "Locker (0,35)"
+     }
+    ],
+    [
+     0.4,
+     {
+      "en": "Very loose (0.40)",
+      "de": "Sehr locker (0,40)"
+     }
+    ]
+   ],
+   "label": {
+    "en": "Leg joints",
+    "de": "Beingelenke"
+   },
+   "help": {
+    "en": "play of the pins in the leg joints, mm (the other faces have 0.15 mm more); if the joints fuse on your printer, take more",
+    "de": "Spiel der Zapfen in den Beingelenken, mm (die übrigen Flächen haben 0,15 mm mehr); verschmelzen die Gelenke auf deinem Drucker, nimm mehr"
    }
   },
   "tail": {

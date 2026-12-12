@@ -58,6 +58,7 @@ SETS = {
     "Ei-Hase Beine": [
         {}, {"H": 100}, {"H": 220}, {"base": 0.40}, {"base": 0.80}, {"k": 0.40}, {"k": 0.65}, {"tail_support": True},
         {"H": 220, "k": 0.65, "base": 0.80, "tail_support": True},
+        {"leg_c": 0.35}, {"H": 100, "leg_c": 0.40},             # the joints' play
         {"H": 100, "k": 0.40, "base": 0.40},                    # too narrow: the hip rod reaches the surface (geom: legs)
     ],
     "Kugelkopf Beine": [

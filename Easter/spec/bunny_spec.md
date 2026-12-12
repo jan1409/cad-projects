@@ -552,25 +552,42 @@ once printed: the bunny sits with its legs stretched out or lets them hang from 
   and paw (17 × 29 × 6) right, to grow with H.
 - **Organic v2 (printed 2026-12-10, fits, look accepted):** ball knuckles, teardrop rods, a toe-lobed paw with toe
   domes on its back.
+- **Full print (2026-12-11): the joints fused.** The egg at H 150 with legs, sliced by Jan (CORE One, 0.4 mm nozzle,
+  Prusament PLA, 0.2 mm BALANCED: outer walls 120 mm/s, seam aligned). Its G-code has no support, no brim and no bridge
+  in the joints, and the flow is right; but the play was too small:
+  - beads of two parts run 0.23–0.25 mm apart in a layer, but only 0.12–0.15 mm from the next layer's, because a 45°
+    face comes nearer by the layer height. That holds for the pins, their sockets and the slot's back, which lies over
+    the tongue in about 20 layers;
+  - the aligned seam of a link stacks up in its slot's corner, so its blobs stand in the gap layer by layer (the fit
+    test had the same seam: it makes the play tighter, it is not the only cause).
+  - Which settings the fit tests were printed with is not known, so what made the difference is not proven.
+- **Two plays (2026-12-11):** the pins get c (parameter `leg_play`: 0.30 / 0.35 / 0.40, default 0.30),
+  all other faces cf = c + 0.15 (they guide nothing), and the pins grow to 1.6 / 1.4 so that they still reach 0.9 mm
+  into the cheeks. In the sliced legs the least distance to the next layer's bead goes from 0.13 to 0.27 mm.
+  Fit test v3 (`legs_fit.py`): 1 the old joint as the control, 2 / 3 / 4 c 0.30 / 0.35 / 0.40, marked by grooves.
+- **Fit test v3 (printed 2026-12-12, CORE One, 0.2 mm BALANCED, Prusament PLA):** 1 (the old joint) very tight and
+  stiff, 2 (c 0.30, cf 0.45) the best of all. So the default is 0.30; the page offers 0.35 and 0.40 for printers
+  whose joints fuse.
 
 ### Frame and sizes
 
 Leg frame: u = −y forward (away from the bunny), w = x − side·xs across, z up, bed z = 0. Joint k (0 hip, 1 knee,
 2 ankle) has its axis along w at u_k = A + k·pitch, z = a. The sizes grow with s = H/150, the joint's inside with
-sj = max(s, 0.8): below H 120 the joints keep their H 120 size, the play stays c.
+sj = max(s, 0.8): below H 120 the joints keep their H 120 size, the plays stay.
 
 | Size | Formula | H 100 | H 150 | H 220 |
 |---|---|---|---|---|
 | a, axis height | 4·sj | 3.20 | 4.00 | 5.87 |
 | wt, tongue width | 4.4·sj | 3.52 | 4.40 | 6.45 |
-| c, play | 0.25 | 0.25 | 0.25 | 0.25 |
-| Rk, knuckle | √(2a² + (wt/2 + c)²) + 0.02 | 4.97 | 6.18 | 9.02 |
-| pitch | max(15·s, 2(Rk + c) + 2) | 12.44 | 15.00 | 22.00 |
-| rp / hp, pins | 1.4 / 1.2 · max(sj, 1) | 1.40 / 1.20 | 1.40 / 1.20 | 2.05 / 1.76 |
+| c, the pins' play | `leg_play` | 0.30 | 0.30 | 0.30 |
+| cf, the other faces' play | c + 0.15 | 0.45 | 0.45 | 0.45 |
+| Rk, knuckle | √((a − 0.2)² + (a + cf)² + (wt/2 + cf)²) + 0.02 | 5.24 | 6.44 | 9.27 |
+| pitch | max(15·s, 2(Rk + cf) + 1.4) | 12.77 | 15.19 | 22.00 |
+| rp / hp, pins | 1.6 / 1.4 · max(sj, 1) | 1.60 / 1.40 | 1.60 / 1.40 | 2.35 / 2.05 |
 | paw w × h × t | 17·s × 29·s × max(6·s, 4.5) | 11.3 × 19.3 × 4.5 | 17 × 29 × 6 | 24.9 × 42.5 × 8.8 |
 | xs, the legs' centre planes | paw_w/2 + 1.5·s | 6.67 | 10.00 | 14.67 |
-| A, hip axis (egg / round) | fitted, see "Hip" | 20.5 / 22.9 | 29.0 / 32.4 | 42.2 / 47.3 |
-| sole from the bunny's axis (egg / round) | ub + paw_t | 56.4 / 58.8 | 73.4 / 76.9 | 107.2 / 112.2 |
+| A, hip axis (egg / round) | fitted, see "Hip" | 20.8 / 23.2 | 29.2 / 32.7 | 42.4 / 47.5 |
+| sole from the bunny's axis (egg / round) | ub + paw_t | 57.8 / 60.2 | 74.5 / 78.0 | 107.9 / 113.0 |
 
 Parameters: `shape.leg` in `bunny_params.json` (with its `_comment`); `geom.legs`, `legs.py` and `src/bunny_legs.js`
 (`legSizes`) compute the same numbers (`bunny_check.mjs` step 1).
@@ -578,22 +595,24 @@ Parameters: `shape.leg` in `bunny_params.json` (with its `_comment`); `geom.legs
 ### Joint
 
 - **Knuckle:** a sphere Rk about the joint centre, cut by the bed. The proximal part P owns its outer slices
-  |w| ≥ wt/2 + c (the cheeks, with conical sockets) and its middle behind the slot; the distal part D owns the tongue
+  |w| ≥ wt/2 + cf (the cheeks, with conical sockets) and its middle behind the slot; the distal part D owns the tongue
   |w| ≤ wt/2 with double-cone pins. The innermost cheek face cuts the bed-truncated sphere off its centre: with
-  Rk = a√2 that cut leaned more than 45° at the bed, Rk = √(2a² + (wt/2 + c)²) makes it 45°.
+  Rk = a√2 that cut leaned more than 45° at the bed; Rk = √(2a² + (wt/2 + cf)²) makes it 45°, and Rk is a little more:
+  the cheeks and the middle meet at z 0.2, in the first layer. When they met only at z 0.5 (the first try with two
+  plays), PrusaSlicer's grid put supports beside the cheeks' tips in the first layer.
 - **Tongue** (x = u − u_k, y = z − a): the circle Rcam = 1.225·a in front and on top, a 45° cam line on the back
   tangent to the circle Rs = a at 135° (it meets the circle Rcam at top_ang = 135° − acos(a/Rcam) = 99.7°), the arc Rs
   to 180°, a 45° chamfer to the bed, the bed, a 45° tangent up to the circle's 315° point.
-- **Slot** (cut from P over |w| ≤ wt/2 + c): the line Rs + c behind the cam line, the arc Rs + c to 180°, the wall
-  x = −(Rs + c) down through the bed, everything in front; up to hip_top = Rk + 0.5 over the axis.
-- **Stops:** the cam line meets the slot's 45° line after 3.5–7° up (most at small sizes), so the legs cannot fold
-  upward; the slot's wall stops them after 92–94° down, so they hang straight from a shelf's edge (`check_legs.py`).
+- **Slot** (cut from P over |w| ≤ wt/2 + cf): the line Rs + cf behind the cam line, the arc Rs + cf to 180°, the wall
+  x = −(Rs + cf) down through the bed, everything in front; up to hip_top = Rk + 0.5 over the axis.
+- **Stops:** the cam line meets the slot's 45° line after 6.5–18° up (most at small sizes), so the legs cannot fold
+  upward; the slot's wall stops them after 94–99° down, so they hang straight from a shelf's edge (`check_legs.py`).
 - **Pins:** double cones with 45° flanks, radius rp at the tongue's face, hp high. **Sockets:** 45° cones of radius
-  r0 = rp − c + c√2 at the cheek face (the pin's cone offset by c), to the flat tip rp − hp. Both print as 45°
+  r0 = rp − cf + c√2 at the cheek face (the pin's cone offset by c), to the flat tip rp − hp. Both print as 45°
   overhangs.
-- **D's end:** the rod cut back by the sphere Rk + c outside the tongue band; the tongue's bottom side edges
+- **D's end:** the rod cut back by the sphere Rk + cf outside the tongue band; the tongue's bottom side edges
   chamfered on the rod's flank planes |w| = wb + z, from 0.2 mm behind the back chamfer's foot to
-  lim = √((Rk + c)² − a²) + 0.5 in front of the axis.
+  lim = √((Rk + cf)² − a²) + 0.5 in front of the axis.
   - Where the side chamfers start, they meet the back chamfer in a 45°/45° corner (54.7°) 0.2 mm high. It ends within
     the first layer and prints on the bed: the ridge checks leave out ridges that end at or below 0.2 mm
     (`ridgeCheck`'s `layer1`, `check_print.py`'s `LAYER1`).
@@ -618,7 +637,7 @@ Parameters: `shape.leg` in `bunny_params.json` (with its `_comment`); `geom.legs
 - **Outline** (w, z in the paw's plane, `paw_layout`): the heel circle Rh = 0.3·pw at zh = Rh/√2 (the bed cuts it at
   45°) and the palm circle pw/2 joined by their outer tangents (12.5° from vertical); three toe lobes (radius 0.21·pw,
   0.07·pw beyond the palm, at 140° / 90° / 40°); every concave corner closed by a notch circle 0.06·pw.
-- **Plate:** the outline extruded from the back face u = ub = u_2 + Rk + c + 2·s (the neck) to the sole ub + paw_t,
+- **Plate:** the outline extruded from the back face u = ub = u_2 + Rk + cf + 2·s (the neck) to the sole ub + paw_t,
   its rim rounded rf = 1.5·s on both faces, cut by the bed, fused to the ankle's D end by a rod that reaches to
   ub + rf + 0.5.
 - **Domes** (`dome_axes`): an ellipsoid cap of footprint fa × fb that meets its face at 45° and stands at most h high:
@@ -644,25 +663,28 @@ Parameters: `shape.leg` in `bunny_params.json` (with its `_comment`); `geom.legs
 - **Page:** the choice under extras, `pad_filament` shown with legs; the build sheet says that the legs print in
   place, how to free them (bend each joint up and down until it moves easily), and that the pads have their own filament.
 
-### Checks (2026-12-10)
+### Checks (2026-12-10, joints again with the two plays 2026-12-11 and the default 0.30 2026-12-12)
 
-- **Joints** (`check_legs.py`: `legs.py`'s mesh model on `ref.py`'s lower part, 13 cases of both styles: H 100 / 150 /
-  220, base 40 / 80 %, widths, the supporting tail): no overlap as printed, 0.66 mm between the parts in the first
-  layer, 92–94° down, 3.5–7° up, genus 0, no facet steeper than 45.1° (pads 42°). Exception: `legs.py` makes the
+- **Joints** (`check_legs.py`: `legs.py`'s mesh model on `ref.py`'s lower part, 15 cases of both styles: H 100 / 150 /
+  220, base 40 / 80 %, widths, the supporting tail, `leg_play` 0.35 / 0.40): no overlap as printed, 0.86–0.96 mm
+  between the parts in the first layer, 94–99° down, 6.5–18° up, genus 0, no facet steeper than 45.1° (pads 42°). Exception: `legs.py` makes the
   paw's rim as a hull of balls, and the hulls leave strips 0.005 mm wide between neighbouring balls that lean up to
   70° (they come and go with the resolution). So the paw fails only on a patch wider than a line (0.6 mm), as in
   `check_print.py`.
-- **Master against the model** (`check_sc.py`): 19 sets of the two legs rows; every leg body within 0.22 mm³ (H 220;
+- **Master against the model** (`check_sc.py`): 21 sets of the two legs rows; every leg body within 0.22 mm³ (H 220;
   0.07 at H 150, 0.02 at H 100), no body more. One set has the problem "legs" (egg H 100, width 40 %, base 40 %).
 - **Print** (`check_print.py`: egg and round at H 150, egg at H 100 and H 220, round at base 40 % with the tail):
-  every leg body watertight and on the bed, the legs together at most 47.8° without a patch wider than 0.6 mm or a
-  leading ridge; PrusaSlicer with the legs beside the lower part: no organic support, grid support only under the
+  every leg body watertight and on the bed, the legs together at most 48.4° (H 220; 47.8° at H 150) without a patch
+  wider than 0.6 mm or a leading ridge; PrusaSlicer with the legs beside the lower part: no organic support, grid support only under the
   detent bumps; no body overlaps another. Two lessons from it:
   - Each paw goes on the plate with its pads as one object (manifold union): the pads alone hang in the air, and
     PrusaSlicer crashed on them.
   - Below the split, a grid-support move passes only within 1.5 mm in plan of a detent bump's support (3 mm more in
     the first layer, the profile's `raft_first_layer_expansion`): a bump's column runs down past the rim and on the
     H 100 egg lands on the bed beside the left hip (none when the plate is turned by 10°).
+  - There its first-layer pad reached under the thigh link's first layer, and PrusaSlicer 2.9.6 crashed on the
+    "gcode path conflicts" between the two objects (the model is not at fault: the manifold model has no overlap
+    there). So the grid pass slices the legs on a plate of their own (2026-12-11).
 - **Port against the master** (`bunny_check.mjs`, the five legs cases): all twelve bodies pass; the leg bodies
   within 0.003 mm³ and 0.05 µm (the lower part with its hips within 0.04 mm³ and 0.5 µm). The master's pads are one
   body of four separate domes, four solids in the STEP: the check collects all that lies beyond the sole.

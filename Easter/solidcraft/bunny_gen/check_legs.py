@@ -1,7 +1,7 @@
 """Joint checks of the bunny's chain legs on the lower part (the mesh model legs.py on ref.py's lower part), over the
 size range of both styles. For each joint (hip, knee, ankle): no overlap as printed, the first layer's gap (z 0.02 /
 0.1 / 0.19), the downward swing until the parts touch (>= 90 deg: the legs hang from a shelf edge) and the upward stop
-(<= 12 deg); every part's steepest down-facing triangle above z 0.05 (<= 47 deg; the slicer supports from 49), its
+(<= 20 deg); every part's steepest down-facing triangle above z 0.05 (<= 47 deg; the slicer supports from 49), its
 genus; the hip region of the lower part as well. The paw's rim is a hull of balls, whose hulls leave strips 0.005 mm
 wide between neighbouring balls that lean up to 70 deg (they come and go with the resolution): the paw fails only on
 a patch of such facets wider than a line (check_fit.py's rule, 0.6 mm). Exit code 1 on a failure.
@@ -38,6 +38,9 @@ CASES = {
     "round base 40": {"style": "round", "base": 0.40},
     "round base 80": {"style": "round", "base": 0.80, "kb": 0.65},
     "egg tail support": {"style": "egg", "tail_support": True},
+    "egg play 0.35": {"style": "egg", "leg_c": 0.35},
+    "egg H100 play 0.40": {"style": "egg", "H": 100, "leg_c": 0.40},
+    "egg H220 play 0.40": {"style": "egg", "H": 220, "leg_c": 0.40},
 }
 
 
@@ -117,11 +120,11 @@ def check(name, p):
                 break
             free = d
         up = 0.0
-        for d in np.arange(0.5, 20.01, 0.5):
+        for d in np.arange(0.5, 25.01, 0.5):
             if (P ^ legs.rot_about(D, uj, a, -d)).volume() > 1e-4:
                 break
             up = d
-        bad = v > 1e-6 or gap < 0.6 or free < 90 or up > 12
+        bad = v > 1e-6 or gap < 0.6 or free < 90 or up > 20
         ok &= not bad
         rows.append(f"  joint {j}: overlap {v:.5f} mm3, first layer gap {gap:.2f}, down {free} deg, up {up:.1f} deg"
                     + (" FAIL" if bad else ""))
