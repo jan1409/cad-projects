@@ -52,7 +52,7 @@ if (zc !== 6) {
 const placed = []; // { part, env, box, z }
 for (const [part, x, y, zIn] of layout.parts) {
   const env = partEnv(spec, binSpec, part, { case_z: zc });
-  if (!env.ok) throw new Error(`${part}: ${env.problems.join("; ")}`);
+  if (!env.ok) throw new Error(`${part}: ${env.problems.map((p) => p.text).join("; ")}`);
   const z = zIn === "seat" ? placed.at(-1).z + placed.at(-1).env.seat : zIn;
   const box = at(makePart(R, spec, binSpec, env).box(), x, y, z);
   placed.push({ part, env, box, x, y, z });
@@ -76,9 +76,9 @@ for (const p of placed) {
   row(`${label(p)}: ${p.env.count} ${p.env.cell} ∩ lid, window, boxes above`, Math.max(...above.map((o) => vol(cells, o))));
   let d = 0.05;
   for (; d <= 12; d += 0.05) if (above.some((o) => vol(at(cells, 0, 0, d), o) > 0.001)) break;
-  const depth = p.env.kind === "stand" ? p.env.F - p.env.floorZ : p.env.F - p.env.zt;
+  const depth = p.env.kind === "stand" ? p.env.F - p.env.floorMax : p.env.F - p.env.zt; // the shallowest pocket
   note(`${label(p)}: the ${p.env.cell} cells touch the lid or a box above when lifted ${d.toFixed(2)} mm; ` +
-    `their ${p.env.kind === "stand" ? "pockets" : "troughs"} are ${depth.toFixed(2)} deep`);
+    `their ${p.env.kind === "stand" ? "pockets" : "troughs"} are ${depth.toFixed(2)} deep${p.env.kind === "stand" && p.env.floorMax > p.env.floorZ ? " or more" : ""}`);
 }
 
 const out = new URL(`../../export/battery/case_fit_${name}.md`, import.meta.url);

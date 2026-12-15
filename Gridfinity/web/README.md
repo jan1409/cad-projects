@@ -79,18 +79,20 @@ of them lying on a sheet of paper, all in the browser (OpenCV.js). Variant `inse
 | `node/fixtures/photos/` | Jan's photos (upright, 3000 px) with the expected sizes in `photos.json` |
 
 ## Gridfinity battery boxes
-Boxes for a 6 × 5 Rugged Case. Rules are in `../spec/battery_spec.md`; numbers, parts and layouts in
-`../spec/battery_params.json`. There is no page yet.
+Boxes for AA, AAA and 9 V batteries, first for Jan's 6 × 5 Rugged Case. Rules are in `../spec/battery_spec.md`;
+numbers, page inputs, parts and layouts in `../spec/battery_params.json`. Page: `battery/` (any size).
 
-- Standing cells sit in pockets sunk into the feet (n × n per cell, 0.5 web): AAA 3 × 3, AA 2 × 2. Standing AA need a
-  case 7 high.
+- Standing cells sit in pockets sunk into the feet (n × n per cell, 0.5 web): AAA 3 × 3, AA 2 × 2, 9 V one per cell
+  (rectangular pocket). Standing AA and 9 V need a case 7 high.
 - Lying AA sit in seesaw troughs: press one end, and the other rises.
 
 | Path | Purpose |
 |---|---|
-| `src/battery.js` | `standEnv` / `makeStandBox` (standing cells, lid limits by case height), `lieEnv` / `makeLieTray` (lying cells, row search), `partEnv` / `makePart` (named parts), `cellSolids` (maximum-size cells for the checks) |
-| `node/battery_build.mjs` | `node node/battery_build.mjs [part]` builds the parts of `battery_params.json` into `../export/battery/`, one process per part |
-| `node/battery_case_fit.mjs` | `node node/battery_case_fit.mjs [stand7\|lie6]`: a layout in the closed case. Boxes, stacked trays and cells free, play of the cells, lid of a higher case = 6-high lid |
+| `src/battery.js` | `standEnv` / `makeStandBox` (standing cells per cell or dense: `denseLayout`, `pocketFloor`; lid limits by case height), `lieEnv` / `makeLieTray` (lying cells, row search), `partEnv` / `makePart` (named parts), `cellSolids` (maximum-size cells for the checks), `pageEnv` / `perCellMax` / `caseHeightFor` / `batteryBuildSheet` (the page) |
+| `battery/` | generator page (`index.html`, `app.js`, `worker.js`, `card.png`); the site copies `bin_params.json` next to it as an asset |
+| `node/battery_build.mjs` | `node node/battery_build.mjs [part]` builds the parts of `battery_params.json` into `../export/battery/`, one process per part; `--page key=value ...` builds one page box (e.g. `cell=9V x_count=1 y_count=5`) |
+| `node/battery_card.mjs` | the page's card image: the generator's box with batteries, rendered by `solidcraft-cli` |
+| `node/battery_case_fit.mjs` | `node node/battery_case_fit.mjs [stand7\|stand7_dense\|stand8_dense\|lie6]`: a layout in the closed case. Boxes, stacked trays and cells free, play of the cells, lid of a higher case = 6-high lid |
 
 ## Validation
 `python -I Gridfinity/fusion/validate.py --web` builds every reference configuration with `node/build.mjs`, imports

@@ -1,7 +1,8 @@
 // Site checks, run by CI before every release (npm test):
 //   geometry  smallest, default and largest case, boxes and baseplates build with watertight parts
 //             (Gridfinity/web/node/sweep.mjs --one, bin_build.mjs, plate_build.mjs); tool inserts from fixture tools
-//             (insert_build.mjs), boxes stack on each other (stack_fit.mjs); the Christmas generators, the Easter
+//             (insert_build.mjs), battery boxes (battery_build.mjs: Jan's parts and page boxes), boxes stack on each
+//             other (stack_fit.mjs); the Christmas generators, the Easter
 //             egg and the bunnies (Christmas/web/node/*_build.mjs, Easter/web/node/egg_build.mjs, bunny_build.mjs); the printer table (PrinterTable/web/node/table_test.mjs)
 //   tracing   tools on synthetic photos of a sheet are traced to within the limits of trace_check.mjs
 //   layout    baseplate fitting and splitting (pieces fit the bed and add up, rotations dedupe)
@@ -116,6 +117,28 @@ if (!args.includes("--skip-geometry")) {
   for (const k of ["min", "default", "max"]) {
     await step(`geometry label jig ${J.x_count[k]} units`, () => {
       const out = execFileSync(process.execPath, [path.join(root, "Gridfinity/web/node/jig_build.mjs"), String(J.x_count[k])],
+        { encoding: "utf8", maxBuffer: 1 << 26 });
+      const row = out.split("\n").find((l) => l.startsWith("|"));
+      assert.ok(row?.endsWith("| ok |"), row ?? out);
+    });
+  }
+  // battery boxes: the named parts of battery_params.json (Jan's printed boxes), then page boxes: default, smallest, the
+  // largest 9 V and lying boxes, the smallest lying box, the widest clearance and web, densely packed: the smallest, AA
+  // and the largest 9 V; closed meshes (battery_build.mjs)
+  const BP = JSON.parse(fs.readFileSync(path.join(root, "Gridfinity/spec/battery_params.json"), "utf8")).parameters;
+  await step("geometry battery parts", () => {
+    const out = execFileSync(process.execPath, [path.join(root, "Gridfinity/web/node/battery_build.mjs"), "--out", fs.mkdtempSync(path.join(os.tmpdir(), "battery-"))],
+      { encoding: "utf8", maxBuffer: 1 << 26 });
+    const rows = out.split("\n").filter((l) => l.startsWith("| ") && !l.startsWith("| Part"));
+    assert.ok(rows.length > 0 && rows.every((r) => r.endsWith("| ok |")), out);
+  });
+  const big = [`x_count=${BP.x_count.max}`, `y_count=${BP.y_count.max}`];
+  for (const cfg of [[], [`x_count=${BP.x_count.min}`, `y_count=${BP.y_count.min}`, `z_count=${BP.z_count.min}`],
+    ["cell=9V", "per_cell=1", ...big, "z_count=5"], ["layout=lie", "cell=AA", ...big], ["layout=lie", "cell=AA", "x_count=1", "y_count=2"],
+    ["per_cell=2", `clearance=${BP.clearance.max}`, `web=${BP.web.max}`], ["packing=dense", "x_count=1", "y_count=1", "z_count=2"],
+    ["packing=dense", "cell=AA", "x_count=3", "y_count=2"], ["packing=dense", "cell=9V", ...big]]) {
+    await step(`geometry battery box ${cfg.join(" ") || "default"}`, () => {
+      const out = execFileSync(process.execPath, [path.join(root, "Gridfinity/web/node/battery_build.mjs"), "--page", ...cfg],
         { encoding: "utf8", maxBuffer: 1 << 26 });
       const row = out.split("\n").find((l) => l.startsWith("|"));
       assert.ok(row?.endsWith("| ok |"), row ?? out);
@@ -694,6 +717,12 @@ await step("translations", async () => {
       }
     }
   }
+  for (const [k, p] of Object.entries(JSON.parse(fs.readFileSync(path.join(root, "Gridfinity/spec/battery_params.json"), "utf8")).parameters)) {
+    if (k.startsWith("_")) continue;
+    text(p.label, `battery_params.json ${k} label`);
+    text(p.help, `battery_params.json ${k} help`);
+    for (const [o, label] of p.options ?? []) text(label, `battery_params.json ${k} option ${o}`);
+  }
   const treeSpec = JSON.parse(fs.readFileSync(path.join(root, "Christmas/spec/tree_params.json"), "utf8"));
   text(treeSpec.title, "tree_params.json title");
   for (const [k, p] of Object.entries(treeSpec.parameters)) {
@@ -760,13 +789,13 @@ await step("translations", async () => {
   // keys are only written as literals: "ns.key" in the code, data-i18n="key" and data-i18n-attr="attr:key;…" in pages
   const keysIn = (rel) => {
     const s = fs.readFileSync(path.join(root, rel), "utf8"), keys = new Set();
-    for (const m of s.matchAll(/["'](?:site|portal|update|common|case|box|plate|tool|jig|sheet|dl|tree|star|plugstar|corestar|egg|bunny|table)\.[A-Za-z]\w*["']/g)) keys.add(m[0].slice(1, -1));
+    for (const m of s.matchAll(/["'](?:site|portal|update|common|case|box|battery|plate|tool|jig|sheet|dl|tree|star|plugstar|corestar|egg|bunny|table)\.[A-Za-z]\w*["']/g)) keys.add(m[0].slice(1, -1));
     for (const [, attr] of s.matchAll(/data-i18n-attr="([^"]+)"/g)) for (const pair of attr.split(";")) keys.add(pair.split(":")[1].trim());
     return [...keys].filter((k) => !/\.(m?js|json|html|css|md|png)$/.test(k)); // not file names like "portal.js"
   };
   const files = (dir, re) => fs.readdirSync(path.join(root, dir)).filter((f) => re.test(f)).map((f) => `${dir}/${f}`);
   const users = {
-    grid: [...["app", "bin", "baseplate", "insert", "jig"].flatMap((d) => files(`Gridfinity/web/${d}`, /^(index\.html|.*\.js)$/)),
+    grid: [...["app", "bin", "baseplate", "insert", "jig", "battery"].flatMap((d) => files(`Gridfinity/web/${d}`, /^(index\.html|.*\.js)$/)),
       ...files("Gridfinity/web/src", /\.js$/).filter((f) => !f.endsWith("strings.js"))],
     portal: ["site/portal/index.html", "site/portal/portal.js"],
     dl: files("site/download", /^(index\.html|.*\.js)$/).filter((f) => !f.endsWith("strings.js")),
@@ -793,9 +822,37 @@ await step("translations", async () => {
   const { setClipper, rect } = await import("../Gridfinity/web/src/outline.js");
   const { insertEnv, insertBuildSheet, insertSvg } = await import("../Gridfinity/web/src/insert.js");
   const { jigEnv, jigBuildSheet, jigSvg } = await import("../Gridfinity/web/src/jig.js");
+  const { pageEnv, batteryBuildSheet, footHalf } = await import("../Gridfinity/web/src/battery.js");
   setClipper((await import("node:module")).createRequire(import.meta.url)("clipper-lib"));
   const spec = (f) => JSON.parse(fs.readFileSync(path.join(root, "Gridfinity/spec", f), "utf8"));
-  const cs = spec("case_params.json"), bs = spec("bin_params.json"), ps = spec("baseplate_params.json");
+  const cs = spec("case_params.json"), bs = spec("bin_params.json"), ps = spec("baseplate_params.json"), bat = spec("battery_params.json");
+  const batIn = Object.fromEntries(Object.entries(bat.parameters).filter(([k]) => !k.startsWith("_")).map(([k, p]) => [k, p.default]));
+  const batEnvs = [batIn, { ...batIn, cell: "9V", per_cell: 1, x_count: 1, y_count: 5 }, { ...batIn, cell: "AA", layout: "lie", x_count: 5, y_count: 3 },
+    { ...batIn, cell: "9V", packing: "dense", x_count: 2, y_count: 2 }].map((i) => pageEnv(bat, bs, i));
+  batEnvs.forEach((e, i) => assert.ok(e.ok, `battery page env ${i}: ${e.problems.map((p) => p.code)}`));
+  // dense packing: never fewer than per cell, webs never thinner than set, pockets 1.0 inside the lip, and a pocket
+  // floor is either sunk into its cell's foot (with foot_wall left) or on the bridge
+  {
+    const half = bs.official.pitch / 2, near = (v, n) => 42 * Math.min(n - 1, Math.max(0, Math.round(v / 42 + (n - 1) / 2))) - 21 * (n - 1);
+    for (const cell of ["AA", "AAA", "9V"]) for (const [x, y] of [[1, 1], [1, 5], [2, 2], [3, 4], [6, 5]]) for (const web of [0.4, 1.5]) {
+      const io = { ...batIn, cell, x_count: x, y_count: y, web, per_cell: 1 };
+      const d = pageEnv(bat, bs, { ...io, packing: "dense" }), c = pageEnv(bat, bs, io), tag = `${cell} ${x}x${y} web ${web}`;
+      assert.ok(d.count >= c.count, `battery dense ${tag}: ${d.count} < ${c.count}`);
+      const P = d.pockets, ax = d.W / 2 - bs.official.lip.depth - bat.stand.rim, ay = d.D / 2 - bs.official.lip.depth - bat.stand.rim;
+      for (const q of P) {
+        assert.ok(Math.abs(q.x) + q.hx <= ax + 1e-6 && Math.abs(q.y) + q.hy <= ay + 1e-6, `battery dense ${tag}: pocket past the rim`);
+        const dx = Math.abs(q.x - near(q.x, x)) + q.hx, dy = Math.abs(q.y - near(q.y, y)) + q.hy;
+        const onBridge = Math.abs(q.floorZ - (bs.design.bridge_z + bat.stand.bridge_floor)) < 1e-9;
+        assert.ok(onBridge || (Math.max(dx, dy) <= half && Math.max(dx, dy) <= footHalf(bs, q.floorZ) - bat.stand.foot_wall + 1e-6),
+          `battery dense ${tag}: floor ${q.floorZ} at reach ${Math.max(dx, dy).toFixed(2)}`);
+      }
+      for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) {
+        const a = P[i], b = P[j];
+        const g = a.d ? Math.hypot(a.x - b.x, a.y - b.y) - a.hx - b.hx : Math.max(Math.abs(a.x - b.x) - a.hx - b.hx, Math.abs(a.y - b.y) - a.hy - b.hy);
+        assert.ok(g >= web - 1e-6, `battery dense ${tag}: web ${g.toFixed(3)}`);
+      }
+    }
+  }
   const caseIn = Object.fromEntries(Object.entries(cs.parameters).map(([k, p]) => [k, p.default]));
   const sizes = { Base: [1, 2, 3], Lid: [1, 2, 3], Latch: [1, 2, 3], Seal: [1, 2, 3] };
   const toolIn = { ...Object.fromEntries(Object.entries(bs.variants.insert.parameters).map(([k, p]) => [k, p.default])), auto_size: true, auto_height: true };
@@ -811,10 +868,11 @@ await step("translations", async () => {
     insertSvg(toolEnv, { title: t("sheet.toolSvgTitle", { tag: "3x2x4" }), scale: t("sheet.toolSvgScale") }),
     jigBuildSheet(jigEnv(bs, { x_count: 3, layout: "auto", plate_gap: 0, clearance: 0.15, base: 2.5 }), "3u_2col", "Label Jig", "UV", t),
     jigBuildSheet(jigEnv(bs, { x_count: 10, layout: "auto", plate_gap: 0, clearance: 0.15, base: 2.5 }), "10u_1col", "Label Jig", "UV", t),
+    ...batEnvs.map((e) => batteryBuildSheet(e, "tag", t("battery.title"), t("box.fitOk", { x: e.caseSize[0], y: e.caseSize[1], z: e.caseNeed }), t)),
   ];
   const out = Object.fromEntries(LANGS.map((l) => [l, sheets(translator(gridStrings, l))]));
   for (const l of LANGS) out[l].forEach((s, i) => {
-    const bad = /undefined|NaN|\{\w+(?::\d)?\}|\b(?:sheet|common|plate|box|case)\.[a-z]\w*/.exec(s);
+    const bad = /undefined|NaN|\{\w+(?::\d)?\}|\b(?:sheet|common|plate|box|battery|case)\.[a-z]\w*/.exec(s);
     if (bad) problems.push(`sheet ${i} (${l}): "${bad[0]}"`);
   });
   out.de.forEach((s, i) => { if (s === out.en[i]) problems.push(`sheet ${i}: German = English`); });

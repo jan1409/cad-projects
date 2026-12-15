@@ -94,6 +94,25 @@
     ]
   },
   {
+    "id": "gridfinity-battery-box",
+    "section": "gridfinity",
+    "title": { "en": "Gridfinity Battery Box", "de": "Gridfinity Batteriebox" },
+    "summary": {
+      "en": "Gridfinity box that holds AA, AAA or 9 V batteries like bottles in a crate: standing in pockets sunk into the feet, or AA lying on a seesaw that lifts them out. Shows which Rugged Case closes over them.",
+      "de": "Gridfinity-Box, die AA-, AAA- oder 9-V-Batterien wie Flaschen in einem Getränkekasten hält: stehend in Taschen, die bis in die Füße reichen, oder AA liegend auf einer Wippe, die sie heraushebt. Zeigt, welches Rugged Case sich darüber schließt."
+    },
+    "app": "../Gridfinity/web/battery",
+    "modules": "../Gridfinity/web/src",
+    "spec": "../Gridfinity/spec/battery_params.json",
+    "assets": ["../Gridfinity/spec/bin_params.json"],
+    "image": "../Gridfinity/web/battery/card.png",
+    "facts": [
+      { "en": "AA, AAA or 9 V, standing n × n per cell or AA lying", "de": "AA, AAA oder 9 V, stehend n × n pro Zelle oder AA liegend" },
+      { "en": "{x_count.min}–{x_count.max} × {y_count.min}–{y_count.max} cells, {z_count.min}–{z_count.max} height units", "de": "{x_count.min}–{x_count.max} × {y_count.min}–{y_count.max} Zellen, {z_count.min}–{z_count.max} Höheneinheiten" },
+      { "en": "STL, build sheet", "de": "STL, Bauanleitung" }
+    ]
+  },
+  {
     "id": "gridfinity-baseplate",
     "section": "gridfinity",
     "title": { "en": "Gridfinity Baseplate", "de": "Gridfinity Baseplate" },

@@ -2,10 +2,88 @@
  "name": "Gridfinity battery boxes",
  "units": "mm",
  "_rules": "battery_spec.md. Boxes are standard Gridfinity boxes (src/bin.js) whose floor slab is raised to the fill top F, like the tool insert; frame centred in X/Y, z = 0 under the feet (= the case floor top when the box stands in a Rugged Case).",
+ "parameters": {
+  "_note": "generator page (Gridfinity/web/battery/): the inputs of pageEnv in src/battery.js; per_cell is capped by the page at the largest block whose pockets stay inside the feet and counts only with packing \"cell\"; lying is the AA seesaw tray (lie.z_count high)",
+  "cell": {
+   "type": "choice",
+   "default": "AAA",
+   "label": {"en": "Battery", "de": "Batterie"},
+   "help": {"en": "IEC maximum sizes", "de": "IEC-Höchstmaße"},
+   "options": [["AA", {"en": "AA", "de": "AA"}], ["AAA", {"en": "AAA", "de": "AAA"}], ["9V", {"en": "9 V block", "de": "9-V-Block"}]]
+  },
+  "layout": {
+   "type": "choice",
+   "default": "stand",
+   "label": {"en": "Arrangement", "de": "Anordnung"},
+   "help": {"en": "lying: AA only, a seesaw lifts them", "de": "liegend: nur AA, eine Wippe hebt sie an"},
+   "options": [["stand", {"en": "Standing", "de": "Stehend"}], ["lie", {"en": "Lying", "de": "Liegend"}]]
+  },
+  "packing": {
+   "type": "choice",
+   "default": "cell",
+   "label": {"en": "Packing", "de": "Packung"},
+   "help": {
+    "en": "dense: across the cell borders, up to 4.8 mm higher",
+    "de": "dicht: über die Zellgrenzen, bis 4,8 mm höher"
+   },
+   "options": [["cell", {"en": "Per cell", "de": "Pro Zelle"}], ["dense", {"en": "Dense", "de": "Dicht"}]]
+  },
+  "x_count": {
+   "type": "int",
+   "min": 1,
+   "max": 10,
+   "default": 2,
+   "label": {"en": "Width", "de": "Breite"},
+   "help": {"en": "X, 42 mm per unit", "de": "X, 42 mm pro Einheit"}
+  },
+  "y_count": {
+   "type": "int",
+   "min": 1,
+   "max": 10,
+   "default": 2,
+   "label": {"en": "Length", "de": "Länge"},
+   "help": {"en": "Y, 42 mm per unit", "de": "Y, 42 mm pro Einheit"}
+  },
+  "z_count": {
+   "type": "int",
+   "min": 2,
+   "max": 6,
+   "default": 3,
+   "label": {"en": "Height", "de": "Höhe"},
+   "help": {"en": "7 mm per unit; lying trays are 3", "de": "7 mm pro Einheit; liegende Fächer sind 3"}
+  },
+  "per_cell": {
+   "type": "int",
+   "min": 1,
+   "max": 4,
+   "default": 3,
+   "label": {"en": "Per cell", "de": "Pro Zelle"},
+   "help": {"en": "n × n batteries in each 42 mm cell", "de": "n × n Batterien in jeder 42-mm-Zelle"}
+  },
+  "clearance": {
+   "type": "float",
+   "min": 0.1,
+   "max": 0.8,
+   "step": 0.05,
+   "default": 0.3,
+   "label": {"en": "Clearance", "de": "Spiel"},
+   "help": {"en": "mm per side around a battery", "de": "mm pro Seite um eine Batterie"}
+  },
+  "web": {
+   "type": "float",
+   "min": 0.4,
+   "max": 3,
+   "step": 0.1,
+   "default": 0.5,
+   "label": {"en": "Web", "de": "Steg"},
+   "help": {"en": "mm between two pockets", "de": "mm zwischen zwei Taschen"}
+  }
+ },
  "cells": {
-  "_note": "IEC 60086 maximum sizes (R6/LR6 = AA, R03/LR03 = AAA); every fit is checked with these",
+  "_note": "IEC 60086 maximum sizes (R6/LR6 = AA, R03/LR03 = AAA, 6LR61 = 9V block: w x t x l, r = smallest corner radius assumed, the pocket corner is r + clearance); every fit is checked with these",
   "AA": {"d": 14.5, "l": 50.5},
-  "AAA": {"d": 10.5, "l": 44.5}
+  "AAA": {"d": 10.5, "l": 44.5},
+  "9V": {"w": 26.5, "t": 17.5, "l": 48.5, "r": 1.0}
  },
  "stand": {
   "_note": "Cells standing in an n x n block per cell (AAA 3 x 3, AA 2 x 2: per_cell in the part). The pocket floors sink into the feet (floor_z above the case floor). A cell that ends above the lid frame (7 case_z + 3.3) stands under one window opening of the lid (35.7 sq per cell) and lid_margin below the window; AAA in a 6-unit case end at 45.3 = the frame. F = T - 0.85 like the tool insert.",
@@ -17,7 +95,13 @@
   "foot_wall": 0.8,
   "lid_opening": 35.7,
   "lid_margin": 0.5,
-  "z_count": 3
+  "z_count": 3,
+  "grip_min": 10,
+  "bridge_floor": 0.6,
+  "rim": 1.0,
+  "_rim": "dense packing: pocket edges stay this far inside the lip's inner edge (W/2 - 2.6), as the AAA box's outer pockets (17.15 from the centre of a 41.5 box)",
+  "_bridge_floor": "dense packing: a pocket that crosses a cell border stands on the bridge (bridge_z 5.0) plus this floor, like the lying troughs",
+  "_grip_min": "the cells must stand out this much above the box (F) to be gripped"
  },
  "lie": {
   "_note": "AA lying in troughs along Y, two per cell at +-pitch/2 from the cell centre. Seesaw: a pit under one end (the trough shifted down by pit.depth over pit.length) lets that end go down when pressed in the finger dish, and the other end rises out of the trough. The pit must lie inside a foot, so the trough floor stays at bridge_z + floor above the gaps between the feet. Trays are 3 units high: two stack in a 6-unit case, the lower one's cells are held by the upper tray's feet, the upper one's by the lid.",
@@ -46,6 +130,10 @@
   "_note": "name -> [kind, inputs]; kind stand / lie / bin (standard box, no magnets). Built by node/battery_build.mjs",
   "aaa_box_5x2x3": ["stand", {"x_count": 5, "y_count": 2}],
   "aa_stand_5x3x3": ["stand", {"cell": "AA", "per_cell": 2, "x_count": 5, "y_count": 3}],
+  "9v_box_1x5x3": ["stand", {"cell": "9V", "per_cell": 1, "x_count": 1, "y_count": 5}],
+  "aaa_dense_5x2x3": ["stand", {"packing": "dense", "x_count": 5, "y_count": 2}],
+  "aa_dense_5x3x3": ["stand", {"cell": "AA", "packing": "dense", "x_count": 5, "y_count": 3}],
+  "9v_dense_1x5x3": ["stand", {"cell": "9V", "packing": "dense", "x_count": 1, "y_count": 5}],
   "aa_tray_5x3x3": ["lie", {"x_count": 5, "y_count": 3}],
   "accessory_box_1x5x6": ["bin", {"x_count": 1, "y_count": 5, "z_count": 6}],
   "fit_aaa_1x1x3": ["stand", {"x_count": 1, "y_count": 1, "clearance": [0.2, 0.3, 0.4]}],
@@ -55,7 +143,15 @@
   "_note": "the parts in the closed case (node/battery_case_fit.mjs <layout>): [part, x, y, z] in the case frame (cavity centre, front = -Y at the latches); z \"seat\" = on the lip of the part before",
   "stand7": {
    "z_count": 7,
-   "parts": [["accessory_box_1x5x6", 105, 0, 0], ["aaa_box_5x2x3", -21, 63, 0], ["aa_stand_5x3x3", -21, -42, 0]]
+   "parts": [["9v_box_1x5x3", 105, 0, 0], ["aaa_box_5x2x3", -21, 63, 0], ["aa_stand_5x3x3", -21, -42, 0]]
+  },
+  "stand7_dense": {
+   "z_count": 7,
+   "parts": [["9v_box_1x5x3", 105, 0, 0], ["aaa_dense_5x2x3", -21, 63, 0], ["aa_stand_5x3x3", -21, -42, 0]]
+  },
+  "stand8_dense": {
+   "z_count": 8,
+   "parts": [["9v_dense_1x5x3", 105, 0, 0], ["aaa_dense_5x2x3", -21, 63, 0], ["aa_dense_5x3x3", -21, -42, 0]]
   },
   "lie6": {
    "z_count": 6,

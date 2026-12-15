@@ -1,14 +1,16 @@
 // Gridfinity battery boxes: standard boxes (src/bin.js) whose floor slab is raised to the fill top F (like the tool
 // insert), with
-//   - standing cells (AAA, AA) in an n x n block per cell, pocket floors sunk into the feet; cells that end above the
-//     lid frame of the Rugged Case stand under one window opening of the lid (standEnv / makeStandBox), or
+//   - standing cells (AAA, AA round, 9V rectangular) in an n x n block per cell, pocket floors sunk into the feet;
+//     cells that end above the lid frame of the Rugged Case stand under one window opening of the lid
+//     (standEnv / makeStandBox), or
 //   - lying cells (AA) in troughs along Y with a seesaw pit under one end and a finger dish over it: press that end
 //     down and the other end rises out of the trough (lieEnv / makeLieTray). Trays stack (two in a 6-unit case).
 // Spec: Gridfinity/spec/battery_params.json, rules in Gridfinity/spec/battery_spec.md. Frame as src/bin.js: centred in
-// X/Y, z = 0 under the feet.
+// X/Y, z = 0 under the feet. Problems are {code, text, vars, case?}: text for the node scripts, code + vars for the page
+// (battery/app.js), case = only a matter of the Rugged Case height.
 import { binEnv, makeBin } from "./bin.js";
 import { occHelpers } from "./occ.js";
-import { polygonDrawing } from "./geom2d.js";
+import { polygonDrawing, rrectPrims, primsToDrawing } from "./geom2d.js";
 
 // half size of a foot (from its cell centre) at height z: the official sections, vertical from 4.75 up to the bridge
 export function footHalf(binSpec, z) {
@@ -32,50 +34,155 @@ function fillTop(binSpec, env) {
 }
 
 const cellCentres = (n) => Array.from({ length: n }, (_, i) => 42 * (i - (n - 1) / 2));
+const problem = (code, text, vars = {}, isCase = false) => ({ code, text, vars, case: isCase });
 
 // ---------- standing cells ----------
-// inputs: x_count, y_count, z_count?, clearance (number, or one per block row), web, per_cell, case_z (for the report)
+// footprint of a cell type: round {d} or rectangular {w, t, r} (9V: w along X, t along Y, r the smallest corner radius
+// of the cell); half sizes and corner radius, grown by clearance c
+export const cellFoot = (cell, c = 0) => (cell.d
+  ? { hx: cell.d / 2 + c, hy: cell.d / 2 + c, r: cell.d / 2 + c }
+  : { hx: cell.w / 2 + c, hy: cell.t / 2 + c, r: cell.r + c });
+
+// dense layouts: pockets of half size hx x hy (corner r) with `web` between them, centres within |x| <= ax - hx,
+// |y| <= ay - hy. Candidates: a grid; for round cells rows staggered by half a pitch (along X or Y); for rectangular cells
+// the grid turned and strips of both orientations (k rows / columns of one, the rest of the other). The fullest wins
+// (first on a tie); the result is centred.
+function denseLayout(f, web, ax, ay, round) {
+  const turned = { hx: f.hy, hy: f.hx, r: f.r, turned: true };
+  const grid = (o, X0, X1, Y0, Y1) => { // grid of o centred in [X0, X1] x [Y0, Y1] (pocket edges)
+    if (X1 - X0 < 2 * o.hx - 1e-9 || Y1 - Y0 < 2 * o.hy - 1e-9) return [];
+    const px = 2 * o.hx + web, py = 2 * o.hy + web;
+    const nx = Math.floor((X1 - X0 - 2 * o.hx) / px + 1e-9) + 1, ny = Math.floor((Y1 - Y0 - 2 * o.hy) / py + 1e-9) + 1;
+    const out = [];
+    for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++)
+      out.push({ ...o, x: (X0 + X1) / 2 + px * (i - (nx - 1) / 2), y: (Y0 + Y1) / 2 + py * (j - (ny - 1) / 2) });
+    return out;
+  };
+  const stagger = (hx, ax_, ay_) => { // rows along X, every other row shifted half a pitch; left-aligned, centred later
+    const p = 2 * hx + web, s = (p * Math.sqrt(3)) / 2, out = [];
+    if (2 * ax_ < 2 * hx || 2 * ay_ < 2 * hx) return out;
+    const rows = Math.floor((2 * ay_ - 2 * hx) / s + 1e-9) + 1;
+    for (let j = 0; j < rows; j++) {
+      const x0 = -ax_ + hx + (j % 2) * (p / 2);
+      for (let x = x0; x <= ax_ - hx + 1e-9; x += p) out.push({ x, y: -ay_ + hx + j * s });
+    }
+    return out;
+  };
+  const cands = [grid(f, -ax, ax, -ay, ay)];
+  if (round) {
+    cands.push(stagger(f.hx, ax, ay).map((q) => ({ ...f, ...q })));
+    cands.push(stagger(f.hx, ay, ax).map((q) => ({ ...f, x: q.y, y: q.x })));
+  } else {
+    cands.push(grid(turned, -ax, ax, -ay, ay));
+    for (const [a, b] of [[f, turned], [turned, f]]) {
+      for (let k = 1; ; k++) { // k rows of a along -Y, then b
+        const h = k * 2 * a.hy + (k - 1) * web;
+        if (h > 2 * ay + 1e-9) break;
+        cands.push([...grid(a, -ax, ax, -ay, -ay + h), ...grid(b, -ax, ax, -ay + h + web, ay)]);
+      }
+      for (let k = 1; ; k++) { // k columns of a along -X, then b
+        const w = k * 2 * a.hx + (k - 1) * web;
+        if (w > 2 * ax + 1e-9) break;
+        cands.push([...grid(a, -ax, -ax + w, -ay, ay), ...grid(b, -ax + w + web, ax, -ay, ay)]);
+      }
+    }
+  }
+  const best = cands.reduce((m, c) => (c.length > m.length ? c : m), []);
+  if (!best.length) return best;
+  const cx = (Math.min(...best.map((q) => q.x - q.hx)) + Math.max(...best.map((q) => q.x + q.hx))) / 2;
+  const cy = (Math.min(...best.map((q) => q.y - q.hy)) + Math.max(...best.map((q) => q.y + q.hy))) / 2;
+  return best.map((q) => ({ ...q, x: q.x - cx, y: q.y - cy }));
+}
+
+// lowest pocket floor under a pocket (half size hx x hy at x, y): inside one cell it may sink into that cell's foot as far
+// as the foot (minus foot_wall) is wide at that height, from floor_z; across a cell border it stands on the bridge
+function pocketFloor(spec, binSpec, env, q) {
+  const S = spec.stand, half = binSpec.official.pitch / 2;
+  const near = (v, n) => 42 * Math.min(n - 1, Math.max(0, Math.round(v / 42 + (n - 1) / 2))) - 42 * ((n - 1) / 2);
+  const dx = Math.abs(q.x - near(q.x, env.x_count)), dy = Math.abs(q.y - near(q.y, env.y_count));
+  const bridge = binSpec.design.bridge_z + S.bridge_floor;
+  if (dx + q.hx > half + 1e-9 || dy + q.hy > half + 1e-9) return { z: bridge, r: Infinity };
+  const r = Math.max(dx + q.hx, dy + q.hy);
+  const room = (z) => (z <= S.floor_z ? Math.min(footHalf(binSpec, z), footHalf(binSpec, 0) + S.foot_wall) : footHalf(binSpec, z)) - S.foot_wall;
+  if (room(S.floor_z) >= r - 1e-9) return { z: S.floor_z, r };
+  const top = binSpec.official.foot.sections.at(-1)[0];
+  if (room(top) < r - 1e-9) return { z: bridge, r };
+  let lo = S.floor_z, hi = top; // footHalf rises with z: bisect for the lowest z with room
+  for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (room(m) >= r - 1e-9) hi = m; else lo = m; }
+  return { z: Math.ceil(hi * 100) / 100, r }; // to 0.01 mm, on the safe side
+}
+
+// inputs: x_count, y_count, z_count?, cell, clearance (number, or one per block row), web, per_cell, case_z,
+// packing "cell" (n x n block per cell, floors sunk into the feet; default) or "dense" (over the whole box)
 export function standEnv(spec, binSpec, inputs) {
   const S = spec.stand, cell = spec.cells[inputs.cell ?? S.cell], n = inputs.per_cell ?? S.per_cell;
-  const web = inputs.web ?? S.web, floorZ = inputs.floor_z ?? S.floor_z;
+  const packing = inputs.packing ?? "cell", web = inputs.web ?? S.web, floorZ = inputs.floor_z ?? S.floor_z;
   const env = binEnv(binSpec, { variant: "standard", x_count: inputs.x_count, y_count: inputs.y_count,
     z_count: inputs.z_count ?? S.z_count, magnets: false });
   const { seat, F } = fillTop(binSpec, env);
-  const clr = Array.isArray(inputs.clearance) ? inputs.clearance : Array(n).fill(inputs.clearance ?? S.clearance);
-  const dRow = clr.map((c) => cell.d + 2 * c);
-  // rows of the block (Y) with their own pocket size; columns spaced by that row's pocket + web
-  const rowY = [0];
-  for (let j = 1; j < n; j++) rowY.push(rowY[j - 1] + (dRow[j - 1] + dRow[j]) / 2 + web);
-  const yMid = (rowY[0] + rowY[n - 1]) / 2;
-  const block = []; // pockets relative to the cell centre
-  for (let j = 0; j < n; j++) {
-    const p = dRow[j] + web;
-    for (let i = 0; i < n; i++) block.push({ x: p * (i - (n - 1) / 2), y: rowY[j] - yMid, d: dRow[j] });
-  }
-  const pockets = [];
-  for (const cx of cellCentres(env.x_count)) for (const cy of cellCentres(env.y_count))
-    for (const b of block) pockets.push({ x: cx + b.x, y: cy + b.y, d: b.d });
-
-  // limits: pockets inside the foot (floor_z and the underside); in the case (case_z units high) cells that end above
-  // the lid frame stand inside one window opening of the lid and below its window
-  const reach = (b, r) => Math.max(Math.abs(b.x), Math.abs(b.y)) + r;
-  const pocketReach = Math.max(...block.map((b) => reach(b, b.d / 2)));
-  const cellReach = Math.max(...block.map((b) => reach(b, cell.d / 2)));
+  const bare = cellFoot(cell);
+  const nearest = (v, k) => 42 * Math.min(k - 1, Math.max(0, Math.round(v / 42 + (k - 1) / 2))) - 42 * ((k - 1) / 2);
+  let clr, pockets, pocketReach = 0;
   const footLimit = Math.min(footHalf(binSpec, floorZ), footHalf(binSpec, 0) + S.foot_wall) - S.foot_wall;
+  if (packing === "dense") {
+    const c = Array.isArray(inputs.clearance) ? inputs.clearance[0] : inputs.clearance ?? S.clearance;
+    clr = [c];
+    const o = binSpec.official, ax = env.W / 2 - o.lip.depth - S.rim, ay = env.D / 2 - o.lip.depth - S.rim; // pocket edges
+    pockets = denseLayout(cellFoot(cell, c), web, ax, ay, Boolean(cell.d)).map((q) => {
+      const pf = pocketFloor(spec, binSpec, env, q);
+      return { ...q, d: cell.d ? 2 * q.hx : undefined, floorZ: pf.z, bx: q.turned ? bare.hy : bare.hx, by: q.turned ? bare.hx : bare.hy };
+    });
+  } else {
+    clr = Array.isArray(inputs.clearance) ? inputs.clearance : Array(n).fill(inputs.clearance ?? S.clearance);
+    const foot = clr.map((c) => cellFoot(cell, c)); // pocket per block row
+    // rows of the block (Y) with their own pocket size; columns spaced by that row's pocket + web
+    const rowY = [0];
+    for (let j = 1; j < n; j++) rowY.push(rowY[j - 1] + foot[j - 1].hy + foot[j].hy + web);
+    const yMid = (rowY[0] + rowY[n - 1]) / 2;
+    const block = []; // pockets relative to the cell centre
+    for (let j = 0; j < n; j++) {
+      const { hx, hy, r } = foot[j], p = 2 * hx + web;
+      for (let i = 0; i < n; i++) block.push({ x: p * (i - (n - 1) / 2), y: rowY[j] - yMid, hx, hy, r, d: cell.d ? 2 * hx : undefined });
+    }
+    pockets = [];
+    for (const cx of cellCentres(env.x_count)) for (const cy of cellCentres(env.y_count))
+      for (const b of block) pockets.push({ ...b, x: cx + b.x, y: cy + b.y, floorZ, bx: bare.hx, by: bare.hy });
+    pocketReach = Math.max(...block.map((b) => Math.max(Math.abs(b.x) + b.hx, Math.abs(b.y) + b.hy)));
+  }
+
+  // limits per pocket: in the case (case_z units high) a cell that ends above the lid frame stands inside one window
+  // opening of the lid (its cell, the lid's openings are per cell) and below its window
   const lidLimit = S.lid_opening / 2 - S.lid_margin;
   const caseZ = inputs.case_z ?? spec.case.z_count, C = spec.case;
   const lidFrame = 7 * caseZ + 3.3, windowSeat = 7 * caseZ + 8.8 - 1.2 - C.window_t - C.window_gap;
-  const cellTop = floorZ + cell.l, intoLid = cellTop > lidFrame - S.lid_margin; // within lid_margin of the frame: under an opening
+  let cellTop = -Infinity, cellTopMin = Infinity, floorMax = -Infinity, floorMin = Infinity, cellReach = 0, intoLid = false;
+  for (const q of pockets) {
+    const top = q.floorZ + cell.l;
+    cellTop = Math.max(cellTop, top); cellTopMin = Math.min(cellTopMin, top);
+    floorMax = Math.max(floorMax, q.floorZ); floorMin = Math.min(floorMin, q.floorZ);
+    if (top > lidFrame - S.lid_margin) { // within lid_margin of the frame: under an opening
+      intoLid = true;
+      const dx = Math.abs(q.x - nearest(q.x, env.x_count)), dy = Math.abs(q.y - nearest(q.y, env.y_count));
+      cellReach = Math.max(cellReach, dx + q.bx, dy + q.by);
+    }
+  }
+  if (!pockets.length) { cellTop = cellTopMin = floorZ + cell.l; floorMax = floorMin = floorZ; }
   const problems = [];
-  if (pocketReach > footLimit + 1e-9) problems.push(`pockets reach ${pocketReach.toFixed(2)} from the cell centre, the foot allows ${footLimit.toFixed(2)}`);
-  if (intoLid && cellReach > lidLimit + 1e-9) problems.push(`cells reach ${cellReach.toFixed(2)} from the cell centre, the lid opening allows ${lidLimit.toFixed(2)}`);
-  if (cellTop > windowSeat - S.lid_margin + 1e-9) problems.push(`cells end at ${cellTop.toFixed(2)}, the lid window of a ${caseZ}-unit case sits at ${windowSeat.toFixed(2)}`);
-  if (F <= floorZ + 5) problems.push("box too low");
+  if (!pockets.length) problems.push(problem("empty", "no pocket fits the box"));
+  if (pocketReach > footLimit + 1e-9) problems.push(problem("foot",
+    `pockets reach ${pocketReach.toFixed(2)} from the cell centre, the foot allows ${footLimit.toFixed(2)}`, { r: pocketReach, max: footLimit }));
+  if (intoLid && cellReach > lidLimit + 1e-9) problems.push(problem("lidOpening",
+    `cells reach ${cellReach.toFixed(2)} from the cell centre, the lid opening allows ${lidLimit.toFixed(2)}`, { r: cellReach, max: lidLimit }, true));
+  if (cellTop > windowSeat - S.lid_margin + 1e-9) problems.push(problem("window",
+    `cells end at ${cellTop.toFixed(2)}, the lid window of a ${caseZ}-unit case sits at ${windowSeat.toFixed(2)}`, { top: cellTop, z: caseZ, seat: windowSeat }, true));
+  if (F <= floorMax + 5) problems.push(problem("low", "box too low"));
+  else if (cellTopMin - F < S.grip_min - 1e-9) problems.push(problem("grip",
+    `cells stand out ${(cellTopMin - F).toFixed(2)} above the box, at least ${S.grip_min} to grip them`, { out: cellTopMin - F, min: S.grip_min }));
   return {
-    ...env, kind: "stand", cell: inputs.cell ?? S.cell, cellSize: cell, per_cell: n, web, clearance: clr, floorZ, F, seat,
-    pockets, count: pockets.length, cellTop, protrude: cellTop - F, caseZ, lidFrame, windowSeat, intoLid,
-    lidPlay: (intoLid ? windowSeat : lidFrame) - cellTop, pocketReach, cellReach, footLimit, lidLimit,
-    minWeb: web, problems, ok: problems.length === 0,
+    ...env, kind: "stand", packing, cell: inputs.cell ?? S.cell, cellSize: cell, per_cell: n, web, clearance: clr,
+    floorZ: floorMin, floorMax, F, seat, pockets, count: pockets.length, cellTop, cellTopMin, protrude: cellTopMin - F,
+    caseZ, lidFrame, windowSeat, intoLid, lidPlay: (intoLid ? windowSeat : lidFrame) - cellTop, pocketReach, cellReach,
+    footLimit, lidLimit, minWeb: web, problems, ok: problems.length === 0,
   };
 }
 
@@ -85,8 +192,9 @@ export function makeStandBox(R, spec, binSpec, env) {
     magnets: false, fill_top: env.F });
   function box() {
     let body = bin.box();
-    const tools = env.pockets.map((p) => R.drawCircle(p.d / 2).translate(p.x, p.y)
-      .sketchOnPlane("XY", [0, 0, env.floorZ]).extrude(env.F + 1 - env.floorZ));
+    const outline = (p) => (p.d ? R.drawCircle(p.d / 2).translate(p.x, p.y)
+      : primsToDrawing(R.draw, rrectPrims(p.x, p.y, 2 * p.hx, 2 * p.hy, p.r)));
+    const tools = env.pockets.map((p) => outline(p).sketchOnPlane("XY", [0, 0, p.floorZ]).extrude(env.F + 1 - p.floorZ));
     body = step("pockets", () => cut(body, R.makeCompound(tools)));
     return body;
   }
@@ -145,20 +253,20 @@ export function lieEnv(spec, binSpec, inputs) {
   const zt = d.bridge_z + L.floor, ch = L.chamfer, top = zt + cell.d;
   const ax = env.W / 2 - o.lip.depth - binSpec.insert.min_wall, ay = env.D / 2 - o.lip.depth - binSpec.insert.min_wall;
   const problems = [];
-  if (top > seat - 0.3) problems.push(`cells end at ${top.toFixed(2)}, a box stacked on top stands at ${seat.toFixed(2)}`);
+  if (top > seat - 0.3) problems.push(problem("stack", `cells end at ${top.toFixed(2)}, a box stacked on top stands at ${seat.toFixed(2)}`, { top, seat }));
   // X: two troughs per cell at +-a from the cell centre (pulled in where the outer ones would leave the allowed area)
   const cxs = cellCentres(env.x_count);
   const a = Math.min(L.pitch / 2, ax - R - ch - Math.max(...cxs));
   const pitHalf = Math.sqrt(R * R - (R - (d.bridge_z - (zt - L.pit.depth))) ** 2); // pit width at the bridge height
   const pitFootX = footHalf(binSpec, zt - L.pit.depth) - L.pit.foot_wall;
-  if (a + pitHalf > pitFootX + 1e-9) problems.push(`pits reach ${(a + pitHalf).toFixed(2)} in X, the foot allows ${pitFootX.toFixed(2)}`);
-  if (2 * a < 2 * (R + ch) + 1) problems.push("troughs of one cell overlap");
+  if (a + pitHalf > pitFootX + 1e-9) problems.push(problem("pit", `pits reach ${(a + pitHalf).toFixed(2)} in X, the foot allows ${pitFootX.toFixed(2)}`, { r: a + pitHalf, max: pitFootX }));
+  if (2 * a < 2 * (R + ch) + 1) problems.push(problem("overlap", "troughs of one cell overlap"));
   const xs = cxs.flatMap((cx) => [{ cx, x: cx - a }, { cx, x: cx + a }]);
   // Y: rows
   const E = L.relief_slope * (F + 1 - zt) + 0.6; // relief reach at the top (see battery_spec.md)
   const rows = placeRows({ Lt, ay, cys: cellCentres(env.y_count), footY: footHalf(binSpec, zt - L.pit.depth) - L.pit.foot_wall,
     E, gmin: L.row_gap_min, pitLen: L.pit.length });
-  if (!rows) problems.push("no row layout puts every pit inside a foot");
+  if (!rows) problems.push(problem("rows", "no row layout puts every pit inside a foot"));
   const troughs = [];
   if (rows)
     rows.ys.forEach((y0, i) => {
@@ -230,12 +338,76 @@ export function makeLieTray(R, spec, binSpec, env) {
 // ones resting on the trough floors
 export function cellSolids(R, env) {
   const c = env.cellSize;
-  if (env.kind === "stand")
-    return env.pockets.map((p) => R.makeCylinder(c.d / 2, c.l, [p.x, p.y, env.floorZ], [0, 0, 1]));
+  if (env.kind === "stand") {
+    const f = cellFoot(c);
+    return env.pockets.map((p) => (c.d ? R.makeCylinder(c.d / 2, c.l, [p.x, p.y, p.floorZ], [0, 0, 1])
+      : primsToDrawing(R.draw, rrectPrims(p.x, p.y, 2 * p.bx, 2 * p.by, f.r)).sketchOnPlane("XY", [0, 0, p.floorZ]).extrude(c.l)));
+  }
   return env.troughs.map((t) => {
     const y0 = (t.y0 + t.y1) / 2 - c.l / 2;
     return R.makeCylinder(c.d / 2, c.l, [t.x, y0, env.zt + c.d / 2], [0, 1, 0]);
   });
+}
+
+// largest n x n block per cell whose pockets stay inside the feet (1 if even one does not: standEnv reports it)
+export function perCellMax(spec, binSpec, inputs) {
+  const fits = (n) => { const e = standEnv(spec, binSpec, { ...inputs, packing: "cell", per_cell: n, case_z: 99 }); return e.pocketReach <= e.footLimit + 1e-9; };
+  let n = 1;
+  while (n < 8 && fits(n + 1)) n++;
+  return n;
+}
+
+// smallest Rugged Case height (from z_min, at least the box) whose lid clears the cells of a standing box, or null up to
+// z_max; problems of the box itself do not count here
+export function caseHeightFor(spec, binSpec, inputs, zMin, zMax) {
+  for (let z = Math.max(zMin, inputs.z_count ?? spec.stand.z_count); z <= zMax; z++)
+    if (!standEnv(spec, binSpec, { ...inputs, case_z: z }).problems.some((p) => p.case)) return z;
+  return null;
+}
+
+// ---------- generator page ----------
+// page inputs (battery_params.json "parameters"): cell, layout stand / lie, x_count, y_count, z_count, per_cell,
+// clearance, web. Lying is the tested AA seesaw tray, always lie.z_count high. caseNeed: smallest Rugged Case height
+// (binSpec.rugged_case), caseWide: wider than its largest size
+export function pageEnv(spec, binSpec, inputs) {
+  const rc = binSpec.rugged_case, { x_count, y_count, clearance } = inputs;
+  const lo = Math.min(x_count, y_count), hi = Math.max(x_count, y_count);
+  const caseWide = hi > Math.max(rc.x_max, rc.y_max) || lo > Math.min(rc.x_max, rc.y_max);
+  const caseXY = x_count <= rc.x_max && y_count <= rc.y_max ? [x_count, y_count] : [y_count, x_count];
+  const caseSize = [Math.max(rc.x_min, caseXY[0]), Math.max(rc.y_min, caseXY[1])];
+  if (inputs.layout === "lie") {
+    const env = lieEnv(spec, binSpec, { cell: spec.lie.cell, x_count, y_count, z_count: spec.lie.z_count, clearance });
+    return { ...env, layout: "lie", caseNeed: Math.max(rc.z_min, env.z_count), caseStack: 2 * env.z_count, caseWide, caseSize };
+  }
+  const base = { cell: inputs.cell, per_cell: inputs.per_cell, packing: inputs.packing, x_count, y_count, z_count: inputs.z_count, clearance, web: inputs.web };
+  const caseNeed = caseHeightFor(spec, binSpec, base, rc.z_min, rc.z_max);
+  const env = standEnv(spec, binSpec, { ...base, case_z: caseNeed ?? rc.z_max });
+  return { ...env, layout: "stand", caseNeed, caseWide, caseSize };
+}
+
+// build sheet (Markdown) in the page's language; fit: the Rugged Case text of the page, t: translator of src/strings.js
+export function batteryBuildSheet(env, tag, title, fit, t) {
+  const L = [`# ${title} ${tag}`, "", `- ${t("battery.sheetOutside", { w: env.W, d: env.D, top: env.top, x: env.x_count, y: env.y_count, z: env.z_count })}`];
+  if (env.kind === "stand") {
+    const c = env.cellSize, clr = env.clearance[0];
+    const dense = env.packing === "dense";
+    L.push(`- ${dense ? t("battery.sheetDense", { n: env.count, cell: env.cell }) : t("battery.sheetStand", { n: env.count, cell: env.cell, k: env.per_cell })}`);
+    L.push(`- ${c.d ? t("battery.sheetPocketRound", { d: c.d + 2 * clr, c: clr })
+      : t("battery.sheetPocketRect", { w: c.w + 2 * clr, t: c.t + 2 * clr, c: clr })}`);
+    if (dense || env.per_cell > 1) L.push(`- ${t("battery.sheetWeb", { web: env.web })}`);
+    L.push(`- ${env.floorMax > env.floorZ
+      ? t("battery.sheetDepthDense", { d0: env.F - env.floorMax, d1: env.F - env.floorZ, bridge: env.floorMax,
+        out0: env.protrude, out1: env.cellTop - env.F, top: env.cellTop })
+      : t("battery.sheetDepth", { depth: env.F - env.floorZ, out: env.protrude, top: env.cellTop })}`);
+  } else {
+    L.push(`- ${t("battery.sheetLie", { n: env.count, cell: env.cell, rows: env.rows?.k ?? 0 })}`);
+    L.push(`- ${t("battery.sheetTrough", { d: 2 * env.R, c: env.clearance, l: env.Lt })}`);
+    L.push(`- ${t("battery.sheetSeesaw", { rise: env.rise })}`);
+  }
+  L.push(`- ${fit}`);
+  if (env.kind === "lie" && !env.caseWide) L.push(`- ${t("battery.sheetStack", { z: env.caseStack })}`);
+  L.push("", `## ${t("sheet.printing")}`, "", `- ${t("battery.sheetPrint")}`, `- ${t("battery.sheetFit")}`);
+  return L.join("\n") + "\n";
 }
 
 // ---------- parts ----------

@@ -96,7 +96,10 @@ Printers: Prusa XL (360 × 360 mm bed) and Bambu Lab X1C with AMS (256 mm, colou
   full spool pull-out can tip an empty table. The photos that inspired it are others' product photos: never publish.
 - `_input/` – design input from Jan (photos, sliced plates), git-ignored: phone photos carry GPS EXIF data
 - `Gridfinity/web/` – browser generators: Rugged Case (`app/`), boxes (`bin/`), baseplates (`baseplate/`), tool insert (`insert/`),
-  label jig (`jig/`: UV printing jig for 10 label plates, xTool O1 Omni 330 × 420 mm)
+  label jig (`jig/`: UV printing jig for 10 label plates, xTool O1 Omni 330 × 420 mm), battery boxes (`battery/`: AA, AAA,
+  9 V standing in pockets sunk into the feet or packed densely across the cells, or AA lying on a seesaw;
+  `spec/battery_spec.md`, Jan's case sets in
+  `battery_params.json` `layouts`, checked by `node/battery_case_fit.mjs`)
 - `.venv/` – uv venv (`.venv/Scripts/python.exe`): numpy, trimesh, manifold3d, shapely, networkx, scipy, rtree, matplotlib, ezdxf
 - `Gridfinity/fusion/` – the Fusion port of the case: `build.py <XxYxZ>`, `validate.py`, `print_export.py` (see its README)
 - `site/` – generator website: overview page, `models.json` registry, `build.mjs`, `test.mjs`, self-updating server + Docker
