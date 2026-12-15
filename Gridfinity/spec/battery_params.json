@@ -1,0 +1,65 @@
+{
+ "name": "Gridfinity battery boxes",
+ "units": "mm",
+ "_rules": "battery_spec.md. Boxes are standard Gridfinity boxes (src/bin.js) whose floor slab is raised to the fill top F, like the tool insert; frame centred in X/Y, z = 0 under the feet (= the case floor top when the box stands in a Rugged Case).",
+ "cells": {
+  "_note": "IEC 60086 maximum sizes (R6/LR6 = AA, R03/LR03 = AAA); every fit is checked with these",
+  "AA": {"d": 14.5, "l": 50.5},
+  "AAA": {"d": 10.5, "l": 44.5}
+ },
+ "stand": {
+  "_note": "Cells standing in an n x n block per cell (AAA 3 x 3, AA 2 x 2: per_cell in the part). The pocket floors sink into the feet (floor_z above the case floor). A cell that ends above the lid frame (7 case_z + 3.3) stands under one window opening of the lid (35.7 sq per cell) and lid_margin below the window; AAA in a 6-unit case end at 45.3 = the frame. F = T - 0.85 like the tool insert.",
+  "cell": "AAA",
+  "clearance": 0.3,
+  "web": 0.5,
+  "per_cell": 3,
+  "floor_z": 0.8,
+  "foot_wall": 0.8,
+  "lid_opening": 35.7,
+  "lid_margin": 0.5,
+  "z_count": 3
+ },
+ "lie": {
+  "_note": "AA lying in troughs along Y, two per cell at +-pitch/2 from the cell centre. Seesaw: a pit under one end (the trough shifted down by pit.depth over pit.length) lets that end go down when pressed in the finger dish, and the other end rises out of the trough. The pit must lie inside a foot, so the trough floor stays at bridge_z + floor above the gaps between the feet. Trays are 3 units high: two stack in a 6-unit case, the lower one's cells are held by the upper tray's feet, the upper one's by the lid.",
+  "cell": "AA",
+  "clearance": 0.3,
+  "end_gap": 0.5,
+  "pitch": 21,
+  "floor": 0.6,
+  "chamfer": 0.6,
+  "row_gap_min": 1.5,
+  "pit": {"length": 12.5, "depth": 3, "foot_wall": 0.8},
+  "relief_slope": 0.28,
+  "_relief_slope": "the trough end at the pit leans outward by this much per mm of height: pressing the end down turns the cell by atan(3 / 12) = 14 deg about the pit edge, and its upper end corner swings 0.36 + 0.243 h outward (h above the cell's underside)",
+  "dish": {"d": 18, "depth": 4, "offset": 7},
+  "z_count": 3
+ },
+ "case": {
+  "_note": "Jan's Rugged Case: printed 6 x 5 x 6 (2026-12-13), base reprinted 7 high for standing AA (2026-12-15); the lid is the same for every height",
+  "x_count": 6,
+  "y_count": 5,
+  "z_count": 7,
+  "window_t": 1.6,
+  "window_gap": 0.2
+ },
+ "parts": {
+  "_note": "name -> [kind, inputs]; kind stand / lie / bin (standard box, no magnets). Built by node/battery_build.mjs",
+  "aaa_box_5x2x3": ["stand", {"x_count": 5, "y_count": 2}],
+  "aa_stand_5x3x3": ["stand", {"cell": "AA", "per_cell": 2, "x_count": 5, "y_count": 3}],
+  "aa_tray_5x3x3": ["lie", {"x_count": 5, "y_count": 3}],
+  "accessory_box_1x5x6": ["bin", {"x_count": 1, "y_count": 5, "z_count": 6}],
+  "fit_aaa_1x1x3": ["stand", {"x_count": 1, "y_count": 1, "clearance": [0.2, 0.3, 0.4]}],
+  "fit_aa_1x2x3": ["lie", {"x_count": 1, "y_count": 2}]
+ },
+ "layouts": {
+  "_note": "the parts in the closed case (node/battery_case_fit.mjs <layout>): [part, x, y, z] in the case frame (cavity centre, front = -Y at the latches); z \"seat\" = on the lip of the part before",
+  "stand7": {
+   "z_count": 7,
+   "parts": [["accessory_box_1x5x6", 105, 0, 0], ["aaa_box_5x2x3", -21, 63, 0], ["aa_stand_5x3x3", -21, -42, 0]]
+  },
+  "lie6": {
+   "z_count": 6,
+   "parts": [["accessory_box_1x5x6", 105, 0, 0], ["aaa_box_5x2x3", -21, 63, 0], ["aa_tray_5x3x3", -21, -42, 0], ["aa_tray_5x3x3", -21, -42, "seat"]]
+  }
+ }
+}
