@@ -14,10 +14,15 @@ const sc = process.argv[2] ?? path.join(here, "../../solidcraft/printer_table.sc
 const spec = JSON.parse(fs.readFileSync(path.join(here, "../../spec/table_params.json"), "utf8"));
 const defaults = Object.fromEntries(Object.entries(spec.parameters).map(([k, p]) => [k, p.default]));
 // "dry": the master has no drawers above its drybox drawer; the closed base has wooden walls unless the row says otherwise
-const MORE = { "Drybox-Schublade": { drawers: 0 }, "Unterbau Plexiglas": { wall: "acrylic" } };
-const ROWS = { Basis: "basic", "Filament-Tisch": "filament", Schubladen: "drawers", "Drybox-Schublade": "dry", "Umhausung oben": "top", "Unterbau geschlossen": "low", "Unterbau Plexiglas": "low", Vollausbau: "full" };
+const MORE = { "Drybox-Schublade": { drawers: 0 }, "Unterbau Plexiglas": { wall: "acrylic" },
+  "Schubladen eigene Höhen": { layout: "custom", fix2: true, h2: 160, low: false } }; // the master's drawer 2 of the cabinet: hf 160
+const ROWS = { Basis: "basic", "Filament-Tisch": "filament", Schubladen: "drawers", "Drybox-Schublade": "dry", "Umhausung oben": "top", "Unterbau geschlossen": "low", "Unterbau Plexiglas": "low", Vollausbau: "full",
+  Schubladenschrank: "cabinet", "Schubladen eigene Höhen": "cabinet" };
 const SIZES = [{}, { L: 500, B: 700, H: 800, hu: 400 }, { L: 1500, B: 1000, H: 1200, hu: 1000 }, { L: 800, B: 600, H: 900, sd: 140 },
-  { L: 1200, B: 650, H: 1000, sd: 220, tp: 21, ta: 4, tw: 8, hu: 600 }, { tp: 15, ta: 6, tw: 3, H: 800 }];
+  { L: 1200, B: 650, H: 1000, sd: 220, tp: 21, ta: 4, tw: 8, hu: 600 }, { tp: 15, ta: 6, tw: 3, H: 800 }, { ov: 0, hu: 700 }, { ov: 30, tp: 16 },
+  { sd: 120, H: 760 }, { fs: 4, top_over: false, tw: 8 }];
+// the generator's inputs as the master's parameters: its width is LA (the frame's L follows from it), top_over is the flag to
+const master = (size) => Object.fromEntries(Object.entries(size).map(([k, v]) => (k === "L" ? ["LA", `${v} mm`] : k === "top_over" ? ["to", v ? "1" : "0"] : [k, `${v} mm`])));
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "table-check-"));
 let fails = 0, cases = 0;
 for (const [row, preset] of Object.entries(ROWS)) for (const size of SIZES) {
@@ -25,7 +30,7 @@ for (const [row, preset] of Object.entries(ROWS)) for (const size of SIZES) {
   if (!env.ok) { console.log(`skip  ${row} ${JSON.stringify(size)}: ${env.problems.map((p) => p.code)}`); continue; }
   const f = path.join(tmp, "s.json"), out = path.join(tmp, "o.json");
   fs.writeFileSync(f, JSON.stringify({ commands: [{ command: "config.activate", params: { row } },
-    ...(Object.keys(size).length ? [{ command: "parameters.change", params: { changes: Object.fromEntries(Object.entries(size).map(([k, v]) => [k, `${v} mm`])) } }] : []),
+    ...(Object.keys(size).length ? [{ command: "parameters.change", params: { changes: master(size) } }] : []),
     { command: "inspect.measure", params: {} }] }));
   execFileSync(CLI, ["run", f, "--in", sc, "--results", "--quiet", "--json-out", out]);
   const res = JSON.parse(fs.readFileSync(out, "utf8")), bodies = (res.results ?? res).at(-1).bodies;

@@ -47,6 +47,7 @@ export function source(id, env) {
     case "m5x10": return button("M5x10");
     case "m5x16": return button("M5x16");
     case "m5x20": return button("M5x20");
+    case "m5insert": return { shop: "CNC Kitchen", url: "https://cnckitchen.store/de/products/heat-set-insert-m5-x-9-5-50-pieces", hint: "pack50" };
     case "m5x40": return motedis("Zylinderschraube-mit-Innensechskant-nach-DIN-912/M5x40");
     case "m6nut": return motedis("Nutenstein-mit-Steg-I-Typ-Nut-8-M6");
     case "m5nut": return motedis("Nutenstein-mit-Steg-I-Typ-Nut-8-M5");
@@ -55,4 +56,4 @@ export function source(id, env) {
   }
 }
 export const sourceName = (t, src) => (src.diy ? t("table.shopDiy") : src.shop);
-export const sourceHint = (t, src) => ({ set: () => t("table.hintSet"), roll: () => t("table.hintRoll"), cut: () => t("table.hintCut") })[src.hint]?.() ?? "";
+export const sourceHint = (t, src) => ({ set: () => t("table.hintSet"), roll: () => t("table.hintRoll"), cut: () => t("table.hintCut"), pack50: () => t("table.hintPack50") })[src.hint]?.() ?? "";

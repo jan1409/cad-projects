@@ -7,6 +7,7 @@ import { zipSync } from "./vendor/fflate.js";
 import { translator, applyDom, mountLangSwitch, num, pick } from "./vendor/i18n.js";
 import { AXES, PROFILE, partBox, tableEnv, tableParts, visible } from "./src/table.js";
 import { COLORS } from "./src/step.js";
+import { drillJigs } from "./src/jigs.js";
 import { manualHtml } from "./src/manual.js";
 import { barRest, buildSteps, cutLists, dxfFiles, groupName, itemUrl, levelRows, mm, priceSum, printFiles, printNotes, profileName, rowCount, rowName, sheetName, sheetSize,
   shoppingCsv, shoppingList, tagOf, warningText, workList } from "./src/shopping.js";
@@ -115,7 +116,7 @@ function say(key, vars = {}, kind = "") {
 }
 const problemText = (p) => ({
   height: () => t("table.errHeight", p.vars), depth: () => t("table.errDepth", p.vars),
-  plate: () => (p.vars.lo <= p.vars.hi ? t("table.errPlate", p.vars) : t("table.errPlateNone", p.vars)),
+  plate: () => (p.vars.lo <= p.vars.hi ? t("table.errPlate", p.vars) : t("table.errPlateNone", p.vars)), drawers: () => t("table.errDrawers", p.vars), topDrawer: () => t("table.errTopDrawer", p.vars),
 })[p.code]();
 
 function render() {
@@ -150,7 +151,7 @@ function render() {
 function renderData() {
   const rows = [], cuts = env && cutLists(env, parts);
   if (current) {
-    rows.push([t("table.rowSize"), t("table.valSize", { l: env.L, b: env.B, h: env.top ? env.H + env.hu + env.p + env.ta : env.H })]);
+    rows.push([t("table.rowSize"), t("table.valSize", { l: env.LA, b: env.B, h: env.top ? env.H + env.hu + env.p + env.ta : env.H })]);
     if (env.top) rows.push([t("table.rowInner"), t("table.valSize", { l: env.L - 2 * env.p, b: env.B - env.p, h: env.hu })]);
     rows.push([t("table.rowProfile"), t("table.metres", { v: Math.ceil(cuts.total / 100) / 10 })]);
     if (env.drawers || env.dry) rows.push([t("table.rowSlides"), t("table.valMm", { v: env.SL })]);
@@ -237,7 +238,7 @@ function renderLists() {
     })),
     h2(t("table.hLevels")), grid([t("table.thFrame"), t("table.thBeams"), [t("table.thOverPost"), "r"], [t("table.thOverFloor"), "r"]],
       levelRows(t, env).map((l) => [l.name, l.beams, r(mm(t, l.post)), r(mm(t, l.floor))])), note(t("table.levelNote")),
-    h2(t("table.hWork")), el("ul", {}, ...workList(t, env).map((w) => el("li", { textContent: w }))),
+    h2(t("table.hWork")), el("ul", {}, ...workList(t, env, parts).map((w) => el("li", { textContent: w }))),
     h2(t("table.hSheets")), grid([[t("table.thCount"), "r n"], t("table.thPart"), [t("table.thSize"), "r"]], cuts.sheets.map((s) => [[num(s.n), "r n"], sheetName(t, s), r(sheetSize(t, s))])),
     h2(t("table.hSteps")), el("ol", {}, ...buildSteps(t, env, parts).map((s) => el("li", {}, el("strong", { textContent: s.title }), el("br"), s.text.join(" ")))));
 }
@@ -268,7 +269,7 @@ let stepWorker = null;
 function renderFiles() {
   const list = [
     ["zip", t("table.fileZip"), t("table.fileZipSub")], ["csv", t("table.fileCsv"), t("table.fileCsvSub")], ["manual", t("table.fileManual"), t("table.fileManualSub")],
-    ["dxf", t("table.fileDxf"), t("table.fileDxfSub")], ...(env && printFiles(env, parts).length ? [["print", t("table.filePrint"), t("table.filePrintSub")]] : []),
+    ["dxf", t("table.fileDxf"), t("table.fileDxfSub")], ...(env && (printFiles(env, parts).length || drillJigs(env).length) ? [["print", t("table.filePrint"), t("table.filePrintSub")]] : []),
     ["step", t("table.fileStep"), t("table.fileStepSub")],
   ];
   $("files").replaceChildren(...list.map(([key, label, sub]) => {
@@ -296,14 +297,24 @@ function openManual() {
   opened = URL.createObjectURL(new Blob([manual()], { type: "text/html;charset=utf-8" }));
   window.open(opened, "_blank");
 }
-// the STL files beside the page, as ZIP entries
+// the drill templates of this table, built by a worker of their own (it loads the geometry kernel)
+function makeJigs(list) {
+  return new Promise((resolve, reject) => {
+    const w = new Worker(new URL("./worker.js", import.meta.url), { type: "module" });
+    w.onmessage = ({ data }) => { w.terminate(); data.type === "jigs" ? resolve(data.files) : reject(new Error(data.message)); };
+    w.onerror = (e) => { w.terminate(); reject(new Error(e.message || "worker")); };
+    w.postMessage({ jigs: list, geo: { p: env.p, S: { ph: env.S.ph } } });
+  });
+}
+// the STL files beside the page and the drill templates, as ZIP entries
 async function prints(dir) {
   const load = async (name) => {
     const res = await fetch(new URL(`./${name}`, import.meta.url));
     if (!res.ok) throw new Error(`${name}: ${res.status}`);
     return [dir + name, new Uint8Array(await res.arrayBuffer())];
   };
-  return Object.fromEntries(await Promise.all(printFiles(env, parts).map(load)));
+  const jigs = drillJigs(env), made = jigs.length ? (say("table.statusJigs", {}, "busy"), await makeJigs(jigs)) : [];
+  return Object.fromEntries([...await Promise.all(printFiles(env, parts).map(load)), ...made.map(([n, b]) => [dir + n, new Uint8Array(b)])]);
 }
 async function download(key) {
   const name = `${FILE}_${tagOf(env)}`, enc = (s) => new TextEncoder().encode(s);
@@ -317,6 +328,7 @@ async function download(key) {
     const texts = key === "zip" ? { "shopping_list.csv": enc(csv()), "BUILD_SHEET.html": enc(manual()), ...dxf("dxf/") } : {};
     try {
       give(zipSync({ ...texts, ...(await prints(key === "zip" ? "print/" : "")) }, { level: 6 }), `${name}${key === "zip" ? "" : "_print"}.zip`);
+      if (drillJigs(env).length) say("table.statusOk", { n: parts.length });
     } catch (e) {
       say("table.statusFailed", { error: e.message }, "err");
     }

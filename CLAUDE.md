@@ -88,9 +88,11 @@ Printers: Prusa XL (360 × 360 mm bed) and Bambu Lab X1C with AMS (256 mm, colou
   object that floats (the pads alone): slice them in their paw's object. It also crashes when one object's support
   paths cross another object's ("gcode path conflicts"): `check_print.py` slices the legs apart for its grid pass.
 - `PrinterTable/` – parametric 3D-printer table of aluminium profiles (slot 8, 40 × 40; site section `workshop`), for building,
-  not printing. Master `Printer_table_v1.sc` (snapshot `solidcraft/printer_table.sc`, eight rows), built and checked by
+  not printing. Master `Printer_table_v1.sc` (snapshot `solidcraft/printer_table.sc`, ten rows), built and checked by
   `solidcraft/table_gen/`; rules `spec/table_spec.md`, parts and roadmap `concept/KONZEPT.md` (German). Printed hinge, handle and
-  door magnet: `spec/fittings_spec.md`, master `solidcraft/table_fittings.sc`, built by `solidcraft/fittings_gen/` (STLs → `web/print/`). Generator `web/`
+  door magnet: `spec/fittings_spec.md`, master `solidcraft/table_fittings.sc`, built by `solidcraft/fittings_gen/` (STLs → `web/print/`).
+  Assembly aids (`spec/jigs_spec.md`): plate screws 100 mm from the posts, so one slot-nut strip fits every size; corner drill
+  templates built per table by the page (`web/src/jigs.js`, checked by `web/node/jig_check.mjs` against the fittings master). Generator `web/`
   (README): shopping list with dealers (`src/sources.js`), cutting plan, HTML build sheet with pictures (`src/manual.js`),
   DXF, STEP; `node/table_test.mjs` (in `npm test`), `node/table_check.mjs` (against the master). It warns about tipping: a
   full spool pull-out can tip an empty table. The photos that inspired it are others' product photos: never publish.

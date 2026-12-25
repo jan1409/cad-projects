@@ -3,9 +3,9 @@
   {
    "command": "parameters.add",
    "params": {
-    "name": "L",
+    "name": "LA",
     "expression": "800 mm",
-    "comment": "Länge (Breite von vorn)"
+    "comment": "Breite von vorn, mit der Umhausung"
    }
   },
   {
@@ -37,7 +37,7 @@
    "params": {
     "name": "sd",
     "expression": "150 mm",
-    "comment": "Höhe je Schublade (mindestens 140)"
+    "comment": "Höhe je Schublade (mindestens 100, die oberste 120)"
    }
   },
   {
@@ -126,6 +126,73 @@
   {
    "command": "parameters.add",
    "params": {
+    "name": "uw",
+    "expression": "0",
+    "comment": "1 = Holzwände unten (setzt die Konfiguration)",
+    "unit": ""
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ua",
+    "expression": "0",
+    "comment": "1 = Plexiglaswände unten (setzt die Konfiguration)",
+    "unit": ""
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "to",
+    "expression": "1",
+    "comment": "1 = Tischplatte über den Wänden unten (ohne Umhausung oben)",
+    "unit": ""
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ts",
+    "expression": "max(ob*ta, max(uw*tw, ua*ta))",
+    "comment": "Dicke der Umhausung seitlich"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "L",
+    "expression": "LA - 2*ts",
+    "comment": "Breite des Gestells"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "tx",
+    "expression": "to*(1 - ob)*max(uw*tw, ua*ta)",
+    "comment": "Überstand der Tischplatte seitlich und hinten (über den Wänden)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ph",
+    "expression": "100 mm",
+    "comment": "Schrauben der Platten: Abstand von der Innenseite der Pfosten (eine Bohrschablone für alle Größen)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fs",
+    "expression": "1 mm",
+    "comment": "Rand der Schubladenfronten seitlich (4: Luft zum Nachbarschrank)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
     "name": "p",
     "expression": "40 mm",
     "comment": "Profilmaß (Nut 8, 40x40): nicht ändern"
@@ -177,6 +244,39 @@
     "name": "gd",
     "expression": "4 mm",
     "comment": "Abstand der Türen vor den Pfosten (Dichtband)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ov",
+    "expression": "1 mm + tf",
+    "comment": "Überstand der Tischplatte vorn (bündig mit den Schubladenfronten)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "a5",
+    "expression": "0 mm",
+    "comment": "Schrank-Schublade 3 herausgezogen um"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "c2",
+    "expression": "0",
+    "comment": "1 = Schrank-Schublade 2 mit eigener Höhe hf (setzt die Konfiguration)",
+    "unit": ""
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hf",
+    "expression": "160 mm",
+    "comment": "Eigene Höhe der Schrank-Schublade 2"
    }
   },
   {
@@ -276,6 +376,30 @@
     "expression": "floor((wb - 2*tb)/72 mm)",
     "comment": "Spulen je Reihe",
     "unit": ""
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "zF",
+    "expression": "zU + p + tp",
+    "comment": "Oberkante der Bodenplatte"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "k2",
+    "expression": "c2*hf + (1 - c2)*(zO - zF)/3",
+    "comment": "Schubladenschrank: Höhe der Schublade 2"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "k1",
+    "expression": "(zO - zF - k2)/2",
+    "comment": "Schubladenschrank: Höhe der Schubladen 1 und 3 (teilen sich den Rest)"
    }
   },
   {
@@ -1593,20 +1717,20 @@
    "params": {
     "points": [
      [
-      "-L/2",
-      "-B/2"
+      "-(L/2 + tx)",
+      "-B/2 - ov"
      ],
      [
-      "L/2",
-      "-B/2"
+      "(L/2 + tx)",
+      "-B/2 - ov"
      ],
      [
-      "L/2",
-      "B/2"
+      "(L/2 + tx)",
+      "(B/2 + tx)"
      ],
      [
-      "-L/2",
-      "B/2"
+      "-(L/2 + tx)",
+      "(B/2 + tx)"
      ]
     ],
     "closed": true
@@ -1714,7 +1838,7 @@
    "command": "sketch.circle.center",
    "params": {
     "center": [
-     "-L/4",
+     "-(L/2 - p - ph)",
      "-(B/2 - p/2)"
     ],
     "radius": "3.3 mm"
@@ -1724,7 +1848,7 @@
    "command": "sketch.circle.center",
    "params": {
     "center": [
-     "-L/4",
+     "-(L/2 - p - ph)",
      "(B/2 - p/2)"
     ],
     "radius": "3.3 mm"
@@ -1734,7 +1858,7 @@
    "command": "sketch.circle.center",
    "params": {
     "center": [
-     "L/4",
+     "(L/2 - p - ph)",
      "-(B/2 - p/2)"
     ],
     "radius": "3.3 mm"
@@ -1744,7 +1868,7 @@
    "command": "sketch.circle.center",
    "params": {
     "center": [
-     "L/4",
+     "(L/2 - p - ph)",
      "(B/2 - p/2)"
     ],
     "radius": "3.3 mm"
@@ -1755,7 +1879,7 @@
    "params": {
     "center": [
      "-(L/2 - p/2)",
-     "-B/4"
+     "-(B/2 - p - ph)"
     ],
     "radius": "3.3 mm"
    }
@@ -1765,7 +1889,7 @@
    "params": {
     "center": [
      "-(L/2 - p/2)",
-     "B/4"
+     "(B/2 - p - ph)"
     ],
     "radius": "3.3 mm"
    }
@@ -1775,7 +1899,7 @@
    "params": {
     "center": [
      "(L/2 - p/2)",
-     "-B/4"
+     "-(B/2 - p - ph)"
     ],
     "radius": "3.3 mm"
    }
@@ -1785,7 +1909,7 @@
    "params": {
     "center": [
      "(L/2 - p/2)",
-     "B/4"
+     "(B/2 - p - ph)"
     ],
     "radius": "3.3 mm"
    }
@@ -2660,7 +2784,7 @@
    "command": "sketch.circle.center",
    "params": {
     "center": [
-     "-L/4",
+     "-(L/2 - p - ph)",
      "-(B/2 - p/2)"
     ],
     "radius": "3.3 mm"
@@ -2670,7 +2794,7 @@
    "command": "sketch.circle.center",
    "params": {
     "center": [
-     "-L/4",
+     "-(L/2 - p - ph)",
      "(B/2 - p/2)"
     ],
     "radius": "3.3 mm"
@@ -2680,7 +2804,7 @@
    "command": "sketch.circle.center",
    "params": {
     "center": [
-     "L/4",
+     "(L/2 - p - ph)",
      "-(B/2 - p/2)"
     ],
     "radius": "3.3 mm"
@@ -2690,7 +2814,7 @@
    "command": "sketch.circle.center",
    "params": {
     "center": [
-     "L/4",
+     "(L/2 - p - ph)",
      "(B/2 - p/2)"
     ],
     "radius": "3.3 mm"
@@ -2701,7 +2825,7 @@
    "params": {
     "center": [
      "-(L/2 - p/2)",
-     "-B/4"
+     "-(B/2 - p - ph)"
     ],
     "radius": "3.3 mm"
    }
@@ -2711,7 +2835,7 @@
    "params": {
     "center": [
      "-(L/2 - p/2)",
-     "B/4"
+     "(B/2 - p - ph)"
     ],
     "radius": "3.3 mm"
    }
@@ -2721,7 +2845,7 @@
    "params": {
     "center": [
      "(L/2 - p/2)",
-     "-B/4"
+     "-(B/2 - p - ph)"
     ],
     "radius": "3.3 mm"
    }
@@ -2731,7 +2855,7 @@
    "params": {
     "center": [
      "(L/2 - p/2)",
-     "B/4"
+     "(B/2 - p - ph)"
     ],
     "radius": "3.3 mm"
    }
@@ -2756,7 +2880,7 @@
    "command": "sketch.create",
    "params": {
     "plane": "XY",
-    "offset": "zO - 1*sd + 45 mm + p/2",
+    "offset": "zO - 1*sd + min(65 mm, sd - 75 mm) - 20 mm + p/2",
     "name": "L Querträger Schiene 1"
    }
   },
@@ -2818,23 +2942,23 @@
     "points": [
      [
       "-(B/2 - p - 0 mm)",
-      "(zO - 1*sd + 45 mm - 0 mm)"
+      "(zO - 1*sd + min(65 mm, sd - 75 mm) - 20 mm - 0 mm)"
      ],
      [
       "-(B/2 - p - 40 mm)",
-      "(zO - 1*sd + 45 mm - 0 mm)"
+      "(zO - 1*sd + min(65 mm, sd - 75 mm) - 20 mm - 0 mm)"
      ],
      [
       "-(B/2 - p - 40 mm)",
-      "(zO - 1*sd + 45 mm - 6 mm)"
+      "(zO - 1*sd + min(65 mm, sd - 75 mm) - 20 mm - 6 mm)"
      ],
      [
       "-(B/2 - p - 6 mm)",
-      "(zO - 1*sd + 45 mm - 40 mm)"
+      "(zO - 1*sd + min(65 mm, sd - 75 mm) - 20 mm - 40 mm)"
      ],
      [
       "-(B/2 - p - 0 mm)",
-      "(zO - 1*sd + 45 mm - 40 mm)"
+      "(zO - 1*sd + min(65 mm, sd - 75 mm) - 20 mm - 40 mm)"
      ]
     ],
     "closed": true
@@ -2846,23 +2970,23 @@
     "points": [
      [
       "(B/2 - p - 0 mm)",
-      "(zO - 1*sd + 45 mm - 0 mm)"
+      "(zO - 1*sd + min(65 mm, sd - 75 mm) - 20 mm - 0 mm)"
      ],
      [
       "(B/2 - p - 40 mm)",
-      "(zO - 1*sd + 45 mm - 0 mm)"
+      "(zO - 1*sd + min(65 mm, sd - 75 mm) - 20 mm - 0 mm)"
      ],
      [
       "(B/2 - p - 40 mm)",
-      "(zO - 1*sd + 45 mm - 6 mm)"
+      "(zO - 1*sd + min(65 mm, sd - 75 mm) - 20 mm - 6 mm)"
      ],
      [
       "(B/2 - p - 6 mm)",
-      "(zO - 1*sd + 45 mm - 40 mm)"
+      "(zO - 1*sd + min(65 mm, sd - 75 mm) - 20 mm - 40 mm)"
      ],
      [
       "(B/2 - p - 0 mm)",
-      "(zO - 1*sd + 45 mm - 40 mm)"
+      "(zO - 1*sd + min(65 mm, sd - 75 mm) - 20 mm - 40 mm)"
      ]
     ],
     "closed": true
@@ -2898,23 +3022,23 @@
     "points": [
      [
       "-(B/2 - p - 0 mm)",
-      "(zO - 1*sd + 45 mm - 0 mm)"
+      "(zO - 1*sd + min(65 mm, sd - 75 mm) - 20 mm - 0 mm)"
      ],
      [
       "-(B/2 - p - 40 mm)",
-      "(zO - 1*sd + 45 mm - 0 mm)"
+      "(zO - 1*sd + min(65 mm, sd - 75 mm) - 20 mm - 0 mm)"
      ],
      [
       "-(B/2 - p - 40 mm)",
-      "(zO - 1*sd + 45 mm - 6 mm)"
+      "(zO - 1*sd + min(65 mm, sd - 75 mm) - 20 mm - 6 mm)"
      ],
      [
       "-(B/2 - p - 6 mm)",
-      "(zO - 1*sd + 45 mm - 40 mm)"
+      "(zO - 1*sd + min(65 mm, sd - 75 mm) - 20 mm - 40 mm)"
      ],
      [
       "-(B/2 - p - 0 mm)",
-      "(zO - 1*sd + 45 mm - 40 mm)"
+      "(zO - 1*sd + min(65 mm, sd - 75 mm) - 20 mm - 40 mm)"
      ]
     ],
     "closed": true
@@ -2926,23 +3050,23 @@
     "points": [
      [
       "(B/2 - p - 0 mm)",
-      "(zO - 1*sd + 45 mm - 0 mm)"
+      "(zO - 1*sd + min(65 mm, sd - 75 mm) - 20 mm - 0 mm)"
      ],
      [
       "(B/2 - p - 40 mm)",
-      "(zO - 1*sd + 45 mm - 0 mm)"
+      "(zO - 1*sd + min(65 mm, sd - 75 mm) - 20 mm - 0 mm)"
      ],
      [
       "(B/2 - p - 40 mm)",
-      "(zO - 1*sd + 45 mm - 6 mm)"
+      "(zO - 1*sd + min(65 mm, sd - 75 mm) - 20 mm - 6 mm)"
      ],
      [
       "(B/2 - p - 6 mm)",
-      "(zO - 1*sd + 45 mm - 40 mm)"
+      "(zO - 1*sd + min(65 mm, sd - 75 mm) - 20 mm - 40 mm)"
      ],
      [
       "(B/2 - p - 0 mm)",
-      "(zO - 1*sd + 45 mm - 40 mm)"
+      "(zO - 1*sd + min(65 mm, sd - 75 mm) - 20 mm - 40 mm)"
      ]
     ],
     "closed": true
@@ -2970,7 +3094,7 @@
     "corner": [
      "-(L/2 - p)",
      "-B/2 + 2 mm",
-     "zO - 1*sd + 42.5 mm"
+     "zO - 1*sd + min(65 mm, sd - 75 mm) - 22.5 mm"
     ],
     "length": "sp",
     "width": "SL",
@@ -2986,7 +3110,7 @@
     "corner": [
      "wb/2",
      "-B/2 + 2 mm",
-     "zO - 1*sd + 42.5 mm"
+     "zO - 1*sd + min(65 mm, sd - 75 mm) - 22.5 mm"
     ],
     "length": "sp",
     "width": "SL",
@@ -3000,13 +3124,13 @@
    "command": "solid.box",
    "params": {
     "corner": [
-     "-L/2 + 1 mm",
+     "-L/2 - ts + fs",
      "-B/2 - 1 mm - a1 - tf",
      "zO - 1*sd + 3 mm"
     ],
-    "length": "L - 2 mm",
+    "length": "L + 2*ts - 2*fs",
     "width": "tf",
-    "height": "sd - 3 mm",
+    "height": "H - tp - 3 mm - (zO - 1*sd + 3 mm)",
     "body_name": "Schublade 1 Front",
     "operation": "new",
     "name": "K Schublade 1 Front"
@@ -3096,7 +3220,7 @@
    "command": "sketch.create",
    "params": {
     "plane": "XY",
-    "offset": "zO - 1*sd + sd/2 - 8 mm",
+    "offset": "min(max((zO - 1*sd + 3 mm + H - tp - 3 mm)/2, zO - 1*sd + 9 mm + 6 mm + 12 mm), zO - 1*sd + 9 mm + 6 mm + sd - 65 mm - 12 mm) - 8 mm",
     "name": "S Griff 1"
    }
   },
@@ -3253,7 +3377,7 @@
    "command": "sketch.create",
    "params": {
     "plane": "XY",
-    "offset": "zO - 2*sd + 45 mm + p/2",
+    "offset": "zO - 2*sd + 65 mm - 20 mm + p/2",
     "name": "L Querträger Schiene 2"
    }
   },
@@ -3315,23 +3439,23 @@
     "points": [
      [
       "-(B/2 - p - 0 mm)",
-      "(zO - 2*sd + 45 mm - 0 mm)"
+      "(zO - 2*sd + 65 mm - 20 mm - 0 mm)"
      ],
      [
       "-(B/2 - p - 40 mm)",
-      "(zO - 2*sd + 45 mm - 0 mm)"
+      "(zO - 2*sd + 65 mm - 20 mm - 0 mm)"
      ],
      [
       "-(B/2 - p - 40 mm)",
-      "(zO - 2*sd + 45 mm - 6 mm)"
+      "(zO - 2*sd + 65 mm - 20 mm - 6 mm)"
      ],
      [
       "-(B/2 - p - 6 mm)",
-      "(zO - 2*sd + 45 mm - 40 mm)"
+      "(zO - 2*sd + 65 mm - 20 mm - 40 mm)"
      ],
      [
       "-(B/2 - p - 0 mm)",
-      "(zO - 2*sd + 45 mm - 40 mm)"
+      "(zO - 2*sd + 65 mm - 20 mm - 40 mm)"
      ]
     ],
     "closed": true
@@ -3343,23 +3467,23 @@
     "points": [
      [
       "(B/2 - p - 0 mm)",
-      "(zO - 2*sd + 45 mm - 0 mm)"
+      "(zO - 2*sd + 65 mm - 20 mm - 0 mm)"
      ],
      [
       "(B/2 - p - 40 mm)",
-      "(zO - 2*sd + 45 mm - 0 mm)"
+      "(zO - 2*sd + 65 mm - 20 mm - 0 mm)"
      ],
      [
       "(B/2 - p - 40 mm)",
-      "(zO - 2*sd + 45 mm - 6 mm)"
+      "(zO - 2*sd + 65 mm - 20 mm - 6 mm)"
      ],
      [
       "(B/2 - p - 6 mm)",
-      "(zO - 2*sd + 45 mm - 40 mm)"
+      "(zO - 2*sd + 65 mm - 20 mm - 40 mm)"
      ],
      [
       "(B/2 - p - 0 mm)",
-      "(zO - 2*sd + 45 mm - 40 mm)"
+      "(zO - 2*sd + 65 mm - 20 mm - 40 mm)"
      ]
     ],
     "closed": true
@@ -3395,23 +3519,23 @@
     "points": [
      [
       "-(B/2 - p - 0 mm)",
-      "(zO - 2*sd + 45 mm - 0 mm)"
+      "(zO - 2*sd + 65 mm - 20 mm - 0 mm)"
      ],
      [
       "-(B/2 - p - 40 mm)",
-      "(zO - 2*sd + 45 mm - 0 mm)"
+      "(zO - 2*sd + 65 mm - 20 mm - 0 mm)"
      ],
      [
       "-(B/2 - p - 40 mm)",
-      "(zO - 2*sd + 45 mm - 6 mm)"
+      "(zO - 2*sd + 65 mm - 20 mm - 6 mm)"
      ],
      [
       "-(B/2 - p - 6 mm)",
-      "(zO - 2*sd + 45 mm - 40 mm)"
+      "(zO - 2*sd + 65 mm - 20 mm - 40 mm)"
      ],
      [
       "-(B/2 - p - 0 mm)",
-      "(zO - 2*sd + 45 mm - 40 mm)"
+      "(zO - 2*sd + 65 mm - 20 mm - 40 mm)"
      ]
     ],
     "closed": true
@@ -3423,23 +3547,23 @@
     "points": [
      [
       "(B/2 - p - 0 mm)",
-      "(zO - 2*sd + 45 mm - 0 mm)"
+      "(zO - 2*sd + 65 mm - 20 mm - 0 mm)"
      ],
      [
       "(B/2 - p - 40 mm)",
-      "(zO - 2*sd + 45 mm - 0 mm)"
+      "(zO - 2*sd + 65 mm - 20 mm - 0 mm)"
      ],
      [
       "(B/2 - p - 40 mm)",
-      "(zO - 2*sd + 45 mm - 6 mm)"
+      "(zO - 2*sd + 65 mm - 20 mm - 6 mm)"
      ],
      [
       "(B/2 - p - 6 mm)",
-      "(zO - 2*sd + 45 mm - 40 mm)"
+      "(zO - 2*sd + 65 mm - 20 mm - 40 mm)"
      ],
      [
       "(B/2 - p - 0 mm)",
-      "(zO - 2*sd + 45 mm - 40 mm)"
+      "(zO - 2*sd + 65 mm - 20 mm - 40 mm)"
      ]
     ],
     "closed": true
@@ -3467,7 +3591,7 @@
     "corner": [
      "-(L/2 - p)",
      "-B/2 + 2 mm",
-     "zO - 2*sd + 42.5 mm"
+     "zO - 2*sd + 65 mm - 22.5 mm"
     ],
     "length": "sp",
     "width": "SL",
@@ -3483,7 +3607,7 @@
     "corner": [
      "wb/2",
      "-B/2 + 2 mm",
-     "zO - 2*sd + 42.5 mm"
+     "zO - 2*sd + 65 mm - 22.5 mm"
     ],
     "length": "sp",
     "width": "SL",
@@ -3497,13 +3621,13 @@
    "command": "solid.box",
    "params": {
     "corner": [
-     "-L/2 + 1 mm",
+     "-L/2 - ts + fs",
      "-B/2 - 1 mm - a2 - tf",
      "zO - 2*sd + 3 mm"
     ],
-    "length": "L - 2 mm",
+    "length": "L + 2*ts - 2*fs",
     "width": "tf",
-    "height": "sd - 3 mm",
+    "height": "zO - 2*sd + sd - (zO - 2*sd + 3 mm)",
     "body_name": "Schublade 2 Front",
     "operation": "new",
     "name": "K Schublade 2 Front"
@@ -3535,7 +3659,7 @@
     ],
     "length": "tb",
     "width": "SL",
-    "height": "sd - 65 mm",
+    "height": "sd - 25 mm",
     "body_name": "Schublade 2 links",
     "operation": "new",
     "name": "K Schublade 2 links"
@@ -3551,7 +3675,7 @@
     ],
     "length": "tb",
     "width": "SL",
-    "height": "sd - 65 mm",
+    "height": "sd - 25 mm",
     "body_name": "Schublade 2 rechts",
     "operation": "new",
     "name": "K Schublade 2 rechts"
@@ -3567,7 +3691,7 @@
     ],
     "length": "wb - 2*tb",
     "width": "tb",
-    "height": "sd - 65 mm",
+    "height": "sd - 25 mm",
     "body_name": "Schublade 2 vorn",
     "operation": "new",
     "name": "K Schublade 2 vorn"
@@ -3583,7 +3707,7 @@
     ],
     "length": "wb - 2*tb",
     "width": "tb",
-    "height": "sd - 65 mm",
+    "height": "sd - 25 mm",
     "body_name": "Schublade 2 hinten",
     "operation": "new",
     "name": "K Schublade 2 hinten"
@@ -3593,7 +3717,7 @@
    "command": "sketch.create",
    "params": {
     "plane": "XY",
-    "offset": "zO - 2*sd + sd/2 - 8 mm",
+    "offset": "min(max((zO - 2*sd + 3 mm + zO - 2*sd + sd)/2, zO - 2*sd + 9 mm + 6 mm + 12 mm), zO - 2*sd + 9 mm + 6 mm + sd - 25 mm - 12 mm) - 8 mm",
     "name": "S Griff 2"
    }
   },
@@ -3750,7 +3874,7 @@
    "command": "sketch.create",
    "params": {
     "plane": "XY",
-    "offset": "zO - hx + 45 mm + p/2",
+    "offset": "zO - hx + 65 mm - 20 mm + p/2",
     "name": "L Querträger Drybox-Schiene"
    }
   },
@@ -3812,23 +3936,23 @@
     "points": [
      [
       "-(B/2 - p - 0 mm)",
-      "(zO - hx + 45 mm - 0 mm)"
+      "(zO - hx + 65 mm - 20 mm - 0 mm)"
      ],
      [
       "-(B/2 - p - 40 mm)",
-      "(zO - hx + 45 mm - 0 mm)"
+      "(zO - hx + 65 mm - 20 mm - 0 mm)"
      ],
      [
       "-(B/2 - p - 40 mm)",
-      "(zO - hx + 45 mm - 6 mm)"
+      "(zO - hx + 65 mm - 20 mm - 6 mm)"
      ],
      [
       "-(B/2 - p - 6 mm)",
-      "(zO - hx + 45 mm - 40 mm)"
+      "(zO - hx + 65 mm - 20 mm - 40 mm)"
      ],
      [
       "-(B/2 - p - 0 mm)",
-      "(zO - hx + 45 mm - 40 mm)"
+      "(zO - hx + 65 mm - 20 mm - 40 mm)"
      ]
     ],
     "closed": true
@@ -3840,23 +3964,23 @@
     "points": [
      [
       "(B/2 - p - 0 mm)",
-      "(zO - hx + 45 mm - 0 mm)"
+      "(zO - hx + 65 mm - 20 mm - 0 mm)"
      ],
      [
       "(B/2 - p - 40 mm)",
-      "(zO - hx + 45 mm - 0 mm)"
+      "(zO - hx + 65 mm - 20 mm - 0 mm)"
      ],
      [
       "(B/2 - p - 40 mm)",
-      "(zO - hx + 45 mm - 6 mm)"
+      "(zO - hx + 65 mm - 20 mm - 6 mm)"
      ],
      [
       "(B/2 - p - 6 mm)",
-      "(zO - hx + 45 mm - 40 mm)"
+      "(zO - hx + 65 mm - 20 mm - 40 mm)"
      ],
      [
       "(B/2 - p - 0 mm)",
-      "(zO - hx + 45 mm - 40 mm)"
+      "(zO - hx + 65 mm - 20 mm - 40 mm)"
      ]
     ],
     "closed": true
@@ -3892,23 +4016,23 @@
     "points": [
      [
       "-(B/2 - p - 0 mm)",
-      "(zO - hx + 45 mm - 0 mm)"
+      "(zO - hx + 65 mm - 20 mm - 0 mm)"
      ],
      [
       "-(B/2 - p - 40 mm)",
-      "(zO - hx + 45 mm - 0 mm)"
+      "(zO - hx + 65 mm - 20 mm - 0 mm)"
      ],
      [
       "-(B/2 - p - 40 mm)",
-      "(zO - hx + 45 mm - 6 mm)"
+      "(zO - hx + 65 mm - 20 mm - 6 mm)"
      ],
      [
       "-(B/2 - p - 6 mm)",
-      "(zO - hx + 45 mm - 40 mm)"
+      "(zO - hx + 65 mm - 20 mm - 40 mm)"
      ],
      [
       "-(B/2 - p - 0 mm)",
-      "(zO - hx + 45 mm - 40 mm)"
+      "(zO - hx + 65 mm - 20 mm - 40 mm)"
      ]
     ],
     "closed": true
@@ -3920,23 +4044,23 @@
     "points": [
      [
       "(B/2 - p - 0 mm)",
-      "(zO - hx + 45 mm - 0 mm)"
+      "(zO - hx + 65 mm - 20 mm - 0 mm)"
      ],
      [
       "(B/2 - p - 40 mm)",
-      "(zO - hx + 45 mm - 0 mm)"
+      "(zO - hx + 65 mm - 20 mm - 0 mm)"
      ],
      [
       "(B/2 - p - 40 mm)",
-      "(zO - hx + 45 mm - 6 mm)"
+      "(zO - hx + 65 mm - 20 mm - 6 mm)"
      ],
      [
       "(B/2 - p - 6 mm)",
-      "(zO - hx + 45 mm - 40 mm)"
+      "(zO - hx + 65 mm - 20 mm - 40 mm)"
      ],
      [
       "(B/2 - p - 0 mm)",
-      "(zO - hx + 45 mm - 40 mm)"
+      "(zO - hx + 65 mm - 20 mm - 40 mm)"
      ]
     ],
     "closed": true
@@ -3964,7 +4088,7 @@
     "corner": [
      "-(L/2 - p)",
      "-B/2 + 2 mm",
-     "zO - hx + 42.5 mm"
+     "zO - hx + 65 mm - 22.5 mm"
     ],
     "length": "sp",
     "width": "SL",
@@ -3980,7 +4104,7 @@
     "corner": [
      "wb/2",
      "-B/2 + 2 mm",
-     "zO - hx + 42.5 mm"
+     "zO - hx + 65 mm - 22.5 mm"
     ],
     "length": "sp",
     "width": "SL",
@@ -3994,13 +4118,13 @@
    "command": "solid.box",
    "params": {
     "corner": [
-     "-L/2 + 1 mm",
+     "-L/2 - ts + fs",
      "-B/2 - 1 mm - a4 - tf",
      "zO - hx + 3 mm"
     ],
-    "length": "L - 2 mm",
+    "length": "L + 2*ts - 2*fs",
     "width": "tf",
-    "height": "hx - 3 mm",
+    "height": "zO + (1 - nd)*(p - 3 mm) - (zO - hx + 3 mm)",
     "body_name": "Drybox-Schublade Front",
     "operation": "new",
     "name": "K Drybox-Schublade Front"
@@ -4411,6 +4535,1497 @@
     "count2": "nY",
     "spacing2": "224 mm",
     "name": "R Drybox"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "zO - k1 + min(65 mm, k1 - 75 mm) - 20 mm + p/2",
+    "name": "L Querträger Schrankschiene 1"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(L/2 - p/2)",
+      "-(B/2 - p)"
+     ],
+     [
+      "-(L/2 - p/2)",
+      "B/2 - p"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(L/2 - p/2)",
+      "-(B/2 - p)"
+     ],
+     [
+      "(L/2 - p/2)",
+      "B/2 - p"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "frame.member",
+   "params": {
+    "sketch": "L Querträger Schrankschiene 1",
+    "profile_sketch": "Profil 8 40x40 leicht",
+    "body_name": "Querträger Schrankschiene 1",
+    "corner": "none",
+    "name": "P Querträger Schrankschiene 1"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "-L/2 + 1 mm",
+    "name": "S Winkel Schrankschiene 1 links"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(B/2 - p - 0 mm)",
+      "(zO - k1 + min(65 mm, k1 - 75 mm) - 20 mm - 0 mm)"
+     ],
+     [
+      "-(B/2 - p - 40 mm)",
+      "(zO - k1 + min(65 mm, k1 - 75 mm) - 20 mm - 0 mm)"
+     ],
+     [
+      "-(B/2 - p - 40 mm)",
+      "(zO - k1 + min(65 mm, k1 - 75 mm) - 20 mm - 6 mm)"
+     ],
+     [
+      "-(B/2 - p - 6 mm)",
+      "(zO - k1 + min(65 mm, k1 - 75 mm) - 20 mm - 40 mm)"
+     ],
+     [
+      "-(B/2 - p - 0 mm)",
+      "(zO - k1 + min(65 mm, k1 - 75 mm) - 20 mm - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(B/2 - p - 0 mm)",
+      "(zO - k1 + min(65 mm, k1 - 75 mm) - 20 mm - 0 mm)"
+     ],
+     [
+      "(B/2 - p - 40 mm)",
+      "(zO - k1 + min(65 mm, k1 - 75 mm) - 20 mm - 0 mm)"
+     ],
+     [
+      "(B/2 - p - 40 mm)",
+      "(zO - k1 + min(65 mm, k1 - 75 mm) - 20 mm - 6 mm)"
+     ],
+     [
+      "(B/2 - p - 6 mm)",
+      "(zO - k1 + min(65 mm, k1 - 75 mm) - 20 mm - 40 mm)"
+     ],
+     [
+      "(B/2 - p - 0 mm)",
+      "(zO - k1 + min(65 mm, k1 - 75 mm) - 20 mm - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Winkel Schrankschiene 1 links",
+    "distance": "38 mm",
+    "name": "Winkel Schrankschiene 1 links",
+    "body_names": [
+     "Winkel Schrankschiene 1 links V",
+     "Winkel Schrankschiene 1 links H"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "L/2 - 39 mm",
+    "name": "S Winkel Schrankschiene 1 rechts"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(B/2 - p - 0 mm)",
+      "(zO - k1 + min(65 mm, k1 - 75 mm) - 20 mm - 0 mm)"
+     ],
+     [
+      "-(B/2 - p - 40 mm)",
+      "(zO - k1 + min(65 mm, k1 - 75 mm) - 20 mm - 0 mm)"
+     ],
+     [
+      "-(B/2 - p - 40 mm)",
+      "(zO - k1 + min(65 mm, k1 - 75 mm) - 20 mm - 6 mm)"
+     ],
+     [
+      "-(B/2 - p - 6 mm)",
+      "(zO - k1 + min(65 mm, k1 - 75 mm) - 20 mm - 40 mm)"
+     ],
+     [
+      "-(B/2 - p - 0 mm)",
+      "(zO - k1 + min(65 mm, k1 - 75 mm) - 20 mm - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(B/2 - p - 0 mm)",
+      "(zO - k1 + min(65 mm, k1 - 75 mm) - 20 mm - 0 mm)"
+     ],
+     [
+      "(B/2 - p - 40 mm)",
+      "(zO - k1 + min(65 mm, k1 - 75 mm) - 20 mm - 0 mm)"
+     ],
+     [
+      "(B/2 - p - 40 mm)",
+      "(zO - k1 + min(65 mm, k1 - 75 mm) - 20 mm - 6 mm)"
+     ],
+     [
+      "(B/2 - p - 6 mm)",
+      "(zO - k1 + min(65 mm, k1 - 75 mm) - 20 mm - 40 mm)"
+     ],
+     [
+      "(B/2 - p - 0 mm)",
+      "(zO - k1 + min(65 mm, k1 - 75 mm) - 20 mm - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Winkel Schrankschiene 1 rechts",
+    "distance": "38 mm",
+    "name": "Winkel Schrankschiene 1 rechts",
+    "body_names": [
+     "Winkel Schrankschiene 1 rechts V",
+     "Winkel Schrankschiene 1 rechts H"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-(L/2 - p)",
+     "-B/2 + 2 mm",
+     "zO - k1 + min(65 mm, k1 - 75 mm) - 22.5 mm"
+    ],
+    "length": "sp",
+    "width": "SL",
+    "height": "45 mm",
+    "body_name": "Vollauszug Schrank 1 links",
+    "operation": "new",
+    "name": "K Vollauszug Schrank 1 links"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "wb/2",
+     "-B/2 + 2 mm",
+     "zO - k1 + min(65 mm, k1 - 75 mm) - 22.5 mm"
+    ],
+    "length": "sp",
+    "width": "SL",
+    "height": "45 mm",
+    "body_name": "Vollauszug Schrank 1 rechts",
+    "operation": "new",
+    "name": "K Vollauszug Schrank 1 rechts"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-L/2 - ts + fs",
+     "-B/2 - 1 mm - a1 - tf",
+     "zO - k1 + 3 mm"
+    ],
+    "length": "L + 2*ts - 2*fs",
+    "width": "tf",
+    "height": "H - tp - 3 mm - (zO - k1 + 3 mm)",
+    "body_name": "Schrank-Schublade 1 Front",
+    "operation": "new",
+    "name": "K Schrank-Schublade 1 Front"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-wb/2",
+     "-B/2 - 1 mm - a1",
+     "zO - k1 + 9 mm"
+    ],
+    "length": "wb",
+    "width": "SL",
+    "height": "6 mm",
+    "body_name": "Schrank-Schublade 1 Boden",
+    "operation": "new",
+    "name": "K Schrank-Schublade 1 Boden"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-wb/2",
+     "-B/2 - 1 mm - a1",
+     "zO - k1 + 9 mm + 6 mm"
+    ],
+    "length": "tb",
+    "width": "SL",
+    "height": "k1 - 65 mm",
+    "body_name": "Schrank-Schublade 1 links",
+    "operation": "new",
+    "name": "K Schrank-Schublade 1 links"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "wb/2 - tb",
+     "-B/2 - 1 mm - a1",
+     "zO - k1 + 9 mm + 6 mm"
+    ],
+    "length": "tb",
+    "width": "SL",
+    "height": "k1 - 65 mm",
+    "body_name": "Schrank-Schublade 1 rechts",
+    "operation": "new",
+    "name": "K Schrank-Schublade 1 rechts"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-wb/2 + tb",
+     "-B/2 - 1 mm - a1",
+     "zO - k1 + 9 mm + 6 mm"
+    ],
+    "length": "wb - 2*tb",
+    "width": "tb",
+    "height": "k1 - 65 mm",
+    "body_name": "Schrank-Schublade 1 vorn",
+    "operation": "new",
+    "name": "K Schrank-Schublade 1 vorn"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-wb/2 + tb",
+     "-B/2 - 1 mm - a1 + SL - tb",
+     "zO - k1 + 9 mm + 6 mm"
+    ],
+    "length": "wb - 2*tb",
+    "width": "tb",
+    "height": "k1 - 65 mm",
+    "body_name": "Schrank-Schublade 1 hinten",
+    "operation": "new",
+    "name": "K Schrank-Schublade 1 hinten"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "min(max((zO - k1 + 3 mm + H - tp - 3 mm)/2, zO - k1 + 9 mm + 6 mm + 12 mm), zO - k1 + 9 mm + 6 mm + k1 - 65 mm - 12 mm) - 8 mm",
+    "name": "S Schrank-Griff 1"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-71.000000000 mm",
+      "-B/2 - 1 mm - a1 - tf - 0.000000000 mm"
+     ],
+     [
+      "-71.000000000 mm",
+      "-B/2 - 1 mm - a1 - tf - 16.000000000 mm"
+     ],
+     [
+      "-70.318516526 mm",
+      "-B/2 - 1 mm - a1 - tf - 21.176380902 mm"
+     ],
+     [
+      "-68.320508076 mm",
+      "-B/2 - 1 mm - a1 - tf - 26.000000000 mm"
+     ],
+     [
+      "-65.142135624 mm",
+      "-B/2 - 1 mm - a1 - tf - 30.142135624 mm"
+     ],
+     [
+      "-61.000000000 mm",
+      "-B/2 - 1 mm - a1 - tf - 33.320508076 mm"
+     ],
+     [
+      "-56.176380902 mm",
+      "-B/2 - 1 mm - a1 - tf - 35.318516526 mm"
+     ],
+     [
+      "-51.000000000 mm",
+      "-B/2 - 1 mm - a1 - tf - 36.000000000 mm"
+     ],
+     [
+      "51.000000000 mm",
+      "-B/2 - 1 mm - a1 - tf - 36.000000000 mm"
+     ],
+     [
+      "56.176380902 mm",
+      "-B/2 - 1 mm - a1 - tf - 35.318516526 mm"
+     ],
+     [
+      "61.000000000 mm",
+      "-B/2 - 1 mm - a1 - tf - 33.320508076 mm"
+     ],
+     [
+      "65.142135624 mm",
+      "-B/2 - 1 mm - a1 - tf - 30.142135624 mm"
+     ],
+     [
+      "68.320508076 mm",
+      "-B/2 - 1 mm - a1 - tf - 26.000000000 mm"
+     ],
+     [
+      "70.318516526 mm",
+      "-B/2 - 1 mm - a1 - tf - 21.176380902 mm"
+     ],
+     [
+      "71.000000000 mm",
+      "-B/2 - 1 mm - a1 - tf - 16.000000000 mm"
+     ],
+     [
+      "71.000000000 mm",
+      "-B/2 - 1 mm - a1 - tf - 0.000000000 mm"
+     ],
+     [
+      "57.000000000 mm",
+      "-B/2 - 1 mm - a1 - tf - 0.000000000 mm"
+     ],
+     [
+      "57.000000000 mm",
+      "-B/2 - 1 mm - a1 - tf - 15.000000000 mm"
+     ],
+     [
+      "56.659258263 mm",
+      "-B/2 - 1 mm - a1 - tf - 17.588190451 mm"
+     ],
+     [
+      "55.660254038 mm",
+      "-B/2 - 1 mm - a1 - tf - 20.000000000 mm"
+     ],
+     [
+      "54.071067812 mm",
+      "-B/2 - 1 mm - a1 - tf - 22.071067812 mm"
+     ],
+     [
+      "52.000000000 mm",
+      "-B/2 - 1 mm - a1 - tf - 23.660254038 mm"
+     ],
+     [
+      "49.588190451 mm",
+      "-B/2 - 1 mm - a1 - tf - 24.659258263 mm"
+     ],
+     [
+      "47.000000000 mm",
+      "-B/2 - 1 mm - a1 - tf - 25.000000000 mm"
+     ],
+     [
+      "-47.000000000 mm",
+      "-B/2 - 1 mm - a1 - tf - 25.000000000 mm"
+     ],
+     [
+      "-49.588190451 mm",
+      "-B/2 - 1 mm - a1 - tf - 24.659258263 mm"
+     ],
+     [
+      "-52.000000000 mm",
+      "-B/2 - 1 mm - a1 - tf - 23.660254038 mm"
+     ],
+     [
+      "-54.071067812 mm",
+      "-B/2 - 1 mm - a1 - tf - 22.071067812 mm"
+     ],
+     [
+      "-55.660254038 mm",
+      "-B/2 - 1 mm - a1 - tf - 20.000000000 mm"
+     ],
+     [
+      "-56.659258263 mm",
+      "-B/2 - 1 mm - a1 - tf - 17.588190451 mm"
+     ],
+     [
+      "-57.000000000 mm",
+      "-B/2 - 1 mm - a1 - tf - 15.000000000 mm"
+     ],
+     [
+      "-57.000000000 mm",
+      "-B/2 - 1 mm - a1 - tf - 0.000000000 mm"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Schrank-Griff 1",
+    "distance": "16 mm",
+    "name": "Schrank-Griff 1",
+    "body_name": "Schrank-Griff 1"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "zO - k1 - k2 + 65 mm - 20 mm + p/2",
+    "name": "L Querträger Schrankschiene 2"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(L/2 - p/2)",
+      "-(B/2 - p)"
+     ],
+     [
+      "-(L/2 - p/2)",
+      "B/2 - p"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(L/2 - p/2)",
+      "-(B/2 - p)"
+     ],
+     [
+      "(L/2 - p/2)",
+      "B/2 - p"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "frame.member",
+   "params": {
+    "sketch": "L Querträger Schrankschiene 2",
+    "profile_sketch": "Profil 8 40x40 leicht",
+    "body_name": "Querträger Schrankschiene 2",
+    "corner": "none",
+    "name": "P Querträger Schrankschiene 2"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "-L/2 + 1 mm",
+    "name": "S Winkel Schrankschiene 2 links"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(B/2 - p - 0 mm)",
+      "(zO - k1 - k2 + 65 mm - 20 mm - 0 mm)"
+     ],
+     [
+      "-(B/2 - p - 40 mm)",
+      "(zO - k1 - k2 + 65 mm - 20 mm - 0 mm)"
+     ],
+     [
+      "-(B/2 - p - 40 mm)",
+      "(zO - k1 - k2 + 65 mm - 20 mm - 6 mm)"
+     ],
+     [
+      "-(B/2 - p - 6 mm)",
+      "(zO - k1 - k2 + 65 mm - 20 mm - 40 mm)"
+     ],
+     [
+      "-(B/2 - p - 0 mm)",
+      "(zO - k1 - k2 + 65 mm - 20 mm - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(B/2 - p - 0 mm)",
+      "(zO - k1 - k2 + 65 mm - 20 mm - 0 mm)"
+     ],
+     [
+      "(B/2 - p - 40 mm)",
+      "(zO - k1 - k2 + 65 mm - 20 mm - 0 mm)"
+     ],
+     [
+      "(B/2 - p - 40 mm)",
+      "(zO - k1 - k2 + 65 mm - 20 mm - 6 mm)"
+     ],
+     [
+      "(B/2 - p - 6 mm)",
+      "(zO - k1 - k2 + 65 mm - 20 mm - 40 mm)"
+     ],
+     [
+      "(B/2 - p - 0 mm)",
+      "(zO - k1 - k2 + 65 mm - 20 mm - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Winkel Schrankschiene 2 links",
+    "distance": "38 mm",
+    "name": "Winkel Schrankschiene 2 links",
+    "body_names": [
+     "Winkel Schrankschiene 2 links V",
+     "Winkel Schrankschiene 2 links H"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "L/2 - 39 mm",
+    "name": "S Winkel Schrankschiene 2 rechts"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(B/2 - p - 0 mm)",
+      "(zO - k1 - k2 + 65 mm - 20 mm - 0 mm)"
+     ],
+     [
+      "-(B/2 - p - 40 mm)",
+      "(zO - k1 - k2 + 65 mm - 20 mm - 0 mm)"
+     ],
+     [
+      "-(B/2 - p - 40 mm)",
+      "(zO - k1 - k2 + 65 mm - 20 mm - 6 mm)"
+     ],
+     [
+      "-(B/2 - p - 6 mm)",
+      "(zO - k1 - k2 + 65 mm - 20 mm - 40 mm)"
+     ],
+     [
+      "-(B/2 - p - 0 mm)",
+      "(zO - k1 - k2 + 65 mm - 20 mm - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(B/2 - p - 0 mm)",
+      "(zO - k1 - k2 + 65 mm - 20 mm - 0 mm)"
+     ],
+     [
+      "(B/2 - p - 40 mm)",
+      "(zO - k1 - k2 + 65 mm - 20 mm - 0 mm)"
+     ],
+     [
+      "(B/2 - p - 40 mm)",
+      "(zO - k1 - k2 + 65 mm - 20 mm - 6 mm)"
+     ],
+     [
+      "(B/2 - p - 6 mm)",
+      "(zO - k1 - k2 + 65 mm - 20 mm - 40 mm)"
+     ],
+     [
+      "(B/2 - p - 0 mm)",
+      "(zO - k1 - k2 + 65 mm - 20 mm - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Winkel Schrankschiene 2 rechts",
+    "distance": "38 mm",
+    "name": "Winkel Schrankschiene 2 rechts",
+    "body_names": [
+     "Winkel Schrankschiene 2 rechts V",
+     "Winkel Schrankschiene 2 rechts H"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-(L/2 - p)",
+     "-B/2 + 2 mm",
+     "zO - k1 - k2 + 65 mm - 22.5 mm"
+    ],
+    "length": "sp",
+    "width": "SL",
+    "height": "45 mm",
+    "body_name": "Vollauszug Schrank 2 links",
+    "operation": "new",
+    "name": "K Vollauszug Schrank 2 links"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "wb/2",
+     "-B/2 + 2 mm",
+     "zO - k1 - k2 + 65 mm - 22.5 mm"
+    ],
+    "length": "sp",
+    "width": "SL",
+    "height": "45 mm",
+    "body_name": "Vollauszug Schrank 2 rechts",
+    "operation": "new",
+    "name": "K Vollauszug Schrank 2 rechts"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-L/2 - ts + fs",
+     "-B/2 - 1 mm - a2 - tf",
+     "zO - k1 - k2 + 3 mm"
+    ],
+    "length": "L + 2*ts - 2*fs",
+    "width": "tf",
+    "height": "zO - k1 - k2 + k2 - (zO - k1 - k2 + 3 mm)",
+    "body_name": "Schrank-Schublade 2 Front",
+    "operation": "new",
+    "name": "K Schrank-Schublade 2 Front"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-wb/2",
+     "-B/2 - 1 mm - a2",
+     "zO - k1 - k2 + 9 mm"
+    ],
+    "length": "wb",
+    "width": "SL",
+    "height": "6 mm",
+    "body_name": "Schrank-Schublade 2 Boden",
+    "operation": "new",
+    "name": "K Schrank-Schublade 2 Boden"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-wb/2",
+     "-B/2 - 1 mm - a2",
+     "zO - k1 - k2 + 9 mm + 6 mm"
+    ],
+    "length": "tb",
+    "width": "SL",
+    "height": "k2 - 25 mm",
+    "body_name": "Schrank-Schublade 2 links",
+    "operation": "new",
+    "name": "K Schrank-Schublade 2 links"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "wb/2 - tb",
+     "-B/2 - 1 mm - a2",
+     "zO - k1 - k2 + 9 mm + 6 mm"
+    ],
+    "length": "tb",
+    "width": "SL",
+    "height": "k2 - 25 mm",
+    "body_name": "Schrank-Schublade 2 rechts",
+    "operation": "new",
+    "name": "K Schrank-Schublade 2 rechts"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-wb/2 + tb",
+     "-B/2 - 1 mm - a2",
+     "zO - k1 - k2 + 9 mm + 6 mm"
+    ],
+    "length": "wb - 2*tb",
+    "width": "tb",
+    "height": "k2 - 25 mm",
+    "body_name": "Schrank-Schublade 2 vorn",
+    "operation": "new",
+    "name": "K Schrank-Schublade 2 vorn"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-wb/2 + tb",
+     "-B/2 - 1 mm - a2 + SL - tb",
+     "zO - k1 - k2 + 9 mm + 6 mm"
+    ],
+    "length": "wb - 2*tb",
+    "width": "tb",
+    "height": "k2 - 25 mm",
+    "body_name": "Schrank-Schublade 2 hinten",
+    "operation": "new",
+    "name": "K Schrank-Schublade 2 hinten"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "min(max((zO - k1 - k2 + 3 mm + zO - k1 - k2 + k2)/2, zO - k1 - k2 + 9 mm + 6 mm + 12 mm), zO - k1 - k2 + 9 mm + 6 mm + k2 - 25 mm - 12 mm) - 8 mm",
+    "name": "S Schrank-Griff 2"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-71.000000000 mm",
+      "-B/2 - 1 mm - a2 - tf - 0.000000000 mm"
+     ],
+     [
+      "-71.000000000 mm",
+      "-B/2 - 1 mm - a2 - tf - 16.000000000 mm"
+     ],
+     [
+      "-70.318516526 mm",
+      "-B/2 - 1 mm - a2 - tf - 21.176380902 mm"
+     ],
+     [
+      "-68.320508076 mm",
+      "-B/2 - 1 mm - a2 - tf - 26.000000000 mm"
+     ],
+     [
+      "-65.142135624 mm",
+      "-B/2 - 1 mm - a2 - tf - 30.142135624 mm"
+     ],
+     [
+      "-61.000000000 mm",
+      "-B/2 - 1 mm - a2 - tf - 33.320508076 mm"
+     ],
+     [
+      "-56.176380902 mm",
+      "-B/2 - 1 mm - a2 - tf - 35.318516526 mm"
+     ],
+     [
+      "-51.000000000 mm",
+      "-B/2 - 1 mm - a2 - tf - 36.000000000 mm"
+     ],
+     [
+      "51.000000000 mm",
+      "-B/2 - 1 mm - a2 - tf - 36.000000000 mm"
+     ],
+     [
+      "56.176380902 mm",
+      "-B/2 - 1 mm - a2 - tf - 35.318516526 mm"
+     ],
+     [
+      "61.000000000 mm",
+      "-B/2 - 1 mm - a2 - tf - 33.320508076 mm"
+     ],
+     [
+      "65.142135624 mm",
+      "-B/2 - 1 mm - a2 - tf - 30.142135624 mm"
+     ],
+     [
+      "68.320508076 mm",
+      "-B/2 - 1 mm - a2 - tf - 26.000000000 mm"
+     ],
+     [
+      "70.318516526 mm",
+      "-B/2 - 1 mm - a2 - tf - 21.176380902 mm"
+     ],
+     [
+      "71.000000000 mm",
+      "-B/2 - 1 mm - a2 - tf - 16.000000000 mm"
+     ],
+     [
+      "71.000000000 mm",
+      "-B/2 - 1 mm - a2 - tf - 0.000000000 mm"
+     ],
+     [
+      "57.000000000 mm",
+      "-B/2 - 1 mm - a2 - tf - 0.000000000 mm"
+     ],
+     [
+      "57.000000000 mm",
+      "-B/2 - 1 mm - a2 - tf - 15.000000000 mm"
+     ],
+     [
+      "56.659258263 mm",
+      "-B/2 - 1 mm - a2 - tf - 17.588190451 mm"
+     ],
+     [
+      "55.660254038 mm",
+      "-B/2 - 1 mm - a2 - tf - 20.000000000 mm"
+     ],
+     [
+      "54.071067812 mm",
+      "-B/2 - 1 mm - a2 - tf - 22.071067812 mm"
+     ],
+     [
+      "52.000000000 mm",
+      "-B/2 - 1 mm - a2 - tf - 23.660254038 mm"
+     ],
+     [
+      "49.588190451 mm",
+      "-B/2 - 1 mm - a2 - tf - 24.659258263 mm"
+     ],
+     [
+      "47.000000000 mm",
+      "-B/2 - 1 mm - a2 - tf - 25.000000000 mm"
+     ],
+     [
+      "-47.000000000 mm",
+      "-B/2 - 1 mm - a2 - tf - 25.000000000 mm"
+     ],
+     [
+      "-49.588190451 mm",
+      "-B/2 - 1 mm - a2 - tf - 24.659258263 mm"
+     ],
+     [
+      "-52.000000000 mm",
+      "-B/2 - 1 mm - a2 - tf - 23.660254038 mm"
+     ],
+     [
+      "-54.071067812 mm",
+      "-B/2 - 1 mm - a2 - tf - 22.071067812 mm"
+     ],
+     [
+      "-55.660254038 mm",
+      "-B/2 - 1 mm - a2 - tf - 20.000000000 mm"
+     ],
+     [
+      "-56.659258263 mm",
+      "-B/2 - 1 mm - a2 - tf - 17.588190451 mm"
+     ],
+     [
+      "-57.000000000 mm",
+      "-B/2 - 1 mm - a2 - tf - 15.000000000 mm"
+     ],
+     [
+      "-57.000000000 mm",
+      "-B/2 - 1 mm - a2 - tf - 0.000000000 mm"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Schrank-Griff 2",
+    "distance": "16 mm",
+    "name": "Schrank-Griff 2",
+    "body_name": "Schrank-Griff 2"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "zF + 65 mm - 20 mm + p/2",
+    "name": "L Querträger Schrankschiene 3"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(L/2 - p/2)",
+      "-(B/2 - p)"
+     ],
+     [
+      "-(L/2 - p/2)",
+      "B/2 - p"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(L/2 - p/2)",
+      "-(B/2 - p)"
+     ],
+     [
+      "(L/2 - p/2)",
+      "B/2 - p"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "frame.member",
+   "params": {
+    "sketch": "L Querträger Schrankschiene 3",
+    "profile_sketch": "Profil 8 40x40 leicht",
+    "body_name": "Querträger Schrankschiene 3",
+    "corner": "none",
+    "name": "P Querträger Schrankschiene 3"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "-L/2 + 1 mm",
+    "name": "S Winkel Schrankschiene 3 links"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(B/2 - p - 0 mm)",
+      "(zF + 65 mm - 20 mm - 0 mm)"
+     ],
+     [
+      "-(B/2 - p - 40 mm)",
+      "(zF + 65 mm - 20 mm - 0 mm)"
+     ],
+     [
+      "-(B/2 - p - 40 mm)",
+      "(zF + 65 mm - 20 mm - 6 mm)"
+     ],
+     [
+      "-(B/2 - p - 6 mm)",
+      "(zF + 65 mm - 20 mm - 40 mm)"
+     ],
+     [
+      "-(B/2 - p - 0 mm)",
+      "(zF + 65 mm - 20 mm - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(B/2 - p - 0 mm)",
+      "(zF + 65 mm - 20 mm - 0 mm)"
+     ],
+     [
+      "(B/2 - p - 40 mm)",
+      "(zF + 65 mm - 20 mm - 0 mm)"
+     ],
+     [
+      "(B/2 - p - 40 mm)",
+      "(zF + 65 mm - 20 mm - 6 mm)"
+     ],
+     [
+      "(B/2 - p - 6 mm)",
+      "(zF + 65 mm - 20 mm - 40 mm)"
+     ],
+     [
+      "(B/2 - p - 0 mm)",
+      "(zF + 65 mm - 20 mm - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Winkel Schrankschiene 3 links",
+    "distance": "38 mm",
+    "name": "Winkel Schrankschiene 3 links",
+    "body_names": [
+     "Winkel Schrankschiene 3 links V",
+     "Winkel Schrankschiene 3 links H"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "L/2 - 39 mm",
+    "name": "S Winkel Schrankschiene 3 rechts"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(B/2 - p - 0 mm)",
+      "(zF + 65 mm - 20 mm - 0 mm)"
+     ],
+     [
+      "-(B/2 - p - 40 mm)",
+      "(zF + 65 mm - 20 mm - 0 mm)"
+     ],
+     [
+      "-(B/2 - p - 40 mm)",
+      "(zF + 65 mm - 20 mm - 6 mm)"
+     ],
+     [
+      "-(B/2 - p - 6 mm)",
+      "(zF + 65 mm - 20 mm - 40 mm)"
+     ],
+     [
+      "-(B/2 - p - 0 mm)",
+      "(zF + 65 mm - 20 mm - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(B/2 - p - 0 mm)",
+      "(zF + 65 mm - 20 mm - 0 mm)"
+     ],
+     [
+      "(B/2 - p - 40 mm)",
+      "(zF + 65 mm - 20 mm - 0 mm)"
+     ],
+     [
+      "(B/2 - p - 40 mm)",
+      "(zF + 65 mm - 20 mm - 6 mm)"
+     ],
+     [
+      "(B/2 - p - 6 mm)",
+      "(zF + 65 mm - 20 mm - 40 mm)"
+     ],
+     [
+      "(B/2 - p - 0 mm)",
+      "(zF + 65 mm - 20 mm - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Winkel Schrankschiene 3 rechts",
+    "distance": "38 mm",
+    "name": "Winkel Schrankschiene 3 rechts",
+    "body_names": [
+     "Winkel Schrankschiene 3 rechts V",
+     "Winkel Schrankschiene 3 rechts H"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-(L/2 - p)",
+     "-B/2 + 2 mm",
+     "zF + 65 mm - 22.5 mm"
+    ],
+    "length": "sp",
+    "width": "SL",
+    "height": "45 mm",
+    "body_name": "Vollauszug Schrank 3 links",
+    "operation": "new",
+    "name": "K Vollauszug Schrank 3 links"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "wb/2",
+     "-B/2 + 2 mm",
+     "zF + 65 mm - 22.5 mm"
+    ],
+    "length": "sp",
+    "width": "SL",
+    "height": "45 mm",
+    "body_name": "Vollauszug Schrank 3 rechts",
+    "operation": "new",
+    "name": "K Vollauszug Schrank 3 rechts"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-L/2 - ts + fs",
+     "-B/2 - 1 mm - a5 - tf",
+     "zU"
+    ],
+    "length": "L + 2*ts - 2*fs",
+    "width": "tf",
+    "height": "zF + k1 - (zU)",
+    "body_name": "Schrank-Schublade 3 Front",
+    "operation": "new",
+    "name": "K Schrank-Schublade 3 Front"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-wb/2",
+     "-B/2 - 1 mm - a5",
+     "zF + 9 mm"
+    ],
+    "length": "wb",
+    "width": "SL",
+    "height": "6 mm",
+    "body_name": "Schrank-Schublade 3 Boden",
+    "operation": "new",
+    "name": "K Schrank-Schublade 3 Boden"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-wb/2",
+     "-B/2 - 1 mm - a5",
+     "zF + 9 mm + 6 mm"
+    ],
+    "length": "tb",
+    "width": "SL",
+    "height": "k1 - 25 mm",
+    "body_name": "Schrank-Schublade 3 links",
+    "operation": "new",
+    "name": "K Schrank-Schublade 3 links"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "wb/2 - tb",
+     "-B/2 - 1 mm - a5",
+     "zF + 9 mm + 6 mm"
+    ],
+    "length": "tb",
+    "width": "SL",
+    "height": "k1 - 25 mm",
+    "body_name": "Schrank-Schublade 3 rechts",
+    "operation": "new",
+    "name": "K Schrank-Schublade 3 rechts"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-wb/2 + tb",
+     "-B/2 - 1 mm - a5",
+     "zF + 9 mm + 6 mm"
+    ],
+    "length": "wb - 2*tb",
+    "width": "tb",
+    "height": "k1 - 25 mm",
+    "body_name": "Schrank-Schublade 3 vorn",
+    "operation": "new",
+    "name": "K Schrank-Schublade 3 vorn"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-wb/2 + tb",
+     "-B/2 - 1 mm - a5 + SL - tb",
+     "zF + 9 mm + 6 mm"
+    ],
+    "length": "wb - 2*tb",
+    "width": "tb",
+    "height": "k1 - 25 mm",
+    "body_name": "Schrank-Schublade 3 hinten",
+    "operation": "new",
+    "name": "K Schrank-Schublade 3 hinten"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "min(max((zU + zF + k1)/2, zF + 9 mm + 6 mm + 12 mm), zF + 9 mm + 6 mm + k1 - 25 mm - 12 mm) - 8 mm",
+    "name": "S Schrank-Griff 3"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-71.000000000 mm",
+      "-B/2 - 1 mm - a5 - tf - 0.000000000 mm"
+     ],
+     [
+      "-71.000000000 mm",
+      "-B/2 - 1 mm - a5 - tf - 16.000000000 mm"
+     ],
+     [
+      "-70.318516526 mm",
+      "-B/2 - 1 mm - a5 - tf - 21.176380902 mm"
+     ],
+     [
+      "-68.320508076 mm",
+      "-B/2 - 1 mm - a5 - tf - 26.000000000 mm"
+     ],
+     [
+      "-65.142135624 mm",
+      "-B/2 - 1 mm - a5 - tf - 30.142135624 mm"
+     ],
+     [
+      "-61.000000000 mm",
+      "-B/2 - 1 mm - a5 - tf - 33.320508076 mm"
+     ],
+     [
+      "-56.176380902 mm",
+      "-B/2 - 1 mm - a5 - tf - 35.318516526 mm"
+     ],
+     [
+      "-51.000000000 mm",
+      "-B/2 - 1 mm - a5 - tf - 36.000000000 mm"
+     ],
+     [
+      "51.000000000 mm",
+      "-B/2 - 1 mm - a5 - tf - 36.000000000 mm"
+     ],
+     [
+      "56.176380902 mm",
+      "-B/2 - 1 mm - a5 - tf - 35.318516526 mm"
+     ],
+     [
+      "61.000000000 mm",
+      "-B/2 - 1 mm - a5 - tf - 33.320508076 mm"
+     ],
+     [
+      "65.142135624 mm",
+      "-B/2 - 1 mm - a5 - tf - 30.142135624 mm"
+     ],
+     [
+      "68.320508076 mm",
+      "-B/2 - 1 mm - a5 - tf - 26.000000000 mm"
+     ],
+     [
+      "70.318516526 mm",
+      "-B/2 - 1 mm - a5 - tf - 21.176380902 mm"
+     ],
+     [
+      "71.000000000 mm",
+      "-B/2 - 1 mm - a5 - tf - 16.000000000 mm"
+     ],
+     [
+      "71.000000000 mm",
+      "-B/2 - 1 mm - a5 - tf - 0.000000000 mm"
+     ],
+     [
+      "57.000000000 mm",
+      "-B/2 - 1 mm - a5 - tf - 0.000000000 mm"
+     ],
+     [
+      "57.000000000 mm",
+      "-B/2 - 1 mm - a5 - tf - 15.000000000 mm"
+     ],
+     [
+      "56.659258263 mm",
+      "-B/2 - 1 mm - a5 - tf - 17.588190451 mm"
+     ],
+     [
+      "55.660254038 mm",
+      "-B/2 - 1 mm - a5 - tf - 20.000000000 mm"
+     ],
+     [
+      "54.071067812 mm",
+      "-B/2 - 1 mm - a5 - tf - 22.071067812 mm"
+     ],
+     [
+      "52.000000000 mm",
+      "-B/2 - 1 mm - a5 - tf - 23.660254038 mm"
+     ],
+     [
+      "49.588190451 mm",
+      "-B/2 - 1 mm - a5 - tf - 24.659258263 mm"
+     ],
+     [
+      "47.000000000 mm",
+      "-B/2 - 1 mm - a5 - tf - 25.000000000 mm"
+     ],
+     [
+      "-47.000000000 mm",
+      "-B/2 - 1 mm - a5 - tf - 25.000000000 mm"
+     ],
+     [
+      "-49.588190451 mm",
+      "-B/2 - 1 mm - a5 - tf - 24.659258263 mm"
+     ],
+     [
+      "-52.000000000 mm",
+      "-B/2 - 1 mm - a5 - tf - 23.660254038 mm"
+     ],
+     [
+      "-54.071067812 mm",
+      "-B/2 - 1 mm - a5 - tf - 22.071067812 mm"
+     ],
+     [
+      "-55.660254038 mm",
+      "-B/2 - 1 mm - a5 - tf - 20.000000000 mm"
+     ],
+     [
+      "-56.659258263 mm",
+      "-B/2 - 1 mm - a5 - tf - 17.588190451 mm"
+     ],
+     [
+      "-57.000000000 mm",
+      "-B/2 - 1 mm - a5 - tf - 15.000000000 mm"
+     ],
+     [
+      "-57.000000000 mm",
+      "-B/2 - 1 mm - a5 - tf - 0.000000000 mm"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Schrank-Griff 3",
+    "distance": "16 mm",
+    "name": "Schrank-Griff 3",
+    "body_name": "Schrank-Griff 3"
    }
   },
   {
@@ -5524,7 +7139,7 @@
    "params": {
     "p0": [
      "-(L/2 + 1 mm)",
-     "-(B/2 + 1 mm)"
+     "-(B/2 + ov + 1 mm)"
     ],
     "p1": [
      "-(L/2 - p - 1 mm)",
@@ -5550,7 +7165,7 @@
    "params": {
     "p0": [
      "(L/2 + 1 mm)",
-     "-(B/2 + 1 mm)"
+     "-(B/2 + ov + 1 mm)"
     ],
     "p1": [
      "(L/2 - p - 1 mm)",
@@ -5854,7 +7469,7 @@
    "command": "sketch.circle.center",
    "params": {
     "center": [
-     "-L/4",
+     "-(L/2 - p - ph)",
      "-(B/2 - p/2)"
     ],
     "radius": "3.5 mm"
@@ -5864,7 +7479,7 @@
    "command": "sketch.circle.center",
    "params": {
     "center": [
-     "-L/4",
+     "-(L/2 - p - ph)",
      "(B/2 - p/2)"
     ],
     "radius": "3.5 mm"
@@ -5874,7 +7489,7 @@
    "command": "sketch.circle.center",
    "params": {
     "center": [
-     "L/4",
+     "(L/2 - p - ph)",
      "-(B/2 - p/2)"
     ],
     "radius": "3.5 mm"
@@ -5884,7 +7499,7 @@
    "command": "sketch.circle.center",
    "params": {
     "center": [
-     "L/4",
+     "(L/2 - p - ph)",
      "(B/2 - p/2)"
     ],
     "radius": "3.5 mm"
@@ -5895,7 +7510,7 @@
    "params": {
     "center": [
      "-(L/2 - p/2)",
-     "-B/4"
+     "-(B/2 - p - ph)"
     ],
     "radius": "3.5 mm"
    }
@@ -5905,7 +7520,7 @@
    "params": {
     "center": [
      "-(L/2 - p/2)",
-     "B/4"
+     "(B/2 - p - ph)"
     ],
     "radius": "3.5 mm"
    }
@@ -5915,7 +7530,7 @@
    "params": {
     "center": [
      "(L/2 - p/2)",
-     "-B/4"
+     "-(B/2 - p - ph)"
     ],
     "radius": "3.5 mm"
    }
@@ -5925,7 +7540,7 @@
    "params": {
     "center": [
      "(L/2 - p/2)",
-     "B/4"
+     "(B/2 - p - ph)"
     ],
     "radius": "3.5 mm"
    }
@@ -5953,11 +7568,11 @@
     "corner": [
      "-L/2 + 31 mm",
      "-B/2 - gd - ta",
-     "H - 10 mm"
+     "H - 10 mm + 12 mm*min(1, max(0, (ov - gd)/1 mm))"
     ],
     "length": "L - 41 mm",
     "width": "ta",
-    "height": "hu + 25 mm",
+    "height": "hu + 25 mm - 12 mm*min(1, max(0, (ov - gd)/1 mm))",
     "body_name": "Tür oben",
     "operation": "new",
     "name": "K Tür oben"
@@ -9220,6 +10835,12 @@
      "Querträger Schiene 2 (2)",
      "Querträger Drybox-Schiene",
      "Querträger Drybox-Schiene (2)",
+     "Querträger Schrankschiene 1",
+     "Querträger Schrankschiene 1 (2)",
+     "Querträger Schrankschiene 2",
+     "Querträger Schrankschiene 2 (2)",
+     "Querträger Schrankschiene 3",
+     "Querträger Schrankschiene 3 (2)",
      "Querträger Spulen",
      "Querträger Spulen (2)",
      "Stange 1",
@@ -9276,6 +10897,18 @@
      "Winkel Drybox-Schiene links H",
      "Winkel Drybox-Schiene rechts V",
      "Winkel Drybox-Schiene rechts H",
+     "Winkel Schrankschiene 1 links V",
+     "Winkel Schrankschiene 1 links H",
+     "Winkel Schrankschiene 1 rechts V",
+     "Winkel Schrankschiene 1 rechts H",
+     "Winkel Schrankschiene 2 links V",
+     "Winkel Schrankschiene 2 links H",
+     "Winkel Schrankschiene 2 rechts V",
+     "Winkel Schrankschiene 2 rechts H",
+     "Winkel Schrankschiene 3 links V",
+     "Winkel Schrankschiene 3 links H",
+     "Winkel Schrankschiene 3 rechts V",
+     "Winkel Schrankschiene 3 rechts H",
      "Winkel Spulen links V",
      "Winkel Spulen links H",
      "Winkel Spulen rechts V",
@@ -9329,6 +10962,12 @@
      "Vollauszug 2 rechts",
      "Vollauszug Drybox links",
      "Vollauszug Drybox rechts",
+     "Vollauszug Schrank 1 links",
+     "Vollauszug Schrank 1 rechts",
+     "Vollauszug Schrank 2 links",
+     "Vollauszug Schrank 2 rechts",
+     "Vollauszug Schrank 3 links",
+     "Vollauszug Schrank 3 rechts",
      "Vollauszug Spulen links",
      "Vollauszug Spulen rechts"
     ],
@@ -9341,7 +10980,10 @@
     "bodies": [
      "Schublade 1 Front",
      "Schublade 2 Front",
-     "Drybox-Schublade Front"
+     "Drybox-Schublade Front",
+     "Schrank-Schublade 1 Front",
+     "Schrank-Schublade 2 Front",
+     "Schrank-Schublade 3 Front"
     ],
     "color": "#3b4046"
    }
@@ -9365,6 +11007,21 @@
      "Drybox-Schublade rechts",
      "Drybox-Schublade vorn",
      "Drybox-Schublade hinten",
+     "Schrank-Schublade 1 Boden",
+     "Schrank-Schublade 1 links",
+     "Schrank-Schublade 1 rechts",
+     "Schrank-Schublade 1 vorn",
+     "Schrank-Schublade 1 hinten",
+     "Schrank-Schublade 2 Boden",
+     "Schrank-Schublade 2 links",
+     "Schrank-Schublade 2 rechts",
+     "Schrank-Schublade 2 vorn",
+     "Schrank-Schublade 2 hinten",
+     "Schrank-Schublade 3 Boden",
+     "Schrank-Schublade 3 links",
+     "Schrank-Schublade 3 rechts",
+     "Schrank-Schublade 3 vorn",
+     "Schrank-Schublade 3 hinten",
      "Wange links",
      "Wange rechts",
      "Spulenauszug Leiste vorn",
@@ -9380,6 +11037,9 @@
      "Griff 1",
      "Griff 2",
      "Drybox-Griff",
+     "Schrank-Griff 1",
+     "Schrank-Griff 2",
+     "Schrank-Griff 3",
      "Scharnier oben 1 Pfosten",
      "Scharnier oben 1 Tür",
      "Scharnier oben 2 Pfosten",
@@ -9654,6 +11314,62 @@
   {
    "command": "timeline.group",
    "params": {
+    "name": "Schubladenschrank",
+    "features": [
+     "L Querträger Schrankschiene 1",
+     "P Querträger Schrankschiene 1",
+     "S Winkel Schrankschiene 1 links",
+     "Winkel Schrankschiene 1 links",
+     "S Winkel Schrankschiene 1 rechts",
+     "Winkel Schrankschiene 1 rechts",
+     "K Vollauszug Schrank 1 links",
+     "K Vollauszug Schrank 1 rechts",
+     "K Schrank-Schublade 1 Front",
+     "K Schrank-Schublade 1 Boden",
+     "K Schrank-Schublade 1 links",
+     "K Schrank-Schublade 1 rechts",
+     "K Schrank-Schublade 1 vorn",
+     "K Schrank-Schublade 1 hinten",
+     "S Schrank-Griff 1",
+     "Schrank-Griff 1",
+     "L Querträger Schrankschiene 2",
+     "P Querträger Schrankschiene 2",
+     "S Winkel Schrankschiene 2 links",
+     "Winkel Schrankschiene 2 links",
+     "S Winkel Schrankschiene 2 rechts",
+     "Winkel Schrankschiene 2 rechts",
+     "K Vollauszug Schrank 2 links",
+     "K Vollauszug Schrank 2 rechts",
+     "K Schrank-Schublade 2 Front",
+     "K Schrank-Schublade 2 Boden",
+     "K Schrank-Schublade 2 links",
+     "K Schrank-Schublade 2 rechts",
+     "K Schrank-Schublade 2 vorn",
+     "K Schrank-Schublade 2 hinten",
+     "S Schrank-Griff 2",
+     "Schrank-Griff 2",
+     "L Querträger Schrankschiene 3",
+     "P Querträger Schrankschiene 3",
+     "S Winkel Schrankschiene 3 links",
+     "Winkel Schrankschiene 3 links",
+     "S Winkel Schrankschiene 3 rechts",
+     "Winkel Schrankschiene 3 rechts",
+     "K Vollauszug Schrank 3 links",
+     "K Vollauszug Schrank 3 rechts",
+     "K Schrank-Schublade 3 Front",
+     "K Schrank-Schublade 3 Boden",
+     "K Schrank-Schublade 3 links",
+     "K Schrank-Schublade 3 rechts",
+     "K Schrank-Schublade 3 vorn",
+     "K Schrank-Schublade 3 hinten",
+     "S Schrank-Griff 3",
+     "Schrank-Griff 3"
+    ]
+   }
+  },
+  {
+   "command": "timeline.group",
+   "params": {
     "name": "Spulenauszug",
     "features": [
      "L Querträger Spulen",
@@ -9810,12 +11526,16 @@
     "params": [
      "ob",
      "nd",
-     "nx"
+     "nx",
+     "c2",
+     "uw",
+     "ua"
     ],
     "folders": [
      "Mittelebene",
      "Schubladen",
      "Drybox-Schublade",
+     "Schubladenschrank",
      "Spulenauszug",
      "Umhausung oben",
      "Wände unten Sperrholz",
@@ -9833,9 +11553,13 @@
      "param:ob": "0",
      "param:nd": "1",
      "param:nx": "0",
+     "param:c2": "0",
+     "param:uw": "0",
+     "param:ua": "0",
      "suppress_folder:Mittelebene": true,
      "suppress_folder:Schubladen": true,
      "suppress_folder:Drybox-Schublade": true,
+     "suppress_folder:Schubladenschrank": true,
      "suppress_folder:Spulenauszug": true,
      "suppress_folder:Umhausung oben": true,
      "suppress_folder:Wände unten Sperrholz": true,
@@ -9853,9 +11577,13 @@
      "param:ob": "0",
      "param:nd": "1",
      "param:nx": "0",
+     "param:c2": "0",
+     "param:uw": "0",
+     "param:ua": "0",
      "suppress_folder:Mittelebene": true,
      "suppress_folder:Schubladen": true,
      "suppress_folder:Drybox-Schublade": true,
+     "suppress_folder:Schubladenschrank": true,
      "suppress_folder:Spulenauszug": false,
      "suppress_folder:Umhausung oben": true,
      "suppress_folder:Wände unten Sperrholz": true,
@@ -9873,9 +11601,13 @@
      "param:ob": "0",
      "param:nd": "1",
      "param:nx": "0",
+     "param:c2": "0",
+     "param:uw": "0",
+     "param:ua": "0",
      "suppress_folder:Mittelebene": false,
      "suppress_folder:Schubladen": false,
      "suppress_folder:Drybox-Schublade": true,
+     "suppress_folder:Schubladenschrank": true,
      "suppress_folder:Spulenauszug": true,
      "suppress_folder:Umhausung oben": true,
      "suppress_folder:Wände unten Sperrholz": true,
@@ -9893,9 +11625,13 @@
      "param:ob": "0",
      "param:nd": "0",
      "param:nx": "1",
+     "param:c2": "0",
+     "param:uw": "0",
+     "param:ua": "0",
      "suppress_folder:Mittelebene": false,
      "suppress_folder:Schubladen": true,
      "suppress_folder:Drybox-Schublade": false,
+     "suppress_folder:Schubladenschrank": true,
      "suppress_folder:Spulenauszug": true,
      "suppress_folder:Umhausung oben": true,
      "suppress_folder:Wände unten Sperrholz": true,
@@ -9913,9 +11649,13 @@
      "param:ob": "1",
      "param:nd": "1",
      "param:nx": "0",
+     "param:c2": "0",
+     "param:uw": "0",
+     "param:ua": "0",
      "suppress_folder:Mittelebene": false,
      "suppress_folder:Schubladen": false,
      "suppress_folder:Drybox-Schublade": true,
+     "suppress_folder:Schubladenschrank": true,
      "suppress_folder:Spulenauszug": true,
      "suppress_folder:Umhausung oben": false,
      "suppress_folder:Wände unten Sperrholz": true,
@@ -9933,9 +11673,13 @@
      "param:ob": "0",
      "param:nd": "1",
      "param:nx": "0",
+     "param:c2": "0",
+     "param:uw": "1",
+     "param:ua": "0",
      "suppress_folder:Mittelebene": false,
      "suppress_folder:Schubladen": false,
      "suppress_folder:Drybox-Schublade": true,
+     "suppress_folder:Schubladenschrank": true,
      "suppress_folder:Spulenauszug": true,
      "suppress_folder:Umhausung oben": true,
      "suppress_folder:Wände unten Sperrholz": false,
@@ -9953,9 +11697,13 @@
      "param:ob": "0",
      "param:nd": "1",
      "param:nx": "0",
+     "param:c2": "0",
+     "param:uw": "0",
+     "param:ua": "1",
      "suppress_folder:Mittelebene": false,
      "suppress_folder:Schubladen": false,
      "suppress_folder:Drybox-Schublade": true,
+     "suppress_folder:Schubladenschrank": true,
      "suppress_folder:Spulenauszug": true,
      "suppress_folder:Umhausung oben": true,
      "suppress_folder:Wände unten Sperrholz": true,
@@ -9973,14 +11721,66 @@
      "param:ob": "1",
      "param:nd": "1",
      "param:nx": "0",
+     "param:c2": "0",
+     "param:uw": "1",
+     "param:ua": "0",
      "suppress_folder:Mittelebene": false,
      "suppress_folder:Schubladen": false,
      "suppress_folder:Drybox-Schublade": true,
+     "suppress_folder:Schubladenschrank": true,
      "suppress_folder:Spulenauszug": true,
      "suppress_folder:Umhausung oben": false,
      "suppress_folder:Wände unten Sperrholz": false,
      "suppress_folder:Wände unten Plexiglas": true,
      "suppress_folder:Unterbau geschlossen": false
+    },
+    "reply": "short"
+   }
+  },
+  {
+   "command": "config.row",
+   "params": {
+    "name": "Schubladenschrank",
+    "values": {
+     "param:ob": "0",
+     "param:nd": "1",
+     "param:nx": "0",
+     "param:c2": "0",
+     "param:uw": "1",
+     "param:ua": "0",
+     "suppress_folder:Mittelebene": true,
+     "suppress_folder:Schubladen": true,
+     "suppress_folder:Drybox-Schublade": true,
+     "suppress_folder:Schubladenschrank": false,
+     "suppress_folder:Spulenauszug": true,
+     "suppress_folder:Umhausung oben": true,
+     "suppress_folder:Wände unten Sperrholz": false,
+     "suppress_folder:Wände unten Plexiglas": true,
+     "suppress_folder:Unterbau geschlossen": true
+    },
+    "reply": "short"
+   }
+  },
+  {
+   "command": "config.row",
+   "params": {
+    "name": "Schubladen eigene Höhen",
+    "values": {
+     "param:ob": "0",
+     "param:nd": "1",
+     "param:nx": "0",
+     "param:c2": "1",
+     "param:uw": "0",
+     "param:ua": "0",
+     "suppress_folder:Mittelebene": true,
+     "suppress_folder:Schubladen": true,
+     "suppress_folder:Drybox-Schublade": true,
+     "suppress_folder:Schubladenschrank": false,
+     "suppress_folder:Spulenauszug": true,
+     "suppress_folder:Umhausung oben": true,
+     "suppress_folder:Wände unten Sperrholz": true,
+     "suppress_folder:Wände unten Plexiglas": true,
+     "suppress_folder:Unterbau geschlossen": true
     },
     "reply": "short"
    }

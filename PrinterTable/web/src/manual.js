@@ -143,7 +143,7 @@ export function manualHtml(t, env, parts, { title, prices = {}, pictures = null,
     head([[t("table.thFrame")], [t("table.thOverPost"), "r"], [t("table.thOverFloor"), "r"]]) +
     rows(levelRows(t, env).map((l) => [[`${esc(l.name)}<br><small>${esc(l.beams)}</small>`], [mm(t, l.post), "r"], [mm(t, l.floor), "r"]])) +
     `</table><p><small>${esc(t("table.levelNote"))}</small></p></div></div>` +
-    `<h3>${esc(t("table.hWork"))}</h3><ul>${workList(t, env).map((w) => `<li>${esc(w)}</li>`).join("")}</ul>` +
+    `<h3>${esc(t("table.hWork"))}</h3><ul>${workList(t, env, parts).map((w) => `<li>${esc(w)}</li>`).join("")}</ul>` +
     (cuts.sheets.length ? `<h3>${esc(t("table.hSheets"))}</h3><div class="drawings">` + cuts.sheets.map((s) => `<div class="drawing"><strong>${esc(sheetName(t, s))}</strong>` +
       `${esc(t("table.mnQty", { n: s.n }))}, ${esc(sheetSize(t, s))} mm${drawing(t, s.part)}<small>${esc(holeText(t, s.part))}</small></div>`).join("") + "</div>" : "");
 
@@ -171,7 +171,7 @@ export function manualHtml(t, env, parts, { title, prices = {}, pictures = null,
 <div>
 <p class="kicker">${esc(t("table.fileManual"))}</p>
 <h1>${esc(title)}</h1>
-<p>${esc(t("table.mdSize", { l: env.L, b: env.B, h: env.H }))} ${env.top ? esc(t("table.mdHood", { h: env.H + env.hu + env.p + env.ta })) : ""}</p>
+<p>${esc(t("table.mdSize", { l: env.LA, b: env.B, h: env.H }))} ${env.top ? esc(t("table.mdHood", { h: env.H + env.hu + env.p + env.ta })) : ""}</p>
 <p>${esc(t("table.mdWeight", { m: env.mass }))}${env.tip === null ? "" : ` ${esc(t("table.mdTip", { f: env.tip, p: env.load, d: env.E.drawer_load, s: env.E.spool, b: env.E.drybox }))}`}</p>
 ${env.warnings.map((w) => `<p class="warn">${esc(warningText(t, w))}</p>`).join("")}
 <nav class="links"><a href="#list">${esc(t("table.tabList"))}</a><a href="#cut">${esc(t("table.tabCut"))}</a><a href="#build">${esc(t("table.hSteps"))}</a><button type="button" onclick="print()">${esc(t("table.mnPrint"))}</button></nav>

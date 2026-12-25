@@ -81,8 +81,12 @@ par("ht", "26 mm", "Höhe des Scharnierteils an der Tür")
 par("bo", "5.3 mm", "Bohrung für den Bolzen M5")
 par("nb", "7.8 mm", "Breite der Nasen in der Nut (Nut 8: 8,2)")
 par("dm", "10.2 mm", "Bohrung für den Magneten 10 x 3")
-par("gk", "4.2 mm", "Kernloch für das M5-Gewinde im Griff")
+par("gk", "6.5 mm", "Loch für den Gewindeeinsatz M5 x 9,5 im Griff (Jan: bewährt)")
 par("fa", "0.4 mm", "Fase an den Druckkanten")
+par("sl", "2.5 mm", "Dicke der Nutensteinleiste (wie die Nasen: 2,5 tief in der Nut)")
+par("db", "6.8 mm", "Bohrungen der Bohrschablone und der Nutensteinleiste (für 6,6 mm)")
+par("jx", "0 mm", "Bohrschablone: wie weit die Platte seitlich über den Rahmen steht (Tischplatte über den Wänden: tx)")
+par("jy", "0 mm", "Bohrschablone: wie weit die Platte vorn oder hinten übersteht (Tischplatte vorn: ov)")
 par("wa", "1 mm", "Unterlegscheibe M5 zwischen den Scharnierteilen")
 par("zd", "hp + wa", "Unterseite des Scharnierteils an der Tür")
 par("ep", "gd + ta", "Vorderseite der Tür vor dem Pfosten")
@@ -142,7 +146,7 @@ fillet("Rundung Griff außen", G, 20, (-71, Y(36), 8), (71, Y(36), 8))
 fillet("Rundung Griff innen", G, 10, (-57, Y(25), 8), (57, Y(25), 8))
 chamfer("Fase Griff", G, 2.5, *[(0, Y(d), z) for d in (25, 36) for z in (0, W)])
 for k, x in enumerate((-64, 64)):
-    cut(f"Gewinde Griff {k + 1}", drop(f"{x} mm", f"{W / 2} mm", "gk"), "XZ", f"{Y(20)} mm", G, "21 mm")
+    cut(f"Einsatz Griff {k + 1}", drop(f"{x} mm", f"{W / 2} mm", "gk"), "XZ", f"{Y(14)} mm", G, "15 mm")   # 14 deep: room for the screw behind the insert
 
 # ---------------------------------------------------------------- fit test: the pin, the magnet, the slot
 folder("Passprobe")
@@ -155,7 +159,30 @@ for k, (d_pin, d_mag, w) in enumerate(((5.2, 10.1, 7.6), (5.3, 10.2, 7.8), (5.4,
     add("solid.cylinder", diameter=f"{d_pin} mm", height="17 mm", base=[x, -126, -1], axis="Z", operation="cut", targets=[T], name=feat(f"Bolzen Probe {k + 1}"))
     cut(f"Magnet Probe {k + 1}", drop(f"{x} mm", "6.5 mm", f"{d_mag} mm"), "XZ", "-136 mm", T, "4.1 mm")
 
-for c, bodies in ((ORANGE, [P, D, M, G]), (DARK, [T])):
+# ---------------------------------------------------------------- slot-nut strip: in the beam's top slot, against the post; a hole
+# over the plate's screw (100 from the post) and one for the door magnet's (55); it stays in the slot (../../spec/jigs_spec.md)
+folder("Nutensteinleiste")
+N, NY = "Nutensteinleiste", -160
+extrude(N, [[0, NY], [115, NY], [115, f"{NY} mm + nb"], [0, f"{NY} mm + nb"]], "sl", body_name=N)
+chamfer("Fase Leiste", N, "fa", (57.5, NY, 0), (57.5, NY + 7.8, 0), (0, NY + 3.9, 0), (115, NY + 3.9, 0))
+for x in (55, 100):
+    add("solid.cylinder", diameter="db", height="sl + 2 mm", base=[x, f"{NY} mm + nb/2", -1], axis="Z", operation="cut", targets=[N], name=feat(f"Loch Leiste {x}"))
+
+# ---------------------------------------------------------------- drill template for a plate's corner, laid for printing (upside down:
+# the top on the bed, the fences up), the left one; the table's generator builds the same (../../web/src/jigs.js) for its plates
+folder("Bohrschablone")
+J, X0 = "Bohrschablone", 200
+xe, ye, ay, bx = "jx + 165 mm", "jy + 165 mm", "jy + 38 mm", "jx + 38 mm"                  # holes 140 / 20 from the corner, plus jx, jy
+extrude(J, [[f"{X0} mm", "0 mm"], [f"{X0} mm + {xe}", "0 mm"], [f"{X0} mm + {xe}", f"-({ay})"], [f"{X0} mm + {bx}", f"-({ay})"],
+            [f"{X0} mm + {bx}", f"-({ye})"], [f"{X0} mm", f"-({ye})"]], "8 mm", body_name=J)
+extrude("Anschlag vorn", [[f"{X0} mm + jx + 45 mm", "-1 mm"], [f"{X0} mm + {xe}", "-1 mm"], [f"{X0} mm + {xe}", "6 mm"], [f"{X0} mm + jx + 45 mm", "6 mm"]],
+        "20 mm", operation="join", targets=[J])
+extrude("Anschlag seitlich", [[f"{X0 - 6} mm", f"-(jy + 45 mm)"], [f"{X0 + 1} mm", f"-(jy + 45 mm)"], [f"{X0 + 1} mm", f"-({ye})"], [f"{X0 - 6} mm", f"-({ye})"]],
+        "20 mm", operation="join", targets=[J])
+for k, (x, y) in enumerate((("jx + 140 mm", "jy + 20 mm"), ("jx + 20 mm", "jy + 140 mm"))):
+    add("solid.cylinder", diameter="db", height="10 mm", base=[f"{X0} mm + {x}", f"-({y})", -1], axis="Z", operation="cut", targets=[J], name=feat(f"Bohrung Schablone {k + 1}"))
+
+for c, bodies in ((ORANGE, [P, D, M, G, N, J]), (DARK, [T])):
     add("appearance.assign", bodies=bodies, color=c)
 for n, fs in folders.items():
     add("timeline.group", name=n, features=fs)

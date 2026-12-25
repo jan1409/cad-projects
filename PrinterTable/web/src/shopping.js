@@ -1,6 +1,7 @@
 // What to buy and to cut for a printer table, read from its part list (table.js): the shopping list, the profile cuts
 // with a sawing plan, boards and panes, the frames' heights, threads and holes, the building steps; CSV and DXF.
 // Texts are keys of strings.js; `t` is the page's translator (vendor/i18n.js).
+import { drillJigs } from "./jigs.js";
 import { source, sourceName } from "./sources.js";
 import { AXES } from "./table.js";
 
@@ -118,7 +119,7 @@ export function shoppingList(env, parts) {
     row("w4x25", "table.itWood25", 4 * sheetsOf("drawerFront")),
     row("w3x16", "table.itWood16", 12 * (sheetsOf("drawerFront") - thick)),
   ]);
-  group("printed", [row("handle", "table.itHandle", handles.length), row("hinge", "table.itHinge", hinges, { t: env.ta }), row("magnetholder", "table.itMagnetHolder", magnets)]);
+  group("printed", [row("handle", "table.itHandle", handles.length), row("m5insert", "table.itInsert", 2 * handles.length), row("strip", "table.itStrip", env.jigs ? strips(parts) : 0), row("hinge", "table.itHinge", hinges, { t: env.ta }), row("magnetholder", "table.itMagnetHolder", magnets)]);
   return groups;
 }
 // countersunk M6 through the plate into the slot: 9 to 12 mm below it (4.5 mm lip, slot 12.25 deep)
@@ -127,15 +128,19 @@ export const plateScrew = (tp) => [20, 25, 30, 35].find((l) => l >= tp + 9 && l 
 export const wallScrew = (tw) => (tw <= 6 ? 16 : 20);
 // M6 through a magnet holder (9 mm) and the plate below it: 8 to 12 mm into the slot
 export const magnetScrew = (tp) => (tp <= 18 ? 35 : 40);
-// the STLs in print/ (../../solidcraft/fittings_gen) that a table needs
+// slot-nut strips: one under each screw of the plates and the roof (they stay in the slot)
+const strips = (parts) => parts.filter((p) => p.kind === "plate" || p.cut?.id === "paneRoof").reduce((a, p) => a + p.prisms[0].holes.length, 0);
+// the STLs in print/ (../../solidcraft/fittings_gen) that a table needs; the drill templates come from jigs.js
 export function printFiles(env, parts) {
   const has = (kind) => parts.some((p) => p.kind === kind);
-  return [...(has("handle") ? ["handle.stl"] : []), ...(has("hinge") ? [`hinge_post_${env.ta}mm.stl`, "hinge_door.stl", "door_magnet.stl", "fit_test.stl"] : [])];
+  return [...(has("handle") ? ["handle.stl"] : []), ...(has("hinge") ? [`hinge_post_${env.ta}mm.stl`, "hinge_door.stl", "door_magnet.stl", "fit_test.stl"] : []),
+    ...(env.jigs && strips(parts) ? ["slot_nut_strip.stl"] : [])];
 }
 export const printNotes = (t, parts) => [t("table.printedNote"), ...(parts.some((p) => p.kind === "hinge") ? [t("table.printedFit")] : [])];
 export const itemUrl = (art) => `https://www.item24.com/de-de/x-${Number(art.replaceAll(".", ""))}`;
 
 // texts of the lists, for page, CSV and build sheet
+const jigUse = (t, u) => ({ plates: t("table.jigPlates"), top: t("table.jigTop"), topFrontLeft: t("table.jigTopFrontLeft"), topFrontRight: t("table.jigTopFrontRight"), topBack: t("table.jigTopBack") })[u];
 export const groupName = (t, id) => ({
   profile: t("table.grProfile"), base: t("table.grBase"), plates: t("table.grPlates"), acrylic: t("table.grAcrylic"), pulls: t("table.grPulls"),
   screws: t("table.grScrews"), printed: t("table.grPrinted"),
@@ -161,21 +166,24 @@ export const levelRows = (t, env) => env.levels.map((l) => ({
   name: levelName(t, l), beams: l.x ? t("table.lvBoth") : t("table.lvDepth"), post: l.z - env.hb, floor: l.z,
 }));
 // threads and holes
-export function workList(t, env) {
+export function workList(t, env, parts = []) {
   const out = [t(env.base === "castors" ? "table.wkCastor" : "table.wkFoot")];
   if (!env.bracket) {
     const heights = (axis) => env.levels.filter((l) => l[axis]).map((l) => mm(t, l.z - env.hb + env.p / 2)).join("; ");
     out.push(t("table.wkBeams", { n: env.levels.reduce((a, l) => a + (l.x ? 4 : 0) + (l.y ? 4 : 0), 0) }), t("table.wkPosts", { x: heights("x"), y: heights("y") }));
   }
-  if (env.top_plate || env.bottom_plate || env.mids.length) out.push(t("table.wkPlates"));
+  const jigs = drillJigs(env);
+  if (env.top_plate || env.bottom_plate || env.mids.length) out.push(jigs.length ? t("table.wkPlatesJig", { list: jigs.map((j) => t("table.jigFor", { file: j.name, use: j.use.map((u) => jigUse(t, u)).join(", ") })).join("; ") }) : t("table.wkPlates"));
   const wood = env.low && env.wall === "wood";
   if (wood) out.push(t("table.wkWalls"));
   if (env.top || (env.low && !wood)) out.push(t("table.wkPanes"));
-  else if (env.low) out.push(t("table.wkDoors"));
-  if ((env.top && env.top_door === "double") || (env.low && env.low_door === "double")) out.push(t("table.wkDoorPair"));
-  if (env.drawers) out.push(t("table.wkFronts", { z: env.sd / 2 - 3 }));
-  if (env.dry) out.push(t("table.wkDryFronts", { z: 62 }));
-  if (env.drawers || env.dry || env.top || env.low) out.push(t("table.wkHandles"));
+  else if (env.lowDoors) out.push(t("table.wkDoors"));
+  if ((env.top && env.top_door === "double") || (env.lowDoors && env.low_door === "double")) out.push(t("table.wkDoorPair"));
+  const grips = [...env.drawerZ.keys()].map((k) => parts.find((p) => p.kind === "handle" && p.pull?.id === `drawer${k + 1}`).grip);
+  if (env.drawers) out.push(grips.every((z) => Math.abs(z - grips[0]) < 0.05) ? t("table.wkFronts", { z: mm(t, grips[0]) }) : t("table.wkFrontsEach", { z: grips.map((z) => mm(t, z)).join("; ") }));
+  const dry = [...new Set(parts.filter((p) => p.kind === "handle" && p.pull?.id.startsWith("dry")).map((p) => p.grip))];
+  if (env.dry) out.push(t("table.wkDryFronts", { z: dry.length ? dry.map((z) => mm(t, z)).join("; ") : mm(t, 62) }));
+  if (env.drawers || env.dry || env.top || env.lowDoors) out.push(t("table.wkHandles"));
   if (env.spools) out.push(t("table.wkRods"));
   return out;
 }
@@ -197,7 +205,7 @@ export function buildSteps(t, env, parts) {
     const how = id === "bottom" ? t(env.bracket ? "table.stPostsBracket" : "table.stPostsScrew") : box(id) || id === "spools" ? t("table.stSideBeams")
       : id === "hood" ? t("table.stHood") : t("table.stNext");
     const text = [how, t("table.stHeight", { z })];
-    if (plate) text.push(id === "top" && !env.top ? t("table.stPlateOn") : t("table.stPlateIn"));
+    if (plate) text.push(...(env.jigs ? [t("table.stStrips")] : []), id === "top" && !env.top ? t("table.stPlateOn") : t("table.stPlateIn"));
     step(box(id) ? t("table.tiDrawerBeams") : id === "spools" ? t("table.tiSpoolBeams") : levelName(t, env.levels[first]), text, own);
   }
   const pullOf = (p) => p.of ?? (p.pull ? (p.pull.id === "spools" ? "spools" : p.pull.id.startsWith("dry") ? "dry" : "drawers") : null);
@@ -208,7 +216,7 @@ export function buildSteps(t, env, parts) {
   const has = (kind) => parts.some((p) => p.kind === kind);
   if (has("wall")) step(t("table.tiWalls"), [t("table.stWalls", { l: wallScrew(env.tw) }), ...(env.tw === 3 ? [t("table.stWallsWhite")] : [])], (p) => p.kind === "wall");
   if (has("pane")) step(t("table.tiPanes"), [t("table.stPanes")], (p) => p.kind === "pane");
-  if (env.top || env.low) {
+  if (env.top || env.lowDoors) {
     const z = [...new Set(parts.filter((p) => p.kind === "hinge" && !p.door).map((p) => p.prisms[0].w0 - env.hb))].sort((a, b) => a - b).map((v) => mm(t, v)).join("; ");
     step(t("table.tiDoors"), [t("table.stDoors", { d: env.S.gd }), t("table.stHinges", { z }), t("table.stHang"), t("table.stDoorHandle"), t("table.stMagnets")],
       (p) => ["door", "hinge", "magnet"].includes(p.kind) || p.door);
@@ -257,5 +265,5 @@ const DXF_NAMES = { plate: "plate", plateNotched: "plate_notched", paneSide: "pa
 export const dxfFiles = (cuts) => cuts.sheets.filter((s) => s.dxf).map((s) => ({
   name: `${DXF_NAMES[s.id]}_${Math.round(s.a)}x${Math.round(s.b)}x${s.t}_qty${s.n}.dxf`, data: dxfOf(s.part),
 }));
-export const tagOf = (env) => `${env.L}x${env.B}x${env.H}` + (env.drawers ? `_${env.drawers}d` : "") + (env.dry ? `_${env.dry}dry` : "") + (env.spools ? `_${env.spools.n}s` : "") +
+export const tagOf = (env) => `${env.LA}x${env.B}x${env.H}` + (env.drawers ? `_${env.drawers}d` : "") + (env.dry ? `_${env.dry}dry` : "") + (env.spools ? `_${env.spools.n}s` : "") +
   (env.top ? "_top" : "") + (env.low ? "_low" : "");

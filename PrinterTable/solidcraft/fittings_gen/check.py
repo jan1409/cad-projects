@@ -34,7 +34,8 @@ PRUSA_ARGS = ["--datadir", os.path.join(os.environ.get("APPDATA", ""), "PrusaSli
               "--material-profile", "Generic PETG @XL"]
 SC = sys.argv[sys.argv.index("--in") + 1] if "--in" in sys.argv else os.path.join(HERE, "..", "..", "export", "table_fittings.sc")
 OUT = os.path.join(HERE, "..", "..", "web", "print")
-PARTS = {"Scharnier_Tuer": "hinge_door", "Tuermagnet": "door_magnet", "Griff": "handle", "Passprobe": "fit_test"}
+PARTS = {"Scharnier_Tuer": "hinge_door", "Tuermagnet": "door_magnet", "Griff": "handle", "Passprobe": "fit_test", "Nutensteinleiste": "slot_nut_strip"}
+DIRS = [OUT] + ([os.path.join(HERE, "..", "..", "export", "jigs")] if "--jigs" in sys.argv else [])
 fails = 0
 
 
@@ -84,16 +85,20 @@ def overhangs(m, lim=47.0):
     return float(lean[off].max()), wide, edges
 
 
+def stls():
+    """the print files, and with --jigs the generator's drill templates (written by ../../web/node/jig_check.mjs)"""
+    return [os.path.join(d, f) for d in DIRS for f in sorted(os.listdir(d)) if f.endswith(".stl")]
+
+
 def meshes():
-    for f in sorted(os.listdir(OUT)):
-        if not f.endswith(".stl"):
-            continue
-        m = trimesh.load_mesh(os.path.join(OUT, f))
+    for path in stls():
+        f = os.path.basename(path)
+        m = trimesh.load_mesh(path)
         m.apply_translation([0, 0, -m.bounds[0][2]])
         worst, wide, edges = overhangs(m)
         size = m.extents
         check(m.is_watertight and m.body_count == 1 and wide == 0 and edges == 0,
-              f"{f:22} {size[0]:6.1f} x {size[1]:5.1f} x {size[2]:4.1f}  {m.volume / 1000:5.1f} cm³  lean {worst:4.1f}°, "
+              f"{f:30} {size[0]:6.1f} x {size[1]:5.1f} x {size[2]:4.1f}  {m.volume / 1000:5.1f} cm³  lean {worst:4.1f}°, "
               f"{wide} steep faces, {edges} steep edges, {len(m.faces)} triangles")
 
 
@@ -138,22 +143,21 @@ def fit_sheet():
 
 
 def slice_all():
-    for f in sorted(os.listdir(OUT)):
-        if not f.endswith(".stl"):
-            continue
+    for path in stls():
+        f = os.path.basename(path)
         with tempfile.TemporaryDirectory() as d:
             row = []
             for style in ([], ["--support-material-style", "grid"]):
                 gc = os.path.join(d, "o.gcode")
                 r = subprocess.run([PRUSA, *PRUSA_ARGS, "--support-material", "--support-material-auto", "--no-binary-gcode", *style, "--center", "180,180",
-                                    "--export-gcode", "-o", gc, os.path.join(OUT, f)], capture_output=True, text=True, encoding="utf8", errors="replace")
+                                    "--export-gcode", "-o", gc, path], capture_output=True, text=True, encoding="utf8", errors="replace")
                 if r.returncode:
                     return check(False, f"PrusaSlicer, {f}: {r.stderr[-400:]}")
                 txt = open(gc, encoding="utf8", errors="replace").read()
                 row.append(txt.count(";TYPE:Support material"))
             t = re.search(r"estimated printing time \(normal mode\) = (.*)", txt)
             g = re.search(r"total filament used \[g\] = ([\d.]+)", txt) or re.search(r"filament used \[g\] = ([\d.]+)", txt)
-            check(sum(row) == 0, f"{f:22} supports {row[0]} organic / {row[1]} grid, {t.group(1) if t else '?'}, {g.group(1) if g else '?'} g")
+            check(sum(row) == 0, f"{f:30} supports {row[0]} organic / {row[1]} grid, {t.group(1) if t else '?'}, {g.group(1) if g else '?'} g")
 
 
 build()

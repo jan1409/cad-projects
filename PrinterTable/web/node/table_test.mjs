@@ -8,10 +8,11 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { translator } from "../../../site/shared/i18n.js";
 import S from "../src/strings.js";
-import { partVolume, prismBox, tableEnv, tableParts, visible } from "../src/table.js";
+import { partBox, partVolume, prismBox, tableEnv, tableParts, visible } from "../src/table.js";
 import { buildSteps, cutLists, dxfFiles, flatPart, shoppingCsv, shoppingList, plateScrew, printFiles } from "../src/shopping.js";
 import { manualHtml } from "../src/manual.js";
 import { stepShapes } from "../src/step.js";
+import { drillJigs, jigOutline, JIG } from "../src/jigs.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const spec = JSON.parse(fs.readFileSync(path.join(here, "../../spec/table_params.json"), "utf8")), P = spec.parameters;
@@ -21,8 +22,8 @@ const defaults = Object.fromEntries(Object.entries(P).map(([k, p]) => [k, p.defa
 function boxes(part) {
   const list = part.prisms.map(prismBox);
   if (part.kind === "plate" && part.cut.id === "plateNotched") {
-    const [[lo, hi]] = list, n = 41;
-    return [[[lo[0] + n, lo[1], lo[2]], [hi[0] - n, hi[1], hi[2]]], [[lo[0], lo[1] + n, lo[2]], [hi[0], hi[1] - n, hi[2]]]];
+    const [[lo, hi]] = list, n = 41, ys = part.prisms[0].poly.filter((q) => Math.abs(q[0] - hi[0]) < 1e-6).map((q) => q[1]); // the full width between the notches
+    return [[[lo[0] + n, lo[1], lo[2]], [hi[0] - n, hi[1], hi[2]]], [[lo[0], Math.min(...ys), lo[2]], [hi[0], Math.max(...ys), hi[2]]]];
   }
   if (part.kind === "bracket") { // a wedge: 40 x 40, its slope as steps
     const [[lo, hi]] = list, p = part.prisms[0], k = p.axis === "y" ? 0 : 1, at = p.poly[0][p.axis === "y" ? 1 : 0], left = Math.abs(at - lo[k]) < 1e-6;
@@ -93,6 +94,51 @@ function check(inputs) {
   if (n("wall") !== (wood ? 3 : 0) || n("pane") !== (env.top ? 4 : 0) + (env.low && !wood ? 3 : 0)) bad.push(`${n("wall")} walls, ${n("pane")} panes`);
   if (wood ? !(board?.n >= 1 && board.n <= 3 && board.src.url) : board) bad.push(`${board?.n} sheets for the walls`);
   if (wood && env.L <= 1200 && env.B <= 1200 && parts.find((p) => p.kind === "wall").cut.b <= 800 && board.n !== 1) bad.push(`${board.n} sheets where one will do`);
+  // drawers: at least 100 high (with brackets the top one 120); own heights kept, the rest even; filling the base: down to the bottom plate, the lowest
+  // front over the bottom frame, no middle plate, no lower doors; the top front up to 3 mm below the table top
+  const zones = [...env.drawerZ.map((z, k) => [z, env.drawerH[k]]), ...env.dryZ.map((z) => [z, env.S.dry.zone])], fronts = parts.filter((p) => p.cut?.id === "drawerFront").map(partBox);
+  if (env.drawerH.some((h, k) => h < (k === 0 && env.bracket ? 120 : 100) - 1e-9)) bad.push("a drawer too low");
+  // the width is the whole table's (the castors' swivel plates aside): nothing beyond it, and with an enclosure its panels or the table top reach it; the
+  // table top over the lower walls is flush with them; the fronts leave fs at each side
+  const xs = parts.filter((q) => q.kind !== "castor").flatMap((q) => { const [lo, hi] = partBox(q); return [-lo[0], hi[0]]; }), wide = Math.max(...xs);
+  if (wide > inputs.L / 2 + 1e-9 || ((env.top || env.low) && Math.abs(wide - inputs.L / 2) > 1e-9)) bad.push(`${2 * wide} wide instead of ${inputs.L}`);
+  if (env.tx) {
+    const [lo, hi] = partBox(parts.find((q) => q.plate === "top")), walls = parts.filter((q) => q.kind === "wall" || q.kind === "pane").map(partBox);
+    if (Math.abs(hi[0] - Math.max(...walls.map((w) => w[1][0]))) > 1e-9 || Math.abs(hi[1] - Math.max(...walls.map((w) => w[1][1]))) > 1e-9 || Math.abs(lo[2] - Math.max(...walls.map((w) => w[1][2]))) > 1e-9)
+      bad.push("the table top is not flush with the walls");
+  }
+  // the handles' screws lie at least 12 mm inside the box's front wall
+  for (const h of parts.filter((q) => q.kind === "handle" && q.pull)) {
+    const [lo, hi] = partBox(h), zm = (lo[2] + hi[2]) / 2, wall = parts.filter((q) => q.pull === h.pull && q.cut?.id === "drawerEnd").map(partBox).sort((u, v) => u[0][1] - v[0][1])[0];
+    if (zm < wall[0][2] + 12 - 1e-9 || zm > wall[1][2] - 12 + 1e-9) bad.push(`the handle of ${h.pull.id} misses the box's wall`);
+  }
+  if (fronts.some((q) => Math.abs(q[1][0] - (inputs.L / 2 - env.fs)) > 1e-9 || Math.abs(q[0][0] + inputs.L / 2 - env.fs) > 1e-9)) bad.push("a front does not keep its margin");
+  if (env.layout === "custom") env.drawerH.forEach((h, k) => { if (inputs[`fix${k + 1}`] && h !== inputs[`h${k + 1}`]) bad.push(`drawer ${k + 1}: ${h} instead of its own height`); });
+  const free = env.drawerH.filter((h, k) => env.layout === "even" || (env.layout === "custom" && !inputs[`fix${k + 1}`]));
+  if (free.some((h) => Math.abs(h - free[0]) > 1e-9)) bad.push("the other drawers are not even");
+  if (zones.length) {
+    if (Math.abs(Math.max(...fronts.map((b) => b[1][2])) - (env.H - env.tTop - 3)) > 1e-9) bad.push("the top front does not reach the table top");
+    if (env.fill && (Math.abs(Math.min(...zones.map(([z]) => z)) - env.floorTop) > 1e-6 || Math.abs(Math.min(...fronts.map((b) => b[0][2])) - env.zU) > 1e-9 || env.mids.length || parts.some((p) => p.door?.id === "low")))
+      bad.push("the drawers do not fill the base");
+  }
+  if (env.top_plate && env.ov === 17 && fronts.length && Math.abs(parts.find((p) => p.plate === "top").prisms[0].poly[0][1] - fronts[0][0][1]) > 1e-9) bad.push("the table top is not flush with the fronts");
+  // drill templates: on every plate's corner its holes meet the plate's holes, and its fences lie along the plate's edges
+  const jigs = drillJigs(env), inside = (poly, [x, y]) => poly.reduce((c, [ax, ay], i) => {
+    const [bx, by] = poly[(i + 1) % poly.length];
+    return (ay > y) !== (by > y) && x < ax + ((y - ay) * (bx - ax)) / (by - ay) ? !c : c;
+  }, false);
+  if (env.jigs) for (const pl of parts.filter((q) => q.kind === "plate")) {
+    const pr = pl.prisms[0], [lo, hi] = partBox(pl);
+    for (const [sxs, sys] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+      const sx = (sxs < 0 ? -lo[0] : hi[0]) - env.L / 2, sy = (sys < 0 ? -lo[1] : hi[1]) - env.B / 2;
+      const hand = sxs === sys ? "left" : "right", j = jigs.find((q) => Math.abs(q.sx - sx) < 1e-9 && Math.abs(q.sy - sy) < 1e-9 && (q.hand === "" || q.hand === hand));
+      if (!j) { bad.push(`no drill template for a corner of the ${pl.plate} plate`); continue; }
+      const w = ([u, v]) => [sxs < 0 ? lo[0] + u : hi[0] - u, sys < 0 ? lo[1] + v : hi[1] - v], o = jigOutline(env, j);
+      if (o.holes.some((h) => !pr.holes.some((q) => Math.hypot(q.c[0] - w(h)[0], q.c[1] - w(h)[1]) < 1e-6))) bad.push(`${j.name} misses the ${pl.plate} plate's holes`);
+      const edge = [[o.fences[0][0][0], o.fences[0][1][0]].flatMap((u) => [[u, 1], [u, -1]]), [o.fences[1][0][1], o.fences[1][2][1]].flatMap((v) => [[1, v], [-1, v]])].flat();
+      if (edge.some(([u, v], k) => inside(pr.poly, w([u, v])) !== (k % 2 === 0))) bad.push(`${j.name}: a fence is off the ${pl.plate} plate's edge`);
+    }
+  }
   if (!plateScrew(env.tp)) bad.push(`no screw for ${env.tp} mm plates`);
   if (n("wood") + n("plate") + n("pane") + n("wall") + n("door") !== cuts.sheets.reduce((a, s) => a + s.n, 0)) bad.push("a part is not on the cutting plan");
   for (const f of dxfFiles(cuts)) if (!/^0\r\nSECTION[\s\S]+EOF\r\n$/.test(f.data) || /NaN|undefined/.test(f.data)) bad.push(`${f.name} is broken`);

@@ -1,4 +1,4 @@
-# Printed fittings of the printer table: hinge, handle, door magnet
+# Printed fittings of the printer table: hinge, handle, door magnet, slot-nut strip, drill template
 
 Master `../solidcraft/table_fittings.sc` (`D:\CreativeProjects\Solidcraft_Models\Printer_table_fittings_v1.sc`), built and checked by
 `../solidcraft/fittings_gen/`. The print files lie in `../web/print/` (tracked; the page offers them). All print as they lie, without
@@ -10,6 +10,10 @@ supports, PETG or ASA (the enclosure gets warm). Not printed yet: Jan's fit test
 | `hinge_door.stl` | 51 × 14 × 26 | 25 min, 6 g |
 | `handle.stl` | 142 × 36 × 16 | 45 min, 16 g |
 | `door_magnet.stl` | 12.5 × 29.6 × 20 | 19 min, 4 g |
+| `slot_nut_strip.stl` | 115 × 7.8 × 2.5 | 8 min, 2.3 g |
+
+The slot-nut strip and the drill template (body "Bohrschablone", parameters `jx`, `jy`; the page builds its own, checked against it)
+are assembly aids: `jigs_spec.md`.
 | `fit_test.stl` | 44 × 16.5 × 15 | 23 min, 6 g |
 
 Frame: u = mm from the table's side inwards (post 0 to 40, slot at 20), e = mm in front of the post (pane from `gd` 4 to `gd + ta`).
@@ -26,8 +30,10 @@ Frame: u = mm from the table's side inwards (post 0 to 40, slot at 20), e = mm i
 
 ## Handle
 
-Bow for doors and drawers, 128 mm between its screws, prints on its side. Core holes ⌀4.2, 20 deep: Jan cuts M5. Doors: M5×16 with a
-washer from inside; drawers: M5×40 through box wall and front.
+Bow for doors and drawers, 128 mm between its screws, prints on its side. Holes ⌀6.5, 14 deep, for heat-set inserts M5 × 9.5
+(CNC Kitchen; 6.5 is Jan's proven size, 2026-12-25; before: ⌀4.2 core holes, tapped M5). Walls round them: 3.75 along the handle, 4.75
+across. Doors: M5×16 with a washer from inside (10–11 mm into the handle); drawers: M5×40 through box wall and front (12 mm): both
+pass the insert, the hole's 14 mm hold them.
 
 ## Door magnet
 

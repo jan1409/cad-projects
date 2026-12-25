@@ -60,8 +60,8 @@
    "command": "parameters.add",
    "params": {
     "name": "gk",
-    "expression": "4.2 mm",
-    "comment": "Kernloch für das M5-Gewinde im Griff"
+    "expression": "6.5 mm",
+    "comment": "Loch für den Gewindeeinsatz M5 x 9,5 im Griff (Jan: bewährt)"
    }
   },
   {
@@ -70,6 +70,38 @@
     "name": "fa",
     "expression": "0.4 mm",
     "comment": "Fase an den Druckkanten"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sl",
+    "expression": "2.5 mm",
+    "comment": "Dicke der Nutensteinleiste (wie die Nasen: 2,5 tief in der Nut)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "db",
+    "expression": "6.8 mm",
+    "comment": "Bohrungen der Bohrschablone und der Nutensteinleiste (für 6,6 mm)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "jx",
+    "expression": "0 mm",
+    "comment": "Bohrschablone: wie weit die Platte seitlich über den Rahmen steht (Tischplatte über den Wänden: tx)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "jy",
+    "expression": "0 mm",
+    "comment": "Bohrschablone: wie weit die Platte vorn oder hinten übersteht (Tischplatte vorn: ov)"
    }
   },
   {
@@ -1966,8 +1998,8 @@
    "command": "sketch.create",
    "params": {
     "plane": "XZ",
-    "offset": "-80 mm",
-    "name": "S Gewinde Griff 1"
+    "offset": "-74 mm",
+    "name": "S Einsatz Griff 1"
    }
   },
   {
@@ -2121,21 +2153,21 @@
   {
    "command": "solid.extrude",
    "params": {
-    "sketch": "S Gewinde Griff 1",
+    "sketch": "S Einsatz Griff 1",
     "operation": "cut",
     "targets": [
      "Griff"
     ],
-    "name": "Gewinde Griff 1",
-    "distance": "21 mm"
+    "name": "Einsatz Griff 1",
+    "distance": "15 mm"
    }
   },
   {
    "command": "sketch.create",
    "params": {
     "plane": "XZ",
-    "offset": "-80 mm",
-    "name": "S Gewinde Griff 2"
+    "offset": "-74 mm",
+    "name": "S Einsatz Griff 2"
    }
   },
   {
@@ -2289,13 +2321,13 @@
   {
    "command": "solid.extrude",
    "params": {
-    "sketch": "S Gewinde Griff 2",
+    "sketch": "S Einsatz Griff 2",
     "operation": "cut",
     "targets": [
      "Griff"
     ],
-    "name": "Gewinde Griff 2",
-    "distance": "21 mm"
+    "name": "Einsatz Griff 2",
+    "distance": "15 mm"
    }
   },
   {
@@ -3110,13 +3142,311 @@
    }
   },
   {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "0 mm",
+    "name": "S Nutensteinleiste"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      -160
+     ],
+     [
+      115,
+      -160
+     ],
+     [
+      115,
+      "-160 mm + nb"
+     ],
+     [
+      0,
+      "-160 mm + nb"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Nutensteinleiste",
+    "distance": "sl",
+    "name": "Nutensteinleiste",
+    "body_name": "Nutensteinleiste"
+   }
+  },
+  {
+   "command": "solid.chamfer",
+   "params": {
+    "edges": [
+     [
+      57.5,
+      -160,
+      0
+     ],
+     [
+      57.5,
+      -152.2,
+      0
+     ],
+     [
+      0,
+      -156.1,
+      0
+     ],
+     [
+      115,
+      -156.1,
+      0
+     ]
+    ],
+    "distance": "fa",
+    "body": "Nutensteinleiste",
+    "name": "Fase Leiste"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "db",
+    "height": "sl + 2 mm",
+    "base": [
+     55,
+     "-160 mm + nb/2",
+     -1
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "Nutensteinleiste"
+    ],
+    "name": "Loch Leiste 55"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "db",
+    "height": "sl + 2 mm",
+    "base": [
+     100,
+     "-160 mm + nb/2",
+     -1
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "Nutensteinleiste"
+    ],
+    "name": "Loch Leiste 100"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "0 mm",
+    "name": "S Bohrschablone"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "200 mm",
+      "0 mm"
+     ],
+     [
+      "200 mm + jx + 165 mm",
+      "0 mm"
+     ],
+     [
+      "200 mm + jx + 165 mm",
+      "-(jy + 38 mm)"
+     ],
+     [
+      "200 mm + jx + 38 mm",
+      "-(jy + 38 mm)"
+     ],
+     [
+      "200 mm + jx + 38 mm",
+      "-(jy + 165 mm)"
+     ],
+     [
+      "200 mm",
+      "-(jy + 165 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Bohrschablone",
+    "distance": "8 mm",
+    "name": "Bohrschablone",
+    "body_name": "Bohrschablone"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "0 mm",
+    "name": "S Anschlag vorn"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "200 mm + jx + 45 mm",
+      "-1 mm"
+     ],
+     [
+      "200 mm + jx + 165 mm",
+      "-1 mm"
+     ],
+     [
+      "200 mm + jx + 165 mm",
+      "6 mm"
+     ],
+     [
+      "200 mm + jx + 45 mm",
+      "6 mm"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Anschlag vorn",
+    "distance": "20 mm",
+    "name": "Anschlag vorn",
+    "operation": "join",
+    "targets": [
+     "Bohrschablone"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "0 mm",
+    "name": "S Anschlag seitlich"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "194 mm",
+      "-(jy + 45 mm)"
+     ],
+     [
+      "201 mm",
+      "-(jy + 45 mm)"
+     ],
+     [
+      "201 mm",
+      "-(jy + 165 mm)"
+     ],
+     [
+      "194 mm",
+      "-(jy + 165 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Anschlag seitlich",
+    "distance": "20 mm",
+    "name": "Anschlag seitlich",
+    "operation": "join",
+    "targets": [
+     "Bohrschablone"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "db",
+    "height": "10 mm",
+    "base": [
+     "200 mm + jx + 140 mm",
+     "-(jy + 20 mm)",
+     -1
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "Bohrschablone"
+    ],
+    "name": "Bohrung Schablone 1"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "db",
+    "height": "10 mm",
+    "base": [
+     "200 mm + jx + 20 mm",
+     "-(jy + 140 mm)",
+     -1
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "Bohrschablone"
+    ],
+    "name": "Bohrung Schablone 2"
+   }
+  },
+  {
    "command": "appearance.assign",
    "params": {
     "bodies": [
      "Scharnier_Pfosten",
      "Scharnier_Tuer",
      "Tuermagnet",
-     "Griff"
+     "Griff",
+     "Nutensteinleiste",
+     "Bohrschablone"
     ],
     "color": "#e0672a"
    }
@@ -3198,10 +3528,10 @@
      "Rundung Griff außen",
      "Rundung Griff innen",
      "Fase Griff",
-     "S Gewinde Griff 1",
-     "Gewinde Griff 1",
-     "S Gewinde Griff 2",
-     "Gewinde Griff 2"
+     "S Einsatz Griff 1",
+     "Einsatz Griff 1",
+     "S Einsatz Griff 2",
+     "Einsatz Griff 2"
     ]
    }
   },
@@ -3228,6 +3558,35 @@
      "Bolzen Probe 3",
      "S Magnet Probe 3",
      "Magnet Probe 3"
+    ]
+   }
+  },
+  {
+   "command": "timeline.group",
+   "params": {
+    "name": "Nutensteinleiste",
+    "features": [
+     "S Nutensteinleiste",
+     "Nutensteinleiste",
+     "Fase Leiste",
+     "Loch Leiste 55",
+     "Loch Leiste 100"
+    ]
+   }
+  },
+  {
+   "command": "timeline.group",
+   "params": {
+    "name": "Bohrschablone",
+    "features": [
+     "S Bohrschablone",
+     "Bohrschablone",
+     "S Anschlag vorn",
+     "Anschlag vorn",
+     "S Anschlag seitlich",
+     "Anschlag seitlich",
+     "Bohrung Schablone 1",
+     "Bohrung Schablone 2"
     ]
    }
   },

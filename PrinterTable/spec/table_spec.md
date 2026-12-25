@@ -1,24 +1,29 @@
 # Parametric printer table: construction rules
 
 Master: `D:\CreativeProjects\Solidcraft_Models\Printer_table_v1.sc` (snapshot `../solidcraft/printer_table.sc`), built by
-`../solidcraft/table_gen/gen.py`, checked by `check_sc.py` (55 cases, 2026-12-11). Decisions, parts and prices: `../concept/KONZEPT.md` (German).
+`../solidcraft/table_gen/gen.py`, checked by `check_sc.py` (108 cases, 2026-12-25). Decisions, parts and prices: `../concept/KONZEPT.md` (German).
 
 Axes: origin on the floor in the middle, X = L (front width), Y = B (depth, front at −Y), Z up. All mm.
 
 | Parameter | Default | Meaning |
 |---|---|---|
-| `L`, `B`, `H` | 800, 800, 900 | width, depth, height to the table top's upper face |
+| `LA`, `B`, `H` | 800, 800, 900 | width (the whole table's, with the enclosure), depth (the frame's), height to the table top's upper face |
+| `L` | `LA − 2·ts` | the frame's width; `ts` = `max(ob·ta, uw·tw, ua·ta)`, the side panels' thickness (Jan, 2026-12-25) |
+| `uw`, `ua`, `to` | row, row, 1 | wooden / acrylic walls below; 1 = the table top covers the lower walls (no top enclosure): `tx` at the sides and the back |
+| `fs` | 1 | the drawer fronts' margin at each side, measured from the whole width (4: room between cabinets side by side) |
 | `hu` | 850 | clear height of the top enclosure |
-| `sd` | 150 | height per drawer, ≥ 140 |
+| `sd` | 150 | height per drawer, ≥ 100; with brackets the top one ≥ 120 |
+| `ov` | `1 + tf` = 17 | how far the table top stands out at the front: flush with the drawer fronts (Jan, 2026-12-25) |
+| `c2`, `hf`, `k1`, `k2` | row, 160 | drawer cabinet: 1 = drawer 2 has its own height `hf`; heights of drawers 1 and 3 (`k1`, they share the rest) and 2 (`k2`) |
 | `hm` | `zO − nd·2·sd − nx·hx` | upper face of the middle plate |
 | `tp`, `ta`, `tw` | 18, 5, 6 | thickness of the plates, the acrylic, the wooden walls |
 | `hc`, `gw` | 100, 45 | castor height; post end to the bottom frame (room for the brackets) |
 | `hx` | 265 | height of a drybox drawer |
-| `a1` to `a4` | 0 | how far drawer 1, drawer 2, the spool pull-out, the drybox drawer stand open (display only) |
+| `a1` to `a5` | 0 | how far drawer 1, drawer 2, the spool pull-out, the drybox drawer, the cabinet's drawer 3 stand open (display only) |
 | `ob`, `nd`, `nx` | row | 1 = posts run through; two drawers; a drybox drawer (set by the configuration rows) |
 
-Rows: Basis, Filament-Tisch, Schubladen, Drybox-Schublade, Umhausung oben, Unterbau geschlossen, Unterbau Plexiglas, Vollausbau. Each switches timeline folders
-(Mittelebene, Schubladen, Drybox-Schublade, Spulenauszug, Umhausung oben, Wände unten Sperrholz, Wände unten Plexiglas, Unterbau geschlossen).
+Rows: Basis, Filament-Tisch, Schubladen, Drybox-Schublade, Umhausung oben, Unterbau geschlossen, Unterbau Plexiglas, Vollausbau,
+Schubladenschrank, Schubladen eigene Höhen. Each switches timeline folders (Mittelebene, Schubladen, Drybox-Schublade, Schubladenschrank, Spulenauszug, Umhausung oben, Wände unten Sperrholz, Wände unten Plexiglas, Unterbau geschlossen).
 
 ## Frame
 
@@ -31,10 +36,26 @@ Rows: Basis, Filament-Tisch, Schubladen, Drybox-Schublade, Umhausung oben, Unter
 
 ## Plates, drawers, acrylic
 
-- Plates `L × B`; corners notched 41×41 around the posts (the table top only when the posts run through). ⌀6.6 holes over
-  the beams' slots at `±L/4` and `±B/4`.
-- Drawers: the slide sits on a beam of its own, centre 65 above the drawer zone's bottom. Box outside `L − 106`, box
-  height `sd − 65`, slide length `floor((B − 50)/50)·50`, 250–700. Fronts lie in front of the posts (they hide the brackets).
+- The width `LA` is the whole table's: with an enclosure (top panes, lower walls) the frame is `2·ts` narrower, so tables side by
+  side touch with their panels (the castors' swivel plates, ⌀50 on the 40 posts, stand out 5 mm). With lower walls and no top
+  enclosure the table top covers the walls (`to`): `(L + 2·tx) × (B + ov + tx)`, flush at the sides and the back.
+- Plates `L × B`; corners notched 41×41 around the posts (the table top only when the posts run through). The table top stands
+  out `ov` at the front (`L × (B + ov)`); over it the upper door starts 2 mm above the plate instead of 10 mm below its top (when `ov` > `gd`). ⌀6.6 holes over
+  the beams' slots, `ph` = 100 from the posts' inner faces (Jan, 2026-12-25: one drill template and one slot-nut strip for every size; the roof alike).
+- Drawers: the slide (45 high) sits on a beam of its own, centre `hp` = 65 above the drawer zone's bottom; its brackets hang
+  under it, 5 above the zone's bottom. Box outside `L − 106`, its walls end 10 below the zone's top (`h − 25`); the top drawer's
+  50 below it (`h − 65`), under the brackets of the table frame's front beam. Then the top one's slide sits lower, `hp` =
+  `min(65, h − 75)`, below the table frame's brackets, its own brackets hanging up to 15 into the zone below, beside the drawer
+  there (that one ≥ 100: its beam ends 15 below). The box's walls cover the slide by 2.5. So every drawer ≥ 100 and with brackets the top one ≥ 120
+  (140 when a plate lies right below it: one drawer and no drybox drawer). Screwed (no brackets): every box `h − 25`, `hp` 65.
+  Slide length `floor((B − 50)/50)·50`, 250–700. Fronts lie in front of the posts (they hide the brackets), 3 mm apart, and span the
+  whole width less `fs` at each side (over the enclosure's edges); the top front reaches up to 3 mm below the table top and hides
+  the top frame. Handles in the middle of the front, but their screws at least 12 mm inside the box's front wall (low top drawers, the lowest front of a cabinet).
+- Drawer layout (generator `layout`; Jan, 2026-12-25): `fixed` (all `sd`, a middle plate below), `even` (they fill the base down
+  to the bottom plate, equal heights) or `custom` (any drawers with their own height `h1`–`h6`, the others share the rest evenly; with all
+  of them fixed, as `fixed`). Drybox drawers keep 265 and sit below. When they fill the base: no middle plate, no spool pull-out, no lower
+  doors (the closed base is walls only), and the lowest front reaches down to the bottom frame's underside. Minimum heights: see Drawers.
+  Master: folder "Schubladenschrank" with three drawers (rows Schubladenschrank: even, with plywood walls; Schubladen eigene Höhen: drawer 2 `hf`).
 - Spool pull-out: rows 175 apart and 110 higher each, zone 480 high, slides 600; spools per row `floor((L − 130)/72)`. Needs B ≥ 650.
 - Drybox drawer (below the drawers, above the middle plate): zone 265, bottom 12 mm (about 35 kg of dryboxes), walls 88, full front, handle at the
   slides' height. The boxes stand upright, pitch 93 along the width and 224 along the depth: 7 × 3 at 800 × 800. 24 mm stay free

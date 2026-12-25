@@ -4,7 +4,7 @@
 cd PrinterTable/solidcraft/fittings_gen         # needs SolidCraft's CLI
 python -I gen.py                                # writes all.json (solidcraft-cli commands)
 "/c/Program Files/SolidCraft/solidcraft-cli.exe" run all.json --save ../../export/table_fittings.sc --quiet
-../../../.venv/Scripts/python.exe check.py      # STLs into ../../web/print, checks, fit-test 3MF into ../../export; [--no-slice]
+../../../.venv/Scripts/python.exe check.py      # STLs into ../../web/print, checks, fit-test 3MF into ../../export; [--no-slice] [--jigs]
 ```
 
 - Numbers and reasons: `../../spec/fittings_spec.md`. Holes that lie across the print have a 45° roof (`drop`).

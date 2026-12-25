@@ -20,13 +20,13 @@ Umhausung oben und geschlossener Unterbau sind zwei getrennte Schalter und lasse
 
 | Parameter | Vorgabe | Bereich |
 |---|---|---|
-| Länge L | 800 | 500–1500 mm |
+| Länge L (Breite von vorn, mit Umhausung) | 800 | 500–1500 mm |
 | Breite (Tiefe) B | 800 (passend für den Prusa XL) | 400–1000 mm |
 | Höhe H bis Oberkante Tischplatte | 900 | 500–1200 mm |
 | Untergestell | Rollen | Rollen / Stellfüße |
 | Tischplatte, Bodenplatte | ja / ja | je ja/nein, Dicke 12–22 mm (18) |
 | Mittelplatten | 0 | 0–3, Höhe einzeln |
-| Schubladen | 0 | 0–4, Höhe je 100–250 mm |
+| Schubladen | 0 | 0–6, je mindestens 100 mm (mit Winkeln die oberste 120); Aufteilung: feste Höhe (100–250), gleichmäßig bis zum Boden, oder eigene Höhen für beliebige Schubladen (der Rest teilt sich den Platz) |
 | Spulenauszug | nein | 1–3 Reihen, Rollen pro Reihe aus L berechnet |
 | Umhausung oben | nein | lichte Höhe 400–1000 mm, Tür links / rechts / zweiflügelig |
 | Unterbau geschlossen | nein | Tür links / rechts / zweiflügelig |
@@ -84,7 +84,13 @@ weil item ohne Anmeldung keine Preise zeigt.
    Maße gegen den Master geprüft.
 4. **Druckteile** (2026-12-11 gebaut): Scharnier, Griff, Türmagnet, `../spec/fittings_spec.md`; Jans Passungstest steht aus.
    Dazu auf Jans Wunsch die Schublade für Prusa USS Dryboxen. Später möglich: direkt aus der Schublade drucken (PTFE-Auslass der Box).
-5. **Veröffentlichen**: `npm test`, Push nach Jans Freigabe.
+5. **Veröffentlichen**: `npm test`, Push nach Jans Freigabe (2026-12-11, 570465c).
+6. **Nach Jans Aufbau** (2026-12-25): Tischplatte steht vorn bündig mit den Fronten über (17 mm), obere Front verdeckt den Rahmen,
+   Aufteilung der Schubladen (gleichmäßig / eigene Höhen), Vorlage „Schubladenschrank“. Danach: Schubladen ab 100 mm (mit Winkeln die
+   oberste ab 120), Fronten mit wählbarem Seitenrand (4 mm für Schränke nebeneinander), die Breite zählt mit der Umhausung, und die
+   Tischplatte deckt die Wände des Unterbaus ab.
+7. **Serienbau** (Jan, 2026-12-25): Griffe mit Gewindeeinsätzen M5 × 9,5 (Loch 6,5), Plattenlöcher 100 mm von den Pfosten, gedruckte
+   Bohrschablonen je Ecke und Nutensteinleisten (`../spec/jigs_spec.md`). Eine Lehre für die inneren Schienen am Kasten braucht Jan nicht mehr.
 
 ## Teilekatalog
 

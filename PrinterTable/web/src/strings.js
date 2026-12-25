@@ -54,12 +54,21 @@ export default {
   "table.errHeight": { en: "Too low for all of this: it needs a height of {n} mm.", de: "Zu niedrig für all das: Es braucht {n} mm Höhe." },
   "table.errDepth": { en: "The spool pull-out needs a depth of {n} mm.", de: "Der Spulenauszug braucht {n} mm Tiefe." },
   "table.errPlate": { en: "A plate at {h} mm is in the way: there is room between {lo} and {hi} mm.", de: "Eine Platte auf {h} mm ist im Weg: Platz ist zwischen {lo} und {hi} mm." },
+  "table.errDrawers": {
+    en: "That many drawers do not fit: each would be only {h} mm high (at least 100). At most {n} fit.",
+    de: "So viele Schubladen passen nicht: Jede wäre nur {h} mm hoch (mindestens 100). Höchstens {n} passen.",
+  },
+  "table.errTopDrawer": {
+    en: "With brackets the top drawer needs at least {m} mm; it would be {h} mm high. Give it its own height, take fewer drawers or screw the frame together.",
+    de: "Mit Winkeln braucht die oberste Schublade mindestens {m} mm, sie wäre {h} mm hoch. Gib ihr eine eigene Höhe, nimm weniger Schubladen oder verschraube den Rahmen.",
+  },
   "table.errPlateNone": { en: "There is no room for a plate at {h} mm: take one away or spread them evenly.", de: "Für eine Platte auf {h} mm ist kein Platz: Nimm eine weg oder verteil sie gleichmäßig." },
   "table.forcedTop": { en: "The enclosure needs a table top.", de: "Die Umhausung braucht eine Tischplatte." },
   "table.forcedMid": { en: "The closed base needs a plate below the drawers.", de: "Der geschlossene Unterbau braucht eine Platte unter den Schubladen." },
 
   "table.statusOk": { en: "{n} parts", de: "{n} Teile" },
   "table.statusBad": { en: "This combination does not fit", de: "Diese Kombination passt nicht" },
+  "table.statusJigs": { en: "Building the drill templates…", de: "Baue die Bohrschablonen…" },
   "table.statusStep": { en: "Building the STEP file…", de: "Baue die STEP-Datei…" },
   "table.statusStepDone": { en: "STEP file ready", de: "STEP-Datei fertig" },
   "table.statusFailed": { en: "That failed: {error}", de: "Das ging schief: {error}" },
@@ -85,6 +94,7 @@ export default {
   "table.shopDiy": { en: "DIY store", de: "Baumarkt" },
   "table.hintSet": { en: "choose it with fastening set and cap", de: "mit Befestigungssatz und Kappe wählen" },
   "table.hintRoll": { en: "rolls of 10 m", de: "Rollen zu 10 m" },
+  "table.hintPack50": { en: "packs of 50", de: "Packungen zu 50" },
   "table.hintCut": { en: "have it cut there", de: "dort zuschneiden lassen" },
   "table.itemNo": { en: "item {art}", de: "item {art}" },
 
@@ -167,6 +177,8 @@ export default {
   "table.itNutM5": { en: "Slot nut 8 M5, swivel-in", de: "Nutenstein 8 M5, einschwenkbar" },
   "table.itSlideScrew": { en: "Screw M5×10, slide to profile", de: "Schraube M5×10, Schiene an Profil" },
   "table.itPin": { en: "Cap screw M5×70, pin of the hinges", de: "Zylinderschraube M5×70, Bolzen der Scharniere" },
+  "table.itInsert": { en: "Heat-set insert M5 × 9.5 for the handles", de: "Gewindeeinsatz M5 × 9,5 für die Griffe" },
+  "table.itStrip": { en: "Slot-nut strip (stays in the slot under the plates' screws)", de: "Nutensteinleiste (bleibt unter den Schrauben der Platten in der Nut)" },
   "table.itDrawerHandleScrew": { en: "Screw M5×40 for the drawers' handles", de: "Schraube M5×40 für die Griffe der Schubladen" },
   "table.itHingeScrew": { en: "Button head screw M5×20, hinge to door", de: "Linsenkopfschraube M5×20, Scharnier an Tür" },
   "table.itDoorHandleScrew": { en: "Button head screw M5×16 for the doors' handles", de: "Linsenkopfschraube M5×16 für die Griffe der Türen" },
@@ -233,6 +245,16 @@ export default {
     de: "Pfosten: 7 mm mitten durch die Nut bohren, für den Inbusschlüssel. Höhen in mm über dem unteren Ende, in Richtung der Breite: {x}. In Richtung der Tiefe: {y}.",
   },
   "table.wkPlates": { en: "Plates: drill 8 holes of 6.6 mm each and countersink them (positions in the drawings).", de: "Platten: je 8 Löcher mit 6,6 mm bohren und ansenken (Lage in den Zeichnungen)." },
+  "table.wkPlatesJig": {
+    en: "Plates: drill 8 holes of 6.6 mm each through the printed drill templates and countersink them. A template lies on a corner, its two fences against the two edges: {list}.",
+    de: "Platten: je 8 Löcher mit 6,6 mm durch die gedruckten Bohrschablonen bohren und ansenken. Eine Schablone liegt auf einer Ecke, ihre zwei Anschläge an den zwei Kanten: {list}.",
+  },
+  "table.jigFor": { en: "{file} for {use}", de: "{file} für {use}" },
+  "table.jigPlates": { en: "every corner of the bottom and middle plates", de: "jede Ecke der Boden- und Mittelplatten" },
+  "table.jigTop": { en: "every corner of the table top", de: "jede Ecke der Tischplatte" },
+  "table.jigTopFrontLeft": { en: "the table top's front left corner", de: "die Tischplatte vorn links" },
+  "table.jigTopFrontRight": { en: "the table top's front right corner", de: "die Tischplatte vorn rechts" },
+  "table.jigTopBack": { en: "the table top's back corners", de: "die Tischplatte hinten" },
   "table.wkWalls": { en: "Wooden walls: drill 7 mm holes (positions in the drawings) and sand the edges.", de: "Holzwände: Löcher mit 7 mm bohren (Lage in den Zeichnungen) und die Kanten schleifen." },
   "table.wkDoors": { en: "Doors: drill 6 mm holes (positions in the drawings), slowly and without pressure.", de: "Türen: Löcher mit 6 mm bohren (Lage in den Zeichnungen), langsam und ohne Druck." },
   "table.wkPanes": {
@@ -244,11 +266,15 @@ export default {
     en: "Drawers: drill two 5.5 mm holes for the handle through the front and the box wall, 128 mm apart, in the middle of the width, {z} mm above the front's lower edge.",
     de: "Schubladen: für den Griff zwei 5,5-mm-Löcher durch Front und Kastenwand bohren, 128 mm auseinander, in der Mitte der Breite, {z} mm über der Unterkante der Front.",
   },
-  "table.wkDryFronts": {
-    en: "Drybox drawers: the same two holes, {z} mm above the front's lower edge.",
-    de: "Drybox-Schubladen: dieselben zwei Löcher, {z} mm über der Unterkante der Front.",
+  "table.wkFrontsEach": {
+    en: "Drawers: drill two 5.5 mm holes for the handle through the front and the box wall, 128 mm apart, in the middle of the width, above the front's lower edge from the top drawer down: {z} mm.",
+    de: "Schubladen: für den Griff zwei 5,5-mm-Löcher durch Front und Kastenwand bohren, 128 mm auseinander, in der Mitte der Breite, über der Unterkante der Front von der obersten Schublade an: {z} mm.",
   },
-  "table.wkHandles": { en: "Handles: cut an M5 thread into both holes, 20 mm deep.", de: "Griffe: in beide Löcher ein M5-Gewinde schneiden, 20 mm tief." },
+  "table.wkDryFronts": {
+    en: "Drybox drawers: the same two holes, in the middle of the width, {z} mm above the front's lower edge.",
+    de: "Drybox-Schubladen: dieselben zwei Löcher, in der Mitte der Breite, {z} mm über der Unterkante der Front.",
+  },
+  "table.wkHandles": { en: "Handles: melt a heat-set insert M5 × 9.5 into both holes with the soldering iron, flush with the face.", de: "Griffe: in beide Löcher einen Gewindeeinsatz M5 × 9,5 mit dem Lötkolben einschmelzen, bündig mit der Fläche." },
   "table.wkRods": {
     en: "Spool pull-out: cut an M6 thread into both ends of the round bars, 15 mm deep, and drill 6.6 mm holes for them into the cheeks (positions in the drawings).",
     de: "Spulenauszug: an beiden Enden der Rundstäbe ein M6-Gewinde schneiden, 15 mm tief, und dafür 6,6-mm-Löcher in die Wangen bohren (Lage in den Zeichnungen).",
@@ -270,6 +296,10 @@ export default {
   "table.stPlateIn": {
     en: "Slide the plate over the posts onto this frame from above now, and screw it down: later the next frame is in the way.",
     de: "Schieb die Platte jetzt von oben über die Pfosten auf diesen Rahmen und schraub sie fest: Später ist der nächste Rahmen im Weg.",
+  },
+  "table.stStrips": {
+    en: "First put a slot nut and a slot-nut strip into the top slot of the beams under each hole of the plate: push the strip against the post and the nut under its hole 100 mm from the post (the other hole is for the door magnets). The strips stay in.",
+    de: "Leg vorher in die obere Nut der Träger unter jedes Loch der Platte einen Nutenstein und eine Nutensteinleiste: die Leiste bis an den Pfosten schieben, den Nutenstein unter ihr Loch 100 mm vom Pfosten (das andere Loch ist für die Türmagnete). Die Leisten bleiben drin.",
   },
   "table.stPlateOn": { en: "Put the table top on and screw it down.", de: "Leg die Tischplatte obenauf und schraub sie fest." },
   "table.stCastors": { en: "Screw the castors into the posts while these still lie loose.", de: "Schraub die Rollen unten in die Pfosten, solange die noch einzeln liegen." },

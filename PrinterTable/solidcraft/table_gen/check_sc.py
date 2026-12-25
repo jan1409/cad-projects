@@ -12,11 +12,15 @@ sys.stdout.reconfigure(encoding="utf-8")
 HERE = os.path.dirname(os.path.abspath(__file__))
 CLI = r"C:\Program Files\SolidCraft\solidcraft-cli.exe"
 SC = sys.argv[sys.argv.index("--in") + 1] if "--in" in sys.argv else os.path.join(HERE, "..", "..", "export", "table.sc")
-DEF = dict(L=800, B=800, H=900, hu=850, sd=150, tp=18, ta=5, tw=6, p=40, hc=100, gw=45)
-ROWS = ["Basis", "Filament-Tisch", "Schubladen", "Drybox-Schublade", "Umhausung oben", "Unterbau geschlossen", "Unterbau Plexiglas", "Vollausbau"]
-SIZES = [{}, dict(L=500, B=700, H=800, hu=400), dict(L=1500, B=1000, H=1200, hu=1000), dict(L=800, B=600, H=900, sd=140),
-         dict(L=1200, B=650, H=1000, sd=220, tp=22, ta=4, tw=8, hu=600), dict(tp=12, ta=6, tw=3, hc=97, H=750),
-         dict(a1=650, a2=300, a3=550, a4=700)]                                        # pulled out
+DEF = dict(LA=800, B=800, H=900, hu=850, sd=150, tp=18, ta=5, tw=6, p=40, hc=100, gw=45)
+ROWS = ["Basis", "Filament-Tisch", "Schubladen", "Drybox-Schublade", "Umhausung oben", "Unterbau geschlossen", "Unterbau Plexiglas", "Vollausbau",
+        "Schubladenschrank", "Schubladen eigene Höhen"]
+CABINET = ("Schubladenschrank", "Schubladen eigene Höhen")
+SIZES = [{}, dict(LA=500, B=700, H=800, hu=400), dict(LA=1500, B=1000, H=1200, hu=1000), dict(LA=800, B=600, H=900, sd=140),
+         dict(LA=1200, B=650, H=1000, sd=220, tp=22, ta=4, tw=8, hu=600), dict(tp=12, ta=6, tw=3, hc=97, H=750),
+         dict(a1=650, a2=300, a3=550, a4=700, a5=450), dict(ov=0, hu=700), dict(ov=30, tp=16),      # pulled out; table tops
+         dict(sd=120, hf=100, a1=500, a2=500), dict(fs=4, to=0, tw=8, H=760)]                    # low drawers; fronts' margin, table top within the walls
+FLAGS = ("to",)                                                                                  # parameters without a unit
 # the pull-out's own minimum: 600 mm slides between the fronts of posts and back
 OK = {"Filament-Tisch": lambda g: g["B"] >= 650 and g["H"] - g["tp"] - 40 - 480 >= g["hc"] + g["gw"] + 40 + g["tp"] + 20}
 
@@ -24,6 +28,11 @@ OK = {"Filament-Tisch": lambda g: g["B"] >= 650 and g["H"] - g["tp"] - 40 - 480 
 def ok(row, g):
     if row in ("Basis", "Filament-Tisch"):
         return OK.get(row, lambda g: True)(g)
+    if row in CABINET:                                                            # three drawers down to the bottom plate, the top one >= 120
+        room = g["H"] - g["tp"] - 40 - (g["hc"] + g["gw"] + 40 + g["tp"])
+        return room / 3 >= 120 if row == "Schubladenschrank" else (room - g.get("hf", 160)) / 2 >= 120
+    if g["sd"] < 120 and row != "Drybox-Schublade":
+        return False
     zO, zU, pulls = g["H"] - g["tp"] - 40, g["hc"] + g["gw"], 265 if row == "Drybox-Schublade" else 2 * g["sd"]
     return zO - pulls - g["tp"] - 40 - 45 >= zU + 40 + g["tp"] + 60       # room below the middle level
 
@@ -31,10 +40,12 @@ def ok(row, g):
 def formulas(row, g):
     on = {"Schubladen": 1, "Umhausung oben": 1, "Unterbau geschlossen": 1, "Unterbau Plexiglas": 1, "Vollausbau": 1, "Drybox-Schublade": 1}.get(row, 0)
     top = row in ("Umhausung oben", "Vollausbau")
-    drawers = 4 * on if row != "Drybox-Schublade" else 2
+    drawers = 6 if row in CABINET else 4 * on if row != "Drybox-Schublade" else 2
+    t = max(g["ta"] if top else 0, g["tw"] if row in ("Unterbau geschlossen", "Vollausbau", "Schubladenschrank") else g["ta"] if row == "Unterbau Plexiglas" else 0)
+    L = g["LA"] - 2 * t                                                           # the frame: the width is the whole table's
     n = {}
     n["Pfosten"] = (4, g["H"] + g["hu"] + 40 - g["hc"] if top else g["H"] - g["tp"] - g["hc"])
-    n["Längsträger"] = (4 + 2 * on + 2 * top, g["L"] - 80)
+    n["Längsträger"] = (4 + 2 * on + 2 * top, L - 80)
     n["Querträger"] = (4 + 2 * on + 2 * top + drawers + 2 * (row == "Filament-Tisch"), g["B"] - 80)
     n["Winkel"] = (2 * (n["Längsträger"][0] + n["Querträger"][0]), None)
     return n
@@ -46,7 +57,7 @@ def case(row, size):
         s, out = os.path.join(d, "s.json"), os.path.join(d, "o.json")
         steps = [{"command": "config.activate", "params": {"row": row}}]
         if size:
-            steps.append({"command": "parameters.change", "params": {"changes": {k: f"{v} mm" for k, v in size.items()}}})
+            steps.append({"command": "parameters.change", "params": {"changes": {k: str(v) if k in FLAGS else f"{v} mm" for k, v in size.items()}}})
         steps += [{"command": "inspect.measure", "params": {}}, {"command": "inspect.interference", "params": {}}]
         json.dump({"commands": steps}, open(s, "w", encoding="utf8"))
         r = subprocess.run([CLI, "run", s, "--in", SC, "--results", "--quiet", "--json-out", out], capture_output=True, text=True,
