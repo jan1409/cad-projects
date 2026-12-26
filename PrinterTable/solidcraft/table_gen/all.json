@@ -403,6 +403,107 @@
    }
   },
   {
+   "command": "parameters.add",
+   "params": {
+    "name": "fi",
+    "expression": "0",
+    "comment": "1 = Filament-Schublade unter dem Druckerboden (setzt die Konfiguration)",
+    "unit": ""
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "dx",
+    "expression": "0",
+    "comment": "1 = Drybox-Schublade unter dem Druckerboden (setzt die Konfiguration)",
+    "unit": ""
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fo",
+    "expression": "0",
+    "comment": "1 = Druckerboden ohne Schublade, auf der Höhe hs (setzt die Konfiguration)",
+    "unit": ""
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hs",
+    "expression": "450 mm",
+    "comment": "Druckerboden ohne Schublade: Oberkante"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hS",
+    "expression": "fo*hs + (1 - fo)*(zF + fi*271 mm + dx*hx + tp + p)",
+    "comment": "Oberkante des Druckerbodens (Filament-Schublade: 9 + 12 Boden + 200 Spule + 50)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "zB",
+    "expression": "hS - tp - p",
+    "comment": "Unterkante Rahmen Druckerboden"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "nFx",
+    "expression": "floor((wb - 2*tb)/72 mm)",
+    "comment": "Spulen je Reihe in der Filament-Schublade",
+    "unit": ""
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "nFy",
+    "expression": "floor((SL - 2*tb)/205 mm)",
+    "comment": "Reihen in der Filament-Schublade",
+    "unit": ""
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "a6",
+    "expression": "0 mm",
+    "comment": "Filament-Schublade herausgezogen um"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "a7",
+    "expression": "0 mm",
+    "comment": "Drybox-Schublade unter dem Druckerboden herausgezogen um"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "gap",
+    "expression": "20 mm",
+    "comment": "Abstand der Rückseite zur Wand (Wandhalter)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "aD",
+    "expression": "p/2 + max(tx, max(uw*tw, ua*ta)) + gap",
+    "comment": "Wandhalter: Reichweite von der Schraube bis zur Wand"
+   }
+  },
+  {
    "command": "sketch.create",
    "params": {
     "plane": "XY",
@@ -6706,6 +6807,1850 @@
    "command": "sketch.create",
    "params": {
     "plane": "XY",
+    "offset": "zB + p/2",
+    "name": "L Längsträger Druckerboden"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(L/2 - p)",
+      "-(B/2 - p/2)"
+     ],
+     [
+      "L/2 - p",
+      "-(B/2 - p/2)"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(L/2 - p)",
+      "(B/2 - p/2)"
+     ],
+     [
+      "L/2 - p",
+      "(B/2 - p/2)"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "frame.member",
+   "params": {
+    "sketch": "L Längsträger Druckerboden",
+    "profile_sketch": "Profil 8 40x40 leicht",
+    "body_name": "Längsträger Druckerboden",
+    "corner": "none",
+    "name": "P Längsträger Druckerboden"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "zB + p/2",
+    "name": "L Querträger Druckerboden"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(L/2 - p/2)",
+      "-(B/2 - p)"
+     ],
+     [
+      "-(L/2 - p/2)",
+      "B/2 - p"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(L/2 - p/2)",
+      "-(B/2 - p)"
+     ],
+     [
+      "(L/2 - p/2)",
+      "B/2 - p"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "frame.member",
+   "params": {
+    "sketch": "L Querträger Druckerboden",
+    "profile_sketch": "Profil 8 40x40 leicht",
+    "body_name": "Querträger Druckerboden",
+    "corner": "none",
+    "name": "P Querträger Druckerboden"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "-B/2 + 1 mm",
+    "name": "S Winkel Druckerboden vorn"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(L/2 - p - 0 mm)",
+      "-(zB - 0 mm)"
+     ],
+     [
+      "-(L/2 - p - 40 mm)",
+      "-(zB - 0 mm)"
+     ],
+     [
+      "-(L/2 - p - 40 mm)",
+      "-(zB - 6 mm)"
+     ],
+     [
+      "-(L/2 - p - 6 mm)",
+      "-(zB - 40 mm)"
+     ],
+     [
+      "-(L/2 - p - 0 mm)",
+      "-(zB - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(L/2 - p - 0 mm)",
+      "-(zB - 0 mm)"
+     ],
+     [
+      "(L/2 - p - 40 mm)",
+      "-(zB - 0 mm)"
+     ],
+     [
+      "(L/2 - p - 40 mm)",
+      "-(zB - 6 mm)"
+     ],
+     [
+      "(L/2 - p - 6 mm)",
+      "-(zB - 40 mm)"
+     ],
+     [
+      "(L/2 - p - 0 mm)",
+      "-(zB - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Winkel Druckerboden vorn",
+    "distance": "38 mm",
+    "name": "Winkel Druckerboden vorn",
+    "body_names": [
+     "Winkel Druckerboden vorn L",
+     "Winkel Druckerboden vorn R"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "B/2 - 39 mm",
+    "name": "S Winkel Druckerboden hinten"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(L/2 - p - 0 mm)",
+      "-(zB - 0 mm)"
+     ],
+     [
+      "-(L/2 - p - 40 mm)",
+      "-(zB - 0 mm)"
+     ],
+     [
+      "-(L/2 - p - 40 mm)",
+      "-(zB - 6 mm)"
+     ],
+     [
+      "-(L/2 - p - 6 mm)",
+      "-(zB - 40 mm)"
+     ],
+     [
+      "-(L/2 - p - 0 mm)",
+      "-(zB - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(L/2 - p - 0 mm)",
+      "-(zB - 0 mm)"
+     ],
+     [
+      "(L/2 - p - 40 mm)",
+      "-(zB - 0 mm)"
+     ],
+     [
+      "(L/2 - p - 40 mm)",
+      "-(zB - 6 mm)"
+     ],
+     [
+      "(L/2 - p - 6 mm)",
+      "-(zB - 40 mm)"
+     ],
+     [
+      "(L/2 - p - 0 mm)",
+      "-(zB - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Winkel Druckerboden hinten",
+    "distance": "38 mm",
+    "name": "Winkel Druckerboden hinten",
+    "body_names": [
+     "Winkel Druckerboden hinten L",
+     "Winkel Druckerboden hinten R"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "-L/2 + 1 mm",
+    "name": "S Winkel Druckerboden links"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(B/2 - p - 0 mm)",
+      "(zB - 0 mm)"
+     ],
+     [
+      "-(B/2 - p - 40 mm)",
+      "(zB - 0 mm)"
+     ],
+     [
+      "-(B/2 - p - 40 mm)",
+      "(zB - 6 mm)"
+     ],
+     [
+      "-(B/2 - p - 6 mm)",
+      "(zB - 40 mm)"
+     ],
+     [
+      "-(B/2 - p - 0 mm)",
+      "(zB - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(B/2 - p - 0 mm)",
+      "(zB - 0 mm)"
+     ],
+     [
+      "(B/2 - p - 40 mm)",
+      "(zB - 0 mm)"
+     ],
+     [
+      "(B/2 - p - 40 mm)",
+      "(zB - 6 mm)"
+     ],
+     [
+      "(B/2 - p - 6 mm)",
+      "(zB - 40 mm)"
+     ],
+     [
+      "(B/2 - p - 0 mm)",
+      "(zB - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Winkel Druckerboden links",
+    "distance": "38 mm",
+    "name": "Winkel Druckerboden links",
+    "body_names": [
+     "Winkel Druckerboden links V",
+     "Winkel Druckerboden links H"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "L/2 - 39 mm",
+    "name": "S Winkel Druckerboden rechts"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(B/2 - p - 0 mm)",
+      "(zB - 0 mm)"
+     ],
+     [
+      "-(B/2 - p - 40 mm)",
+      "(zB - 0 mm)"
+     ],
+     [
+      "-(B/2 - p - 40 mm)",
+      "(zB - 6 mm)"
+     ],
+     [
+      "-(B/2 - p - 6 mm)",
+      "(zB - 40 mm)"
+     ],
+     [
+      "-(B/2 - p - 0 mm)",
+      "(zB - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(B/2 - p - 0 mm)",
+      "(zB - 0 mm)"
+     ],
+     [
+      "(B/2 - p - 40 mm)",
+      "(zB - 0 mm)"
+     ],
+     [
+      "(B/2 - p - 40 mm)",
+      "(zB - 6 mm)"
+     ],
+     [
+      "(B/2 - p - 6 mm)",
+      "(zB - 40 mm)"
+     ],
+     [
+      "(B/2 - p - 0 mm)",
+      "(zB - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Winkel Druckerboden rechts",
+    "distance": "38 mm",
+    "name": "Winkel Druckerboden rechts",
+    "body_names": [
+     "Winkel Druckerboden rechts V",
+     "Winkel Druckerboden rechts H"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "hS - tp",
+    "name": "S Druckerboden"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-L/2 + (p + 1 mm)",
+      "-B/2"
+     ],
+     [
+      "L/2 - (p + 1 mm)",
+      "-B/2"
+     ],
+     [
+      "L/2 - (p + 1 mm)",
+      "-B/2 + (p + 1 mm)"
+     ],
+     [
+      "L/2",
+      "-B/2 + (p + 1 mm)"
+     ],
+     [
+      "L/2",
+      "B/2 - (p + 1 mm)"
+     ],
+     [
+      "L/2 - (p + 1 mm)",
+      "B/2 - (p + 1 mm)"
+     ],
+     [
+      "L/2 - (p + 1 mm)",
+      "B/2"
+     ],
+     [
+      "-L/2 + (p + 1 mm)",
+      "B/2"
+     ],
+     [
+      "-L/2 + (p + 1 mm)",
+      "B/2 - (p + 1 mm)"
+     ],
+     [
+      "-L/2",
+      "B/2 - (p + 1 mm)"
+     ],
+     [
+      "-L/2",
+      "-B/2 + (p + 1 mm)"
+     ],
+     [
+      "-L/2 + (p + 1 mm)",
+      "-B/2 + (p + 1 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Druckerboden",
+    "distance": "tp",
+    "name": "Druckerboden",
+    "body_name": "Druckerboden"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "zB",
+    "name": "S Schraublöcher Druckerboden"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "-(L/2 - p - ph)",
+     "-(B/2 - p/2)"
+    ],
+    "radius": "3.3 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "-(L/2 - p - ph)",
+     "(B/2 - p/2)"
+    ],
+    "radius": "3.3 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "(L/2 - p - ph)",
+     "-(B/2 - p/2)"
+    ],
+    "radius": "3.3 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "(L/2 - p - ph)",
+     "(B/2 - p/2)"
+    ],
+    "radius": "3.3 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "-(L/2 - p/2)",
+     "-(B/2 - p - ph)"
+    ],
+    "radius": "3.3 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "-(L/2 - p/2)",
+     "(B/2 - p - ph)"
+    ],
+    "radius": "3.3 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "(L/2 - p/2)",
+     "-(B/2 - p - ph)"
+    ],
+    "radius": "3.3 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "(L/2 - p/2)",
+     "(B/2 - p - ph)"
+    ],
+    "radius": "3.3 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Schraublöcher Druckerboden",
+    "through_all": true,
+    "operation": "cut",
+    "targets": [
+     "Druckerboden"
+    ],
+    "name": "Schraublöcher Druckerboden"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "zF + 65 mm - 20 mm + p/2",
+    "name": "L Querträger Filamentschiene"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(L/2 - p/2)",
+      "-(B/2 - p)"
+     ],
+     [
+      "-(L/2 - p/2)",
+      "B/2 - p"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(L/2 - p/2)",
+      "-(B/2 - p)"
+     ],
+     [
+      "(L/2 - p/2)",
+      "B/2 - p"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "frame.member",
+   "params": {
+    "sketch": "L Querträger Filamentschiene",
+    "profile_sketch": "Profil 8 40x40 leicht",
+    "body_name": "Querträger Filamentschiene",
+    "corner": "none",
+    "name": "P Querträger Filamentschiene"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "-L/2 + 1 mm",
+    "name": "S Winkel Filamentschiene links"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(B/2 - p - 0 mm)",
+      "(zF + 65 mm - 20 mm - 0 mm)"
+     ],
+     [
+      "-(B/2 - p - 40 mm)",
+      "(zF + 65 mm - 20 mm - 0 mm)"
+     ],
+     [
+      "-(B/2 - p - 40 mm)",
+      "(zF + 65 mm - 20 mm - 6 mm)"
+     ],
+     [
+      "-(B/2 - p - 6 mm)",
+      "(zF + 65 mm - 20 mm - 40 mm)"
+     ],
+     [
+      "-(B/2 - p - 0 mm)",
+      "(zF + 65 mm - 20 mm - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(B/2 - p - 0 mm)",
+      "(zF + 65 mm - 20 mm - 0 mm)"
+     ],
+     [
+      "(B/2 - p - 40 mm)",
+      "(zF + 65 mm - 20 mm - 0 mm)"
+     ],
+     [
+      "(B/2 - p - 40 mm)",
+      "(zF + 65 mm - 20 mm - 6 mm)"
+     ],
+     [
+      "(B/2 - p - 6 mm)",
+      "(zF + 65 mm - 20 mm - 40 mm)"
+     ],
+     [
+      "(B/2 - p - 0 mm)",
+      "(zF + 65 mm - 20 mm - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Winkel Filamentschiene links",
+    "distance": "38 mm",
+    "name": "Winkel Filamentschiene links",
+    "body_names": [
+     "Winkel Filamentschiene links V",
+     "Winkel Filamentschiene links H"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "L/2 - 39 mm",
+    "name": "S Winkel Filamentschiene rechts"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(B/2 - p - 0 mm)",
+      "(zF + 65 mm - 20 mm - 0 mm)"
+     ],
+     [
+      "-(B/2 - p - 40 mm)",
+      "(zF + 65 mm - 20 mm - 0 mm)"
+     ],
+     [
+      "-(B/2 - p - 40 mm)",
+      "(zF + 65 mm - 20 mm - 6 mm)"
+     ],
+     [
+      "-(B/2 - p - 6 mm)",
+      "(zF + 65 mm - 20 mm - 40 mm)"
+     ],
+     [
+      "-(B/2 - p - 0 mm)",
+      "(zF + 65 mm - 20 mm - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(B/2 - p - 0 mm)",
+      "(zF + 65 mm - 20 mm - 0 mm)"
+     ],
+     [
+      "(B/2 - p - 40 mm)",
+      "(zF + 65 mm - 20 mm - 0 mm)"
+     ],
+     [
+      "(B/2 - p - 40 mm)",
+      "(zF + 65 mm - 20 mm - 6 mm)"
+     ],
+     [
+      "(B/2 - p - 6 mm)",
+      "(zF + 65 mm - 20 mm - 40 mm)"
+     ],
+     [
+      "(B/2 - p - 0 mm)",
+      "(zF + 65 mm - 20 mm - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Winkel Filamentschiene rechts",
+    "distance": "38 mm",
+    "name": "Winkel Filamentschiene rechts",
+    "body_names": [
+     "Winkel Filamentschiene rechts V",
+     "Winkel Filamentschiene rechts H"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-(L/2 - p)",
+     "-B/2 + 2 mm",
+     "zF + 65 mm - 22.5 mm"
+    ],
+    "length": "sp",
+    "width": "SL",
+    "height": "45 mm",
+    "body_name": "Vollauszug Filament links",
+    "operation": "new",
+    "name": "K Vollauszug Filament links"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "wb/2",
+     "-B/2 + 2 mm",
+     "zF + 65 mm - 22.5 mm"
+    ],
+    "length": "sp",
+    "width": "SL",
+    "height": "45 mm",
+    "body_name": "Vollauszug Filament rechts",
+    "operation": "new",
+    "name": "K Vollauszug Filament rechts"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-L/2 - ts + fs",
+     "-B/2 - 1 mm - a6 - tf",
+     "zU"
+    ],
+    "length": "L + 2*ts - 2*fs",
+    "width": "tf",
+    "height": "hS - 3 mm - (zU)",
+    "body_name": "Filament-Schublade Front",
+    "operation": "new",
+    "name": "K Filament-Schublade Front"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-wb/2",
+     "-B/2 - 1 mm - a6",
+     "zF + 9 mm"
+    ],
+    "length": "wb",
+    "width": "SL",
+    "height": "12 mm",
+    "body_name": "Filament-Schublade Boden",
+    "operation": "new",
+    "name": "K Filament-Schublade Boden"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-wb/2",
+     "-B/2 - 1 mm - a6",
+     "zF + 9 mm + 12 mm"
+    ],
+    "length": "tb",
+    "width": "SL",
+    "height": "zB - zF - 71 mm",
+    "body_name": "Filament-Schublade links",
+    "operation": "new",
+    "name": "K Filament-Schublade links"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "wb/2 - tb",
+     "-B/2 - 1 mm - a6",
+     "zF + 9 mm + 12 mm"
+    ],
+    "length": "tb",
+    "width": "SL",
+    "height": "zB - zF - 71 mm",
+    "body_name": "Filament-Schublade rechts",
+    "operation": "new",
+    "name": "K Filament-Schublade rechts"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-wb/2 + tb",
+     "-B/2 - 1 mm - a6",
+     "zF + 9 mm + 12 mm"
+    ],
+    "length": "wb - 2*tb",
+    "width": "tb",
+    "height": "zB - zF - 71 mm",
+    "body_name": "Filament-Schublade vorn",
+    "operation": "new",
+    "name": "K Filament-Schublade vorn"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-wb/2 + tb",
+     "-B/2 - 1 mm - a6 + SL - tb",
+     "zF + 9 mm + 12 mm"
+    ],
+    "length": "wb - 2*tb",
+    "width": "tb",
+    "height": "zB - zF - 71 mm",
+    "body_name": "Filament-Schublade hinten",
+    "operation": "new",
+    "name": "K Filament-Schublade hinten"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "min(max((zU + hS - 3 mm)/2, zF + 9 mm + 12 mm + 12 mm), zF + 9 mm + 12 mm + zB - zF - 71 mm - 12 mm) - 8 mm",
+    "name": "S Filament-Griff"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-71.000000000 mm",
+      "-B/2 - 1 mm - a6 - tf - 0.000000000 mm"
+     ],
+     [
+      "-71.000000000 mm",
+      "-B/2 - 1 mm - a6 - tf - 16.000000000 mm"
+     ],
+     [
+      "-70.318516526 mm",
+      "-B/2 - 1 mm - a6 - tf - 21.176380902 mm"
+     ],
+     [
+      "-68.320508076 mm",
+      "-B/2 - 1 mm - a6 - tf - 26.000000000 mm"
+     ],
+     [
+      "-65.142135624 mm",
+      "-B/2 - 1 mm - a6 - tf - 30.142135624 mm"
+     ],
+     [
+      "-61.000000000 mm",
+      "-B/2 - 1 mm - a6 - tf - 33.320508076 mm"
+     ],
+     [
+      "-56.176380902 mm",
+      "-B/2 - 1 mm - a6 - tf - 35.318516526 mm"
+     ],
+     [
+      "-51.000000000 mm",
+      "-B/2 - 1 mm - a6 - tf - 36.000000000 mm"
+     ],
+     [
+      "51.000000000 mm",
+      "-B/2 - 1 mm - a6 - tf - 36.000000000 mm"
+     ],
+     [
+      "56.176380902 mm",
+      "-B/2 - 1 mm - a6 - tf - 35.318516526 mm"
+     ],
+     [
+      "61.000000000 mm",
+      "-B/2 - 1 mm - a6 - tf - 33.320508076 mm"
+     ],
+     [
+      "65.142135624 mm",
+      "-B/2 - 1 mm - a6 - tf - 30.142135624 mm"
+     ],
+     [
+      "68.320508076 mm",
+      "-B/2 - 1 mm - a6 - tf - 26.000000000 mm"
+     ],
+     [
+      "70.318516526 mm",
+      "-B/2 - 1 mm - a6 - tf - 21.176380902 mm"
+     ],
+     [
+      "71.000000000 mm",
+      "-B/2 - 1 mm - a6 - tf - 16.000000000 mm"
+     ],
+     [
+      "71.000000000 mm",
+      "-B/2 - 1 mm - a6 - tf - 0.000000000 mm"
+     ],
+     [
+      "57.000000000 mm",
+      "-B/2 - 1 mm - a6 - tf - 0.000000000 mm"
+     ],
+     [
+      "57.000000000 mm",
+      "-B/2 - 1 mm - a6 - tf - 15.000000000 mm"
+     ],
+     [
+      "56.659258263 mm",
+      "-B/2 - 1 mm - a6 - tf - 17.588190451 mm"
+     ],
+     [
+      "55.660254038 mm",
+      "-B/2 - 1 mm - a6 - tf - 20.000000000 mm"
+     ],
+     [
+      "54.071067812 mm",
+      "-B/2 - 1 mm - a6 - tf - 22.071067812 mm"
+     ],
+     [
+      "52.000000000 mm",
+      "-B/2 - 1 mm - a6 - tf - 23.660254038 mm"
+     ],
+     [
+      "49.588190451 mm",
+      "-B/2 - 1 mm - a6 - tf - 24.659258263 mm"
+     ],
+     [
+      "47.000000000 mm",
+      "-B/2 - 1 mm - a6 - tf - 25.000000000 mm"
+     ],
+     [
+      "-47.000000000 mm",
+      "-B/2 - 1 mm - a6 - tf - 25.000000000 mm"
+     ],
+     [
+      "-49.588190451 mm",
+      "-B/2 - 1 mm - a6 - tf - 24.659258263 mm"
+     ],
+     [
+      "-52.000000000 mm",
+      "-B/2 - 1 mm - a6 - tf - 23.660254038 mm"
+     ],
+     [
+      "-54.071067812 mm",
+      "-B/2 - 1 mm - a6 - tf - 22.071067812 mm"
+     ],
+     [
+      "-55.660254038 mm",
+      "-B/2 - 1 mm - a6 - tf - 20.000000000 mm"
+     ],
+     [
+      "-56.659258263 mm",
+      "-B/2 - 1 mm - a6 - tf - 17.588190451 mm"
+     ],
+     [
+      "-57.000000000 mm",
+      "-B/2 - 1 mm - a6 - tf - 15.000000000 mm"
+     ],
+     [
+      "-57.000000000 mm",
+      "-B/2 - 1 mm - a6 - tf - 0.000000000 mm"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Filament-Griff",
+    "distance": "16 mm",
+    "name": "Filament-Griff",
+    "body_name": "Filament-Griff"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "180 mm",
+    "height": "56 mm",
+    "axis": "X",
+    "name": "K Spule F 0",
+    "base": [
+     "-(nFx - 1)*36 mm + -28 mm",
+     "-B/2 - 1 mm - a6 + SL/2 - (nFy - 1)*102.5 mm",
+     "zF + 9 mm + 12 mm + 100 mm"
+    ],
+    "operation": "new",
+    "body_name": "Spule F"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "200 mm",
+    "height": "5 mm",
+    "axis": "X",
+    "name": "K Spule F 1",
+    "base": [
+     "-(nFx - 1)*36 mm + -33 mm",
+     "-B/2 - 1 mm - a6 + SL/2 - (nFy - 1)*102.5 mm",
+     "zF + 9 mm + 12 mm + 100 mm"
+    ],
+    "operation": "join",
+    "targets": [
+     "Spule F"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "200 mm",
+    "height": "5 mm",
+    "axis": "X",
+    "name": "K Spule F 2",
+    "base": [
+     "-(nFx - 1)*36 mm + 28 mm",
+     "-B/2 - 1 mm - a6 + SL/2 - (nFy - 1)*102.5 mm",
+     "zF + 9 mm + 12 mm + 100 mm"
+    ],
+    "operation": "join",
+    "targets": [
+     "Spule F"
+    ]
+   }
+  },
+  {
+   "command": "solid.pattern.rectangular",
+   "params": {
+    "bodies": [
+     "Spule F"
+    ],
+    "dir1": [
+     1,
+     0,
+     0
+    ],
+    "count1": "nFx",
+    "spacing1": "72 mm",
+    "dir2": [
+     0,
+     1,
+     0
+    ],
+    "count2": "nFy",
+    "spacing2": "205 mm",
+    "name": "R Spule F"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "zB - hx + 65 mm - 20 mm + p/2",
+    "name": "L Querträger Drybox-Schiene D"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(L/2 - p/2)",
+      "-(B/2 - p)"
+     ],
+     [
+      "-(L/2 - p/2)",
+      "B/2 - p"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(L/2 - p/2)",
+      "-(B/2 - p)"
+     ],
+     [
+      "(L/2 - p/2)",
+      "B/2 - p"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "frame.member",
+   "params": {
+    "sketch": "L Querträger Drybox-Schiene D",
+    "profile_sketch": "Profil 8 40x40 leicht",
+    "body_name": "Querträger Drybox-Schiene D",
+    "corner": "none",
+    "name": "P Querträger Drybox-Schiene D"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "-L/2 + 1 mm",
+    "name": "S Winkel Drybox-Schiene D links"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(B/2 - p - 0 mm)",
+      "(zB - hx + 65 mm - 20 mm - 0 mm)"
+     ],
+     [
+      "-(B/2 - p - 40 mm)",
+      "(zB - hx + 65 mm - 20 mm - 0 mm)"
+     ],
+     [
+      "-(B/2 - p - 40 mm)",
+      "(zB - hx + 65 mm - 20 mm - 6 mm)"
+     ],
+     [
+      "-(B/2 - p - 6 mm)",
+      "(zB - hx + 65 mm - 20 mm - 40 mm)"
+     ],
+     [
+      "-(B/2 - p - 0 mm)",
+      "(zB - hx + 65 mm - 20 mm - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(B/2 - p - 0 mm)",
+      "(zB - hx + 65 mm - 20 mm - 0 mm)"
+     ],
+     [
+      "(B/2 - p - 40 mm)",
+      "(zB - hx + 65 mm - 20 mm - 0 mm)"
+     ],
+     [
+      "(B/2 - p - 40 mm)",
+      "(zB - hx + 65 mm - 20 mm - 6 mm)"
+     ],
+     [
+      "(B/2 - p - 6 mm)",
+      "(zB - hx + 65 mm - 20 mm - 40 mm)"
+     ],
+     [
+      "(B/2 - p - 0 mm)",
+      "(zB - hx + 65 mm - 20 mm - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Winkel Drybox-Schiene D links",
+    "distance": "38 mm",
+    "name": "Winkel Drybox-Schiene D links",
+    "body_names": [
+     "Winkel Drybox-Schiene D links V",
+     "Winkel Drybox-Schiene D links H"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "L/2 - 39 mm",
+    "name": "S Winkel Drybox-Schiene D rechts"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(B/2 - p - 0 mm)",
+      "(zB - hx + 65 mm - 20 mm - 0 mm)"
+     ],
+     [
+      "-(B/2 - p - 40 mm)",
+      "(zB - hx + 65 mm - 20 mm - 0 mm)"
+     ],
+     [
+      "-(B/2 - p - 40 mm)",
+      "(zB - hx + 65 mm - 20 mm - 6 mm)"
+     ],
+     [
+      "-(B/2 - p - 6 mm)",
+      "(zB - hx + 65 mm - 20 mm - 40 mm)"
+     ],
+     [
+      "-(B/2 - p - 0 mm)",
+      "(zB - hx + 65 mm - 20 mm - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(B/2 - p - 0 mm)",
+      "(zB - hx + 65 mm - 20 mm - 0 mm)"
+     ],
+     [
+      "(B/2 - p - 40 mm)",
+      "(zB - hx + 65 mm - 20 mm - 0 mm)"
+     ],
+     [
+      "(B/2 - p - 40 mm)",
+      "(zB - hx + 65 mm - 20 mm - 6 mm)"
+     ],
+     [
+      "(B/2 - p - 6 mm)",
+      "(zB - hx + 65 mm - 20 mm - 40 mm)"
+     ],
+     [
+      "(B/2 - p - 0 mm)",
+      "(zB - hx + 65 mm - 20 mm - 40 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Winkel Drybox-Schiene D rechts",
+    "distance": "38 mm",
+    "name": "Winkel Drybox-Schiene D rechts",
+    "body_names": [
+     "Winkel Drybox-Schiene D rechts V",
+     "Winkel Drybox-Schiene D rechts H"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-(L/2 - p)",
+     "-B/2 + 2 mm",
+     "zB - hx + 65 mm - 22.5 mm"
+    ],
+    "length": "sp",
+    "width": "SL",
+    "height": "45 mm",
+    "body_name": "Vollauszug Drybox D links",
+    "operation": "new",
+    "name": "K Vollauszug Drybox D links"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "wb/2",
+     "-B/2 + 2 mm",
+     "zB - hx + 65 mm - 22.5 mm"
+    ],
+    "length": "sp",
+    "width": "SL",
+    "height": "45 mm",
+    "body_name": "Vollauszug Drybox D rechts",
+    "operation": "new",
+    "name": "K Vollauszug Drybox D rechts"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-L/2 - ts + fs",
+     "-B/2 - 1 mm - a7 - tf",
+     "zU"
+    ],
+    "length": "L + 2*ts - 2*fs",
+    "width": "tf",
+    "height": "hS - 3 mm - (zU)",
+    "body_name": "Drybox-Schublade D Front",
+    "operation": "new",
+    "name": "K Drybox-Schublade D Front"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-wb/2",
+     "-B/2 - 1 mm - a7",
+     "zB - hx + 9 mm"
+    ],
+    "length": "wb",
+    "width": "SL",
+    "height": "12 mm",
+    "body_name": "Drybox-Schublade D Boden",
+    "operation": "new",
+    "name": "K Drybox-Schublade D Boden"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-wb/2",
+     "-B/2 - 1 mm - a7",
+     "zB - hx + 9 mm + 12 mm"
+    ],
+    "length": "tb",
+    "width": "SL",
+    "height": "88 mm",
+    "body_name": "Drybox-Schublade D links",
+    "operation": "new",
+    "name": "K Drybox-Schublade D links"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "wb/2 - tb",
+     "-B/2 - 1 mm - a7",
+     "zB - hx + 9 mm + 12 mm"
+    ],
+    "length": "tb",
+    "width": "SL",
+    "height": "88 mm",
+    "body_name": "Drybox-Schublade D rechts",
+    "operation": "new",
+    "name": "K Drybox-Schublade D rechts"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-wb/2 + tb",
+     "-B/2 - 1 mm - a7",
+     "zB - hx + 9 mm + 12 mm"
+    ],
+    "length": "wb - 2*tb",
+    "width": "tb",
+    "height": "88 mm",
+    "body_name": "Drybox-Schublade D vorn",
+    "operation": "new",
+    "name": "K Drybox-Schublade D vorn"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-wb/2 + tb",
+     "-B/2 - 1 mm - a7 + SL - tb",
+     "zB - hx + 9 mm + 12 mm"
+    ],
+    "length": "wb - 2*tb",
+    "width": "tb",
+    "height": "88 mm",
+    "body_name": "Drybox-Schublade D hinten",
+    "operation": "new",
+    "name": "K Drybox-Schublade D hinten"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "zB - hx + 65 mm - 8 mm",
+    "name": "S Drybox-Griff D"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-71.000000000 mm",
+      "-B/2 - 1 mm - a7 - tf - 0.000000000 mm"
+     ],
+     [
+      "-71.000000000 mm",
+      "-B/2 - 1 mm - a7 - tf - 16.000000000 mm"
+     ],
+     [
+      "-70.318516526 mm",
+      "-B/2 - 1 mm - a7 - tf - 21.176380902 mm"
+     ],
+     [
+      "-68.320508076 mm",
+      "-B/2 - 1 mm - a7 - tf - 26.000000000 mm"
+     ],
+     [
+      "-65.142135624 mm",
+      "-B/2 - 1 mm - a7 - tf - 30.142135624 mm"
+     ],
+     [
+      "-61.000000000 mm",
+      "-B/2 - 1 mm - a7 - tf - 33.320508076 mm"
+     ],
+     [
+      "-56.176380902 mm",
+      "-B/2 - 1 mm - a7 - tf - 35.318516526 mm"
+     ],
+     [
+      "-51.000000000 mm",
+      "-B/2 - 1 mm - a7 - tf - 36.000000000 mm"
+     ],
+     [
+      "51.000000000 mm",
+      "-B/2 - 1 mm - a7 - tf - 36.000000000 mm"
+     ],
+     [
+      "56.176380902 mm",
+      "-B/2 - 1 mm - a7 - tf - 35.318516526 mm"
+     ],
+     [
+      "61.000000000 mm",
+      "-B/2 - 1 mm - a7 - tf - 33.320508076 mm"
+     ],
+     [
+      "65.142135624 mm",
+      "-B/2 - 1 mm - a7 - tf - 30.142135624 mm"
+     ],
+     [
+      "68.320508076 mm",
+      "-B/2 - 1 mm - a7 - tf - 26.000000000 mm"
+     ],
+     [
+      "70.318516526 mm",
+      "-B/2 - 1 mm - a7 - tf - 21.176380902 mm"
+     ],
+     [
+      "71.000000000 mm",
+      "-B/2 - 1 mm - a7 - tf - 16.000000000 mm"
+     ],
+     [
+      "71.000000000 mm",
+      "-B/2 - 1 mm - a7 - tf - 0.000000000 mm"
+     ],
+     [
+      "57.000000000 mm",
+      "-B/2 - 1 mm - a7 - tf - 0.000000000 mm"
+     ],
+     [
+      "57.000000000 mm",
+      "-B/2 - 1 mm - a7 - tf - 15.000000000 mm"
+     ],
+     [
+      "56.659258263 mm",
+      "-B/2 - 1 mm - a7 - tf - 17.588190451 mm"
+     ],
+     [
+      "55.660254038 mm",
+      "-B/2 - 1 mm - a7 - tf - 20.000000000 mm"
+     ],
+     [
+      "54.071067812 mm",
+      "-B/2 - 1 mm - a7 - tf - 22.071067812 mm"
+     ],
+     [
+      "52.000000000 mm",
+      "-B/2 - 1 mm - a7 - tf - 23.660254038 mm"
+     ],
+     [
+      "49.588190451 mm",
+      "-B/2 - 1 mm - a7 - tf - 24.659258263 mm"
+     ],
+     [
+      "47.000000000 mm",
+      "-B/2 - 1 mm - a7 - tf - 25.000000000 mm"
+     ],
+     [
+      "-47.000000000 mm",
+      "-B/2 - 1 mm - a7 - tf - 25.000000000 mm"
+     ],
+     [
+      "-49.588190451 mm",
+      "-B/2 - 1 mm - a7 - tf - 24.659258263 mm"
+     ],
+     [
+      "-52.000000000 mm",
+      "-B/2 - 1 mm - a7 - tf - 23.660254038 mm"
+     ],
+     [
+      "-54.071067812 mm",
+      "-B/2 - 1 mm - a7 - tf - 22.071067812 mm"
+     ],
+     [
+      "-55.660254038 mm",
+      "-B/2 - 1 mm - a7 - tf - 20.000000000 mm"
+     ],
+     [
+      "-56.659258263 mm",
+      "-B/2 - 1 mm - a7 - tf - 17.588190451 mm"
+     ],
+     [
+      "-57.000000000 mm",
+      "-B/2 - 1 mm - a7 - tf - 15.000000000 mm"
+     ],
+     [
+      "-57.000000000 mm",
+      "-B/2 - 1 mm - a7 - tf - 0.000000000 mm"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Drybox-Griff D",
+    "distance": "16 mm",
+    "name": "Drybox-Griff D",
+    "body_name": "Drybox-Griff D"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "-(nX - 1)*46.5 mm - 45.5 mm",
+    "name": "S Drybox D"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-B/2 - 1 mm - a7 + SL/2 - (nY - 1)*112 mm + -110.000000000 mm",
+      "zB - hx + 9 mm + 12 mm + 0.000000000 mm"
+     ],
+     [
+      "-B/2 - 1 mm - a7 + SL/2 - (nY - 1)*112 mm + 110.000000000 mm",
+      "zB - hx + 9 mm + 12 mm + 0.000000000 mm"
+     ],
+     [
+      "-B/2 - 1 mm - a7 + SL/2 - (nY - 1)*112 mm + 110.000000000 mm",
+      "zB - hx + 9 mm + 12 mm + 109.000000000 mm"
+     ],
+     [
+      "-B/2 - 1 mm - a7 + SL/2 - (nY - 1)*112 mm + 109.058934751 mm",
+      "zB - hx + 9 mm + 12 mm + 123.357881144 mm"
+     ],
+     [
+      "-B/2 - 1 mm - a7 + SL/2 - (nY - 1)*112 mm + 106.251840892 mm",
+      "zB - hx + 9 mm + 12 mm + 137.470094961 mm"
+     ],
+     [
+      "-B/2 - 1 mm - a7 + SL/2 - (nY - 1)*112 mm + 101.626748576 mm",
+      "zB - hx + 9 mm + 12 mm + 151.095177560 mm"
+     ],
+     [
+      "-B/2 - 1 mm - a7 + SL/2 - (nY - 1)*112 mm + 95.262794416 mm",
+      "zB - hx + 9 mm + 12 mm + 164.000000000 mm"
+     ],
+     [
+      "-B/2 - 1 mm - a7 + SL/2 - (nY - 1)*112 mm + 87.268867432 mm",
+      "zB - hx + 9 mm + 12 mm + 175.963757191 mm"
+     ],
+     [
+      "-B/2 - 1 mm - a7 + SL/2 - (nY - 1)*112 mm + 77.781745931 mm",
+      "zB - hx + 9 mm + 12 mm + 186.781745931 mm"
+     ],
+     [
+      "-B/2 - 1 mm - a7 + SL/2 - (nY - 1)*112 mm + 66.963757191 mm",
+      "zB - hx + 9 mm + 12 mm + 196.268867432 mm"
+     ],
+     [
+      "-B/2 - 1 mm - a7 + SL/2 - (nY - 1)*112 mm + 55.000000000 mm",
+      "zB - hx + 9 mm + 12 mm + 204.262794416 mm"
+     ],
+     [
+      "-B/2 - 1 mm - a7 + SL/2 - (nY - 1)*112 mm + 42.095177560 mm",
+      "zB - hx + 9 mm + 12 mm + 210.626748576 mm"
+     ],
+     [
+      "-B/2 - 1 mm - a7 + SL/2 - (nY - 1)*112 mm + 28.470094961 mm",
+      "zB - hx + 9 mm + 12 mm + 215.251840892 mm"
+     ],
+     [
+      "-B/2 - 1 mm - a7 + SL/2 - (nY - 1)*112 mm + 14.357881144 mm",
+      "zB - hx + 9 mm + 12 mm + 218.058934751 mm"
+     ],
+     [
+      "-B/2 - 1 mm - a7 + SL/2 - (nY - 1)*112 mm + 0.000000000 mm",
+      "zB - hx + 9 mm + 12 mm + 219.000000000 mm"
+     ],
+     [
+      "-B/2 - 1 mm - a7 + SL/2 - (nY - 1)*112 mm + -14.357881144 mm",
+      "zB - hx + 9 mm + 12 mm + 218.058934751 mm"
+     ],
+     [
+      "-B/2 - 1 mm - a7 + SL/2 - (nY - 1)*112 mm + -28.470094961 mm",
+      "zB - hx + 9 mm + 12 mm + 215.251840892 mm"
+     ],
+     [
+      "-B/2 - 1 mm - a7 + SL/2 - (nY - 1)*112 mm + -42.095177560 mm",
+      "zB - hx + 9 mm + 12 mm + 210.626748576 mm"
+     ],
+     [
+      "-B/2 - 1 mm - a7 + SL/2 - (nY - 1)*112 mm + -55.000000000 mm",
+      "zB - hx + 9 mm + 12 mm + 204.262794416 mm"
+     ],
+     [
+      "-B/2 - 1 mm - a7 + SL/2 - (nY - 1)*112 mm + -66.963757191 mm",
+      "zB - hx + 9 mm + 12 mm + 196.268867432 mm"
+     ],
+     [
+      "-B/2 - 1 mm - a7 + SL/2 - (nY - 1)*112 mm + -77.781745931 mm",
+      "zB - hx + 9 mm + 12 mm + 186.781745931 mm"
+     ],
+     [
+      "-B/2 - 1 mm - a7 + SL/2 - (nY - 1)*112 mm + -87.268867432 mm",
+      "zB - hx + 9 mm + 12 mm + 175.963757191 mm"
+     ],
+     [
+      "-B/2 - 1 mm - a7 + SL/2 - (nY - 1)*112 mm + -95.262794416 mm",
+      "zB - hx + 9 mm + 12 mm + 164.000000000 mm"
+     ],
+     [
+      "-B/2 - 1 mm - a7 + SL/2 - (nY - 1)*112 mm + -101.626748576 mm",
+      "zB - hx + 9 mm + 12 mm + 151.095177560 mm"
+     ],
+     [
+      "-B/2 - 1 mm - a7 + SL/2 - (nY - 1)*112 mm + -106.251840892 mm",
+      "zB - hx + 9 mm + 12 mm + 137.470094961 mm"
+     ],
+     [
+      "-B/2 - 1 mm - a7 + SL/2 - (nY - 1)*112 mm + -109.058934751 mm",
+      "zB - hx + 9 mm + 12 mm + 123.357881144 mm"
+     ],
+     [
+      "-B/2 - 1 mm - a7 + SL/2 - (nY - 1)*112 mm + -110.000000000 mm",
+      "zB - hx + 9 mm + 12 mm + 109.000000000 mm"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "-B/2 - 1 mm - a7 + SL/2 - (nY - 1)*112 mm",
+     "zB - hx + 9 mm + 12 mm + 109 mm"
+    ],
+    "radius": "23.5 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Drybox D",
+    "distance": "91 mm",
+    "name": "Drybox D",
+    "body_name": "Drybox D"
+   }
+  },
+  {
+   "command": "solid.pattern.rectangular",
+   "params": {
+    "bodies": [
+     "Drybox D"
+    ],
+    "dir1": [
+     1,
+     0,
+     0
+    ],
+    "count1": "nX",
+    "spacing1": "93 mm",
+    "dir2": [
+     0,
+     1,
+     0
+    ],
+    "count2": "nY",
+    "spacing2": "224 mm",
+    "name": "R Drybox D"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
     "offset": "H + hu + p/2",
     "name": "L Längsträger Haube"
    }
@@ -10810,6 +12755,1738 @@
    }
   },
   {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-L/2 + 31 mm",
+     "-B/2 - gd - ta",
+     "hS - 1 mm - fo*(tp + 14 mm)"
+    ],
+    "length": "L/2 - 32.5 mm",
+    "width": "ta",
+    "height": "zO + 15 mm - (hS - 1 mm - fo*(tp + 14 mm))",
+    "body_name": "Tür Fach links",
+    "operation": "new",
+    "name": "K Tür Fach links"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "1.5 mm",
+     "-B/2 - gd - ta",
+     "hS - 1 mm - fo*(tp + 14 mm)"
+    ],
+    "length": "L/2 - 32.5 mm",
+    "width": "ta",
+    "height": "zO + 15 mm - (hS - 1 mm - fo*(tp + 14 mm))",
+    "body_name": "Tür Fach rechts",
+    "operation": "new",
+    "name": "K Tür Fach rechts"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "hS - 1 mm - fo*(tp + 14 mm) + 30 mm + 0 mm",
+    "name": "S Scharnier Fach links 1 Pfosten"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(L/2 - 3.000000000 mm)",
+      "-B/2 - 0 mm"
+     ],
+     [
+      "-(L/2 - 25.000000000 mm)",
+      "-B/2 - 0 mm"
+     ],
+     [
+      "-(L/2 - 25.000000000 mm)",
+      "-B/2 - 5 mm"
+     ],
+     [
+      "-(L/2 - 28.000000000 mm)",
+      "-B/2 - 8 mm"
+     ],
+     [
+      "-(L/2 - 28.000000038 mm)",
+      "-B/2 - 2.022774401 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 29.269267476 mm)",
+      "-B/2 - 1.394770078 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 30.644418376 mm)",
+      "-B/2 - 1.056555263 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 32.060180127 mm)",
+      "-B/2 - 1.024183586 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 33.449352490 mm)",
+      "-B/2 - 1.299191595 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 34.745997314 mm)",
+      "-B/2 - 1.868525820 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 35.888568340 mm)",
+      "-B/2 - 2.705162367 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 36.822832540 mm)",
+      "-B/2 - 3.769389628 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 37.504444336 mm)",
+      "-B/2 - 5.010693225 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 37.901050489 mm)",
+      "-B/2 - 6.370153713 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 37.993825781 mm)",
+      "-B/2 - 7.783243238 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 37.778366557 mm)",
+      "-B/2 - 9.182888401 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 37.264899760 mm)",
+      "-B/2 - 10.502653952 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 36.477797492 mm)",
+      "-B/2 - 11.679896187 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 35.454420176 mm)",
+      "-B/2 - 12.658736383 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 34.243343218 mm)",
+      "-B/2 - 13.392713126 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 32.902051330 mm)",
+      "-B/2 - 13.846987637 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 31.494209980 mm)",
+      "-B/2 - 13.999997421 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 30.086643458 mm)",
+      "-B/2 - 13.844479749 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 28.746163009 mm)",
+      "-B/2 - 13.387816389 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 27.536395584 mm)",
+      "-B/2 - 12.651683223 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 26.514763739 mm)",
+      "-B/2 - 11.671021389 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.729760029 mm)",
+      "-B/2 - 10.492378765 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.218645267 mm)",
+      "-B/2 - 9.171700545 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.005679915 mm)",
+      "-B/2 - 7.771673753 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.100972539 mm)",
+      "-B/2 - 6.358751754 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.500000002 mm)",
+      "-B/2 - 4.999999995 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.500000000 mm)",
+      "-B/2 - 12.5 mm"
+     ],
+     [
+      "-(L/2 - 3.000000000 mm)",
+      "-B/2 - 12.5 mm"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Scharnier Fach links 1 Pfosten",
+    "distance": "34 mm",
+    "name": "Scharnier Fach links 1 Pfosten",
+    "body_name": "Scharnier Fach links 1 Pfosten"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "hS - 1 mm - fo*(tp + 14 mm) + 30 mm + 35 mm",
+    "name": "S Scharnier Fach links 1 Tür"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(L/2 - 31.000000000 mm)",
+      "-B/2 - 0.000000000 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 76.000000000 mm)",
+      "-B/2 - 0.000000000 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 76.000000000 mm)",
+      "-B/2 - 6.000000000 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 37.824555341 mm)",
+      "-B/2 - 6.000000088 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 37.997174829 mm)",
+      "-B/2 - 7.308377330 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 37.901964854 mm)",
+      "-B/2 - 8.624653728 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 37.542850206 mm)",
+      "-B/2 - 9.894569145 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 36.934634470 mm)",
+      "-B/2 - 11.065774555 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 36.102389789 mm)",
+      "-B/2 - 12.089990004 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 35.080423326 mm)",
+      "-B/2 - 12.924994821 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 33.910863043 mm)",
+      "-B/2 - 13.536368062 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 32.641921081 mm)",
+      "-B/2 - 13.898907426 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 31.325906333 mm)",
+      "-B/2 - 13.997668151 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 30.017068154 mm)",
+      "-B/2 - 13.828579077 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 28.769360057 mm)",
+      "-B/2 - 13.398610472 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 27.634215628 mm)",
+      "-B/2 - 12.725486694 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 26.658428301 mm)",
+      "-B/2 - 11.836955555 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.882222419 mm)",
+      "-B/2 - 10.769644483 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.337595089 mm)",
+      "-B/2 - 9.567550657 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.046997186 mm)",
+      "-B/2 - 8.280227327 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.022407866 mm)",
+      "-B/2 - 6.960741117 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.264840761 mm)",
+      "-B/2 - 5.663484478 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.764302193 mm)",
+      "-B/2 - 4.441933508 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 26.500203140 mm)",
+      "-B/2 - 3.346443529 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 27.442207960 mm)",
+      "-B/2 - 2.422173323 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 28.551484908 mm)",
+      "-B/2 - 1.707223571 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 29.782306871 mm)",
+      "-B/2 - 1.231066254 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 31.083936352 mm)",
+      "-B/2 - 1.013329742 mm - gd - ta"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Scharnier Fach links 1 Tür",
+    "distance": "26 mm",
+    "name": "Scharnier Fach links 1 Tür",
+    "body_name": "Scharnier Fach links 1 Tür"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "zO + 15 mm - 91 mm + 0 mm",
+    "name": "S Scharnier Fach links 2 Pfosten"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(L/2 - 3.000000000 mm)",
+      "-B/2 - 0 mm"
+     ],
+     [
+      "-(L/2 - 25.000000000 mm)",
+      "-B/2 - 0 mm"
+     ],
+     [
+      "-(L/2 - 25.000000000 mm)",
+      "-B/2 - 5 mm"
+     ],
+     [
+      "-(L/2 - 28.000000000 mm)",
+      "-B/2 - 8 mm"
+     ],
+     [
+      "-(L/2 - 28.000000038 mm)",
+      "-B/2 - 2.022774401 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 29.269267476 mm)",
+      "-B/2 - 1.394770078 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 30.644418376 mm)",
+      "-B/2 - 1.056555263 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 32.060180127 mm)",
+      "-B/2 - 1.024183586 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 33.449352490 mm)",
+      "-B/2 - 1.299191595 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 34.745997314 mm)",
+      "-B/2 - 1.868525820 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 35.888568340 mm)",
+      "-B/2 - 2.705162367 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 36.822832540 mm)",
+      "-B/2 - 3.769389628 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 37.504444336 mm)",
+      "-B/2 - 5.010693225 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 37.901050489 mm)",
+      "-B/2 - 6.370153713 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 37.993825781 mm)",
+      "-B/2 - 7.783243238 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 37.778366557 mm)",
+      "-B/2 - 9.182888401 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 37.264899760 mm)",
+      "-B/2 - 10.502653952 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 36.477797492 mm)",
+      "-B/2 - 11.679896187 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 35.454420176 mm)",
+      "-B/2 - 12.658736383 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 34.243343218 mm)",
+      "-B/2 - 13.392713126 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 32.902051330 mm)",
+      "-B/2 - 13.846987637 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 31.494209980 mm)",
+      "-B/2 - 13.999997421 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 30.086643458 mm)",
+      "-B/2 - 13.844479749 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 28.746163009 mm)",
+      "-B/2 - 13.387816389 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 27.536395584 mm)",
+      "-B/2 - 12.651683223 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 26.514763739 mm)",
+      "-B/2 - 11.671021389 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.729760029 mm)",
+      "-B/2 - 10.492378765 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.218645267 mm)",
+      "-B/2 - 9.171700545 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.005679915 mm)",
+      "-B/2 - 7.771673753 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.100972539 mm)",
+      "-B/2 - 6.358751754 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.500000002 mm)",
+      "-B/2 - 4.999999995 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.500000000 mm)",
+      "-B/2 - 12.5 mm"
+     ],
+     [
+      "-(L/2 - 3.000000000 mm)",
+      "-B/2 - 12.5 mm"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Scharnier Fach links 2 Pfosten",
+    "distance": "34 mm",
+    "name": "Scharnier Fach links 2 Pfosten",
+    "body_name": "Scharnier Fach links 2 Pfosten"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "zO + 15 mm - 91 mm + 35 mm",
+    "name": "S Scharnier Fach links 2 Tür"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(L/2 - 31.000000000 mm)",
+      "-B/2 - 0.000000000 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 76.000000000 mm)",
+      "-B/2 - 0.000000000 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 76.000000000 mm)",
+      "-B/2 - 6.000000000 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 37.824555341 mm)",
+      "-B/2 - 6.000000088 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 37.997174829 mm)",
+      "-B/2 - 7.308377330 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 37.901964854 mm)",
+      "-B/2 - 8.624653728 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 37.542850206 mm)",
+      "-B/2 - 9.894569145 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 36.934634470 mm)",
+      "-B/2 - 11.065774555 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 36.102389789 mm)",
+      "-B/2 - 12.089990004 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 35.080423326 mm)",
+      "-B/2 - 12.924994821 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 33.910863043 mm)",
+      "-B/2 - 13.536368062 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 32.641921081 mm)",
+      "-B/2 - 13.898907426 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 31.325906333 mm)",
+      "-B/2 - 13.997668151 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 30.017068154 mm)",
+      "-B/2 - 13.828579077 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 28.769360057 mm)",
+      "-B/2 - 13.398610472 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 27.634215628 mm)",
+      "-B/2 - 12.725486694 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 26.658428301 mm)",
+      "-B/2 - 11.836955555 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.882222419 mm)",
+      "-B/2 - 10.769644483 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.337595089 mm)",
+      "-B/2 - 9.567550657 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.046997186 mm)",
+      "-B/2 - 8.280227327 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.022407866 mm)",
+      "-B/2 - 6.960741117 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.264840761 mm)",
+      "-B/2 - 5.663484478 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 25.764302193 mm)",
+      "-B/2 - 4.441933508 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 26.500203140 mm)",
+      "-B/2 - 3.346443529 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 27.442207960 mm)",
+      "-B/2 - 2.422173323 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 28.551484908 mm)",
+      "-B/2 - 1.707223571 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 29.782306871 mm)",
+      "-B/2 - 1.231066254 mm - gd - ta"
+     ],
+     [
+      "-(L/2 - 31.083936352 mm)",
+      "-B/2 - 1.013329742 mm - gd - ta"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Scharnier Fach links 2 Tür",
+    "distance": "26 mm",
+    "name": "Scharnier Fach links 2 Tür",
+    "body_name": "Scharnier Fach links 2 Tür"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "hS - 1 mm - fo*(tp + 14 mm) + 30 mm + 0 mm",
+    "name": "S Scharnier Fach rechts 1 Pfosten"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(L/2 - 3.000000000 mm)",
+      "-B/2 - 0 mm"
+     ],
+     [
+      "(L/2 - 25.000000000 mm)",
+      "-B/2 - 0 mm"
+     ],
+     [
+      "(L/2 - 25.000000000 mm)",
+      "-B/2 - 5 mm"
+     ],
+     [
+      "(L/2 - 28.000000000 mm)",
+      "-B/2 - 8 mm"
+     ],
+     [
+      "(L/2 - 28.000000038 mm)",
+      "-B/2 - 2.022774401 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 29.269267476 mm)",
+      "-B/2 - 1.394770078 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 30.644418376 mm)",
+      "-B/2 - 1.056555263 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 32.060180127 mm)",
+      "-B/2 - 1.024183586 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 33.449352490 mm)",
+      "-B/2 - 1.299191595 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 34.745997314 mm)",
+      "-B/2 - 1.868525820 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 35.888568340 mm)",
+      "-B/2 - 2.705162367 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 36.822832540 mm)",
+      "-B/2 - 3.769389628 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 37.504444336 mm)",
+      "-B/2 - 5.010693225 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 37.901050489 mm)",
+      "-B/2 - 6.370153713 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 37.993825781 mm)",
+      "-B/2 - 7.783243238 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 37.778366557 mm)",
+      "-B/2 - 9.182888401 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 37.264899760 mm)",
+      "-B/2 - 10.502653952 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 36.477797492 mm)",
+      "-B/2 - 11.679896187 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 35.454420176 mm)",
+      "-B/2 - 12.658736383 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 34.243343218 mm)",
+      "-B/2 - 13.392713126 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 32.902051330 mm)",
+      "-B/2 - 13.846987637 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 31.494209980 mm)",
+      "-B/2 - 13.999997421 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 30.086643458 mm)",
+      "-B/2 - 13.844479749 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 28.746163009 mm)",
+      "-B/2 - 13.387816389 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 27.536395584 mm)",
+      "-B/2 - 12.651683223 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 26.514763739 mm)",
+      "-B/2 - 11.671021389 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 25.729760029 mm)",
+      "-B/2 - 10.492378765 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 25.218645267 mm)",
+      "-B/2 - 9.171700545 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 25.005679915 mm)",
+      "-B/2 - 7.771673753 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 25.100972539 mm)",
+      "-B/2 - 6.358751754 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 25.500000002 mm)",
+      "-B/2 - 4.999999995 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 25.500000000 mm)",
+      "-B/2 - 12.5 mm"
+     ],
+     [
+      "(L/2 - 3.000000000 mm)",
+      "-B/2 - 12.5 mm"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Scharnier Fach rechts 1 Pfosten",
+    "distance": "34 mm",
+    "name": "Scharnier Fach rechts 1 Pfosten",
+    "body_name": "Scharnier Fach rechts 1 Pfosten"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "hS - 1 mm - fo*(tp + 14 mm) + 30 mm + 35 mm",
+    "name": "S Scharnier Fach rechts 1 Tür"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(L/2 - 31.000000000 mm)",
+      "-B/2 - 0.000000000 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 76.000000000 mm)",
+      "-B/2 - 0.000000000 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 76.000000000 mm)",
+      "-B/2 - 6.000000000 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 37.824555341 mm)",
+      "-B/2 - 6.000000088 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 37.997174829 mm)",
+      "-B/2 - 7.308377330 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 37.901964854 mm)",
+      "-B/2 - 8.624653728 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 37.542850206 mm)",
+      "-B/2 - 9.894569145 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 36.934634470 mm)",
+      "-B/2 - 11.065774555 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 36.102389789 mm)",
+      "-B/2 - 12.089990004 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 35.080423326 mm)",
+      "-B/2 - 12.924994821 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 33.910863043 mm)",
+      "-B/2 - 13.536368062 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 32.641921081 mm)",
+      "-B/2 - 13.898907426 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 31.325906333 mm)",
+      "-B/2 - 13.997668151 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 30.017068154 mm)",
+      "-B/2 - 13.828579077 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 28.769360057 mm)",
+      "-B/2 - 13.398610472 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 27.634215628 mm)",
+      "-B/2 - 12.725486694 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 26.658428301 mm)",
+      "-B/2 - 11.836955555 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 25.882222419 mm)",
+      "-B/2 - 10.769644483 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 25.337595089 mm)",
+      "-B/2 - 9.567550657 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 25.046997186 mm)",
+      "-B/2 - 8.280227327 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 25.022407866 mm)",
+      "-B/2 - 6.960741117 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 25.264840761 mm)",
+      "-B/2 - 5.663484478 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 25.764302193 mm)",
+      "-B/2 - 4.441933508 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 26.500203140 mm)",
+      "-B/2 - 3.346443529 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 27.442207960 mm)",
+      "-B/2 - 2.422173323 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 28.551484908 mm)",
+      "-B/2 - 1.707223571 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 29.782306871 mm)",
+      "-B/2 - 1.231066254 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 31.083936352 mm)",
+      "-B/2 - 1.013329742 mm - gd - ta"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Scharnier Fach rechts 1 Tür",
+    "distance": "26 mm",
+    "name": "Scharnier Fach rechts 1 Tür",
+    "body_name": "Scharnier Fach rechts 1 Tür"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "zO + 15 mm - 91 mm + 0 mm",
+    "name": "S Scharnier Fach rechts 2 Pfosten"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(L/2 - 3.000000000 mm)",
+      "-B/2 - 0 mm"
+     ],
+     [
+      "(L/2 - 25.000000000 mm)",
+      "-B/2 - 0 mm"
+     ],
+     [
+      "(L/2 - 25.000000000 mm)",
+      "-B/2 - 5 mm"
+     ],
+     [
+      "(L/2 - 28.000000000 mm)",
+      "-B/2 - 8 mm"
+     ],
+     [
+      "(L/2 - 28.000000038 mm)",
+      "-B/2 - 2.022774401 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 29.269267476 mm)",
+      "-B/2 - 1.394770078 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 30.644418376 mm)",
+      "-B/2 - 1.056555263 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 32.060180127 mm)",
+      "-B/2 - 1.024183586 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 33.449352490 mm)",
+      "-B/2 - 1.299191595 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 34.745997314 mm)",
+      "-B/2 - 1.868525820 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 35.888568340 mm)",
+      "-B/2 - 2.705162367 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 36.822832540 mm)",
+      "-B/2 - 3.769389628 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 37.504444336 mm)",
+      "-B/2 - 5.010693225 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 37.901050489 mm)",
+      "-B/2 - 6.370153713 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 37.993825781 mm)",
+      "-B/2 - 7.783243238 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 37.778366557 mm)",
+      "-B/2 - 9.182888401 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 37.264899760 mm)",
+      "-B/2 - 10.502653952 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 36.477797492 mm)",
+      "-B/2 - 11.679896187 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 35.454420176 mm)",
+      "-B/2 - 12.658736383 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 34.243343218 mm)",
+      "-B/2 - 13.392713126 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 32.902051330 mm)",
+      "-B/2 - 13.846987637 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 31.494209980 mm)",
+      "-B/2 - 13.999997421 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 30.086643458 mm)",
+      "-B/2 - 13.844479749 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 28.746163009 mm)",
+      "-B/2 - 13.387816389 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 27.536395584 mm)",
+      "-B/2 - 12.651683223 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 26.514763739 mm)",
+      "-B/2 - 11.671021389 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 25.729760029 mm)",
+      "-B/2 - 10.492378765 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 25.218645267 mm)",
+      "-B/2 - 9.171700545 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 25.005679915 mm)",
+      "-B/2 - 7.771673753 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 25.100972539 mm)",
+      "-B/2 - 6.358751754 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 25.500000002 mm)",
+      "-B/2 - 4.999999995 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 25.500000000 mm)",
+      "-B/2 - 12.5 mm"
+     ],
+     [
+      "(L/2 - 3.000000000 mm)",
+      "-B/2 - 12.5 mm"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Scharnier Fach rechts 2 Pfosten",
+    "distance": "34 mm",
+    "name": "Scharnier Fach rechts 2 Pfosten",
+    "body_name": "Scharnier Fach rechts 2 Pfosten"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "zO + 15 mm - 91 mm + 35 mm",
+    "name": "S Scharnier Fach rechts 2 Tür"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(L/2 - 31.000000000 mm)",
+      "-B/2 - 0.000000000 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 76.000000000 mm)",
+      "-B/2 - 0.000000000 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 76.000000000 mm)",
+      "-B/2 - 6.000000000 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 37.824555341 mm)",
+      "-B/2 - 6.000000088 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 37.997174829 mm)",
+      "-B/2 - 7.308377330 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 37.901964854 mm)",
+      "-B/2 - 8.624653728 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 37.542850206 mm)",
+      "-B/2 - 9.894569145 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 36.934634470 mm)",
+      "-B/2 - 11.065774555 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 36.102389789 mm)",
+      "-B/2 - 12.089990004 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 35.080423326 mm)",
+      "-B/2 - 12.924994821 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 33.910863043 mm)",
+      "-B/2 - 13.536368062 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 32.641921081 mm)",
+      "-B/2 - 13.898907426 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 31.325906333 mm)",
+      "-B/2 - 13.997668151 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 30.017068154 mm)",
+      "-B/2 - 13.828579077 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 28.769360057 mm)",
+      "-B/2 - 13.398610472 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 27.634215628 mm)",
+      "-B/2 - 12.725486694 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 26.658428301 mm)",
+      "-B/2 - 11.836955555 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 25.882222419 mm)",
+      "-B/2 - 10.769644483 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 25.337595089 mm)",
+      "-B/2 - 9.567550657 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 25.046997186 mm)",
+      "-B/2 - 8.280227327 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 25.022407866 mm)",
+      "-B/2 - 6.960741117 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 25.264840761 mm)",
+      "-B/2 - 5.663484478 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 25.764302193 mm)",
+      "-B/2 - 4.441933508 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 26.500203140 mm)",
+      "-B/2 - 3.346443529 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 27.442207960 mm)",
+      "-B/2 - 2.422173323 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 28.551484908 mm)",
+      "-B/2 - 1.707223571 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 29.782306871 mm)",
+      "-B/2 - 1.231066254 mm - gd - ta"
+     ],
+     [
+      "(L/2 - 31.083936352 mm)",
+      "-B/2 - 1.013329742 mm - gd - ta"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Scharnier Fach rechts 2 Tür",
+    "distance": "26 mm",
+    "name": "Scharnier Fach rechts 2 Tür",
+    "body_name": "Scharnier Fach rechts 2 Tür"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "-44 mm",
+    "name": "S Türgriff Fach links"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-B/2 - gd - ta - 0.000000000 mm",
+      "(hS - 1 mm - fo*(tp + 14 mm) + zO + 15 mm)/2 + -71.000000000 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 16.000000000 mm",
+      "(hS - 1 mm - fo*(tp + 14 mm) + zO + 15 mm)/2 + -71.000000000 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 21.176380902 mm",
+      "(hS - 1 mm - fo*(tp + 14 mm) + zO + 15 mm)/2 + -70.318516526 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 26.000000000 mm",
+      "(hS - 1 mm - fo*(tp + 14 mm) + zO + 15 mm)/2 + -68.320508076 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 30.142135624 mm",
+      "(hS - 1 mm - fo*(tp + 14 mm) + zO + 15 mm)/2 + -65.142135624 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 33.320508076 mm",
+      "(hS - 1 mm - fo*(tp + 14 mm) + zO + 15 mm)/2 + -61.000000000 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 35.318516526 mm",
+      "(hS - 1 mm - fo*(tp + 14 mm) + zO + 15 mm)/2 + -56.176380902 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 36.000000000 mm",
+      "(hS - 1 mm - fo*(tp + 14 mm) + zO + 15 mm)/2 + -51.000000000 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 36.000000000 mm",
+      "(hS - 1 mm - fo*(tp + 14 mm) + zO + 15 mm)/2 + 51.000000000 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 35.318516526 mm",
+      "(hS - 1 mm - fo*(tp + 14 mm) + zO + 15 mm)/2 + 56.176380902 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 33.320508076 mm",
+      "(hS - 1 mm - fo*(tp + 14 mm) + zO + 15 mm)/2 + 61.000000000 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 30.142135624 mm",
+      "(hS - 1 mm - fo*(tp + 14 mm) + zO + 15 mm)/2 + 65.142135624 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 26.000000000 mm",
+      "(hS - 1 mm - fo*(tp + 14 mm) + zO + 15 mm)/2 + 68.320508076 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 21.176380902 mm",
+      "(hS - 1 mm - fo*(tp + 14 mm) + zO + 15 mm)/2 + 70.318516526 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 16.000000000 mm",
+      "(hS - 1 mm - fo*(tp + 14 mm) + zO + 15 mm)/2 + 71.000000000 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 0.000000000 mm",
+      "(hS - 1 mm - fo*(tp + 14 mm) + zO + 15 mm)/2 + 71.000000000 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 0.000000000 mm",
+      "(hS - 1 mm - fo*(tp + 14 mm) + zO + 15 mm)/2 + 57.000000000 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 15.000000000 mm",
+      "(hS - 1 mm - fo*(tp + 14 mm) + zO + 15 mm)/2 + 57.000000000 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 17.588190451 mm",
+      "(hS - 1 mm - fo*(tp + 14 mm) + zO + 15 mm)/2 + 56.659258263 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 20.000000000 mm",
+      "(hS - 1 mm - fo*(tp + 14 mm) + zO + 15 mm)/2 + 55.660254038 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 22.071067812 mm",
+      "(hS - 1 mm - fo*(tp + 14 mm) + zO + 15 mm)/2 + 54.071067812 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 23.660254038 mm",
+      "(hS - 1 mm - fo*(tp + 14 mm) + zO + 15 mm)/2 + 52.000000000 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 24.659258263 mm",
+      "(hS - 1 mm - fo*(tp + 14 mm) + zO + 15 mm)/2 + 49.588190451 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 25.000000000 mm",
+      "(hS - 1 mm - fo*(tp + 14 mm) + zO + 15 mm)/2 + 47.000000000 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 25.000000000 mm",
+      "(hS - 1 mm - fo*(tp + 14 mm) + zO + 15 mm)/2 + -47.000000000 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 24.659258263 mm",
+      "(hS - 1 mm - fo*(tp + 14 mm) + zO + 15 mm)/2 + -49.588190451 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 23.660254038 mm",
+      "(hS - 1 mm - fo*(tp + 14 mm) + zO + 15 mm)/2 + -52.000000000 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 22.071067812 mm",
+      "(hS - 1 mm - fo*(tp + 14 mm) + zO + 15 mm)/2 + -54.071067812 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 20.000000000 mm",
+      "(hS - 1 mm - fo*(tp + 14 mm) + zO + 15 mm)/2 + -55.660254038 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 17.588190451 mm",
+      "(hS - 1 mm - fo*(tp + 14 mm) + zO + 15 mm)/2 + -56.659258263 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 15.000000000 mm",
+      "(hS - 1 mm - fo*(tp + 14 mm) + zO + 15 mm)/2 + -57.000000000 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 0.000000000 mm",
+      "(hS - 1 mm - fo*(tp + 14 mm) + zO + 15 mm)/2 + -57.000000000 mm"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Türgriff Fach links",
+    "distance": "16 mm",
+    "name": "Türgriff Fach links",
+    "body_name": "Türgriff Fach links"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "28 mm",
+    "name": "S Türgriff Fach rechts"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-B/2 - gd - ta - 0.000000000 mm",
+      "(hS - 1 mm - fo*(tp + 14 mm) + zO + 15 mm)/2 + -71.000000000 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 16.000000000 mm",
+      "(hS - 1 mm - fo*(tp + 14 mm) + zO + 15 mm)/2 + -71.000000000 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 21.176380902 mm",
+      "(hS - 1 mm - fo*(tp + 14 mm) + zO + 15 mm)/2 + -70.318516526 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 26.000000000 mm",
+      "(hS - 1 mm - fo*(tp + 14 mm) + zO + 15 mm)/2 + -68.320508076 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 30.142135624 mm",
+      "(hS - 1 mm - fo*(tp + 14 mm) + zO + 15 mm)/2 + -65.142135624 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 33.320508076 mm",
+      "(hS - 1 mm - fo*(tp + 14 mm) + zO + 15 mm)/2 + -61.000000000 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 35.318516526 mm",
+      "(hS - 1 mm - fo*(tp + 14 mm) + zO + 15 mm)/2 + -56.176380902 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 36.000000000 mm",
+      "(hS - 1 mm - fo*(tp + 14 mm) + zO + 15 mm)/2 + -51.000000000 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 36.000000000 mm",
+      "(hS - 1 mm - fo*(tp + 14 mm) + zO + 15 mm)/2 + 51.000000000 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 35.318516526 mm",
+      "(hS - 1 mm - fo*(tp + 14 mm) + zO + 15 mm)/2 + 56.176380902 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 33.320508076 mm",
+      "(hS - 1 mm - fo*(tp + 14 mm) + zO + 15 mm)/2 + 61.000000000 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 30.142135624 mm",
+      "(hS - 1 mm - fo*(tp + 14 mm) + zO + 15 mm)/2 + 65.142135624 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 26.000000000 mm",
+      "(hS - 1 mm - fo*(tp + 14 mm) + zO + 15 mm)/2 + 68.320508076 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 21.176380902 mm",
+      "(hS - 1 mm - fo*(tp + 14 mm) + zO + 15 mm)/2 + 70.318516526 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 16.000000000 mm",
+      "(hS - 1 mm - fo*(tp + 14 mm) + zO + 15 mm)/2 + 71.000000000 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 0.000000000 mm",
+      "(hS - 1 mm - fo*(tp + 14 mm) + zO + 15 mm)/2 + 71.000000000 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 0.000000000 mm",
+      "(hS - 1 mm - fo*(tp + 14 mm) + zO + 15 mm)/2 + 57.000000000 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 15.000000000 mm",
+      "(hS - 1 mm - fo*(tp + 14 mm) + zO + 15 mm)/2 + 57.000000000 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 17.588190451 mm",
+      "(hS - 1 mm - fo*(tp + 14 mm) + zO + 15 mm)/2 + 56.659258263 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 20.000000000 mm",
+      "(hS - 1 mm - fo*(tp + 14 mm) + zO + 15 mm)/2 + 55.660254038 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 22.071067812 mm",
+      "(hS - 1 mm - fo*(tp + 14 mm) + zO + 15 mm)/2 + 54.071067812 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 23.660254038 mm",
+      "(hS - 1 mm - fo*(tp + 14 mm) + zO + 15 mm)/2 + 52.000000000 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 24.659258263 mm",
+      "(hS - 1 mm - fo*(tp + 14 mm) + zO + 15 mm)/2 + 49.588190451 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 25.000000000 mm",
+      "(hS - 1 mm - fo*(tp + 14 mm) + zO + 15 mm)/2 + 47.000000000 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 25.000000000 mm",
+      "(hS - 1 mm - fo*(tp + 14 mm) + zO + 15 mm)/2 + -47.000000000 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 24.659258263 mm",
+      "(hS - 1 mm - fo*(tp + 14 mm) + zO + 15 mm)/2 + -49.588190451 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 23.660254038 mm",
+      "(hS - 1 mm - fo*(tp + 14 mm) + zO + 15 mm)/2 + -52.000000000 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 22.071067812 mm",
+      "(hS - 1 mm - fo*(tp + 14 mm) + zO + 15 mm)/2 + -54.071067812 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 20.000000000 mm",
+      "(hS - 1 mm - fo*(tp + 14 mm) + zO + 15 mm)/2 + -55.660254038 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 17.588190451 mm",
+      "(hS - 1 mm - fo*(tp + 14 mm) + zO + 15 mm)/2 + -56.659258263 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 15.000000000 mm",
+      "(hS - 1 mm - fo*(tp + 14 mm) + zO + 15 mm)/2 + -57.000000000 mm"
+     ],
+     [
+      "-B/2 - gd - ta - 0.000000000 mm",
+      "(hS - 1 mm - fo*(tp + 14 mm) + zO + 15 mm)/2 + -57.000000000 mm"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Türgriff Fach rechts",
+    "distance": "16 mm",
+    "name": "Türgriff Fach rechts",
+    "body_name": "Türgriff Fach rechts"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-17 mm - 10 mm",
+     "-B/2 - 2.6 mm",
+     "hS"
+    ],
+    "length": "20 mm",
+    "width": "29.6 mm",
+    "height": "12.5 mm",
+    "body_name": "Magnethalter Fach links unten",
+    "operation": "new",
+    "name": "K Magnethalter Fach links unten"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-17 mm - 10 mm",
+     "-B/2 - 2.6 mm",
+     "zO - 12.5 mm"
+    ],
+    "length": "20 mm",
+    "width": "29.6 mm",
+    "height": "12.5 mm",
+    "body_name": "Magnethalter Fach links oben",
+    "operation": "new",
+    "name": "K Magnethalter Fach links oben"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "17 mm - 10 mm",
+     "-B/2 - 2.6 mm",
+     "hS"
+    ],
+    "length": "20 mm",
+    "width": "29.6 mm",
+    "height": "12.5 mm",
+    "body_name": "Magnethalter Fach rechts unten",
+    "operation": "new",
+    "name": "K Magnethalter Fach rechts unten"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "17 mm - 10 mm",
+     "-B/2 - 2.6 mm",
+     "zO - 12.5 mm"
+    ],
+    "length": "20 mm",
+    "width": "29.6 mm",
+    "height": "12.5 mm",
+    "body_name": "Magnethalter Fach rechts oben",
+    "operation": "new",
+    "name": "K Magnethalter Fach rechts oben"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "-(L/2 - p - ph) - 20 mm",
+    "name": "S Wandhalter links"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "B/2 - p/2 + -20 mm",
+      "H + 0 mm"
+     ],
+     [
+      "B/2 - p/2 + aD",
+      "H + 0 mm"
+     ],
+     [
+      "B/2 - p/2 + aD",
+      "H + 60 mm"
+     ],
+     [
+      "B/2 - p/2 + aD - 8 mm",
+      "H + 60 mm"
+     ],
+     [
+      "B/2 - p/2 + aD - 8 mm",
+      "H + 8 mm + min(14 mm, aD - 15 mm)"
+     ],
+     [
+      "B/2 - p/2 + aD - 8 mm - min(14 mm, aD - 15 mm)",
+      "H + 8 mm"
+     ],
+     [
+      "B/2 - p/2 + -20 mm",
+      "H + 8 mm"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Wandhalter links",
+    "distance": "40 mm",
+    "name": "Wandhalter links",
+    "body_name": "Wandhalter links"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "(L/2 - p - ph) - 20 mm",
+    "name": "S Wandhalter rechts"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "B/2 - p/2 + -20 mm",
+      "H + 0 mm"
+     ],
+     [
+      "B/2 - p/2 + aD",
+      "H + 0 mm"
+     ],
+     [
+      "B/2 - p/2 + aD",
+      "H + 60 mm"
+     ],
+     [
+      "B/2 - p/2 + aD - 8 mm",
+      "H + 60 mm"
+     ],
+     [
+      "B/2 - p/2 + aD - 8 mm",
+      "H + 8 mm + min(14 mm, aD - 15 mm)"
+     ],
+     [
+      "B/2 - p/2 + aD - 8 mm - min(14 mm, aD - 15 mm)",
+      "H + 8 mm"
+     ],
+     [
+      "B/2 - p/2 + -20 mm",
+      "H + 8 mm"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Wandhalter rechts",
+    "distance": "40 mm",
+    "name": "Wandhalter rechts",
+    "body_name": "Wandhalter rechts"
+   }
+  },
+  {
    "command": "appearance.assign",
    "params": {
     "bodies": [
@@ -10849,6 +14526,14 @@
      "Stange 4",
      "Stange 5",
      "Stange 6",
+     "Längsträger Druckerboden",
+     "Längsträger Druckerboden (2)",
+     "Querträger Druckerboden",
+     "Querträger Druckerboden (2)",
+     "Querträger Filamentschiene",
+     "Querträger Filamentschiene (2)",
+     "Querträger Drybox-Schiene D",
+     "Querträger Drybox-Schiene D (2)",
      "Längsträger Haube",
      "Längsträger Haube (2)",
      "Querträger Haube",
@@ -10913,6 +14598,22 @@
      "Winkel Spulen links H",
      "Winkel Spulen rechts V",
      "Winkel Spulen rechts H",
+     "Winkel Druckerboden vorn L",
+     "Winkel Druckerboden vorn R",
+     "Winkel Druckerboden hinten L",
+     "Winkel Druckerboden hinten R",
+     "Winkel Druckerboden links V",
+     "Winkel Druckerboden links H",
+     "Winkel Druckerboden rechts V",
+     "Winkel Druckerboden rechts H",
+     "Winkel Filamentschiene links V",
+     "Winkel Filamentschiene links H",
+     "Winkel Filamentschiene rechts V",
+     "Winkel Filamentschiene rechts H",
+     "Winkel Drybox-Schiene D links V",
+     "Winkel Drybox-Schiene D links H",
+     "Winkel Drybox-Schiene D rechts V",
+     "Winkel Drybox-Schiene D rechts H",
      "Winkel Haube vorn L",
      "Winkel Haube vorn R",
      "Winkel Haube hinten L",
@@ -10931,7 +14632,8 @@
     "bodies": [
      "Tischplatte",
      "Bodenplatte",
-     "Mittelplatte"
+     "Mittelplatte",
+     "Druckerboden"
     ],
     "color": "#3a3e44"
    }
@@ -10969,7 +14671,11 @@
      "Vollauszug Schrank 3 links",
      "Vollauszug Schrank 3 rechts",
      "Vollauszug Spulen links",
-     "Vollauszug Spulen rechts"
+     "Vollauszug Spulen rechts",
+     "Vollauszug Filament links",
+     "Vollauszug Filament rechts",
+     "Vollauszug Drybox D links",
+     "Vollauszug Drybox D rechts"
     ],
     "color": "#9aa0a6"
    }
@@ -10983,7 +14689,9 @@
      "Drybox-Schublade Front",
      "Schrank-Schublade 1 Front",
      "Schrank-Schublade 2 Front",
-     "Schrank-Schublade 3 Front"
+     "Schrank-Schublade 3 Front",
+     "Filament-Schublade Front",
+     "Drybox-Schublade D Front"
     ],
     "color": "#3b4046"
    }
@@ -11025,7 +14733,17 @@
      "Wange links",
      "Wange rechts",
      "Spulenauszug Leiste vorn",
-     "Spulenauszug Leiste hinten"
+     "Spulenauszug Leiste hinten",
+     "Filament-Schublade Boden",
+     "Filament-Schublade links",
+     "Filament-Schublade rechts",
+     "Filament-Schublade vorn",
+     "Filament-Schublade hinten",
+     "Drybox-Schublade D Boden",
+     "Drybox-Schublade D links",
+     "Drybox-Schublade D rechts",
+     "Drybox-Schublade D vorn",
+     "Drybox-Schublade D hinten"
     ],
     "color": "#b98d58"
    }
@@ -11040,6 +14758,8 @@
      "Schrank-Griff 1",
      "Schrank-Griff 2",
      "Schrank-Griff 3",
+     "Filament-Griff",
+     "Drybox-Griff D",
      "Scharnier oben 1 Pfosten",
      "Scharnier oben 1 Tür",
      "Scharnier oben 2 Pfosten",
@@ -11062,7 +14782,23 @@
      "Magnethalter unten links unten",
      "Magnethalter unten links oben",
      "Magnethalter unten rechts unten",
-     "Magnethalter unten rechts oben"
+     "Magnethalter unten rechts oben",
+     "Scharnier Fach links 1 Pfosten",
+     "Scharnier Fach links 1 Tür",
+     "Scharnier Fach links 2 Pfosten",
+     "Scharnier Fach links 2 Tür",
+     "Scharnier Fach rechts 1 Pfosten",
+     "Scharnier Fach rechts 1 Tür",
+     "Scharnier Fach rechts 2 Pfosten",
+     "Scharnier Fach rechts 2 Tür",
+     "Türgriff Fach links",
+     "Türgriff Fach rechts",
+     "Magnethalter Fach links unten",
+     "Magnethalter Fach links oben",
+     "Magnethalter Fach rechts unten",
+     "Magnethalter Fach rechts oben",
+     "Wandhalter links",
+     "Wandhalter rechts"
     ],
     "color": "#e0672a"
    }
@@ -11071,7 +14807,8 @@
    "command": "appearance.assign",
    "params": {
     "bodies": [
-     "Drybox"
+     "Drybox",
+     "Drybox D"
     ],
     "color": "#e8ebee"
    }
@@ -11080,7 +14817,8 @@
    "command": "appearance.assign",
    "params": {
     "bodies": [
-     "Spule 1"
+     "Spule 1",
+     "Spule F"
     ],
     "color": "#f0a23c"
    }
@@ -11116,7 +14854,9 @@
      "Scheibe unten rechts",
      "Scheibe unten hinten",
      "Tür unten links",
-     "Tür unten rechts"
+     "Tür unten rechts",
+     "Tür Fach links",
+     "Tür Fach rechts"
     ],
     "color": "#8fd3ef",
     "opacity": 0.22
@@ -11410,6 +15150,85 @@
   {
    "command": "timeline.group",
    "params": {
+    "name": "Druckerboden",
+    "features": [
+     "L Längsträger Druckerboden",
+     "P Längsträger Druckerboden",
+     "L Querträger Druckerboden",
+     "P Querträger Druckerboden",
+     "S Winkel Druckerboden vorn",
+     "Winkel Druckerboden vorn",
+     "S Winkel Druckerboden hinten",
+     "Winkel Druckerboden hinten",
+     "S Winkel Druckerboden links",
+     "Winkel Druckerboden links",
+     "S Winkel Druckerboden rechts",
+     "Winkel Druckerboden rechts",
+     "S Druckerboden",
+     "Druckerboden",
+     "S Schraublöcher Druckerboden",
+     "Schraublöcher Druckerboden"
+    ]
+   }
+  },
+  {
+   "command": "timeline.group",
+   "params": {
+    "name": "Filament-Schublade",
+    "features": [
+     "L Querträger Filamentschiene",
+     "P Querträger Filamentschiene",
+     "S Winkel Filamentschiene links",
+     "Winkel Filamentschiene links",
+     "S Winkel Filamentschiene rechts",
+     "Winkel Filamentschiene rechts",
+     "K Vollauszug Filament links",
+     "K Vollauszug Filament rechts",
+     "K Filament-Schublade Front",
+     "K Filament-Schublade Boden",
+     "K Filament-Schublade links",
+     "K Filament-Schublade rechts",
+     "K Filament-Schublade vorn",
+     "K Filament-Schublade hinten",
+     "S Filament-Griff",
+     "Filament-Griff",
+     "K Spule F 0",
+     "K Spule F 1",
+     "K Spule F 2",
+     "R Spule F"
+    ]
+   }
+  },
+  {
+   "command": "timeline.group",
+   "params": {
+    "name": "Drybox unter Druckerboden",
+    "features": [
+     "L Querträger Drybox-Schiene D",
+     "P Querträger Drybox-Schiene D",
+     "S Winkel Drybox-Schiene D links",
+     "Winkel Drybox-Schiene D links",
+     "S Winkel Drybox-Schiene D rechts",
+     "Winkel Drybox-Schiene D rechts",
+     "K Vollauszug Drybox D links",
+     "K Vollauszug Drybox D rechts",
+     "K Drybox-Schublade D Front",
+     "K Drybox-Schublade D Boden",
+     "K Drybox-Schublade D links",
+     "K Drybox-Schublade D rechts",
+     "K Drybox-Schublade D vorn",
+     "K Drybox-Schublade D hinten",
+     "S Drybox-Griff D",
+     "Drybox-Griff D",
+     "S Drybox D",
+     "Drybox D",
+     "R Drybox D"
+    ]
+   }
+  },
+  {
+   "command": "timeline.group",
+   "params": {
     "name": "Umhausung oben",
     "features": [
      "L Längsträger Haube",
@@ -11521,6 +15340,52 @@
    }
   },
   {
+   "command": "timeline.group",
+   "params": {
+    "name": "Druckerfach Türen",
+    "features": [
+     "K Tür Fach links",
+     "K Tür Fach rechts",
+     "S Scharnier Fach links 1 Pfosten",
+     "Scharnier Fach links 1 Pfosten",
+     "S Scharnier Fach links 1 Tür",
+     "Scharnier Fach links 1 Tür",
+     "S Scharnier Fach links 2 Pfosten",
+     "Scharnier Fach links 2 Pfosten",
+     "S Scharnier Fach links 2 Tür",
+     "Scharnier Fach links 2 Tür",
+     "S Scharnier Fach rechts 1 Pfosten",
+     "Scharnier Fach rechts 1 Pfosten",
+     "S Scharnier Fach rechts 1 Tür",
+     "Scharnier Fach rechts 1 Tür",
+     "S Scharnier Fach rechts 2 Pfosten",
+     "Scharnier Fach rechts 2 Pfosten",
+     "S Scharnier Fach rechts 2 Tür",
+     "Scharnier Fach rechts 2 Tür",
+     "S Türgriff Fach links",
+     "Türgriff Fach links",
+     "S Türgriff Fach rechts",
+     "Türgriff Fach rechts",
+     "K Magnethalter Fach links unten",
+     "K Magnethalter Fach links oben",
+     "K Magnethalter Fach rechts unten",
+     "K Magnethalter Fach rechts oben"
+    ]
+   }
+  },
+  {
+   "command": "timeline.group",
+   "params": {
+    "name": "Wandbefestigung",
+    "features": [
+     "S Wandhalter links",
+     "Wandhalter links",
+     "S Wandhalter rechts",
+     "Wandhalter rechts"
+    ]
+   }
+  },
+  {
    "command": "config.configure",
    "params": {
     "params": [
@@ -11529,7 +15394,10 @@
      "nx",
      "c2",
      "uw",
-     "ua"
+     "ua",
+     "fi",
+     "dx",
+     "fo"
     ],
     "folders": [
      "Mittelebene",
@@ -11540,7 +15408,12 @@
      "Umhausung oben",
      "Wände unten Sperrholz",
      "Wände unten Plexiglas",
-     "Unterbau geschlossen"
+     "Unterbau geschlossen",
+     "Druckerboden",
+     "Filament-Schublade",
+     "Drybox unter Druckerboden",
+     "Druckerfach Türen",
+     "Wandbefestigung"
     ]
    }
   },
@@ -11556,6 +15429,9 @@
      "param:c2": "0",
      "param:uw": "0",
      "param:ua": "0",
+     "param:fi": "0",
+     "param:dx": "0",
+     "param:fo": "0",
      "suppress_folder:Mittelebene": true,
      "suppress_folder:Schubladen": true,
      "suppress_folder:Drybox-Schublade": true,
@@ -11564,7 +15440,12 @@
      "suppress_folder:Umhausung oben": true,
      "suppress_folder:Wände unten Sperrholz": true,
      "suppress_folder:Wände unten Plexiglas": true,
-     "suppress_folder:Unterbau geschlossen": true
+     "suppress_folder:Unterbau geschlossen": true,
+     "suppress_folder:Druckerboden": true,
+     "suppress_folder:Filament-Schublade": true,
+     "suppress_folder:Drybox unter Druckerboden": true,
+     "suppress_folder:Druckerfach Türen": true,
+     "suppress_folder:Wandbefestigung": true
     },
     "reply": "short"
    }
@@ -11580,6 +15461,9 @@
      "param:c2": "0",
      "param:uw": "0",
      "param:ua": "0",
+     "param:fi": "0",
+     "param:dx": "0",
+     "param:fo": "0",
      "suppress_folder:Mittelebene": true,
      "suppress_folder:Schubladen": true,
      "suppress_folder:Drybox-Schublade": true,
@@ -11588,7 +15472,12 @@
      "suppress_folder:Umhausung oben": true,
      "suppress_folder:Wände unten Sperrholz": true,
      "suppress_folder:Wände unten Plexiglas": true,
-     "suppress_folder:Unterbau geschlossen": true
+     "suppress_folder:Unterbau geschlossen": true,
+     "suppress_folder:Druckerboden": true,
+     "suppress_folder:Filament-Schublade": true,
+     "suppress_folder:Drybox unter Druckerboden": true,
+     "suppress_folder:Druckerfach Türen": true,
+     "suppress_folder:Wandbefestigung": true
     },
     "reply": "short"
    }
@@ -11604,6 +15493,9 @@
      "param:c2": "0",
      "param:uw": "0",
      "param:ua": "0",
+     "param:fi": "0",
+     "param:dx": "0",
+     "param:fo": "0",
      "suppress_folder:Mittelebene": false,
      "suppress_folder:Schubladen": false,
      "suppress_folder:Drybox-Schublade": true,
@@ -11612,7 +15504,12 @@
      "suppress_folder:Umhausung oben": true,
      "suppress_folder:Wände unten Sperrholz": true,
      "suppress_folder:Wände unten Plexiglas": true,
-     "suppress_folder:Unterbau geschlossen": true
+     "suppress_folder:Unterbau geschlossen": true,
+     "suppress_folder:Druckerboden": true,
+     "suppress_folder:Filament-Schublade": true,
+     "suppress_folder:Drybox unter Druckerboden": true,
+     "suppress_folder:Druckerfach Türen": true,
+     "suppress_folder:Wandbefestigung": true
     },
     "reply": "short"
    }
@@ -11628,6 +15525,9 @@
      "param:c2": "0",
      "param:uw": "0",
      "param:ua": "0",
+     "param:fi": "0",
+     "param:dx": "0",
+     "param:fo": "0",
      "suppress_folder:Mittelebene": false,
      "suppress_folder:Schubladen": true,
      "suppress_folder:Drybox-Schublade": false,
@@ -11636,7 +15536,12 @@
      "suppress_folder:Umhausung oben": true,
      "suppress_folder:Wände unten Sperrholz": true,
      "suppress_folder:Wände unten Plexiglas": true,
-     "suppress_folder:Unterbau geschlossen": true
+     "suppress_folder:Unterbau geschlossen": true,
+     "suppress_folder:Druckerboden": true,
+     "suppress_folder:Filament-Schublade": true,
+     "suppress_folder:Drybox unter Druckerboden": true,
+     "suppress_folder:Druckerfach Türen": true,
+     "suppress_folder:Wandbefestigung": true
     },
     "reply": "short"
    }
@@ -11652,6 +15557,9 @@
      "param:c2": "0",
      "param:uw": "0",
      "param:ua": "0",
+     "param:fi": "0",
+     "param:dx": "0",
+     "param:fo": "0",
      "suppress_folder:Mittelebene": false,
      "suppress_folder:Schubladen": false,
      "suppress_folder:Drybox-Schublade": true,
@@ -11660,7 +15568,12 @@
      "suppress_folder:Umhausung oben": false,
      "suppress_folder:Wände unten Sperrholz": true,
      "suppress_folder:Wände unten Plexiglas": true,
-     "suppress_folder:Unterbau geschlossen": true
+     "suppress_folder:Unterbau geschlossen": true,
+     "suppress_folder:Druckerboden": true,
+     "suppress_folder:Filament-Schublade": true,
+     "suppress_folder:Drybox unter Druckerboden": true,
+     "suppress_folder:Druckerfach Türen": true,
+     "suppress_folder:Wandbefestigung": true
     },
     "reply": "short"
    }
@@ -11676,6 +15589,9 @@
      "param:c2": "0",
      "param:uw": "1",
      "param:ua": "0",
+     "param:fi": "0",
+     "param:dx": "0",
+     "param:fo": "0",
      "suppress_folder:Mittelebene": false,
      "suppress_folder:Schubladen": false,
      "suppress_folder:Drybox-Schublade": true,
@@ -11684,7 +15600,12 @@
      "suppress_folder:Umhausung oben": true,
      "suppress_folder:Wände unten Sperrholz": false,
      "suppress_folder:Wände unten Plexiglas": true,
-     "suppress_folder:Unterbau geschlossen": false
+     "suppress_folder:Unterbau geschlossen": false,
+     "suppress_folder:Druckerboden": true,
+     "suppress_folder:Filament-Schublade": true,
+     "suppress_folder:Drybox unter Druckerboden": true,
+     "suppress_folder:Druckerfach Türen": true,
+     "suppress_folder:Wandbefestigung": true
     },
     "reply": "short"
    }
@@ -11700,6 +15621,9 @@
      "param:c2": "0",
      "param:uw": "0",
      "param:ua": "1",
+     "param:fi": "0",
+     "param:dx": "0",
+     "param:fo": "0",
      "suppress_folder:Mittelebene": false,
      "suppress_folder:Schubladen": false,
      "suppress_folder:Drybox-Schublade": true,
@@ -11708,7 +15632,12 @@
      "suppress_folder:Umhausung oben": true,
      "suppress_folder:Wände unten Sperrholz": true,
      "suppress_folder:Wände unten Plexiglas": false,
-     "suppress_folder:Unterbau geschlossen": false
+     "suppress_folder:Unterbau geschlossen": false,
+     "suppress_folder:Druckerboden": true,
+     "suppress_folder:Filament-Schublade": true,
+     "suppress_folder:Drybox unter Druckerboden": true,
+     "suppress_folder:Druckerfach Türen": true,
+     "suppress_folder:Wandbefestigung": true
     },
     "reply": "short"
    }
@@ -11724,6 +15653,9 @@
      "param:c2": "0",
      "param:uw": "1",
      "param:ua": "0",
+     "param:fi": "0",
+     "param:dx": "0",
+     "param:fo": "0",
      "suppress_folder:Mittelebene": false,
      "suppress_folder:Schubladen": false,
      "suppress_folder:Drybox-Schublade": true,
@@ -11732,7 +15664,12 @@
      "suppress_folder:Umhausung oben": false,
      "suppress_folder:Wände unten Sperrholz": false,
      "suppress_folder:Wände unten Plexiglas": true,
-     "suppress_folder:Unterbau geschlossen": false
+     "suppress_folder:Unterbau geschlossen": false,
+     "suppress_folder:Druckerboden": true,
+     "suppress_folder:Filament-Schublade": true,
+     "suppress_folder:Drybox unter Druckerboden": true,
+     "suppress_folder:Druckerfach Türen": true,
+     "suppress_folder:Wandbefestigung": true
     },
     "reply": "short"
    }
@@ -11748,6 +15685,9 @@
      "param:c2": "0",
      "param:uw": "1",
      "param:ua": "0",
+     "param:fi": "0",
+     "param:dx": "0",
+     "param:fo": "0",
      "suppress_folder:Mittelebene": true,
      "suppress_folder:Schubladen": true,
      "suppress_folder:Drybox-Schublade": true,
@@ -11756,7 +15696,12 @@
      "suppress_folder:Umhausung oben": true,
      "suppress_folder:Wände unten Sperrholz": false,
      "suppress_folder:Wände unten Plexiglas": true,
-     "suppress_folder:Unterbau geschlossen": true
+     "suppress_folder:Unterbau geschlossen": true,
+     "suppress_folder:Druckerboden": true,
+     "suppress_folder:Filament-Schublade": true,
+     "suppress_folder:Drybox unter Druckerboden": true,
+     "suppress_folder:Druckerfach Türen": true,
+     "suppress_folder:Wandbefestigung": true
     },
     "reply": "short"
    }
@@ -11772,6 +15717,9 @@
      "param:c2": "1",
      "param:uw": "0",
      "param:ua": "0",
+     "param:fi": "0",
+     "param:dx": "0",
+     "param:fo": "0",
      "suppress_folder:Mittelebene": true,
      "suppress_folder:Schubladen": true,
      "suppress_folder:Drybox-Schublade": true,
@@ -11780,7 +15728,108 @@
      "suppress_folder:Umhausung oben": true,
      "suppress_folder:Wände unten Sperrholz": true,
      "suppress_folder:Wände unten Plexiglas": true,
-     "suppress_folder:Unterbau geschlossen": true
+     "suppress_folder:Unterbau geschlossen": true,
+     "suppress_folder:Druckerboden": true,
+     "suppress_folder:Filament-Schublade": true,
+     "suppress_folder:Drybox unter Druckerboden": true,
+     "suppress_folder:Druckerfach Türen": true,
+     "suppress_folder:Wandbefestigung": true
+    },
+    "reply": "short"
+   }
+  },
+  {
+   "command": "config.row",
+   "params": {
+    "name": "Druckerschrank Filament",
+    "values": {
+     "param:ob": "0",
+     "param:nd": "1",
+     "param:nx": "0",
+     "param:c2": "0",
+     "param:uw": "1",
+     "param:ua": "0",
+     "param:fi": "1",
+     "param:dx": "0",
+     "param:fo": "0",
+     "suppress_folder:Mittelebene": true,
+     "suppress_folder:Schubladen": true,
+     "suppress_folder:Drybox-Schublade": true,
+     "suppress_folder:Schubladenschrank": true,
+     "suppress_folder:Spulenauszug": true,
+     "suppress_folder:Umhausung oben": true,
+     "suppress_folder:Wände unten Sperrholz": false,
+     "suppress_folder:Wände unten Plexiglas": true,
+     "suppress_folder:Unterbau geschlossen": true,
+     "suppress_folder:Druckerboden": false,
+     "suppress_folder:Filament-Schublade": false,
+     "suppress_folder:Drybox unter Druckerboden": true,
+     "suppress_folder:Druckerfach Türen": false,
+     "suppress_folder:Wandbefestigung": false
+    },
+    "reply": "short"
+   }
+  },
+  {
+   "command": "config.row",
+   "params": {
+    "name": "Druckerschrank Drybox",
+    "values": {
+     "param:ob": "0",
+     "param:nd": "1",
+     "param:nx": "0",
+     "param:c2": "0",
+     "param:uw": "0",
+     "param:ua": "0",
+     "param:fi": "0",
+     "param:dx": "1",
+     "param:fo": "0",
+     "suppress_folder:Mittelebene": true,
+     "suppress_folder:Schubladen": true,
+     "suppress_folder:Drybox-Schublade": true,
+     "suppress_folder:Schubladenschrank": true,
+     "suppress_folder:Spulenauszug": true,
+     "suppress_folder:Umhausung oben": true,
+     "suppress_folder:Wände unten Sperrholz": true,
+     "suppress_folder:Wände unten Plexiglas": true,
+     "suppress_folder:Unterbau geschlossen": true,
+     "suppress_folder:Druckerboden": false,
+     "suppress_folder:Filament-Schublade": true,
+     "suppress_folder:Drybox unter Druckerboden": false,
+     "suppress_folder:Druckerfach Türen": true,
+     "suppress_folder:Wandbefestigung": true
+    },
+    "reply": "short"
+   }
+  },
+  {
+   "command": "config.row",
+   "params": {
+    "name": "Druckerschrank offen",
+    "values": {
+     "param:ob": "0",
+     "param:nd": "1",
+     "param:nx": "0",
+     "param:c2": "0",
+     "param:uw": "0",
+     "param:ua": "1",
+     "param:fi": "0",
+     "param:dx": "0",
+     "param:fo": "1",
+     "suppress_folder:Mittelebene": true,
+     "suppress_folder:Schubladen": true,
+     "suppress_folder:Drybox-Schublade": true,
+     "suppress_folder:Schubladenschrank": true,
+     "suppress_folder:Spulenauszug": true,
+     "suppress_folder:Umhausung oben": true,
+     "suppress_folder:Wände unten Sperrholz": true,
+     "suppress_folder:Wände unten Plexiglas": false,
+     "suppress_folder:Unterbau geschlossen": true,
+     "suppress_folder:Druckerboden": false,
+     "suppress_folder:Filament-Schublade": true,
+     "suppress_folder:Drybox unter Druckerboden": true,
+     "suppress_folder:Druckerfach Türen": false,
+     "suppress_folder:Wandbefestigung": true
     },
     "reply": "short"
    }

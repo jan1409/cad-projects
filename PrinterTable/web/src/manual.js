@@ -227,7 +227,8 @@ export function manualHtml(t, env, parts, { title, prices = {}, pictures = null,
 <p class="kicker">${esc(t("table.fileManual"))}</p>
 <h1>${esc(title)}</h1>
 <p>${esc(t("table.mdSize", { l: env.LA, b: env.B, h: env.H }))} ${env.top ? esc(t("table.mdHood", { h: env.H + env.hu + env.p + env.ta })) : ""}</p>
-<p>${esc(t("table.mdWeight", { m: env.mass }))}${env.tip === null ? "" : ` ${esc(t("table.mdTip", { f: env.tip, p: env.load, d: env.E.drawer_load, s: env.E.spool, b: env.E.drybox }))}`}</p>
+<p>${esc(t("table.mdWeight", { m: env.mass }))}${env.anchor ? ` ${esc(t("table.mdAnchor"))}` : env.tip === null ? ""
+  : ` ${esc(t(env.shelf ? "table.mdTipShelf" : "table.mdTip", { f: env.tip, p: env.load, q: env.load2, d: env.E.drawer_load, s: env.E.spool, b: env.E.drybox }))}`}</p>
 ${env.warnings.map((w) => `<p class="warn">${esc(warningText(t, w))}</p>`).join("")}
 <nav class="links"><a href="#list">${esc(t("table.tabList"))}</a><a href="#cut">${esc(t("table.tabCut"))}</a><a href="#build">${esc(t("table.hSteps"))}</a><button type="button" onclick="print()">${esc(t("table.mnPrint"))}</button></nav>
 </div>

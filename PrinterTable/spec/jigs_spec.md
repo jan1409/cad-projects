@@ -30,6 +30,17 @@ its end. It lies in the beam's top slot above the slot nut, its end against the 
 the post, the plate's screw passes through. The other hole serves the door magnets' screws (95 mm from the table's side).
 It stays in (one per screw: the shopping list counts them). 8 min, 2.3 g.
 
+## Wall bracket (`wall_bracket_<gap>mm.stl`, built by the page per table; Jan, 2026-12-26)
+
+Two per table, on the uppermost surface's two back screws (the plates' bolts at `ph` from the posts), against tipping. An L of 8 mm
+legs, 40 wide: the flat leg from 20 in front of the screw back over the plate's (or the walls') edge to the wall, the wall leg 60
+high, a gusset `min(14, reach − 15)` in the corner that stays clear of the screw's washer. Its reach follows the distance to the
+wall (`gap`) and the overhang at the back, so the page builds it (`anchorSolid` in `web/src/jigs.js`, profile `anchorProfile` in
+`table.js`). Printed lying on its side (profile on the bed, the width up): the layers lie in the plane it bends in. Holes M6
+(6.6, through the flat leg) and for a 6 mm wall screw (6.5, through the wall leg, its centre 38 above the surface) are teardrops
+with their tips up, so no support. Checked by `web/node/anchor_check.mjs` (exact volume and holes for ten tables, STLs into
+`export/jigs/`) and `solidcraft/fittings_gen/check.py --jigs` (overhangs ≤ 45°, PrusaSlicer XL PETG without supports: about 18 g).
+
 ## Open
 
 - A box jig for the slides' inner rails was planned and dropped: Jan no longer needs it (2026-12-25).

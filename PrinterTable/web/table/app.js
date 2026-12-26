@@ -7,7 +7,7 @@ import { zipSync } from "./vendor/fflate.js";
 import { translator, applyDom, mountLangSwitch, num, pick } from "./vendor/i18n.js";
 import { AXES, PROFILE, partBox, tableEnv, tableParts, visible } from "./src/table.js";
 import { COLORS } from "./src/step.js";
-import { drillJigs } from "./src/jigs.js";
+import { madePrints } from "./src/jigs.js";
 import { checklistHtml, labelsHtml, manualHtml } from "./src/manual.js";
 import { barCodes, buildSteps, partNames } from "./src/guide.js";
 import { barRest, cutLists, dxfFiles, groupName, itemUrl, levelRows, mm, priceSum, printFiles, printNotes, profileName, rowCount, rowName, sheetName, sheetSize,
@@ -118,6 +118,7 @@ function say(key, vars = {}, kind = "") {
 const problemText = (p) => ({
   height: () => t("table.errHeight", p.vars), depth: () => t("table.errDepth", p.vars),
   plate: () => (p.vars.lo <= p.vars.hi ? t("table.errPlate", p.vars) : t("table.errPlateNone", p.vars)), drawers: () => t("table.errDrawers", p.vars), topDrawer: () => t("table.errTopDrawer", p.vars),
+  shelf: () => t("table.errShelf", p.vars), wallSheet: () => t("table.errWallSheet", p.vars),
 })[p.code]();
 
 function render() {
@@ -141,7 +142,8 @@ function render() {
     ...(next.forced.includes("top_plate") ? [notice("", t("table.forcedTop"))] : []),
     ...(next.forced.includes("mid") ? [notice("", t("table.forcedMid"))] : []));
   $("chips").replaceChildren(...(next.ok ? [el("span", { className: "chip", textContent: t("table.okFits") })] : []),
-    ...(next.ok && next.tip >= spec.estimate.tip_min ? [el("span", { className: "chip", textContent: t("table.okTip") })] : []));
+    ...(next.ok && next.anchor ? [el("span", { className: "chip", textContent: t("table.okAnchor") })]
+      : next.ok && next.tip >= spec.estimate.tip_min ? [el("span", { className: "chip", textContent: t("table.okTip") })] : []));
   if (next.ok) say("table.statusOk", { n: parts.length });
   else say("table.statusBad", {}, "err");
   renderData();
@@ -154,6 +156,9 @@ function renderData() {
   if (current) {
     rows.push([t("table.rowSize"), t("table.valSize", { l: env.LA, b: env.B, h: env.top ? env.H + env.hu + env.p + env.ta : env.H })]);
     if (env.top) rows.push([t("table.rowInner"), t("table.valSize", { l: env.L - 2 * env.p, b: env.B - env.p, h: env.hu })]);
+    if (env.shelf) rows.push([t("table.rowShelf"), t("table.valShelf", { v: env.hS })], [t("table.rowComp"), t("table.valSize", { l: env.comp.w, b: env.comp.d, h: env.comp.h })],
+      [t("table.rowFits"), env.comp.fits.length ? env.comp.fits.join(", ") : t("table.fitsNone")]);
+    if (env.fil) rows.push([t("table.rowFil"), num(env.fil.count)]);
     rows.push([t("table.rowProfile"), t("table.metres", { v: Math.ceil(cuts.total / 100) / 10 })]);
     if (env.drawers || env.dry) rows.push([t("table.rowSlides"), t("table.valMm", { v: env.SL })]);
     if (env.dry) rows.push([t("table.rowDry"), num(env.dryFit.count)]);
@@ -164,7 +169,9 @@ function renderData() {
     if (any) rows.push([t("table.rowPrice"), t("table.valPrice", { v: sum })]);
   }
   $("sheet").replaceChildren(...rows.flatMap(([k, v]) => [el("dt", { textContent: k }), el("dd", { textContent: v })]));
-  $("tip-help").textContent = current && env.tip !== null ? t("table.tipHelp", { d: env.E.drawer_load, s: env.E.spool, b: env.E.drybox, p: env.load }) : "";
+  const tipVars = current && { d: env.E.drawer_load, s: env.E.spool, b: env.E.drybox, p: env.load, q: env.load2 };
+  $("tip-help").textContent = [current && env.tip !== null ? t(env.shelf ? "table.tipHelpShelf" : "table.tipHelp", tipVars) : "",
+    current && env.shelf ? t("table.fitsHelp", { list: env.S.printers.map((q) => t("table.fitsPrinter", { name: q.name, w: q.size[0], d: q.size[1], h: q.size[2] })).join("; "), r: env.S.printer_room }) : ""].filter(Boolean).join(" ");
 }
 
 // a table from rows of cells; a cell is text, a node, or [text or node, class]
@@ -271,7 +278,7 @@ function renderFiles() {
   const list = [
     ["zip", t("table.fileZip"), t("table.fileZipSub")], ["csv", t("table.fileCsv"), t("table.fileCsvSub")], ["manual", t("table.fileManual"), t("table.fileManualSub")],
     ["checklist", t("table.fileChecklist"), t("table.fileChecklistSub")], ["labels", t("table.fileLabels"), t("table.fileLabelsSub")],
-    ["dxf", t("table.fileDxf"), t("table.fileDxfSub")], ...(env && (printFiles(env, parts).length || drillJigs(env).length) ? [["print", t("table.filePrint"), t("table.filePrintSub")]] : []),
+    ["dxf", t("table.fileDxf"), t("table.fileDxfSub")], ...(env && (printFiles(env, parts).length || madePrints(env).length) ? [["print", t("table.filePrint"), t("table.filePrintSub")]] : []),
     ["step", t("table.fileStep"), t("table.fileStepSub")],
   ];
   $("files").replaceChildren(...list.map(([key, label, sub]) => {
@@ -318,7 +325,7 @@ async function prints(dir) {
     if (!res.ok) throw new Error(`${name}: ${res.status}`);
     return [dir + name, new Uint8Array(await res.arrayBuffer())];
   };
-  const jigs = drillJigs(env), made = jigs.length ? (say("table.statusJigs", {}, "busy"), await makeJigs(jigs)) : [];
+  const jigs = madePrints(env), made = jigs.length ? (say("table.statusJigs", {}, "busy"), await makeJigs(jigs)) : [];
   return Object.fromEntries([...await Promise.all(printFiles(env, parts).map(load)), ...made.map(([n, b]) => [dir + n, new Uint8Array(b)])]);
 }
 async function download(key) {
@@ -335,7 +342,7 @@ async function download(key) {
     const texts = key === "zip" ? { "shopping_list.csv": enc(csv()), "BUILD_SHEET.html": enc(manual()), "CHECKLIST.html": enc(checklistPage()), "LABELS.html": enc(labelsPage()), ...dxf("dxf/") } : {};
     try {
       give(zipSync({ ...texts, ...(await prints(key === "zip" ? "print/" : "")) }, { level: 6 }), `${name}${key === "zip" ? "" : "_print"}.zip`);
-      if (drillJigs(env).length) say("table.statusOk", { n: parts.length });
+      if (madePrints(env).length) say("table.statusOk", { n: parts.length });
     } catch (e) {
       say("table.statusFailed", { error: e.message }, "err");
     }

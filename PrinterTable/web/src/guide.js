@@ -5,9 +5,9 @@
 // A step is {phase, title, lead: intro line, items: [a bullet list after it], text: [actions], add: [parts], tools: [keys], drills: [mm], need: [lines], omit: [row ids],
 // auto: bool, drawings: [{kind, …}], view: {focus: [lo, hi], from?, dims: [{a, b, text}]} | null, check: [lines]}.
 // Every part comes on in exactly one step (node/table_test.mjs checks it).
-import { drillJigs } from "./jigs.js";
-import { cutLists, jigUse, levelName, magnetScrew, mm, plateScrew, printFiles, printNotes, rowCount, rowName, shoppingList, wallScrew } from "./shopping.js";
-import { partBox } from "./table.js";
+import { anchorPrints, drillJigs } from "./jigs.js";
+import { anchorScrew, cutLists, jigUse, levelName, magnetScrew, mm, plateScrew, printFiles, printNotes, rowCount, rowName, shoppingList, wallScrew } from "./shopping.js";
+import { anchorPlace, partBox } from "./table.js";
 
 const centre = (p) => {
   const [lo, hi] = partBox(p);
@@ -102,7 +102,7 @@ export function buildSteps(t, env, parts) {
   const dim = (a, b, v) => ({ a, b, text: `${num(v)} mm` });
   const label = (a, text) => ({ a, b: a, text });
   const posts = of("post"), P1 = posts.find((q) => code(q) === t("table.lbPost", { n: 1 }));
-  const plates = of("plate").sort((a, b) => a.level - b.level), jigs = env.jigs ? drillJigs(env) : [];
+  const plates = of("plate").sort((a, b) => a.level - b.level), jigs = env.jigs ? drillJigs(env) : [], anchorFiles = anchorPrints(env);
 
   // ---- A: preparation ----
   step("prep", t("table.gdTiTools")); // filled in at the end, from all the steps' tools
@@ -110,9 +110,10 @@ export function buildSteps(t, env, parts) {
   if (printed) printed.rows = printed.rows.filter((r) => r.id !== "m5insert"); // bought: the group keeps them beside the handles
   if (printed || jigs.length) step("prep", t("table.gdTiPrint"), {
     lead: t("table.gdPrint0"),
-    items: [...(printed?.rows ?? []).map((r) => t("table.gdPrintRow", { n: r.n, part: rowName(t, r) })),
-      ...jigs.map((j) => t("table.gdPrintJig", { file: j.name, use: j.use.map((u) => jigUse(t, u)).join(", ") }))],
-    text: [t("table.gdPrintFiles", { list: [...printFiles(env, parts), ...jigs.map((j) => j.name)].join(", ") }), ...printNotes(t, parts)],
+    items: [...(printed?.rows ?? []).filter((r) => r.id !== "anchor").map((r) => t("table.gdPrintRow", { n: r.n, part: rowName(t, r) })),
+      ...jigs.map((j) => t("table.gdPrintJig", { file: j.name, use: j.use.map((u) => jigUse(t, u)).join(", ") })),
+      ...anchorFiles.map((j) => t("table.gdPrintAnchor", { file: j.name, g: Math.round(env.gap) }))],
+    text: [t("table.gdPrintFiles", { list: [...printFiles(env, parts), ...jigs.map((j) => j.name), ...anchorFiles.map((j) => j.name)].join(", ") }), ...printNotes(t, parts)],
     check: [t("table.ckPrint", { n: (printed?.rows ?? []).reduce((a, r) => a + r.n, 0) + jigs.length })],
   });
   const bars = barCodes(env, parts, names);
@@ -166,7 +167,9 @@ export function buildSteps(t, env, parts) {
     step("prep", t("table.gdTiPanels"), {
       text: [t("table.gdPanel0"), ...(acrylic ? [t("table.gdPanelAcrylic")] : []), ...(wood ? [t("table.gdPanelWood")] : []),
         ...(has("door") ? [t("table.gdPanelDoor")] : []), ...(of("wood").some((q) => q.cut?.id === "cheek") ? [t("table.gdPanelCheek")] : []),
-        ...(env.top_door === "double" && env.top || env.lowDoors && env.low_door === "double" ? [t("table.wkDoorPair")] : [])],
+        ...(env.top_door === "double" && env.top || env.lowDoors && env.low_door === "double" ? [t("table.wkDoorPair")] : []),
+        ...(env.shelf && env.low ? [t("table.gdPanelCable", { d: S.cable, z: 20 + S.cable / 2 })] : [])],
+      tools: env.shelf && env.low ? ["table.toolHoleSaw"] : [],
       drills: [...(has("pane") || has("wall") ? [7] : []), ...(has("door") ? [6] : []), ...(rods.length ? [6.6] : [])],
       drawings: groups.map((g) => ({ kind: "sheet", part: g[0], codes: codes(g) })), check: [t("table.ckPanels", { codes: codes(panels) })],
     });
@@ -267,8 +270,8 @@ export function buildSteps(t, env, parts) {
   const frontStep = (front, first) => {
     const id = front.pull.id, handle = parts.find((q) => q.kind === "handle" && q.pull?.id === id), [lo, hi] = partBox(front), k = Number(id.replace(/\D/g, ""));
     const name = id.startsWith("dry") ? t("table.lvDry", { n: k }) : t("table.lvDrawer", { n: k }), g = handle.grip, x0 = (lo[0] + hi[0]) / 2, y = lo[1] - 2;
-    const lowest = env.fill && Math.abs(lo[2] - env.zU) < 1e-6;
-    const pos = first ? t(env.top_plate ? "table.gdFrontTop" : "table.gdFrontTopFrame") : t("table.gdFrontNext");
+    const lowest = (env.fill || env.shelf) && Math.abs(lo[2] - env.zU) < 1e-6;
+    const pos = first ? t(env.shelf ? "table.gdFrontShelf" : env.top_plate ? "table.gdFrontTop" : "table.gdFrontTopFrame") : t("table.gdFrontNext");
     step("pulls", t("table.gdTiFront", { name }), {
       take: (q) => q === front || q === handle,
       text: [t("table.gdFront0"), t("table.gdFront1", { code: code(front), pos, fs: env.fs }), ...(lowest ? [t("table.gdFrontLowest")] : []), t("table.gdFront2"),
@@ -284,12 +287,16 @@ export function buildSteps(t, env, parts) {
   if (env.drawers || env.dry) {
     slidesStep("drawers", t("table.gdTiSlides"));
     slidesStep("dry", t("table.gdTiSlidesDry"));
-    for (let k = 1; k <= env.drawers; k++) boxStep(`drawer${k}`, false);
+    for (let k = 1; k <= env.drawers; k++) boxStep(`drawer${k}`, env.drawerBottom[k - 1] > S.tbb);
     for (let k = 1; k <= env.dry; k++) boxStep(`dry${k}`, true);
     fronts.forEach((f, i) => frontStep(f, i === 0));
     if (env.dry) step("pulls", t("table.gdTiDryFill"), {
       text: [t("table.stDryFill", { n: env.dryFit.count / env.dry, per: env.dryFit.per, rows: env.dryFit.rows, ...Object.fromEntries(["w", "d", "h"].map((key, j) => [key, S.dry.box[j]])) })],
       take: (q) => q.kind === "drybox", check: [t("table.ckDryFill", { n: env.dryFit.count })],
+    });
+    if (env.fil) step("pulls", t("table.gdTiFilFill"), {
+      text: [t("table.stFilFill", { n: env.fil.count, per: env.fil.per, rows: env.fil.rows })],
+      take: (q) => q.kind === "spool", check: [t("table.ckFilFill", { n: env.fil.count })],
     });
   }
   if (env.spools) {
@@ -364,9 +371,23 @@ export function buildSteps(t, env, parts) {
   // ---- E: finish ----
   step("finish", t("table.gdTiFinish"), {
     text: [t(env.base === "castors" ? "table.gdFinishCastors" : "table.gdFinishFeet"), ...(!env.top && !env.top_plate ? [t("table.gdFinishCaps")] : []), t("table.gdFinish1"),
-      ...(env.drawers + env.dry + (env.spools ? 1 : 0) ? [t("table.gdFinish2")] : []), ...(env.tip !== null ? [t("table.gdFinishTip", { f: env.tip })] : [])],
+      ...(env.drawers + env.dry + (env.spools ? 1 : 0) ? [t("table.gdFinish2")] : []), ...(env.tip !== null && !env.anchor ? [t("table.gdFinishTip", { f: env.tip })] : [])],
     tools: env.base === "castors" ? [] : ["table.toolLevel"], need: !env.top && !env.top_plate ? [need("cap", "table.itCap", posts.length)] : [], check: [t("table.ckFinish")],
   });
+  // the wall brackets: on the uppermost surface's back screws, then to the wall
+  const anchors = of("anchor");
+  if (anchors.length) {
+    const l = anchorScrew(env), on = env.top ? "table.gdAnchorRoof" : env.top_plate ? "table.gdAnchorTop" : "table.gdAnchorFrame", [lo, hi] = box(anchors);
+    step("finish", t("table.gdTiAnchor"), {
+      take: (q) => anchors.includes(q),
+      text: [t("table.gdAnchor1", { g: Math.round(env.gap) }), t(on, { l, x: S.ph }), t("table.gdAnchor2"), t("table.gdAnchor3"), t("table.gdFinishAnchor")],
+      tools: ["table.toolWallDrill"],
+      // the gap to the wall, beside the right bracket on the surface
+      view: { focus: [[hi[0] - 160, lo[1] - 140, lo[2] - 120], [hi[0] + 120, hi[1] + 40, hi[2] + 40]], from: [0.45, -1, 0.6],
+        dims: env.gap > 0 ? [dim([hi[0] + 20, hi[1] - env.gap, lo[2] + 2], [hi[0] + 20, hi[1], lo[2] + 2], env.gap)] : [] },
+      check: [t("table.ckAnchor", { n: anchors.length })],
+    });
+  }
 
   // the tools of all steps, into the first one
   const tools = [...new Set(["table.toolHex", ...steps.flatMap((s) => s.tools)])], drills = [...new Set(steps.flatMap((s) => s.drills))].sort((a, b) => b - a);

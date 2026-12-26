@@ -1,4 +1,4 @@
-// The printer table generator over its whole range (npm test): every preset at its default size and 600 random tables.
+// The printer table generator over its whole range (npm test): every preset at its default size, 600 random tables and 300 random printer cabinets.
 // A table either names its problem (too low, too shallow ...) or all of this holds: every number is finite, no two parts
 // overlap (boxes round the parts; with the pull-outs in, half out and out), the profile list adds up, every part that is
 // cut has a size, the DXFs close, both languages write their lists without gaps. --step: also the STEP file's volumes
@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { translator } from "../../../site/shared/i18n.js";
 import S from "../src/strings.js";
 import { partBox, partVolume, prismBox, tableEnv, tableParts, visible } from "../src/table.js";
-import { cutLists, dxfFiles, flatPart, shoppingCsv, shoppingList, plateScrew, printFiles } from "../src/shopping.js";
+import { anchorScrew, cutLists, dxfFiles, flatPart, shoppingCsv, shoppingList, plateScrew, printFiles } from "../src/shopping.js";
 import { buildSteps, labelList, needRows, partNames } from "../src/guide.js";
 import { checklistHtml, labelsHtml, manualHtml } from "../src/manual.js";
 import { stepShapes } from "../src/step.js";
@@ -120,10 +120,25 @@ function check(inputs) {
   const free = env.drawerH.filter((h, k) => env.layout === "even" || (env.layout === "custom" && !inputs[`fix${k + 1}`]));
   if (free.some((h) => Math.abs(h - free[0]) > 1e-9)) bad.push("the other drawers are not even");
   if (zones.length) {
-    if (Math.abs(Math.max(...fronts.map((b) => b[1][2])) - (env.H - env.tTop - 3)) > 1e-9) bad.push("the top front does not reach the table top");
+    if (Math.abs(Math.max(...fronts.map((b) => b[1][2])) - ((env.shelf ? env.hS : env.H - env.tTop) - 3)) > 1e-9) bad.push("the top front does not reach the table top (or the shelf)");
     if (env.fill && (Math.abs(Math.min(...zones.map(([z]) => z)) - env.floorTop) > 1e-6 || Math.abs(Math.min(...fronts.map((b) => b[0][2])) - env.zU) > 1e-9 || env.mids.length || parts.some((p) => p.door?.id === "low")))
       bad.push("the drawers do not fill the base");
   }
+  // printer shelf: at its height, the compartment above at least 200 clear, the drawer below on the floor when the shelf is as low as it
+  // goes (its front over the bottom frame), every spool there, the lower doors in front of the compartment only
+  if (env.shelf) {
+    const shelf = parts.find((p) => p.plate === "shelf");
+    if (!shelf || Math.abs(partBox(shelf)[1][2] - env.hS) > 1e-9) bad.push("the printer shelf is not at its height");
+    if (env.comp.h < 200 - 1e-9) bad.push("the printer compartment is too low");
+    if (env.shelf_under !== "none" && env.shelf_auto && (Math.abs(Math.min(...zones.map(([z]) => z)) - env.floorTop) > 1e-6 || Math.abs(Math.min(...fronts.map((b) => b[0][2])) - env.zU) > 1e-9))
+      bad.push("the drawer below the shelf does not reach the floor");
+    if (n("spool") !== (env.fil?.count ?? 0)) bad.push(`${n("spool")} spools in the filament drawer`);
+    for (const d of parts.filter((p) => p.door?.id === "low")) {
+      const [lo, hi] = partBox(d);
+      if (lo[2] < env.hS - env.tp - 15 - 1e-9 || hi[2] > env.zO + 15 + 1e-9) bad.push("a lower door is not in front of the printer");
+    }
+  }
+  if (n("anchor") !== (env.anchor ? 2 : 0) || (env.anchor && !anchorScrew(env))) bad.push(`${n("anchor")} wall brackets`);
   if (env.top_plate && env.ov === 17 && fronts.length && Math.abs(parts.find((p) => p.plate === "top").prisms[0].poly[0][1] - fronts[0][0][1]) > 1e-9) bad.push("the table top is not flush with the fronts");
   // drill templates: on every plate's corner its holes meet the plate's holes, and its fences lie along the plate's edges
   const jigs = drillJigs(env), inside = (poly, [x, y]) => poly.reduce((c, [ax, ay], i) => {
@@ -190,6 +205,19 @@ for (let k = 0; k < 600; k++) {
 }
 if (fit < 150) bad.push(`only ${fit} of 600 fit`);
 row("600 random tables", fit, bad);
+// random printer cabinets: a shelf in all of them, taller ones
+const badShelf = [];
+let fitShelf = 0;
+for (let k = 0; k < 300; k++) {
+  const inputs = Object.fromEntries(Object.entries(P).map(([key, p]) => [key, p.type === "bool" ? rand() < 0.5 : p.type === "choice" ? p.options[Math.floor(rand() * p.options.length)][0]
+    : p.type === "int" ? p.min + Math.floor(rand() * (p.max - p.min + 1)) : p.min + Math.round((rand() * (p.max - p.min)) / p.step) * p.step]));
+  Object.assign(inputs, { shelf: true, H: 900 + 10 * Math.floor(rand() * 61), shelf_auto: k % 3 > 0 });
+  const r = check(inputs);
+  fitShelf += r.env.ok;
+  if (r.bad.length) badShelf.push(...r.bad.map((b) => `${b} [${Object.entries(inputs).filter(([key]) => visible(key, inputs)).map(([key, v]) => `${key}=${v}`).join(" ")}]`));
+}
+if (fitShelf < 100) badShelf.push(`only ${fitShelf} of 300 fit`);
+row("300 random printer cabinets", fitShelf, badShelf);
 
 if (process.argv.includes("--step")) {
   const R = await import("replicad");

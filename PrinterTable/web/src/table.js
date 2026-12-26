@@ -64,15 +64,35 @@ const hingeDoor = (e) => [[31, e], [76, e], [76, e + 6], ...arc(HINGE.axis, e + 
 export const HANDLE = { w: 16, screws: 64 };
 const BOW = [[-71, 0], ...arc(-51, 16, 20, 180, 90, 6), ...arc(51, 16, 20, 90, 0, 6), [71, 0], [57, 0], ...arc(47, 15, 10, 0, 90, 6), ...arc(-47, 15, 10, 90, 180, 6), [-57, 0]];
 const MAGNET = { w: 20, h: 12.5, front: 2.6, d: 29.6 }; // the door magnet's holder; front: in front of the posts
+// the wall bracket: on the uppermost surface (the roof, the table top or the top frame), over its two back screws (plateBolts),
+// reaching back over the plate's or the walls' edge to the wall (gap). Its profile [a, b]: a from the screw towards the wall,
+// b up from the surface; a wall leg t thick and up high, a gusset in the corner, but never under the screw's washer (a < 7)
+export function anchorPlace(env) {
+  const { H, B, L, p, S, ta } = env, wall = env.low ? (env.wall === "wood" ? env.tw : ta) : 0;
+  const surf = env.top ? H + env.hu + p + ta : env.top_plate ? H : env.zO + p;
+  const back = env.top ? B / 2 + ta : B / 2 + Math.max(env.tx, wall);
+  return { surf, back, reach: back + env.gap - env.PY, under: env.top ? ta : env.top_plate ? env.tp : 0, xs: [-1, 1].map((s) => s * (L / 2 - p - S.ph)) };
+}
+export function anchorProfile(env) {
+  const { t, up, gusset } = env.S.anchor, D = anchorPlace(env).reach, g = Math.min(gusset, D - t - 7);
+  return [[-20, 0], [D, 0], [D, up], [D - t, up], ...(g >= 3 ? [[D - t, t + g], [D - t - g, t]] : [[D - t, t]]), [-20, t]];
+}
 
 // ---------- numbers ----------
 // which inputs are shown: the others have no effect
 // the drawers fill the base down to the bottom plate: spread evenly, or some with their own height and the rest evenly
 export const fills = (i) => i.drawers > 0 && (i.layout === "even" || (i.layout === "custom" && Array.from({ length: i.drawers }, (_, k) => !i[`fix${k + 1}`]).some(Boolean)));
+// with a printer shelf, the drawer below it is a choice of its own: the other pull-outs and plates are hidden
+const SHELF_HIDES = /^(mid|mid_auto|hm\d|drawers|layout|sd|fix\d|h\d|dry|spool_rows)$/;
 export function visible(key, i) {
-  const fill = fills(i), free = fill ? 0 : Math.max(0, i.mid - (i.drawers + i.dry > 0 ? 1 : 0));
+  if (i.shelf && SHELF_HIDES.test(key)) return false;
+  const fill = !i.shelf && fills(i), free = fill ? 0 : Math.max(0, i.mid - (i.drawers + i.dry > 0 ? 1 : 0));
   const k = Number(key.slice(-1));
   switch (key) {
+    case "shelf_under": case "load2": return i.shelf;
+    case "shelf_auto": return i.shelf && i.shelf_under !== "none";
+    case "hs": return i.shelf && (i.shelf_under === "none" || !i.shelf_auto);
+    case "gap": return i.anchor;
     case "hc": return i.base === "castors";
     case "hf": return i.base === "feet";
     case "mid_auto": return free > 0;
@@ -84,9 +104,9 @@ export function visible(key, i) {
     case "mid": case "spool_rows": return !fill;
     case "ov": return i.top_plate || i.top;
     case "top_over": return i.low && i.top_plate && !i.top;
-    case "fs": return i.drawers + i.dry > 0;
+    case "fs": return i.shelf ? i.shelf_under !== "none" : i.drawers + i.dry > 0;
     case "hu": case "top_door": return i.top;
-    case "low_door": return i.low && !fill;
+    case "low_door": return i.low && (i.shelf || !fill);
     case "wall": return i.low;
     case "tw": return i.low && i.wall === "wood";
     case "ta": return i.top || i.low;
@@ -97,9 +117,11 @@ export function visible(key, i) {
 export function tableEnv(spec, inputs) {
   const S = spec.shape, E = spec.estimate, i = { ...inputs }, p = S.p, problems = [], warnings = [], forced = [];
   if (i.top && !i.top_plate) { i.top_plate = true; forced.push("top_plate"); }
-  const fill = fills(i);
+  // a printer shelf: one drawer (filament or drybox) or none below it, nothing else
+  if (i.shelf) Object.assign(i, { mid: 0, spool_rows: 0, layout: "fixed", drawers: i.shelf_under === "filament" ? 1 : 0, dry: i.shelf_under === "dry" ? 1 : 0 });
+  const fill = !i.shelf && fills(i);
   if (fill) Object.assign(i, { mid: 0, spool_rows: 0 });
-  if (i.low && !fill && i.drawers + i.dry > 0 && i.mid < 1) { i.mid = 1; forced.push("mid"); }
+  if (i.low && i.low_door !== "none" && !fill && !i.shelf && i.drawers + i.dry > 0 && i.mid < 1) { i.mid = 1; forced.push("mid"); }
   // the width is the whole table's, the enclosure's panels included: the frame is narrower by them
   const ts = Math.max(i.top ? i.ta : 0, i.low ? (i.wall === "wood" ? i.tw : i.ta) : 0), LA = i.L;
   i.L = LA - 2 * ts;
@@ -111,11 +133,23 @@ export function tableEnv(spec, inputs) {
   const X1 = L / 2 - p, Y1 = B / 2 - p, PX = L / 2 - p / 2, PY = B / 2 - p / 2, wb = L - 2 * p - 2 * S.sp;
   const SL = Math.max(Math.min(Math.floor((B - 50) / 50) * 50, 700), 250);
 
-  // from the table top down: drawers, drybox drawers, the plate right below them, the spool pull-out, the other plates
-  let z = zO, need = 0; // need: mm missing in height
+  // the printer shelf (hS: its top): as low as its drawer allows (zone: 9 below the box, the bottom, the spools, room under
+  // the shelf frame as for a top drawer), or where it is set; the drawers hang below its frame (zK) instead of the table top's
+  let hS = null, zK = zO, need = 0; // need: mm missing in height
+  if (i.shelf) {
+    const zone = i.shelf_under === "filament" ? 9 + S.fil.bottom + S.fil.d + (bracket ? 50 : 10) : i.shelf_under === "dry" ? S.dry.zone : 60;
+    const lo = floorTop + zone + tp + p;
+    hS = i.shelf_under !== "none" && i.shelf_auto ? lo : i.hs;
+    if (hS < lo - 1e-6) problems.push({ code: "shelf", vars: { h: hS, lo: Math.ceil(lo) } });
+    zK = hS - tp - p;
+    need = Math.max(need, 200 - (zO - hS)); // the printer compartment: at least 200 clear
+  }
+  // from the table top (or the shelf) down: drawers, drybox drawers, the plate right below them, the spool pull-out, the other plates
+  let z = zK;
   // the drawers' heights: fixed: all sd; custom: the ones with their own height, the others share what is left down to
   // the bottom plate (with all of them fixed, a plate lies below them as with sd); even: all share it
-  const own = Array.from({ length: i.drawers }, (_, k) => (i.layout === "fixed" ? sd : i.layout === "custom" && i[`fix${k + 1}`] ? i[`h${k + 1}`] : null));
+  const own = i.shelf ? (i.drawers ? [zK - floorTop] : []) // the filament drawer fills the room below the shelf
+    : Array.from({ length: i.drawers }, (_, k) => (i.layout === "fixed" ? sd : i.layout === "custom" && i[`fix${k + 1}`] ? i[`h${k + 1}`] : null));
   const nFree = own.filter((h) => h === null).length, room0 = zO - floorTop - i.dry * S.dry.zone - own.reduce((a, h) => a + (h ?? 0), 0);
   const each = nFree ? room0 / nFree : 0;
   // every drawer at least 100 (its box covers the slide); with brackets the top one at least 120: its box passes below the
@@ -132,12 +166,14 @@ export function tableEnv(spec, inputs) {
   } else if (i.drawers && (own[0] ?? each) < minTop) problems.push({ code: "topDrawer", vars: { h: Math.floor(own[0] ?? each), m: minTop } });
   const drawerH = own.map((h) => h ?? each), drawers = [];
   // the slide's middle above the zone's bottom, the height of the box's walls: 10 below the zone's top, the top one with brackets 50
-  const drawerHp = drawerH.map((h, k) => (k === 0 && topLow ? Math.min(65, h - 75) : 65)), drawerBh = drawerH.map((h, k) => (k === 0 && bracket ? h - 65 : h - 25));
+  // the filament drawer's bottom is 12 thick (37 kg of spools): its walls lower by the difference
+  const drawerBottom = drawerH.map(() => (i.shelf ? S.fil.bottom : S.tbb));
+  const drawerHp = drawerH.map((h, k) => (k === 0 && topLow ? Math.min(65, h - 75) : 65)), drawerBh = drawerH.map((h, k) => (k === 0 && bracket ? h - 65 : h - 25) - (drawerBottom[k] - S.tbb));
   for (const h of drawerH) drawers.push((z -= h)); // their zones' bottoms
   const dryZ = Array.from({ length: i.dry }, (_, k) => z - (k + 1) * S.dry.zone);
   z -= i.dry * S.dry.zone;
   const mids = []; // upper faces of the middle plates
-  const under = !fill && i.drawers + i.dry > 0 && i.mid > 0;
+  const under = !fill && !i.shelf && i.drawers + i.dry > 0 && i.mid > 0;
   if (under) { mids.push(z); z -= tp + p; }
   // dryboxes stand side by side, their wheels along the width
   const dryFit = { per: Math.floor((wb - 2 * S.tb) / S.dry.pitch[0]), rows: Math.floor((SL - 2 * S.tb) / S.dry.pitch[1]) };
@@ -164,16 +200,27 @@ export function tableEnv(spec, inputs) {
       above = h - tp - p;
     }
   } else if (spools) need = Math.max(need, 20 - room);
-  else if (!fill) need = Math.max(need, (under ? p + 5 : 0) - room);
-  const lowDoors = i.low && !fill, doorZ = [zU + p - 15, (under ? mids[0] - tp - p : zO) + 15]; // the lower doors
+  else if (!fill && !i.shelf) need = Math.max(need, (under ? p + 5 : 0) - room);
+  if (i.shelf) mids.unshift(hS);
+  // the lower doors: below the drawers, or in front of the printer compartment (above a drawer front, else over the shelf's beam)
+  const lowDoors = i.low && i.low_door !== "none" && (i.shelf || !fill);
+  const doorZ = i.shelf ? [i.drawers + i.dry ? hS - 1 : hS - tp - 15, zO + 15] : [zU + p - 15, (under ? mids[0] - tp - p : zO) + 15];
   if (lowDoors) need = Math.max(need, 200 - (doorZ[1] - doorZ[0]));
   if (need > 0) problems.push({ code: "height", vars: { n: Math.ceil((H + need) / 10) * 10 } });
+  // a wooden back wall comes from one sheet of 2440 × 1220: wide and high at once it does not
+  const wallA = L + 2 * ts, wallH = H - tTop - zU;
+  if (i.low && i.wall === "wood" && Math.min(wallA, wallH) > 1220) problems.push({ code: "wallSheet", vars: { a: wallA, b: wallH } });
 
-  const env = { ...i, LA, ts, tx, drawerHp, drawerBh, p, S, E, hb, gw, bracket, tTop, zU, zO, zT, floorTop, X1, Y1, PX, PY, wb, SL, drawerZ: drawers, drawerH, dryZ, dryFit, mids, under, spools, doorZ, fill, lowDoors, problems, warnings, forced,
-    ok: problems.length === 0, post: zT - hb, levels: [] };
+  // spools upright in the filament drawer; the printer compartment's clear size and the printers that fit into it
+  const fil = i.shelf && i.drawers ? { per: Math.floor((wb - 2 * S.tb) / S.fil.pitch[0]), rows: Math.floor((SL - 2 * S.tb) / S.fil.pitch[1]) } : null;
+  if (fil) fil.count = fil.per * fil.rows;
+  const comp = i.shelf ? { w: L - 2 * p, d: B, h: zO - hS } : null;
+  if (comp) comp.fits = S.printers.filter((q) => q.size[0] <= comp.w && q.size[1] <= comp.d && q.size[2] + S.printer_room <= comp.h).map((q) => q.name);
+  const env = { ...i, LA, ts, tx, drawerHp, drawerBh, drawerBottom, p, S, E, hb, gw, bracket, tTop, zU, zO, zT, floorTop, X1, Y1, PX, PY, wb, SL, drawerZ: drawers, drawerH, dryZ, dryFit, mids, under, spools, doorZ, fill, lowDoors,
+    hS, zK, fil, comp, problems, warnings, forced, ok: problems.length === 0, post: zT - hb, levels: [] };
   // the frames: z is the beams' underside; x, y: along the width / depth, in pairs
   env.levels.push({ id: "bottom", z: zU, x: true, y: true }, { id: "top", z: zO, x: true, y: true });
-  mids.forEach((h, k) => env.levels.push({ id: "mid", n: k + 1, z: h - tp - p, x: true, y: true }));
+  mids.forEach((h, k) => env.levels.push({ id: i.shelf ? "shelf" : "mid", n: k + 1, z: h - tp - p, x: true, y: true }));
   drawers.forEach((zb, k) => env.levels.push({ id: "drawer", n: k + 1, z: zb + drawerHp[k] - 20, y: true }));
   dryZ.forEach((zb, k) => env.levels.push({ id: "dry", n: k + 1, z: zb + 45, y: true }));
   if (spools) env.levels.push({ id: "spools", z: spools.zS + 20, y: true });
@@ -182,8 +229,10 @@ export function tableEnv(spec, inputs) {
   env.tip = null;
   if (env.ok) {
     weigh(env);
-    if (env.tip !== null && env.tip < E.tip_min) warnings.push({ code: "tip", vars: { f: env.tip } });
+    if (env.tip !== null && env.tip < E.tip_min && !i.anchor) warnings.push({ code: "tip", vars: { f: env.tip } });
+    if (!i.anchor && H >= 1.5 * B) warnings.push({ code: "high", vars: { h: H, b: B } }); // a printer high up on a narrow base: it sways and can tip
     if (env.spoolMass > E.slide_max) warnings.push({ code: "slide", vars: { m: env.spoolMass, max: E.slide_max } });
+    if (env.filMass > E.slide_max) warnings.push({ code: "slideFil", vars: { m: env.filMass, max: E.slide_max, n: env.fil.count, k: Math.floor((E.slide_max - env.filMass) / E.spool) + env.fil.count } });
     if (env.dryMass > E.slide_max) warnings.push({ code: "slideDry", vars: { m: env.dryMass, max: E.slide_max } });
     if (Math.max(L - 80, B - 80, env.post) > i.bar) warnings.push({ code: "bar", vars: { n: Math.max(L - 80, B - 80, env.post) } });
     if (L > 1000 && ((i.top && i.top_door !== "double") || (i.low && i.low_door !== "double"))) warnings.push({ code: "door", vars: {} });
@@ -227,7 +276,7 @@ export function tableParts(env) {
   };
   if (env.top_plate) plate("top", H - tp, env.top, env.ov, env.tx);
   if (env.bottom_plate) plate("bottom", env.zU + p, true);
-  env.mids.forEach((h) => plate("mid", h - tp, true));
+  env.mids.forEach((h) => plate(env.shelf ? "shelf" : "mid", h - tp, true));
 
   // castors or feet
   for (const sx of PM) for (const sy of PM) {
@@ -244,7 +293,9 @@ export function tableParts(env) {
   // (null: in the middle of the front, within the box's wall). The top front reaches up to 3 mm below the table top, over the frame; when the
   // drawers fill the base, the lowest one reaches down over the bottom frame and plate.
   const pulls = [...env.drawerZ.map((zb, k) => ["drawer", k, zb]), ...env.dryZ.map((zb, k) => ["dry", k, zb])];
-  const fTop = (zb, h) => (zb === pulls[0][2] ? H - env.tTop - 3 : zb + h), fBottom = (zb) => (env.fill && zb === pulls.at(-1)[2] ? env.zU : zb + 3);
+  // below a printer shelf the top front reaches up to 3 mm below the shelf's top, and a drawer on the floor down over the bottom frame
+  const fTop = (zb, h) => (zb === pulls[0][2] ? (env.shelf ? env.hS : H - env.tTop) - 3 : zb + h);
+  const fBottom = (zb) => ((env.fill && zb === pulls.at(-1)[2]) || (env.shelf && Math.abs(zb - env.floorTop) < 1e-6) ? env.zU : zb + 3);
   // hp: the slide's middle above zb. The fronts span the whole table's width less fs at each side, over the enclosure's edges
   const drawer = (id, zb, h, bottom, bh, zh, hp = 65) => {
     const pull = { id, travel: SL }, y0 = -B / 2 - 1, z0 = zb + 9 + bottom, y = y0 - S.tf, f0 = fBottom(zb), f1 = fTop(zb, h), fw = env.LA - 2 * env.fs;
@@ -259,7 +310,15 @@ export function tableParts(env) {
     add("handle", "print", { axis: "z", poly: BOW.map(([x, d]) => [x, y - d]), w0: zm - HANDLE.w / 2, len: HANDLE.w }, { pull, grip: zm - f0 });
     return { pull, y0, z0 };
   };
-  env.drawerZ.forEach((zb, k) => drawer(`drawer${k + 1}`, zb, env.drawerH[k], S.tbb, env.drawerBh[k], null, env.drawerHp[k]));
+  env.drawerZ.forEach((zb, k) => {
+    const { pull, y0, z0 } = drawer(`drawer${k + 1}`, zb, env.drawerH[k], env.drawerBottom[k], env.drawerBh[k], null, env.drawerHp[k]);
+    if (!env.fil) return;
+    const { per, rows } = env.fil, [px, py] = S.fil.pitch, zc = z0 + S.fil.d / 2; // spools upright on the bottom, their axes along the width
+    for (let r = 0; r < rows; r++) for (let c = 0; c < per; c++) {
+      const x = (c - (per - 1) / 2) * px, y = y0 + SL / 2 + (r - (rows - 1) / 2) * py;
+      add("spool", "spool1", [cyl("x", y, zc, 180, x - 28, 56), cyl("x", y, zc, 200, x - 33, 5), cyl("x", y, zc, 200, x + 28, 5)], { pull });
+    }
+  });
   env.dryZ.forEach((zb, k) => {
     const { zone, bottom, wall, box: [w, d, h], pitch } = S.dry, { pull, y0, z0 } = drawer(`dry${k + 1}`, zb, zone, bottom, wall, 65), { per, rows } = env.dryFit;
     for (let r = 0; r < rows; r++) for (let c = 0; c < per; c++) {
@@ -290,16 +349,17 @@ export function tableParts(env) {
   }
 
   // panes, or wooden walls below, outside the frame; doors in front of it
-  const pane = (id, prism, a, b) => add("pane", "acrylic", prism, { cut: { id, a, b, t: ta, dxf: true } });
-  const wall = (id, prism, a, b) => add("wall", env.tw === 3 ? "mdf" : "ply", prism, { cut: { id, a, b, t: env.tw, dxf: true } });
+  const pane = (id, prism, a, b, more = {}) => add("pane", "acrylic", prism, { cut: { id, a, b, t: ta, dxf: true, ...more } });
+  const wall = (id, prism, a, b, more = {}) => add("wall", env.tw === 3 ? "mdf" : "ply", prism, { cut: { id, a, b, t: env.tw, dxf: true, ...more } });
   const yDoor = -B / 2 - S.gd - ta;
-  const panes = (z0, z1, posts, beams, wood = false) => {
+  // cable: the back's hole for the lower printer's cables (drilled, not drawn), [z, x]
+  const panes = (z0, z1, posts, beams, wood = false, cable = null) => {
     const [side, back, th] = wood ? [wall.bind(null, "wallSide"), wall.bind(null, "wallBack"), env.tw] : [pane.bind(null, "paneSide"), pane.bind(null, "paneBack"), ta];
     const at = (c, w) => [...PM.flatMap((s) => posts.map((z) => [s * w, z])), ...beams.map((z) => [0, z])].map(([w_, z]) => c(w_, z));
     const hole = (q) => ({ c: q, r: 3.5 }), h = z1 - z0;
     for (const x of [-L / 2 - th, L / 2])
       side({ axis: "x", poly: rect(-B / 2, z0, B, h), holes: at((y, z) => [y, z], PY).map(hole), w0: x, len: th }, B, h);
-    back({ axis: "y", poly: rect(z0, -L / 2 - th, h, L + 2 * th), holes: at((x, z) => [z, x], PX).map(hole), w0: B / 2, len: th }, L + 2 * th, h);
+    back({ axis: "y", poly: rect(z0, -L / 2 - th, h, L + 2 * th), holes: at((x, z) => [z, x], PX).map(hole), w0: B / 2, len: th }, L + 2 * th, h, cable ? { drill: [{ c: cable, r: S.cable / 2 }] } : {});
   };
   // below, above: where the magnet holders stand and hang; plate: the lower ones stand on a plate
   const door = (which, mode, z0, z1, hinges, { below, above, plate }) => {
@@ -331,8 +391,15 @@ export function tableParts(env) {
   }
   if (env.low) {
     const m = [env.zU + p / 2, env.zO + p / 2], [z0, z1] = env.doorZ;
-    panes(env.zU, H - env.tTop, [m[0], (env.zU + env.zO) / 2, m[1]], m, env.wall === "wood");
-    if (env.lowDoors) door("low", env.low_door, z0, z1, [z0 + 30, z1 - 30 - HINGE_H], { below: env.floorTop, above: z1 - 15, plate: env.bottom_plate });
+    panes(env.zU, H - env.tTop, [m[0], (env.zU + env.zO) / 2, m[1]], m, env.wall === "wood", env.shelf ? [env.hS + 20 + S.cable / 2, 0] : null);
+    if (env.lowDoors) door("low", env.low_door, z0, z1, [z0 + 30, z1 - 30 - HINGE_H],
+      env.shelf ? { below: env.hS, above: env.zO, plate: true } : { below: env.floorTop, above: z1 - 15, plate: env.bottom_plate });
+  }
+
+  // wall brackets on the top surface's two back screws, reaching to the wall
+  if (env.anchor) {
+    const { surf, xs } = anchorPlace(env), w = S.anchor.w, poly = anchorProfile(env).map(([a, b]) => [env.PY + a, surf + b]);
+    for (const x of xs) add("anchor", "print", yz(poly, x - w / 2, w));
   }
   return parts;
 }
@@ -353,13 +420,13 @@ function partMass(part, E) {
     case "rod": return m3 * E.alu;
     case "pane": case "door": return m3 * E.acrylic;
     case "wall": return m3 * E.wall;
-    case "hinge": case "handle": case "magnet": return m3 * E.print;
+    case "hinge": case "handle": case "magnet": case "anchor": return m3 * E.print;
     default: return m3 * E.wood;
   }
 }
 function weigh(env) {
   const { B, E } = env, yf = -B / 2 + 20 + (env.base === "castors" ? E.castor_trail : 0), pulls = new Map();
-  let mass = 0, hold = env.load * (0 - yf);
+  let mass = 0, hold = (env.load + (env.shelf ? env.load2 : 0)) * (0 - yf); // the printers, in the middle
   for (const part of tableParts(env)) {
     const m = partMass(part, E), [lo, hi] = partBox(part), y = (lo[1] + hi[1]) / 2;
     mass += part.kind === "spool" || part.kind === "drybox" ? 0 : m;
@@ -370,7 +437,7 @@ function weigh(env) {
       pulls.set(part.pull.id, q);
     }
   }
-  for (const [id, q] of pulls) if (id.startsWith("drawer")) { // what lies in a drawer
+  for (const [id, q] of pulls) if (id.startsWith("drawer") && !env.fil) { // what lies in a drawer (the filament drawer's spools are parts)
     const y = -B / 2 - 1 + env.SL / 2;
     q.m += E.drawer_load; q.my += E.drawer_load * y;
     hold += E.drawer_load * (y - yf);
@@ -378,6 +445,7 @@ function weigh(env) {
   env.mass = mass; // the empty table
   env.spoolMass = pulls.get("spools")?.m ?? 0;
   env.dryMass = pulls.get("dry1")?.m ?? 0;
+  env.filMass = env.fil ? pulls.get("drawer1").m : 0;
   for (const q of pulls.values()) {
     const pullOver = q.m * (yf + q.travel) - q.my; // its moment about the front, when out
     if (pullOver <= 0) continue;

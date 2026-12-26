@@ -12,20 +12,26 @@ sys.stdout.reconfigure(encoding="utf-8")
 HERE = os.path.dirname(os.path.abspath(__file__))
 CLI = r"C:\Program Files\SolidCraft\solidcraft-cli.exe"
 SC = sys.argv[sys.argv.index("--in") + 1] if "--in" in sys.argv else os.path.join(HERE, "..", "..", "export", "table.sc")
-DEF = dict(LA=800, B=800, H=900, hu=850, sd=150, tp=18, ta=5, tw=6, p=40, hc=100, gw=45)
+DEF = dict(LA=800, B=800, H=900, hu=850, sd=150, tp=18, ta=5, tw=6, p=40, hc=100, gw=45, hs=450, gap=20)
 ROWS = ["Basis", "Filament-Tisch", "Schubladen", "Drybox-Schublade", "Umhausung oben", "Unterbau geschlossen", "Unterbau Plexiglas", "Vollausbau",
-        "Schubladenschrank", "Schubladen eigene Höhen"]
+        "Schubladenschrank", "Schubladen eigene Höhen", "Druckerschrank Filament", "Druckerschrank Drybox", "Druckerschrank offen"]
 CABINET = ("Schubladenschrank", "Schubladen eigene Höhen")
+PRINTER = {"Druckerschrank Filament": 271, "Druckerschrank Drybox": 265, "Druckerschrank offen": None}   # the zone below the shelf (None: at hs)
 SIZES = [{}, dict(LA=500, B=700, H=800, hu=400), dict(LA=1500, B=1000, H=1200, hu=1000), dict(LA=800, B=600, H=900, sd=140),
          dict(LA=1200, B=650, H=1000, sd=220, tp=22, ta=4, tw=8, hu=600), dict(tp=12, ta=6, tw=3, hc=97, H=750),
          dict(a1=650, a2=300, a3=550, a4=700, a5=450), dict(ov=0, hu=700), dict(ov=30, tp=16),      # pulled out; table tops
-         dict(sd=120, hf=100, a1=500, a2=500), dict(fs=4, to=0, tw=8, H=760)]                    # low drawers; fronts' margin, table top within the walls
+         dict(sd=120, hf=100, a1=500, a2=500), dict(fs=4, to=0, tw=8, H=760),                    # low drawers; fronts' margin, table top within the walls
+         dict(H=1200, a6=650, a7=650, gap=0), dict(H=1400, hs=700, gap=100, tp=21)]                # printer cabinets: pulled out, wall brackets
 FLAGS = ("to",)                                                                                  # parameters without a unit
 # the pull-out's own minimum: 600 mm slides between the fronts of posts and back
 OK = {"Filament-Tisch": lambda g: g["B"] >= 650 and g["H"] - g["tp"] - 40 - 480 >= g["hc"] + g["gw"] + 40 + g["tp"] + 20}
 
 
 def ok(row, g):
+    if row in PRINTER:                                                            # the shelf above its drawer (or at hs), 200 clear above it
+        zF = g["hc"] + g["gw"] + 40 + g["tp"]
+        hS = g["hs"] if PRINTER[row] is None else zF + PRINTER[row] + g["tp"] + 40
+        return hS >= zF + 60 + g["tp"] + 40 and g["H"] - g["tp"] - 40 - hS >= 200
     if row in ("Basis", "Filament-Tisch"):
         return OK.get(row, lambda g: True)(g)
     if row in CABINET:                                                            # three drawers down to the bottom plate, the top one >= 120
@@ -38,10 +44,11 @@ def ok(row, g):
 
 
 def formulas(row, g):
-    on = {"Schubladen": 1, "Umhausung oben": 1, "Unterbau geschlossen": 1, "Unterbau Plexiglas": 1, "Vollausbau": 1, "Drybox-Schublade": 1}.get(row, 0)
+    on = {"Schubladen": 1, "Umhausung oben": 1, "Unterbau geschlossen": 1, "Unterbau Plexiglas": 1, "Vollausbau": 1, "Drybox-Schublade": 1}.get(row, 0) + (row in PRINTER)
     top = row in ("Umhausung oben", "Vollausbau")
-    drawers = 6 if row in CABINET else 4 * on if row != "Drybox-Schublade" else 2
-    t = max(g["ta"] if top else 0, g["tw"] if row in ("Unterbau geschlossen", "Vollausbau", "Schubladenschrank") else g["ta"] if row == "Unterbau Plexiglas" else 0)
+    drawers = 6 if row in CABINET else (0 if PRINTER[row] is None else 2) if row in PRINTER else 4 * on if row != "Drybox-Schublade" else 2
+    t = max(g["ta"] if top else 0, g["tw"] if row in ("Unterbau geschlossen", "Vollausbau", "Schubladenschrank", "Druckerschrank Filament")
+            else g["ta"] if row in ("Unterbau Plexiglas", "Druckerschrank offen") else 0)
     L = g["LA"] - 2 * t                                                           # the frame: the width is the whole table's
     n = {}
     n["Pfosten"] = (4, g["H"] + g["hu"] + 40 - g["hc"] if top else g["H"] - g["tp"] - g["hc"])

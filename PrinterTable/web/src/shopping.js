@@ -3,7 +3,7 @@
 // Texts are keys of strings.js; `t` is the page's translator (vendor/i18n.js).
 import { drillJigs } from "./jigs.js";
 import { source, sourceName } from "./sources.js";
-import { AXES } from "./table.js";
+import { AXES, anchorPlace } from "./table.js";
 
 const KERF = 3; // saw blade, mm
 const r1 = (v) => Math.round(v * 10) / 10;
@@ -97,7 +97,7 @@ export function shoppingList(env, parts) {
     rods.length && row(`rod ${r1(rods[0].len)}`, "table.itRod", rods.length, { l: r1(rods[0].len) })]);
   const handles = of("handle"), doorHandles = handles.filter((p) => p.door).length, drawerHandles = handles.length - doorHandles, hinges = n("hinge") / 2;
   const magnets = n("magnet"), through = of("magnet").filter((p) => p.through).length, thick = parts.filter((p) => p.cut?.id === "drawerBottom" && p.cut.t > 6).length;
-  const plateBolts = 8 * n("plate"), bolts = (kind) => of(kind).reduce((a, p) => a + p.prisms[0].holes.length, 0), slideBolts = 3 * n("slide");
+  const anchors = n("anchor"), plateBolts = 8 * n("plate"), bolts = (kind) => of(kind).reduce((a, p) => a + p.prisms[0].holes.length, 0), slideBolts = 3 * n("slide");
   group("screws", [
     row(`m6cs ${env.tp}`, "table.itPlateScrew", plateBolts, { l: plateScrew(env.tp) }),
     row("m6x16", "table.itPaneScrew", bolts("pane") + (wallScrew(env.tw) === 16 ? bolts("wall") : 0)),
@@ -105,7 +105,8 @@ export function shoppingList(env, parts) {
     row("m6x20", "table.itRodScrew", 2 * rods.length),
     row("m6x20p", "table.itPrintM6", hinges + magnets - through),
     row(`m6mag ${magnetScrew(env.tp)}`, "table.itMagnetScrew", through, { l: magnetScrew(env.tp) }),
-    row("m6nut", "table.itNutM6", plateBolts + bolts("pane") + bolts("wall") + hinges + magnets, {}, "0.0.026.23"),
+    row(`m6anchor ${anchorScrew(env)}`, "table.itAnchorScrew", anchors, { l: anchorScrew(env) }),
+    row("m6nut", "table.itNutM6", plateBolts + bolts("pane") + bolts("wall") + hinges + magnets + (env.top || env.top_plate ? 0 : anchors), {}, "0.0.026.23"),
     row("m5x10", "table.itSlideScrew", slideBolts),
     row("m5nut", "table.itNutM5", slideBolts),
     row("m5x70", "table.itPin", hinges),
@@ -118,8 +119,10 @@ export function shoppingList(env, parts) {
     row("w4x40", "table.itWood40", 8 * sheetsOf("drawerFront") + 4 * sheetsOf("cheek") + 12 * thick),
     row("w4x25", "table.itWood25", 4 * sheetsOf("drawerFront")),
     row("w3x16", "table.itWood16", 12 * (sheetsOf("drawerFront") - thick)),
+    row("wallplug", "table.itWallPlug", anchors),
   ]);
-  group("printed", [row("handle", "table.itHandle", handles.length), row("m5insert", "table.itInsert", 2 * handles.length), row("strip", "table.itNutStrip", env.jigs ? strips(parts) : 0), row("hinge", "table.itHinge", hinges, { t: env.ta }), row("magnetholder", "table.itMagnetHolder", magnets)]);
+  group("printed", [row("handle", "table.itHandle", handles.length), row("m5insert", "table.itInsert", 2 * handles.length), row("strip", "table.itNutStrip", env.jigs ? strips(parts) : 0), row("hinge", "table.itHinge", hinges, { t: env.ta }), row("magnetholder", "table.itMagnetHolder", magnets),
+    row("anchor", "table.itAnchor", anchors, { g: Math.round(env.gap) })]);
   return groups;
 }
 // countersunk M6 through the plate into the slot: 9 to 12 mm below it (4.5 mm lip, slot 12.25 deep)
@@ -128,6 +131,11 @@ export const plateScrew = (tp) => [20, 25, 30, 35].find((l) => l >= tp + 9 && l 
 export const wallScrew = (tw) => (tw <= 6 ? 16 : 20);
 // M6 through a magnet holder (9 mm) and the plate below it: 8 to 12 mm into the slot
 export const magnetScrew = (tp) => (tp <= 18 ? 35 : 40);
+// M6 with a washer through a wall bracket (8 mm) and what it stands on (table top, roof or nothing): 8 to 12 mm into the slot
+export const anchorScrew = (env) => {
+  const under = anchorPlace(env).under + env.S.anchor.t;
+  return [16, 20, 25, 30, 35, 40, 45].find((l) => l >= under + 8 && l <= under + 12);
+};
 // slot-nut strips: one under each screw of the plates and the roof (they stay in the slot)
 const strips = (parts) => parts.filter((p) => p.kind === "plate" || p.cut?.id === "paneRoof").reduce((a, p) => a + p.prisms[0].holes.length, 0);
 // the STLs in print/ (../../solidcraft/fittings_gen) that a table needs; the drill templates come from jigs.js
@@ -159,7 +167,7 @@ export const sheetName = (t, s) => ({
 })[s.id];
 export const levelName = (t, l) => ({
   bottom: t("table.lvBottom"), top: t("table.lvTop"), mid: t("table.lvMid", { n: l.n }), drawer: t("table.lvDrawer", { n: l.n }), dry: t("table.lvDry", { n: l.n }), spools: t("table.lvSpools"),
-  hood: t("table.lvHood"),
+  hood: t("table.lvHood"), shelf: t("table.lvShelf"),
 })[l.id];
 // the frames from the floor up: heights of the beams' undersides above the posts' lower ends and above the floor
 export const levelRows = (t, env) => env.levels.map((l) => ({
@@ -185,10 +193,13 @@ export function workList(t, env, parts = []) {
   if (env.dry) out.push(t("table.wkDryFronts", { z: dry.length ? dry.map((z) => mm(t, z)).join("; ") : mm(t, 62) }));
   if (env.drawers || env.dry || env.top || env.lowDoors) out.push(t("table.wkHandles"));
   if (env.spools) out.push(t("table.wkRods"));
+  if (env.shelf && env.low) out.push(t("table.wkCable", { d: env.S.cable, z: 20 + env.S.cable / 2 }));
+  if (env.anchor) out.push(t("table.wkAnchor", { g: Math.round(env.gap), l: anchorScrew(env) }));
   return out;
 }
 export const warningText = (t, w) => ({
   tip: () => t("table.warnTip", w.vars), slide: () => t("table.warnSlide", w.vars), slideDry: () => t("table.warnSlideDry", w.vars), bar: () => t("table.warnBar", w.vars), door: () => t("table.warnDoor"),
+  high: () => t("table.warnHigh", w.vars), slideFil: () => t("table.warnSlideFil", w.vars),
 })[w.code]();
 
 // ---------- files ----------
@@ -230,4 +241,4 @@ export const dxfFiles = (cuts) => cuts.sheets.filter((s) => s.dxf).map((s) => ({
   name: `${DXF_NAMES[s.id]}_${Math.round(s.a)}x${Math.round(s.b)}x${s.t}_qty${s.n}.dxf`, data: dxfOf(s.part),
 }));
 export const tagOf = (env) => `${env.LA}x${env.B}x${env.H}` + (env.drawers ? `_${env.drawers}d` : "") + (env.dry ? `_${env.dry}dry` : "") + (env.spools ? `_${env.spools.n}s` : "") +
-  (env.top ? "_top" : "") + (env.low ? "_low" : "");
+  (env.shelf ? `_shelf_${env.shelf_under}` : "") + (env.top ? "_top" : "") + (env.low ? "_low" : "");

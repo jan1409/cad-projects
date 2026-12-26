@@ -68,7 +68,7 @@ export default {
 
   "table.statusOk": { en: "{n} parts", de: "{n} Teile" },
   "table.statusBad": { en: "This combination does not fit", de: "Diese Kombination passt nicht" },
-  "table.statusJigs": { en: "Building the drill templates…", de: "Baue die Bohrschablonen…" },
+  "table.statusJigs": { en: "Building the printed parts…", de: "Baue die Druckteile…" },
   "table.statusStep": { en: "Building the STEP file…", de: "Baue die STEP-Datei…" },
   "table.statusStepDone": { en: "STEP file ready", de: "STEP-Datei fertig" },
   "table.statusFailed": { en: "That failed: {error}", de: "Das ging schief: {error}" },
@@ -669,4 +669,87 @@ export default {
   "table.gdJigFR": { en: "{file} front right", de: "{file} vorn rechts" },
   "table.gdJigBack": { en: "{file} at both back corners", de: "{file} an beiden Ecken hinten" },
   "table.ckDryFill": { en: "{n} dryboxes in", de: "{n} Dryboxen eingestellt" },
+
+  // printer shelf (Druckerschrank) and wall mount
+  "table.rowShelf": { en: "Printer shelf", de: "Druckerboden" },
+  "table.valShelf": { en: "top at {v} mm", de: "Oberkante auf {v} mm" },
+  "table.rowComp": { en: "Printer compartment, clear", de: "Druckerfach, lichte Maße" },
+  "table.rowFits": { en: "Fits in", de: "Passt hinein" },
+  "table.fitsNone": { en: "none of the listed printers", de: "keiner der hinterlegten Drucker" },
+  "table.fitsHelp": {
+    en: "Listed: {list} (width × depth × height), each with {r} mm free above. Measure accessories such as spool holders yourself.",
+    de: "Hinterlegt: {list} (Breite × Tiefe × Höhe), je mit {r} mm Luft darüber. Zubehör wie Spulenhalter miss selbst nach.",
+  },
+  "table.fitsPrinter": { en: "{name} {w} × {d} × {h} mm", de: "{name} {w} × {d} × {h} mm" },
+  "table.rowFil": { en: "Spools in the filament drawer", de: "Spulen in der Filament-Schublade" },
+  "table.okAnchor": { en: "Fixed to the wall", de: "An der Wand befestigt" },
+  "table.tipHelpShelf": {
+    en: "Tipping is estimated with one pull-out fully out, {d} kg in every drawer, {s} kg per spool, {b} kg per drybox, {p} kg on top and {q} kg on the printer shelf.",
+    de: "Das Kippen ist geschätzt: ein Auszug ganz offen, {d} kg je Schublade, {s} kg je Spule, {b} kg je Drybox, {p} kg obenauf und {q} kg auf dem Druckerboden.",
+  },
+  "table.mdTipShelf": {
+    en: "With one pull-out fully out it stands {f:1} times safe against tipping (estimate with {p} kg on top, {q} kg on the printer shelf, {s} kg per spool and {b} kg per drybox).",
+    de: "Mit einem ganz offenen Auszug steht er {f:1}-fach sicher gegen Kippen (geschätzt mit {p} kg obenauf, {q} kg auf dem Druckerboden, {s} kg je Spule und {b} kg je Drybox).",
+  },
+  "table.mdAnchor": { en: "It is fixed to the wall with two brackets: it cannot tip over.", de: "Er ist mit zwei Winkeln an der Wand befestigt: Er kann nicht kippen." },
+  "table.errShelf": { en: "The printer shelf at {h} mm is too low for what is below it: at least {lo} mm.", de: "Der Druckerboden auf {h} mm liegt zu tief für das, was darunter ist: mindestens {lo} mm." },
+  "table.warnHigh": {
+    en: "{h} mm high on {b} mm depth, with a printer on top: it sways and can tip. Fix it to the wall (wall mount) and close the back, which stiffens the frame.",
+    de: "{h} mm hoch bei {b} mm Tiefe und mit einem Drucker obenauf: Er schwingt und kann kippen. Befestige ihn an der Wand (Wandbefestigung) und schließ die Rückwand, die steift das Gestell aus.",
+  },
+  "table.warnSlideFil": {
+    en: "Full of {n} spools the filament drawer weighs {m:0} kg: more than slides for {max} kg carry. Put in at most {k} spools, or take heavy-duty slides.",
+    de: "Mit {n} Spulen wiegt die Filament-Schublade {m:0} kg: mehr, als Schienen für {max} kg tragen. Stell höchstens {k} Spulen hinein oder nimm Schwerlastauszüge.",
+  },
+  "table.errWallSheet": {
+    en: "The wooden back wall ({a:0} × {b:0} mm) does not fit on a sheet of 2440 × 1220 mm: make the table narrower or lower, or take acrylic.",
+    de: "Die Rückwand aus Holz ({a:0} × {b:0} mm) passt auf keine Platte mit 2440 × 1220 mm: Mach den Tisch schmaler oder niedriger, oder nimm Plexiglas.",
+  },
+  "table.lvShelf": { en: "Printer shelf", de: "Druckerboden" },
+  "table.itAnchor": { en: "Wall bracket, printed, for {g} mm to the wall", de: "Wandhalter, gedruckt, für {g} mm Wandabstand" },
+  "table.itAnchorScrew": { en: "Cap screw M6×{l} with washer for the wall brackets", de: "Zylinderschraube M6×{l} mit Unterlegscheibe für die Wandhalter" },
+  "table.itWallPlug": { en: "Wall screw 6 mm with a plug, to suit your wall", de: "Wandschraube 6 mm mit Dübel, passend zu deiner Wand" },
+  "table.wkAnchor": {
+    en: "Wall mount: two printed brackets for {g} mm to the wall, on the two back screws of the top surface (M6×{l} with washer), each screwed to the wall with a 6 mm screw and plug.",
+    de: "Wandbefestigung: zwei gedruckte Winkel für {g} mm Wandabstand, auf den beiden hinteren Schrauben der obersten Fläche (M6×{l} mit Scheibe), jeder mit einer 6-mm-Schraube und Dübel an die Wand geschraubt.",
+  },
+  "table.wkCable": {
+    en: "Back wall: a cable hole of {d} mm for the lower printer, in the middle of the width, its centre {z} mm above the printer shelf.",
+    de: "Rückwand: ein Kabeldurchlass mit {d} mm für den unteren Drucker, mittig in der Breite, seine Mitte {z} mm über dem Druckerboden.",
+  },
+  "table.gdPrintAnchor": { en: "Wall brackets {file}, twice: for {g} mm to the wall", de: "Wandhalter {file}, zweimal: für {g} mm Wandabstand" },
+  "table.gdFrontShelf": { en: "its top 3 mm below the printer shelf's top", de: "oben 3 mm unter der Oberkante des Druckerbodens" },
+  "table.gdPanelCable": {
+    en: "Back wall: saw the cable hole ({d} mm) as drawn, its centre {z} mm above the printer shelf, in the middle of the width.",
+    de: "Rückwand: den Kabeldurchlass ({d} mm) sägen wie gezeichnet, seine Mitte {z} mm über dem Druckerboden, mittig in der Breite.",
+  },
+  "table.toolHoleSaw": { en: "Hole saw for the cable hole", de: "Lochsäge für den Kabeldurchlass" },
+  "table.toolWallDrill": { en: "Drill for the wall plugs (bit to suit your wall)", de: "Bohrmaschine für die Dübel (Bohrer passend zu deiner Wand)" },
+  "table.gdTiFilFill": { en: "Put the spools in", de: "Spulen einstellen" },
+  "table.stFilFill": {
+    en: "Stand up to {n} spools of 200 mm upright in the drawer: {rows} rows of {per}, their axes along the width.",
+    de: "Stell bis zu {n} Spulen mit 200 mm hochkant in die Schublade: {rows} Reihen zu je {per}, ihre Achsen quer.",
+  },
+  "table.ckFilFill": { en: "Up to {n} spools in", de: "Bis zu {n} Spulen eingestellt" },
+  "table.gdTiAnchor": { en: "Fix it to the wall", de: "An der Wand befestigen" },
+  "table.gdAnchor1": { en: "Push the table to its place, its back {g} mm from the wall.", de: "Schieb den Tisch an seinen Platz, seine Rückseite {g} mm vor der Wand." },
+  "table.gdAnchorTop": {
+    en: "Unscrew the table top's two back countersunk screws; set a bracket over each hole, its leg against the wall, and screw it down with M6×{l} and a washer.",
+    de: "Dreh die beiden hinteren Senkschrauben der Tischplatte heraus, setz über jedes Loch einen Wandhalter, den Schenkel an die Wand, und schraub ihn mit M6×{l} und Scheibe fest.",
+  },
+  "table.gdAnchorRoof": {
+    en: "Unscrew the roof's two back screws; set a bracket over each hole, its leg against the wall, and screw it down with M6×{l} and a washer.",
+    de: "Dreh die beiden hinteren Schrauben des Dachs heraus, setz über jedes Loch einen Wandhalter, den Schenkel an die Wand, und schraub ihn mit M6×{l} und Scheibe fest.",
+  },
+  "table.gdAnchorFrame": {
+    en: "Set a slot nut into the top of the upper frame's back beam, {x} mm from each post; screw a bracket onto each with M6×{l} and a washer, its leg against the wall.",
+    de: "Setz oben in den hinteren Träger des oberen Rahmens je einen Nutenstein, {x} mm vom Pfosten; schraub darauf je einen Wandhalter mit M6×{l} und Scheibe, den Schenkel an die Wand.",
+  },
+  "table.gdAnchor2": {
+    en: "Mark the wall through the brackets' holes, pull the table forward a little, drill the holes for the plugs and set them.",
+    de: "Zeichne die Löcher durch die Wandhalter an der Wand an, zieh den Tisch ein Stück vor, bohr die Löcher für die Dübel und setz sie.",
+  },
+  "table.gdAnchor3": { en: "Push the table back and screw each bracket to the wall.", de: "Schieb den Tisch zurück und schraub jeden Wandhalter an die Wand." },
+  "table.ckAnchor": { en: "Fixed to the wall with {n} brackets", de: "Mit {n} Wandhaltern an der Wand befestigt" },
+  "table.gdFinishAnchor": { en: "It is fixed to the wall: it cannot tip over, even with a pull-out all the way out.", de: "Er ist an der Wand befestigt: Er kann nicht kippen, auch nicht mit einem ganz offenen Auszug." },
 };

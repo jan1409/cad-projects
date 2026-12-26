@@ -72,6 +72,37 @@ Schubladenschrank, Schubladen eigene Höhen. Each switches timeline folders (Mit
 - Doors lie 4 mm in front of the posts (foam tape), left edge 31 mm from the table's side, on printed hinges.
 - Printed parts are orange in the master: hinges, handles, magnet holders. Their outlines are simplified here; the parts: `fittings_spec.md`.
 
+## Printer cabinet (Jan, 2026-12-26)
+
+A second printer below the table top: a printer shelf (a full frame with a notched plate, its top `hS`), one printer on it and one on
+the table top. The printers are not fixed (CORE One, CORE One L, later maybe MK4S): the page shows the compartment's clear size
+(`L − 80` between the posts, `B`, `zO − hS` up to the table frame) and which listed printers fit with 30 mm above them (Prusa's FAQ,
+2026-12-26: CORE One 415 × 470 × 555 with the display, 22.5 kg; CORE One L 469 × 521 × 635, 21.9 kg). The compartment is at least 200.
+
+- Below the shelf (generator `shelf_under`, master `fi` / `dx` / `fo`): nothing, a filament drawer or a drybox drawer; no other pull-outs or
+  middle plates then. The drawer sets the shelf's height: as low as it goes (`shelf_auto`), the drawer's zone from the bottom plate
+  up to the shelf frame's underside, or higher (`hs`; a filament drawer grows with it, a drybox drawer hangs below the shelf). Without a
+  drawer the shelf lies at `hs` (at least 60 above the bottom plate).
+- Filament drawer: 200 mm spools stand upright, axes along the width, pitch 72 × 205: `floor((L − 130)/72)` per row,
+  `floor((SL − 24)/205)` rows (9 × 3 at 800 × 800). Bottom 12 mm, so its walls are 6 lower than a drawer's; zone `9 + 12 + 200 + 50`
+  = 271 with brackets (the spools' tops 50 below the shelf frame, under its brackets, as a top drawer's walls), `+10` instead of `+50`
+  screwed. Full (27 spools, about 34 kg, plus the box) it is above 45 kg: the page warns and says how many spools the slides carry.
+- Drybox drawer below the shelf: as above (zone 265). Both fronts reach up to 3 mm below the shelf's top (a lip in front of the
+  printer) and, when the drawer stands on the bottom plate, down over the bottom frame.
+- Lower walls and doors: the walls run from the bottom frame to the table top as before; the lower door (now also "none": walls
+  only) stands in front of the compartment, from 1 mm below the shelf's top (2 mm above the drawer's front) or, without a drawer,
+  from 15 over the shelf's beam, to 15 over the table frame. Its lower magnet holders stand on the shelf, the upper ones hang under
+  the table frame. The back wall gets a cable hole ⌀60 (drilled, not drawn), its centre 50 above the shelf, in the middle.
+- A wooden back wall that is wider and higher than 1220 at once does not fit on one sheet: the page says so (height now up to 1500).
+- Tipping counts both printers (`load`, `load2`). From `H ≥ 1.5·B` without a wall mount the page warns: a printer high up sways.
+- Wall mount (`anchor`, `gap`): two printed brackets (`jigs_spec.md`) on the uppermost surface's two back screws (the plates' bolts,
+  `ph` from the posts): table top, roof, or the top frame itself (then a slot nut). Profile: flat leg 8 from 20 in front of the screw
+  to the wall, wall leg 8 × 60, gusset `min(14, reach − 15)` that keeps clear of the washer; reach = 20 + the plate's or walls'
+  overhang at the back + `gap`. Screw M6 through the bracket and what it stands on, 8–12 into the slot; a 6 mm wall screw with plug.
+  With the mount the tipping warning is left out.
+- Master: folders "Druckerboden", "Filament-Schublade", "Drybox unter Druckerboden", "Druckerfach Türen", "Wandbefestigung"; rows
+  Druckerschrank Filament (walls of plywood, doors, brackets), Druckerschrank Drybox, Druckerschrank offen (`hs`, acrylic, doors).
+
 ## Open
 
 - The generator checks tipping (`tableEnv`); open: castor screw, cable outlets, plate screws as parts, the fittings' fit test.

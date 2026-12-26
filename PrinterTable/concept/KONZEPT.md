@@ -91,6 +91,12 @@ weil item ohne Anmeldung keine Preise zeigt.
    Tischplatte deckt die Wände des Unterbaus ab.
 7. **Serienbau** (Jan, 2026-12-25): Griffe mit Gewindeeinsätzen M5 × 9,5 (Loch 6,5), Plattenlöcher 100 mm von den Pfosten, gedruckte
    Bohrschablonen je Ecke und Nutensteinleisten (`../spec/jigs_spec.md`). Eine Lehre für die inneren Schienen am Kasten braucht Jan nicht mehr.
+8. **Bauanleitung** (2026-12-26): Schritt für Schritt mit Teilecodes, Nahaufnahmen mit Maßen, Checkliste und Etikettenbogen.
+9. **Druckerschrank** (Jan, 2026-12-26): höher (bis 1500), ein Druckerboden für einen zweiten Drucker, darunter wahlweise keine
+   Schublade, eine Filament-Schublade (Spulen hochkant) oder eine Drybox-Schublade; die Schublade bestimmt die Höhe des Bodens.
+   Drucker offen (CORE One, CORE One L, später vielleicht MK4S): Die Seite zeigt die lichten Maße des Fachs und welcher passt.
+   Seiten- und Rückwand optional, Türen optional (Tür unten „keine“), Kabeldurchlass in der Rückwand, gedruckte Wandhalter.
+   Regeln: `../spec/table_spec.md`, Abschnitt „Printer cabinet“.
 
 ## Teilekatalog
 
@@ -135,7 +141,8 @@ Basis (A) 8,1 m, 12 Schnitte, 16–32 Winkel: rund 230–280 €. Vollausbau obe
 |---|---|---|---|
 | Prusa XL mit Gehäuse | 700 × 720 × 900 | 44–49 kg | Tischtiefe ab 750; in unserer Umhausung 800 × 800 |
 | Prusa XL ohne Gehäuse | 504 × 660 × 535 ? | 28–34 kg | Tischtiefe ab 700, in unserer Umhausung 800 |
-| CORE One L | 469 × 521 × 635 | 22 kg | passt auf 600 Tiefe, in der Umhausung knapp |
+| CORE One | 415 × 470 × 555 (mit Display) | 22,5 kg | Druckerfach ab 585 lichte Höhe |
+| CORE One L | 469 × 521 × 635 | 22 kg | passt auf 600 Tiefe, in der Umhausung knapp; Druckerfach ab 665 lichte Höhe |
 | X1C mit AMS | 389 × 389 × 681 | 19 kg | Umhausung rund 850 hoch, damit der AMS-Deckel aufgeht |
 
 Abstände hinten und seitlich (Luft, Kabel) haben wir für CORE One L und X1C nicht gefunden.

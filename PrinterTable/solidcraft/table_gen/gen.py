@@ -204,6 +204,19 @@ par("nS", "floor((wb - 2*tb)/72 mm)", "Spulen je Reihe", unit="")
 par("zF", "zU + p + tp", "Oberkante der Bodenplatte")
 par("k2", "c2*hf + (1 - c2)*(zO - zF)/3", "Schubladenschrank: Höhe der Schublade 2")
 par("k1", "(zO - zF - k2)/2", "Schubladenschrank: Höhe der Schubladen 1 und 3 (teilen sich den Rest)")
+# printer cabinet: a printer shelf, below it a filament drawer (spools upright), a drybox drawer or nothing (then at hs)
+par("fi", "0", "1 = Filament-Schublade unter dem Druckerboden (setzt die Konfiguration)", unit="")
+par("dx", "0", "1 = Drybox-Schublade unter dem Druckerboden (setzt die Konfiguration)", unit="")
+par("fo", "0", "1 = Druckerboden ohne Schublade, auf der Höhe hs (setzt die Konfiguration)", unit="")
+par("hs", "450 mm", "Druckerboden ohne Schublade: Oberkante")
+par("hS", "fo*hs + (1 - fo)*(zF + fi*271 mm + dx*hx + tp + p)", "Oberkante des Druckerbodens (Filament-Schublade: 9 + 12 Boden + 200 Spule + 50)")
+par("zB", "hS - tp - p", "Unterkante Rahmen Druckerboden")
+par("nFx", "floor((wb - 2*tb)/72 mm)", "Spulen je Reihe in der Filament-Schublade", unit="")
+par("nFy", "floor((SL - 2*tb)/205 mm)", "Reihen in der Filament-Schublade", unit="")
+par("a6", "0 mm", "Filament-Schublade herausgezogen um")
+par("a7", "0 mm", "Drybox-Schublade unter dem Druckerboden herausgezogen um")
+par("gap", "20 mm", "Abstand der Rückseite zur Wand (Wandhalter)")
+par("aD", "p/2 + max(tx, max(uw*tw, ua*ta)) + gap", "Wandhalter: Reichweite von der Schraube bis zur Wand")
 
 # ---------------------------------------------------------------- frame
 folder("Gestell")
@@ -350,6 +363,37 @@ for r in range(3):
     paint([SPOOL, "#3b7dd8", "#57a64a"][r], n)
 
 
+# ---------------------------------------------------------------- printer cabinet: shelf, filament drawer, drybox drawer below it
+folder("Druckerboden")
+level("Druckerboden", "zB")
+wedges("Druckerboden", "zB")
+plate("Druckerboden", "hS - tp", True)
+plate_holes("Schraublöcher Druckerboden", "zB", ["Druckerboden"])
+
+SHELF_TOP = "hS - 3 mm"         # the front below the shelf reaches up to 3 mm below its top, and down over the bottom frame
+folder("Filament-Schublade")
+y0, z0 = drawer("Filament-Schublade", "Vollauszug Filament", "Filamentschiene", "zF", "a6", "(zB - zF)", "12 mm", "zB - zF - 71 mm", ft=SHELF_TOP, fb="zU")
+n = "Spule F"                    # upright, their axes along the width; rows 205 apart
+for j, (d, x, w) in enumerate(((180, -28, 56), (200, -33, 5), (200, 28, 5))):
+    add("solid.cylinder", diameter=f"{d} mm", height=f"{w} mm", axis="X", name=feat(f"K {n} {j}"),
+        base=[f"-(nFx - 1)*36 mm + {x} mm", f"{y0} + SL/2 - (nFy - 1)*102.5 mm", f"{z0} + 100 mm"],
+        **({"operation": "new", "body_name": n} if j == 0 else {"operation": "join", "targets": [n]}))
+add("solid.pattern.rectangular", bodies=[n], dir1=[1, 0, 0], count1="nFx", spacing1="72 mm", dir2=[0, 1, 0], count2="nFy", spacing2="205 mm", name=feat(f"R {n}"))
+paint(SPOOL, n)
+
+folder("Drybox unter Druckerboden")
+y0, z0 = drawer("Drybox-Schublade D", "Vollauszug Drybox D", "Drybox-Schiene D", "zB - hx", "a7", "hx", "12 mm", "88 mm", "65 mm", ft=SHELF_TOP, fb="zU")
+n = "Drybox D"
+sketch("S Drybox D", "YZ", "-(nX - 1)*46.5 mm - 45.5 mm")
+yc = f"{y0} + SL/2 - (nY - 1)*112 mm"
+poly([[f"{yc} + {y:.9f} mm", f"{z0} + {z:.9f} mm"] for y, z in [(-110, 0), (110, 0)] + arc(0, 109, 110, 0, 180, 24)])
+add("sketch.circle.center", center=[yc, f"{z0} + 109 mm"], radius="23.5 mm")
+add("sketch.finish")
+extrude(n, "S Drybox D", "91 mm", [n])
+add("solid.pattern.rectangular", bodies=[n], dir1=[1, 0, 0], count1="nX", spacing1="93 mm", dir2=[0, 1, 0], count2="nY", spacing2="224 mm", name=feat("R Drybox D"))
+paint("#e8ebee", n)
+
+
 # ---------------------------------------------------------------- plexiglass
 def door_grip(n, x, y, z):
     """Printed bow handle, upright: x = its left side, y = the door's outer face, z = its middle."""
@@ -426,13 +470,39 @@ door_grip("Türgriff unten rechts", "28 mm", DOOR_Y, f"({z0} + {z1})/2")
 magnets("unten links", "-17 mm", "zU + p + tp", "zM")
 magnets("unten rechts", "17 mm", "zU + p + tp", "zM")
 
+# doors in front of the printer compartment: above the drawer's front (hS - 1), without a drawer over the shelf's beam
+folder("Druckerfach Türen")
+z0, z1 = "hS - 1 mm - fo*(tp + 14 mm)", "zO + 15 mm"
+box("Tür Fach links", ["-L/2 + 31 mm", DOOR_Y, z0], ["L/2 - 32.5 mm", "ta", f"{z1} - ({z0})"], ACRYL)
+box("Tür Fach rechts", ["1.5 mm", DOOR_Y, z0], ["L/2 - 32.5 mm", "ta", f"{z1} - ({z0})"], ACRYL)
+hinges("Fach links", [f"{z0} + 30 mm", f"{z1} - 91 mm"])
+hinges("Fach rechts", [f"{z0} + 30 mm", f"{z1} - 91 mm"], False)
+door_grip("Türgriff Fach links", "-44 mm", DOOR_Y, f"({z0} + {z1})/2")
+door_grip("Türgriff Fach rechts", "28 mm", DOOR_Y, f"({z0} + {z1})/2")
+magnets("Fach links", "-17 mm", "hS", "zO")
+magnets("Fach rechts", "17 mm", "hS", "zO")
+
+# printed wall brackets on the table top's two back screws (ph from the posts), reaching aD back to the wall; profile as
+# ../../web/src/table.js anchorProfile: legs 8, wall leg 60 high, gusset min(14, aD - 15)
+folder("Wandbefestigung")
+for t, s in (("links", "-"), ("rechts", "")):
+    n = f"Wandhalter {t}"
+    sketch("S " + n, "YZ", f"{s}(L/2 - p - ph) - 20 mm")
+    g = "min(14 mm, aD - 15 mm)"
+    poly([[f"{PY} + {a}", f"H + {b}"] for a, b in (("-20 mm", "0 mm"), ("aD", "0 mm"), ("aD", "60 mm"), ("aD - 8 mm", "60 mm"),
+                                                   ("aD - 8 mm", f"8 mm + {g}"), (f"aD - 8 mm - {g}", "8 mm"), ("-20 mm", "8 mm"))])
+    add("sketch.finish")
+    extrude(n, "S " + n, "40 mm", [n])
+    paint(PRINT, n)
+
 # ---------------------------------------------------------------- colours, folders, rows
 for c, bodies in colors.items():
     add("appearance.assign", bodies=bodies, color=c, **({"opacity": 0.22} if c == ACRYL else {}))
 for n, fs in folders.items():
     add("timeline.group", name=n, features=fs)
 
-OPT = ["Mittelebene", "Schubladen", "Drybox-Schublade", "Schubladenschrank", "Spulenauszug", "Umhausung oben", "Wände unten Sperrholz", "Wände unten Plexiglas", "Unterbau geschlossen"]
+OPT = ["Mittelebene", "Schubladen", "Drybox-Schublade", "Schubladenschrank", "Spulenauszug", "Umhausung oben", "Wände unten Sperrholz", "Wände unten Plexiglas", "Unterbau geschlossen",
+       "Druckerboden", "Filament-Schublade", "Drybox unter Druckerboden", "Druckerfach Türen", "Wandbefestigung"]
 ROWS = {"Basis": [], "Filament-Tisch": ["Spulenauszug"], "Schubladen": ["Mittelebene", "Schubladen"],
         "Drybox-Schublade": ["Mittelebene", "Drybox-Schublade"],
         "Umhausung oben": ["Mittelebene", "Schubladen", "Umhausung oben"],
@@ -440,13 +510,18 @@ ROWS = {"Basis": [], "Filament-Tisch": ["Spulenauszug"], "Schubladen": ["Mittele
         "Unterbau Plexiglas": ["Mittelebene", "Schubladen", "Wände unten Plexiglas", "Unterbau geschlossen"],
         "Vollausbau": ["Mittelebene", "Schubladen", "Umhausung oben", "Wände unten Sperrholz", "Unterbau geschlossen"],
         "Schubladenschrank": ["Schubladenschrank", "Wände unten Sperrholz"],
-        "Schubladen eigene Höhen": ["Schubladenschrank"]}
+        "Schubladen eigene Höhen": ["Schubladenschrank"],
+        "Druckerschrank Filament": ["Druckerboden", "Filament-Schublade", "Wände unten Sperrholz", "Druckerfach Türen", "Wandbefestigung"],
+        "Druckerschrank Drybox": ["Druckerboden", "Drybox unter Druckerboden"],
+        "Druckerschrank offen": ["Druckerboden", "Wände unten Plexiglas", "Druckerfach Türen"]}
 MAIN = len(cmds)
-add("config.configure", params=["ob", "nd", "nx", "c2", "uw", "ua"], folders=OPT)
+add("config.configure", params=["ob", "nd", "nx", "c2", "uw", "ua", "fi", "dx", "fo"], folders=OPT)
 for i, (name, on) in enumerate(ROWS.items()):
     v = {"param:ob": "1" if "Umhausung oben" in on else "0", "param:nd": "0" if "Drybox-Schublade" in on else "1",
          "param:nx": "1" if "Drybox-Schublade" in on else "0", "param:c2": "1" if name == "Schubladen eigene Höhen" else "0",
-         "param:uw": "1" if "Wände unten Sperrholz" in on else "0", "param:ua": "1" if "Wände unten Plexiglas" in on else "0", **{f"suppress_folder:{f}": f not in on for f in OPT}}
+         "param:uw": "1" if "Wände unten Sperrholz" in on else "0", "param:ua": "1" if "Wände unten Plexiglas" in on else "0",
+         "param:fi": "1" if "Filament-Schublade" in on else "0", "param:dx": "1" if "Drybox unter Druckerboden" in on else "0",
+         "param:fo": "1" if name == "Druckerschrank offen" else "0", **{f"suppress_folder:{f}": f not in on for f in OPT}}
     add("config.row", **({"name": "Default", "rename": name} if i == 0 else {"name": name}), values=v, reply="short")
 add("config.activate", row="Umhausung oben")
 
