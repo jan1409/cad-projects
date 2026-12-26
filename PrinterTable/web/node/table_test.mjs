@@ -9,8 +9,9 @@ import { fileURLToPath } from "node:url";
 import { translator } from "../../../site/shared/i18n.js";
 import S from "../src/strings.js";
 import { partBox, partVolume, prismBox, tableEnv, tableParts, visible } from "../src/table.js";
-import { buildSteps, cutLists, dxfFiles, flatPart, shoppingCsv, shoppingList, plateScrew, printFiles } from "../src/shopping.js";
-import { manualHtml } from "../src/manual.js";
+import { cutLists, dxfFiles, flatPart, shoppingCsv, shoppingList, plateScrew, printFiles } from "../src/shopping.js";
+import { buildSteps, labelList, needRows, partNames } from "../src/guide.js";
+import { checklistHtml, labelsHtml, manualHtml } from "../src/manual.js";
 import { stepShapes } from "../src/step.js";
 import { drillJigs, jigOutline, JIG } from "../src/jigs.js";
 
@@ -69,11 +70,13 @@ function check(inputs) {
   if (Math.abs(cuts.total - total) > 1e-6) bad.push(`profiles add up to ${cuts.total}, not ${total}`);
   if (cuts.bars.some((b) => b.length > 1 && b.reduce((a, l) => a + l + 3, -3) > env.bar)) bad.push("a bar is too full");
   if (env.bracket && n("bracket") !== 2 * (n("beamX") + n("beamY"))) bad.push(`${n("bracket")} brackets`);
-  // the steps together need what the list says
-  const t = translator(S, "en"), sums = new Map(), all = shoppingList(env, parts).flatMap((g) => g.rows);
-  for (const s of buildSteps(t, env, parts)) for (const r of shoppingList(env, s.add).flatMap((g) => g.rows)) sums.set(r.id, (sums.get(r.id) ?? 0) + r.n);
+  // the steps together need what the list says: what they show under "for this step" adds up to it (boards and plates by their names)
+  const t = translator(S, "en"), all = shoppingList(env, parts).flatMap((g) => g.rows);
+  const steps = buildSteps(t, env, parts), shown = new Map();
+  for (const s of steps) for (const r of needRows(env, s)) shown.set(r.id, (shown.get(r.id) ?? 0) + r.n);
   for (const r of all) {
-    if (r.unit === "pc" && sums.get(r.id) !== r.n) bad.push(`${r.id}: ${r.n} on the list, ${sums.get(r.id)} in the steps`);
+    if (r.unit === "pc" && r.id !== "profile" && !/^(plate|plateNotched|paneSide|paneBack|paneRoof|door|drawerFront|drawerBottom|drawerSide|drawerEnd|cheek|strip|wallboard) /.test(r.id) && shown.get(r.id) !== r.n)
+      bad.push(`${r.id}: ${r.n} on the list, ${shown.get(r.id) ?? 0} shown in the steps`);
     if (r.src && !r.src.diy && !(r.src.shop && /^https:\/\/\S+$/.test(r.src.url))) bad.push(`${r.id}: broken dealer`);
   }
   // the cheeks' holes meet the round bars and lie in the board
@@ -143,11 +146,21 @@ function check(inputs) {
   if (n("wood") + n("plate") + n("pane") + n("wall") + n("door") !== cuts.sheets.reduce((a, s) => a + s.n, 0)) bad.push("a part is not on the cutting plan");
   for (const f of dxfFiles(cuts)) if (!/^0\r\nSECTION[\s\S]+EOF\r\n$/.test(f.data) || /NaN|undefined/.test(f.data)) bad.push(`${f.name} is broken`);
   for (const l of ["en", "de"]) {
-    const t = translator(S, l), steps = buildSteps(t, env, parts), text = manualHtml(t, env, parts, { title: spec.title[l], prices: { profile: 12.5 } }) + shoppingCsv(t, shoppingList(env, parts), { profile: 12.5 });
+    const t = translator(S, l), steps = buildSteps(t, env, parts), names = partNames(t, env, parts), title = spec.title[l];
+    const text = manualHtml(t, env, parts, { title, prices: { profile: 12.5 } }) + shoppingCsv(t, shoppingList(env, parts), { profile: 12.5 }) + checklistHtml(t, env, parts, { title }) + labelsHtml(t, env, parts, { title });
     const gap = /undefined|NaN|null|\{\w+(?::\d)?\}|\btable\.[a-z]\w*/.exec(text);
     if (gap) bad.push(`${l}: "${gap[0]}" in the lists`);
     for (const p of parts) if (steps.filter((s) => s.add.includes(p)).length !== 1) bad.push(`${p.kind}: not in one building step`);
-    for (const s of steps.slice(1)) if (!s.add.length) bad.push(`building step "${s.title}" adds nothing`);
+    for (const s of steps) {
+      if (s.view && !s.add.length) bad.push(`building step "${s.title}" shows nothing new`);
+      if (!(s.text.length || s.items.length) || !s.check.length) bad.push(`building step "${s.title}" has no actions or no checklist line`);
+      if (s.view && s.view.dims.some((d) => [...d.a, ...d.b].some((v) => !Number.isFinite(v)))) bad.push(`building step "${s.title}": a dimension is not finite`);
+    }
+    // every profile, board and pane has a name of its own, and a label
+    const named = parts.filter((p) => ["post", "beamX", "beamY", "plate", "wall", "pane", "door"].includes(p.kind) || (p.cut && p.pull));
+    if (named.some((p) => !names.has(p))) bad.push(`${l}: a part without a name`);
+    if (new Set([...names.values()].map((v) => v.code)).size !== names.size) bad.push(`${l}: two parts share a name`);
+    if (labelList(env, parts, names).length !== names.size) bad.push(`${l}: labels missing`);
     if ((text.match(/<(section|div|table|ul|li|svg|p)\b/g) ?? []).length !== (text.match(/<\/(section|div|table|ul|li|svg|p)>/g) ?? []).length) bad.push(`${l}: the build sheet's tags do not match`);
   }
   return { env, parts, bad };

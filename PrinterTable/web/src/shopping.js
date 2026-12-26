@@ -1,5 +1,5 @@
 // What to buy and to cut for a printer table, read from its part list (table.js): the shopping list, the profile cuts
-// with a sawing plan, boards and panes, the frames' heights, threads and holes, the building steps; CSV and DXF.
+// with a sawing plan, boards and panes, the frames' heights, threads and holes; CSV and DXF. The building steps: guide.js.
 // Texts are keys of strings.js; `t` is the page's translator (vendor/i18n.js).
 import { drillJigs } from "./jigs.js";
 import { source, sourceName } from "./sources.js";
@@ -83,7 +83,7 @@ export function shoppingList(env, parts) {
     .map((s) => row(`${s.id} ${r1(s.a)} ${r1(s.b)} ${s.t}`, KEYS[s.id], s.n, { a: r1(s.a), b: r1(s.b), t: s.t }));
   const walls = of("wall").map((p) => p.cut), [wallSide, wallBack] = ["wallSide", "wallBack"].map((id) => walls.find((c) => c.id === id));
   group("plates", [...sheets(["plate", "plateNotched"]),
-    wallSide && row(`wallboard ${env.tw}`, env.tw === 3 ? "table.itWallMdf" : "table.itWallPly", sheetsFor(walls.map((c) => [c.a, c.b])),
+    wallSide && wallBack && row(`wallboard ${env.tw}`, env.tw === 3 ? "table.itWallMdf" : "table.itWallPly", sheetsFor(walls.map((c) => [c.a, c.b])),
       { t: env.tw, a: r1(wallSide.a), b: r1(wallBack.a), h: r1(wallSide.b) })]);
   const doors = cuts.sheets.filter((s) => s.id === "door");
   group("acrylic", [...sheets(["paneSide", "paneBack", "paneRoof", "door"]),
@@ -119,7 +119,7 @@ export function shoppingList(env, parts) {
     row("w4x25", "table.itWood25", 4 * sheetsOf("drawerFront")),
     row("w3x16", "table.itWood16", 12 * (sheetsOf("drawerFront") - thick)),
   ]);
-  group("printed", [row("handle", "table.itHandle", handles.length), row("m5insert", "table.itInsert", 2 * handles.length), row("strip", "table.itStrip", env.jigs ? strips(parts) : 0), row("hinge", "table.itHinge", hinges, { t: env.ta }), row("magnetholder", "table.itMagnetHolder", magnets)]);
+  group("printed", [row("handle", "table.itHandle", handles.length), row("m5insert", "table.itInsert", 2 * handles.length), row("strip", "table.itNutStrip", env.jigs ? strips(parts) : 0), row("hinge", "table.itHinge", hinges, { t: env.ta }), row("magnetholder", "table.itMagnetHolder", magnets)]);
   return groups;
 }
 // countersunk M6 through the plate into the slot: 9 to 12 mm below it (4.5 mm lip, slot 12.25 deep)
@@ -140,7 +140,7 @@ export const printNotes = (t, parts) => [t("table.printedNote"), ...(parts.some(
 export const itemUrl = (art) => `https://www.item24.com/de-de/x-${Number(art.replaceAll(".", ""))}`;
 
 // texts of the lists, for page, CSV and build sheet
-const jigUse = (t, u) => ({ plates: t("table.jigPlates"), top: t("table.jigTop"), topFrontLeft: t("table.jigTopFrontLeft"), topFrontRight: t("table.jigTopFrontRight"), topBack: t("table.jigTopBack") })[u];
+export const jigUse = (t, u) => ({ plates: t("table.jigPlates"), top: t("table.jigTop"), topFrontLeft: t("table.jigTopFrontLeft"), topFrontRight: t("table.jigTopFrontRight"), topBack: t("table.jigTopBack") })[u];
 export const groupName = (t, id) => ({
   profile: t("table.grProfile"), base: t("table.grBase"), plates: t("table.grPlates"), acrylic: t("table.grAcrylic"), pulls: t("table.grPulls"),
   screws: t("table.grScrews"), printed: t("table.grPrinted"),
@@ -157,7 +157,7 @@ export const sheetName = (t, s) => ({
   wallSide: t("table.shWallSide"), wallBack: t("table.shWallBack"), door: t("table.shDoor"), drawerFront: t("table.shDrawerFront"), drawerBottom: t("table.shDrawerBottom"), drawerSide: t("table.shDrawerSide"),
   drawerEnd: t("table.shDrawerEnd"), cheek: t("table.shCheek"), strip: t("table.shStrip"),
 })[s.id];
-const levelName = (t, l) => ({
+export const levelName = (t, l) => ({
   bottom: t("table.lvBottom"), top: t("table.lvTop"), mid: t("table.lvMid", { n: l.n }), drawer: t("table.lvDrawer", { n: l.n }), dry: t("table.lvDry", { n: l.n }), spools: t("table.lvSpools"),
   hood: t("table.lvHood"),
 })[l.id];
@@ -186,42 +186,6 @@ export function workList(t, env, parts = []) {
   if (env.drawers || env.dry || env.top || env.lowDoors) out.push(t("table.wkHandles"));
   if (env.spools) out.push(t("table.wkRods"));
   return out;
-}
-// Building it: [{title, text: [sentences], add: [the parts that come on]}]; every part comes on in one of the steps
-export function buildSteps(t, env, parts) {
-  const steps = [], step = (title, text, take = () => false) => {
-    const add = parts.filter(take);
-    steps.push({ title, text, add });
-  };
-  step(t("table.tiSaw"), [t("table.stSaw")]);
-  step(t("table.tiPosts"), [t(env.base === "castors" ? "table.stCastors" : "table.stFeet")], (p) => ["post", "castor", "foot"].includes(p.kind));
-  // the frames from the floor up, each with its plate; drawers' beams together
-  const box = (id) => id === "drawer" || id === "dry";
-  for (let i = 0; i < env.levels.length; i++) {
-    const first = i, { id } = env.levels[i];
-    while (box(id) && box(env.levels[i + 1]?.id)) i++;
-    const own = (p) => p.level >= first && p.level <= i, plate = parts.some((p) => p.kind === "plate" && own(p));
-    const z = env.levels.slice(first, i + 1).map((l) => mm(t, l.z - env.hb)).join("; ");
-    const how = id === "bottom" ? t(env.bracket ? "table.stPostsBracket" : "table.stPostsScrew") : box(id) || id === "spools" ? t("table.stSideBeams")
-      : id === "hood" ? t("table.stHood") : t("table.stNext");
-    const text = [how, t("table.stHeight", { z })];
-    if (plate) text.push(...(env.jigs ? [t("table.stStrips")] : []), id === "top" && !env.top ? t("table.stPlateOn") : t("table.stPlateIn"));
-    step(box(id) ? t("table.tiDrawerBeams") : id === "spools" ? t("table.tiSpoolBeams") : levelName(t, env.levels[first]), text, own);
-  }
-  const pullOf = (p) => p.of ?? (p.pull ? (p.pull.id === "spools" ? "spools" : p.pull.id.startsWith("dry") ? "dry" : "drawers") : null);
-  if (env.drawers) step(t("table.tiDrawers"), [t("table.stSlides"), t("table.stBoxes"), t("table.stDrawerHandle")], (p) => pullOf(p) === "drawers");
-  if (env.dry) step(t("table.tiDry"), [t("table.stSlides"), t("table.stDryBoxes"), t("table.stDrawerHandle"),
-    t("table.stDryFill", { n: env.dryFit.count / env.dry, per: env.dryFit.per, rows: env.dryFit.rows, ...Object.fromEntries(["w", "d", "h"].map((k, j) => [k, env.S.dry.box[j]])) })], (p) => pullOf(p) === "dry");
-  if (env.spools) step(t("table.lvSpools"), [t("table.stSlides"), t("table.stCheeks"), t("table.stSpools")], (p) => pullOf(p) === "spools");
-  const has = (kind) => parts.some((p) => p.kind === kind);
-  if (has("wall")) step(t("table.tiWalls"), [t("table.stWalls", { l: wallScrew(env.tw) }), ...(env.tw === 3 ? [t("table.stWallsWhite")] : [])], (p) => p.kind === "wall");
-  if (has("pane")) step(t("table.tiPanes"), [t("table.stPanes")], (p) => p.kind === "pane");
-  if (env.top || env.lowDoors) {
-    const z = [...new Set(parts.filter((p) => p.kind === "hinge" && !p.door).map((p) => p.prisms[0].w0 - env.hb))].sort((a, b) => a - b).map((v) => mm(t, v)).join("; ");
-    step(t("table.tiDoors"), [t("table.stDoors", { d: env.S.gd }), t("table.stHinges", { z }), t("table.stHang"), t("table.stDoorHandle"), t("table.stMagnets")],
-      (p) => ["door", "hinge", "magnet"].includes(p.kind) || p.door);
-  }
-  return steps;
 }
 export const warningText = (t, w) => ({
   tip: () => t("table.warnTip", w.vars), slide: () => t("table.warnSlide", w.vars), slideDry: () => t("table.warnSlideDry", w.vars), bar: () => t("table.warnBar", w.vars), door: () => t("table.warnDoor"),

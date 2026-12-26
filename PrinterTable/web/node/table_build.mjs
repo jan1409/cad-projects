@@ -1,13 +1,14 @@
 // The generator without a browser: node table_build.mjs [key=value …] [--preset id] [--lang de] [--out dir]
-// prints the table's shopping list and building steps; --out writes the build sheet (without pictures), CSV and DXFs.
+// prints the table's shopping list and building steps; --out writes the build sheet (without pictures), checklist, labels, CSV and DXFs.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { translator } from "../../../site/shared/i18n.js";
 import S from "../src/strings.js";
 import { tableEnv, tableParts } from "../src/table.js";
-import { buildSteps, cutLists, dxfFiles, shoppingCsv, shoppingList } from "../src/shopping.js";
-import { manualHtml } from "../src/manual.js";
+import { cutLists, dxfFiles, shoppingCsv, shoppingList } from "../src/shopping.js";
+import { buildSteps } from "../src/guide.js";
+import { checklistHtml, labelsHtml, manualHtml } from "../src/manual.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url)), args = process.argv.slice(2);
 const opt = (n) => (args.includes(n) ? args[args.indexOf(n) + 1] : undefined);
@@ -26,12 +27,14 @@ if (!env.ok) {
 }
 const parts = tableParts(env), csv = shoppingCsv(t, shoppingList(env, parts));
 console.log(csv);
-buildSteps(t, env, parts).forEach((s, i) => console.log(`${i + 1}. ${s.title}: ${s.text.join(" ")}`));
+buildSteps(t, env, parts).forEach((s, i) => console.log(`${i + 1}. [${s.phase}] ${s.title}\n   - ${[s.lead, ...s.items.map((x) => `• ${x}`), ...s.text].filter(Boolean).join("\n   - ")}`));
 console.log(`(${parts.length} parts, tipping factor ${env.tip?.toFixed(2)}, ${env.mass.toFixed(1)} kg, spool pull-out ${env.spoolMass.toFixed(1)} kg)`);
 if (opt("--out")) {
   const dir = opt("--out");
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, "BUILD_SHEET.html"), manualHtml(t, env, parts, { title: spec.title[lang] }));
+  fs.writeFileSync(path.join(dir, "CHECKLIST.html"), checklistHtml(t, env, parts, { title: spec.title[lang] }));
+  fs.writeFileSync(path.join(dir, "LABELS.html"), labelsHtml(t, env, parts, { title: spec.title[lang] }));
   fs.writeFileSync(path.join(dir, "shopping_list.csv"), csv);
   for (const f of dxfFiles(cutLists(env, parts))) fs.writeFileSync(path.join(dir, f.name), f.data);
 }

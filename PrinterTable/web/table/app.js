@@ -8,8 +8,9 @@ import { translator, applyDom, mountLangSwitch, num, pick } from "./vendor/i18n.
 import { AXES, PROFILE, partBox, tableEnv, tableParts, visible } from "./src/table.js";
 import { COLORS } from "./src/step.js";
 import { drillJigs } from "./src/jigs.js";
-import { manualHtml } from "./src/manual.js";
-import { barRest, buildSteps, cutLists, dxfFiles, groupName, itemUrl, levelRows, mm, priceSum, printFiles, printNotes, profileName, rowCount, rowName, sheetName, sheetSize,
+import { checklistHtml, labelsHtml, manualHtml } from "./src/manual.js";
+import { barCodes, buildSteps, partNames } from "./src/guide.js";
+import { barRest, cutLists, dxfFiles, groupName, itemUrl, levelRows, mm, priceSum, printFiles, printNotes, profileName, rowCount, rowName, sheetName, sheetSize,
   shoppingCsv, shoppingList, tagOf, warningText, workList } from "./src/shopping.js";
 import { sourceHint, sourceName } from "./src/sources.js";
 import S from "./src/strings.js";
@@ -224,12 +225,12 @@ function renderLists() {
   totals();
 
   // cutting plan
-  const cuts = cutLists(env, parts), r = (text) => [text, "r"];
+  const cuts = cutLists(env, parts), r = (text) => [text, "r"], codes = barCodes(env, parts, partNames(t, env, parts));
   $("pane-cut").replaceChildren(
     h2(t("table.hProfiles")), grid([[t("table.thCount"), "r n"], t("table.thPart"), [t("table.thLength"), "r"]], cuts.profiles.map((q) => [[num(q.n), "r n"], profileName(t, q.kind), r(mm(t, q.len))])),
     h2(t("table.hBars", { l: env.bar / 1000 })), el("div", { className: "bars" }, ...cuts.bars.map((b, i) => {
-      const track = el("div", { className: "track" }, ...b.map((l) => {
-        const s = el("span", { textContent: mm(t, l) });
+      const track = el("div", { className: "track" }, ...b.map((l, k) => {
+        const s = el("span", { textContent: `${codes[i][k]} · ${mm(t, l)}` });
         s.style.flexBasis = `${(100 * l) / env.bar}%`;
         return s;
       }));
@@ -240,7 +241,7 @@ function renderLists() {
       levelRows(t, env).map((l) => [l.name, l.beams, r(mm(t, l.post)), r(mm(t, l.floor))])), note(t("table.levelNote")),
     h2(t("table.hWork")), el("ul", {}, ...workList(t, env, parts).map((w) => el("li", { textContent: w }))),
     h2(t("table.hSheets")), grid([[t("table.thCount"), "r n"], t("table.thPart"), [t("table.thSize"), "r"]], cuts.sheets.map((s) => [[num(s.n), "r n"], sheetName(t, s), r(sheetSize(t, s))])),
-    h2(t("table.hSteps")), el("ol", {}, ...buildSteps(t, env, parts).map((s) => el("li", {}, el("strong", { textContent: s.title }), el("br"), s.text.join(" ")))));
+    h2(t("table.hSteps")), el("ol", {}, ...buildSteps(t, env, parts).map((s) => el("li", {}, el("strong", { textContent: s.title }), ...s.check.flatMap((c) => [el("br"), el("small", { textContent: c })])))));
 }
 
 const tabs = [...$("tabs").children];
@@ -269,6 +270,7 @@ let stepWorker = null;
 function renderFiles() {
   const list = [
     ["zip", t("table.fileZip"), t("table.fileZipSub")], ["csv", t("table.fileCsv"), t("table.fileCsvSub")], ["manual", t("table.fileManual"), t("table.fileManualSub")],
+    ["checklist", t("table.fileChecklist"), t("table.fileChecklistSub")], ["labels", t("table.fileLabels"), t("table.fileLabelsSub")],
     ["dxf", t("table.fileDxf"), t("table.fileDxfSub")], ...(env && (printFiles(env, parts).length || drillJigs(env).length) ? [["print", t("table.filePrint"), t("table.filePrintSub")]] : []),
     ["step", t("table.fileStep"), t("table.fileStepSub")],
   ];
@@ -279,7 +281,8 @@ function renderFiles() {
       btn.setAttribute("aria-label", `${name}: ${label}`);
       return btn;
     };
-    const buttons = el("div", { className: "buttons" }, ...(key === "manual" ? [make(t("table.open"), openManual)] : []), make(t("table.download"), () => download(key)));
+    const page = { manual, checklist: checklistPage, labels: labelsPage }[key];
+    const buttons = el("div", { className: "buttons" }, ...(page ? [make(t("table.open"), () => openPage(page))] : []), make(t("table.download"), () => download(key)));
     return el("div", { className: `file${key === "zip" ? " primary" : ""}` }, el("strong", { textContent: label }), buttons, el("small", { textContent: sub }));
   }));
 }
@@ -291,10 +294,12 @@ function give(data, name) {
 }
 // texts are written at download time, in the page's current language
 const manual = () => manualHtml(t, env, parts, { title: pick(spec.title), prices, pictures: stepPictures(buildSteps(t, env, parts)) });
+const checklistPage = () => checklistHtml(t, env, parts, { title: pick(spec.title) });
+const labelsPage = () => labelsHtml(t, env, parts, { title: pick(spec.title) });
 let opened = null;
-function openManual() {
+function openPage(make) {
   if (opened) URL.revokeObjectURL(opened);
-  opened = URL.createObjectURL(new Blob([manual()], { type: "text/html;charset=utf-8" }));
+  opened = URL.createObjectURL(new Blob([make()], { type: "text/html;charset=utf-8" }));
   window.open(opened, "_blank");
 }
 // the drill templates of this table, built by a worker of their own (it loads the geometry kernel)
@@ -322,10 +327,12 @@ async function download(key) {
   const dxf = (dir) => Object.fromEntries(dxfFiles(cutLists(env, parts)).map((f) => [dir + f.name, enc(f.data)]));
   if (key === "csv") give(csv(), `${name}_shopping_list.csv`);
   else if (key === "manual") give(manual(), `${name}_BUILD_SHEET.html`);
+  else if (key === "checklist") give(checklistPage(), `${name}_CHECKLIST.html`);
+  else if (key === "labels") give(labelsPage(), `${name}_LABELS.html`);
   else if (key === "dxf") give(zipSync(dxf(""), { level: 6 }), `${name}_dxf.zip`);
   else if (key === "step") buildStep(name);
   else {
-    const texts = key === "zip" ? { "shopping_list.csv": enc(csv()), "BUILD_SHEET.html": enc(manual()), ...dxf("dxf/") } : {};
+    const texts = key === "zip" ? { "shopping_list.csv": enc(csv()), "BUILD_SHEET.html": enc(manual()), "CHECKLIST.html": enc(checklistPage()), "LABELS.html": enc(labelsPage()), ...dxf("dxf/") } : {};
     try {
       give(zipSync({ ...texts, ...(await prints(key === "zip" ? "print/" : "")) }, { level: 6 }), `${name}${key === "zip" ? "" : "_print"}.zip`);
       if (drillJigs(env).length) say("table.statusOk", { n: parts.length });
@@ -472,9 +479,11 @@ function fit(cam, target, dir, points, size) {
   }
 }
 
-// pictures for the build sheet: the whole table, then one per step with its new parts in blue (null where a step adds none)
+// pictures for the build sheet: the whole table, then one per step with its new parts in blue (null where a step has no view).
+// A step's view is a close-up of its focus box with dimensions drawn on top (guide.js); pull-outs that come on stand open.
 const NEW = new THREE.MeshStandardMaterial({ color: 0x2f6be0, roughness: 0.7 });
 const NEW_PANE = new THREE.MeshStandardMaterial({ color: 0x2f6be0, transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide });
+const DIM = "#c2410c";
 function stepPictures(steps) {
   const stage = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, 10, 20000), used = new Map(), lo = [0, 0, 0], hi = [0, 0, 0], OUT = 0.6;
   cam.up.set(0, 0, 1);
@@ -487,30 +496,101 @@ function stepPictures(steps) {
     for (const i of [0, 1, 2]) { lo[i] = Math.min(lo[i], a[i] - (i === 1 ? out : 0)); hi[i] = Math.max(hi[i], b[i]); }
     return { part, group, out, step: steps.findIndex((s) => s.add.includes(part)) };
   });
-  // one camera for all, the picture as wide and high as the table looks
-  const target = new THREE.Vector3(...lo.map((v, i) => (v + hi[i]) / 2)), points = corners(lo, hi), reach = (q) => Math.max(Math.abs(q.x), Math.abs(q.y)) / 0.97;
-  fit(cam, target, VIEW_FROM, points, reach);
-  const seen = points.map((c) => c.clone().project(cam)), most = (k) => Math.max(...seen.map((q) => Math.abs(q[k])));
-  cam.aspect = Math.min(2, Math.max(0.5, most("x") / most("y")));
-  cam.updateProjectionMatrix();
-  fit(cam, target, VIEW_FROM, points, reach);
-  const w = Math.round(Math.sqrt(900000 * cam.aspect)), h = Math.round(w / cam.aspect), ratio = renderer.getPixelRatio();
-  const shot = (k) => { // k: the step, Infinity: all of it
+  const ratio = renderer.getPixelRatio();
+  renderer.setPixelRatio(1);
+  // the camera along dir, the picture as wide and high as the box looks; px: its pixels
+  const aim = (blo, bhi, dir, px) => {
+    const target = new THREE.Vector3(...blo.map((v, i) => (v + bhi[i]) / 2)), points = corners(blo, bhi), reach = (q) => Math.max(Math.abs(q.x), Math.abs(q.y)) / 0.94;
+    cam.aspect = 1;
+    cam.updateProjectionMatrix();
+    fit(cam, target, dir, points, reach);
+    const seen = points.map((c) => c.clone().project(cam)), most = (k) => Math.max(...seen.map((q) => Math.abs(q[k])));
+    cam.aspect = Math.min(1.9, Math.max(0.6, most("x") / most("y")));
+    cam.updateProjectionMatrix();
+    fit(cam, target, dir, points, reach);
+    const w = Math.round(Math.sqrt(px * cam.aspect)), h = Math.round(w / cam.aspect);
+    renderer.setSize(w, h, false);
+    return [w, h];
+  };
+  const pose = (k) => { // k: the step, Infinity: all of it
     for (const { part, group, out, step } of items) {
       group.visible = step <= k;
       group.position.y = step === k ? -out : 0;
       for (const obj of group.children) obj.children[0].material = step === k ? (part.mat === "acrylic" ? NEW_PANE : NEW) : MATS[part.mat];
     }
-    renderer.render(stage, cam);
-    return canvas.toDataURL("image/jpeg", 0.88);
   };
-  renderer.setPixelRatio(1);
-  renderer.setSize(w, h, false);
-  const out = { cover: shot(Infinity), steps: steps.map((s, k) => (s.add.length ? shot(k) : null)) };
+  // dimensions and labels on a 2-D copy of the picture: arrows between two points, or a label at one
+  const annotate = (w, h, dims, shift) => {
+    const out = document.createElement("canvas");
+    out.width = w; out.height = h;
+    const g = out.getContext("2d"), size = Math.max(15, Math.round(Math.sqrt(w * h) / 32)), at = (v) => {
+      const q = new THREE.Vector3(v[0], v[1] - shift, v[2]).project(cam);
+      return [((q.x + 1) / 2) * w, ((1 - q.y) / 2) * h];
+    };
+    g.drawImage(renderer.domElement, 0, 0, w, h);
+    g.font = `600 ${size}px "IBM Plex Sans", "Segoe UI", sans-serif`;
+    g.strokeStyle = g.fillStyle = DIM;
+    g.lineWidth = Math.max(2, size / 8);
+    const box = (text) => [g.measureText(text).width + size * 0.7, size * 1.45];
+    const tag = (x, y, text) => {
+      const [m, H] = box(text);
+      x = Math.min(w - m / 2 - 2, Math.max(m / 2 + 2, x)); // inside the picture
+      y = Math.min(h - H / 2 - 2, Math.max(H / 2 + 2, y));
+      g.fillStyle = "rgba(255,255,255,.92)";
+      g.fillRect(x - m / 2, y - H / 2, m, H);
+      g.strokeRect(x - m / 2, y - H / 2, m, H);
+      g.fillStyle = DIM;
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      g.fillText(text, x, y + 1);
+    };
+    for (const d of dims) {
+      const [ax, ay] = at(d.a), [bx, by] = at(d.b), len = Math.hypot(bx - ax, by - ay);
+      if (len < 1) {
+        g.beginPath(); g.arc(ax, ay, size / 4, 0, 2 * Math.PI); g.fill();
+        const [m, H] = box(d.text);
+        tag(ax + m / 2 + size * 0.6, ay - H / 2 - size * 0.6, d.text);
+        continue;
+      }
+      const ux = (bx - ax) / len, uy = (by - ay) / len, head = Math.min(size * 0.7, len / 3);
+      // the part of the line inside the picture (a tall height starts below it): arrowheads only at ends that show
+      let s0 = 0, s1 = 1;
+      for (const [p, q] of [[-(bx - ax), ax], [bx - ax, w - ax], [-(by - ay), ay], [by - ay, h - ay]]) {
+        if (p === 0) { if (q < 0) s1 = -1; continue; }
+        const r = q / p;
+        if (p < 0) s0 = Math.max(s0, r); else s1 = Math.min(s1, r);
+      }
+      if (s0 >= s1) continue;
+      const [cx, cy, dx, dy] = [ax + s0 * (bx - ax), ay + s0 * (by - ay), ax + s1 * (bx - ax), ay + s1 * (by - ay)];
+      g.beginPath(); g.moveTo(cx, cy); g.lineTo(dx, dy); g.stroke();
+      for (const [x, y, s] of [[ax, ay, 1], [bx, by, -1]].filter(([, , s]) => (s > 0 ? s0 : 1 - s1) < 1e-9)) {
+        g.beginPath(); g.moveTo(x, y);
+        g.lineTo(x + s * head * ux - head * 0.45 * uy, y + s * head * uy + head * 0.45 * ux);
+        g.lineTo(x + s * head * ux + head * 0.45 * uy, y + s * head * uy - head * 0.45 * ux);
+        g.closePath(); g.fill();
+      }
+      // beside the line, the box clear of it: half its extent across the line plus a gap
+      const [m, H] = box(d.text), off = (m / 2) * Math.abs(uy) + (H / 2) * Math.abs(ux) + size * 0.45;
+      tag((cx + dx) / 2 - uy * off, (cy + dy) / 2 + ux * off, d.text);
+    }
+    return out.toDataURL("image/jpeg", 0.86);
+  };
+  pose(Infinity);
+  aim(lo, hi, VIEW_FROM, 900000);
+  renderer.render(stage, cam);
+  const cover = renderer.domElement.toDataURL("image/jpeg", 0.88);
+  const pictures = steps.map((s, k) => {
+    if (!s.view) return null;
+    const shift = s.view.pull ? OUT * s.view.pull : 0, [vl, vh] = s.view.focus;
+    pose(k);
+    const [w, h] = aim([vl[0], vl[1] - shift, vl[2]], [vh[0], vh[1] - shift, vh[2]], s.view.from ? new THREE.Vector3(...s.view.from).normalize() : VIEW_FROM, 560000);
+    renderer.render(stage, cam);
+    return annotate(w, h, s.view.dims, shift);
+  });
   renderer.setPixelRatio(ratio);
   resize();
   renderer.render(scene, camera); // in the same task, so the view never shows the pictures
-  return out;
+  return { cover, steps: pictures };
 }
 // pull-outs and doors
 const view = { pulls: 0, doors: 0, panes: false, toPulls: 0, toDoors: 0 };
