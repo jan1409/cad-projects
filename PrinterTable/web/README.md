@@ -40,6 +40,9 @@ node node/anchor_check.mjs                       # the wall brackets: exact volu
 - Printed parts (`print/*.stl`, `assets` in `site/models.json`): made by `../solidcraft/fittings_gen/check.py`, never by hand; `printFiles`
   picks the ones a table needs. Here they are simplified outlines (`HINGE`, `BOW`, `MAGNET` in `table.js`).
 - Dryboxes and spools stand in the view and count for weight and tipping, not on the shopping list.
+- Plates from below (`plate_fix`): parts `pbracket` (profile `plateBracketProfile`) under each bolt of the table top, shelf and
+  middle plates; those plates keep no holes but the table top's two for the wall brackets. The bracket's STL is static
+  (`print/plate_bracket.stl`, from `../solidcraft/fittings_gen`).
 - Printer cabinet (`shelf`): the drawers hang below the printer shelf (`zK`) instead of the table top; `env.comp` is the compartment's
   clear size and the listed printers that fit (`printers` in the parameters' `shape`), `env.fil` the spools of the filament drawer.
 - `card.png`: SolidCraft snapshot of the row "Umhausung oben" with the drawer out, through `tools/card_image.py`.

@@ -97,16 +97,16 @@ export function shoppingList(env, parts) {
     rods.length && row(`rod ${r1(rods[0].len)}`, "table.itRod", rods.length, { l: r1(rods[0].len) })]);
   const handles = of("handle"), doorHandles = handles.filter((p) => p.door).length, drawerHandles = handles.length - doorHandles, hinges = n("hinge") / 2;
   const magnets = n("magnet"), through = of("magnet").filter((p) => p.through).length, thick = parts.filter((p) => p.cut?.id === "drawerBottom" && p.cut.t > 6).length;
-  const anchors = n("anchor"), plateBolts = 8 * n("plate"), bolts = (kind) => of(kind).reduce((a, p) => a + p.prisms[0].holes.length, 0), slideBolts = 3 * n("slide");
+  const anchors = n("anchor"), pb = n("pbracket"), plateBolts = of("plate").reduce((a, p) => a + p.prisms[0].holes.length, 0), bolts = (kind) => of(kind).reduce((a, p) => a + p.prisms[0].holes.length, 0), slideBolts = 3 * n("slide");
   group("screws", [
     row(`m6cs ${env.tp}`, "table.itPlateScrew", plateBolts, { l: plateScrew(env.tp) }),
     row("m6x16", "table.itPaneScrew", bolts("pane") + (wallScrew(env.tw) === 16 ? bolts("wall") : 0)),
     row("m6x20w", "table.itWallScrew", wallScrew(env.tw) === 20 ? bolts("wall") : 0),
     row("m6x20", "table.itRodScrew", 2 * rods.length),
-    row("m6x20p", "table.itPrintM6", hinges + magnets - through),
+    row("m6x20p", "table.itPrintM6", hinges + magnets - through + pb),
     row(`m6mag ${magnetScrew(env.tp)}`, "table.itMagnetScrew", through, { l: magnetScrew(env.tp) }),
     row(`m6anchor ${anchorScrew(env)}`, "table.itAnchorScrew", anchors, { l: anchorScrew(env) }),
-    row("m6nut", "table.itNutM6", plateBolts + bolts("pane") + bolts("wall") + hinges + magnets + (env.top || env.top_plate ? 0 : anchors), {}, "0.0.026.23"),
+    row("m6nut", "table.itNutM6", plateBolts + bolts("pane") + bolts("wall") + hinges + magnets + pb + (env.top || env.top_plate ? 0 : anchors), {}, "0.0.026.23"),
     row("m5x10", "table.itSlideScrew", slideBolts),
     row("m5nut", "table.itNutM5", slideBolts),
     row("m5x70", "table.itPin", hinges),
@@ -119,14 +119,17 @@ export function shoppingList(env, parts) {
     row("w4x40", "table.itWood40", 8 * sheetsOf("drawerFront") + 4 * sheetsOf("cheek") + 12 * thick),
     row("w4x25", "table.itWood25", 4 * sheetsOf("drawerFront")),
     row("w3x16", "table.itWood16", 12 * (sheetsOf("drawerFront") - thick)),
+    row(`w4pan ${bracketScrew(env.tp)}`, "table.itPlateWood", pb, { l: bracketScrew(env.tp) }),
     row("wallplug", "table.itWallPlug", anchors),
   ]);
   group("printed", [row("handle", "table.itHandle", handles.length), row("m5insert", "table.itInsert", 2 * handles.length), row("strip", "table.itNutStrip", env.jigs ? strips(parts) : 0), row("hinge", "table.itHinge", hinges, { t: env.ta }), row("magnetholder", "table.itMagnetHolder", magnets),
-    row("anchor", "table.itAnchor", anchors, { g: Math.round(env.gap) })]);
+    row("anchor", "table.itAnchor", anchors, { g: Math.round(env.gap) }), row("pbracket", "table.itPlateBracket", pb)]);
   return groups;
 }
 // countersunk M6 through the plate into the slot: 9 to 12 mm below it (4.5 mm lip, slot 12.25 deep)
 export const plateScrew = (tp) => [20, 25, 30, 35].find((l) => l >= tp + 9 && l <= tp + 12);
+// the plate brackets' wood screws (pan head 4 mm): through the bracket's 5 mm leg, at least 10 into the plate, 3 left above
+export const bracketScrew = (tp) => [25, 20, 16].find((l) => l <= tp + 2);
 // M6 with a washer through a wooden wall into the slot: at most 12 mm below it
 export const wallScrew = (tw) => (tw <= 6 ? 16 : 20);
 // M6 through a magnet holder (9 mm) and the plate below it: 8 to 12 mm into the slot
@@ -142,9 +145,10 @@ const strips = (parts) => parts.filter((p) => p.kind === "plate" || p.cut?.id ==
 export function printFiles(env, parts) {
   const has = (kind) => parts.some((p) => p.kind === kind);
   return [...(has("handle") ? ["handle.stl"] : []), ...(has("hinge") ? [`hinge_post_${env.ta}mm.stl`, "hinge_door.stl", "door_magnet.stl", "fit_test.stl"] : []),
-    ...(env.jigs && strips(parts) ? ["slot_nut_strip.stl"] : [])];
+    ...(env.jigs && strips(parts) ? ["slot_nut_strip.stl"] : []), ...(has("pbracket") ? ["plate_bracket.stl"] : [])];
 }
-export const printNotes = (t, parts) => [t("table.printedNote"), ...(parts.some((p) => p.kind === "hinge") ? [t("table.printedFit")] : [])];
+export const printNotes = (t, parts) => [t("table.printedNote"), ...(parts.some((p) => p.kind === "hinge") ? [t("table.printedFit")] : []),
+  ...(parts.some((p) => p.kind === "pbracket") ? [t("table.printedBracket")] : [])];
 export const itemUrl = (art) => `https://www.item24.com/de-de/x-${Number(art.replaceAll(".", ""))}`;
 
 // texts of the lists, for page, CSV and build sheet
@@ -181,7 +185,7 @@ export function workList(t, env, parts = []) {
     out.push(t("table.wkBeams", { n: env.levels.reduce((a, l) => a + (l.x ? 4 : 0) + (l.y ? 4 : 0), 0) }), t("table.wkPosts", { x: heights("x"), y: heights("y") }));
   }
   const jigs = drillJigs(env);
-  if (env.top_plate || env.bottom_plate || env.mids.length) out.push(jigs.length ? t("table.wkPlatesJig", { list: jigs.map((j) => t("table.jigFor", { file: j.name, use: j.use.map((u) => jigUse(t, u)).join(", ") })).join("; ") }) : t("table.wkPlates"));
+  if (parts.some((p) => p.kind === "plate" && p.prisms[0].holes.length)) out.push(jigs.length ? t("table.wkPlatesJig", { list: jigs.map((j) => t("table.jigFor", { file: j.name, use: j.use.map((u) => jigUse(t, u)).join(", ") })).join("; ") }) : t("table.wkPlates"));
   const wood = env.low && env.wall === "wood";
   if (wood) out.push(t("table.wkWalls"));
   if (env.top || (env.low && !wood)) out.push(t("table.wkPanes"));
@@ -194,6 +198,7 @@ export function workList(t, env, parts = []) {
   if (env.drawers || env.dry || env.top || env.lowDoors) out.push(t("table.wkHandles"));
   if (env.spools) out.push(t("table.wkRods"));
   if (env.shelf && env.low) out.push(t("table.wkCable", { d: env.S.cable, z: 20 + env.S.cable / 2 }));
+  if (parts.some((p) => p.kind === "pbracket")) out.push(t("table.wkPlateBrackets", { l: bracketScrew(env.tp) }));
   if (env.anchor) out.push(t("table.wkAnchor", { g: Math.round(env.gap), l: anchorScrew(env) }));
   return out;
 }

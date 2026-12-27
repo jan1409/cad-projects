@@ -1,4 +1,4 @@
-// The printer table generator over its whole range (npm test): every preset at its default size, 600 random tables and 300 random printer cabinets.
+// The printer table generator over its whole range (npm test): every preset at its default size (and with plates from below), 600 random tables and 300 random printer cabinets.
 // A table either names its problem (too low, too shallow ...) or all of this holds: every number is finite, no two parts
 // overlap (boxes round the parts; with the pull-outs in, half out and out), the profile list adds up, every part that is
 // cut has a size, the DXFs close, both languages write their lists without gaps. --step: also the STEP file's volumes
@@ -8,8 +8,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { translator } from "../../../site/shared/i18n.js";
 import S from "../src/strings.js";
-import { partBox, partVolume, prismBox, tableEnv, tableParts, visible } from "../src/table.js";
-import { anchorScrew, cutLists, dxfFiles, flatPart, shoppingCsv, shoppingList, plateScrew, printFiles } from "../src/shopping.js";
+import { anchorPlace, partBox, partVolume, prismBox, tableEnv, tableParts, visible } from "../src/table.js";
+import { anchorScrew, bracketScrew, cutLists, dxfFiles, flatPart, shoppingCsv, shoppingList, plateScrew, printFiles } from "../src/shopping.js";
 import { buildSteps, labelList, needRows, partNames } from "../src/guide.js";
 import { checklistHtml, labelsHtml, manualHtml } from "../src/manual.js";
 import { stepShapes } from "../src/step.js";
@@ -145,19 +145,38 @@ function check(inputs) {
     const [bx, by] = poly[(i + 1) % poly.length];
     return (ay > y) !== (by > y) && x < ax + ((y - ay) * (bx - ax)) / (by - ay) ? !c : c;
   }, false);
+  // (a corner without holes, of a plate screwed from below, needs none; its template's holes cover the plate's there)
   if (env.jigs) for (const pl of parts.filter((q) => q.kind === "plate")) {
     const pr = pl.prisms[0], [lo, hi] = partBox(pl);
     for (const [sxs, sys] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
       const sx = (sxs < 0 ? -lo[0] : hi[0]) - env.L / 2, sy = (sys < 0 ? -lo[1] : hi[1]) - env.B / 2;
+      const near = pr.holes.filter((q) => q.c[0] * sxs > 0 && q.c[1] * sys > 0);
+      if (!near.length) continue;
       const hand = sxs === sys ? "left" : "right", j = jigs.find((q) => Math.abs(q.sx - sx) < 1e-9 && Math.abs(q.sy - sy) < 1e-9 && (q.hand === "" || q.hand === hand));
       if (!j) { bad.push(`no drill template for a corner of the ${pl.plate} plate`); continue; }
       const w = ([u, v]) => [sxs < 0 ? lo[0] + u : hi[0] - u, sys < 0 ? lo[1] + v : hi[1] - v], o = jigOutline(env, j);
-      if (o.holes.some((h) => !pr.holes.some((q) => Math.hypot(q.c[0] - w(h)[0], q.c[1] - w(h)[1]) < 1e-6))) bad.push(`${j.name} misses the ${pl.plate} plate's holes`);
+      if (near.some((q) => !o.holes.some((h) => Math.hypot(q.c[0] - w(h)[0], q.c[1] - w(h)[1]) < 1e-6)) || (near.length === 2 && o.holes.length !== 2)) bad.push(`${j.name} misses the ${pl.plate} plate's holes`);
       const edge = [[o.fences[0][0][0], o.fences[0][1][0]].flatMap((u) => [[u, 1], [u, -1]]), [o.fences[1][0][1], o.fences[1][2][1]].flatMap((v) => [[1, v], [-1, v]])].flat();
       if (edge.some(([u, v], k) => inside(pr.poly, w([u, v])) !== (k % 2 === 0))) bad.push(`${j.name}: a fence is off the ${pl.plate} plate's edge`);
     }
   }
   if (!plateScrew(env.tp)) bad.push(`no screw for ${env.tp} mm plates`);
+  // plates from below: 8 brackets under each but the bottom plate, no holes then but the table top's two for the wall brackets
+  // (just where these bolt), every bracket on a beam's inner face just below its plate, a wood screw for the plate's thickness
+  const plates = parts.filter((q) => q.kind === "plate"), below = plates.filter((q) => env.below && q.plate !== "bottom");
+  if (n("pbracket") !== 8 * below.length) bad.push(`${n("pbracket")} plate brackets for ${below.length} plates`);
+  for (const pl of plates) {
+    const want = !below.includes(pl) ? 8 : pl.plate === "top" && env.anchor && !env.top ? 2 : 0, holes = pl.prisms[0].holes;
+    if (holes.length !== want) bad.push(`${pl.plate} plate: ${holes.length} holes instead of ${want}`);
+    if (want === 2) { const xs = anchorPlace(env).xs; if (holes.some((q) => !xs.some((x) => Math.abs(q.c[0] - x) < 1e-9) || q.c[1] < 0)) bad.push("the table top's holes miss the wall brackets"); }
+  }
+  for (const b of parts.filter((q) => q.kind === "pbracket")) {
+    const [lo, hi] = partBox(b), pl = plates.find((q) => q.level === b.level), z = pl.prisms[0].w0;
+    const face = b.prisms[0].axis === "x" ? Math.min(Math.abs(lo[1]), Math.abs(hi[1])) : Math.min(Math.abs(lo[0]), Math.abs(hi[0])), out = b.prisms[0].axis === "x" ? Math.max(Math.abs(lo[1]), Math.abs(hi[1])) : Math.max(Math.abs(lo[0]), Math.abs(hi[0]));
+    const inner = b.prisms[0].axis === "x" ? env.B / 2 - env.p : env.L / 2 - env.p;
+    if (Math.abs(out - inner) > 1e-9 || Math.abs(inner - face - env.S.pbracket.reach) > 1e-9 || Math.abs(hi[2] - (z - env.S.pbracket.gap)) > 1e-9 || lo[2] < z - env.p) bad.push("a plate bracket is off its beam");
+  }
+  if (n("pbracket") && !(bracketScrew(env.tp) >= env.S.pbracket.flat + 10 && bracketScrew(env.tp) <= env.S.pbracket.flat + env.tp - 3)) bad.push(`no wood screw for ${env.tp} mm plates`);
   if (n("wood") + n("plate") + n("pane") + n("wall") + n("door") !== cuts.sheets.reduce((a, s) => a + s.n, 0)) bad.push("a part is not on the cutting plan");
   for (const f of dxfFiles(cuts)) if (!/^0\r\nSECTION[\s\S]+EOF\r\n$/.test(f.data) || /NaN|undefined/.test(f.data)) bad.push(`${f.name} is broken`);
   for (const l of ["en", "de"]) {
@@ -189,6 +208,12 @@ const row = (name, n, bad) => {
 for (const p of spec.presets) {
   const r = check({ ...defaults, ...p.set });
   row(`preset ${p.id}`, r.parts?.length ?? 0, r.env.ok ? r.bad : ["does not fit", ...r.bad]);
+}
+// every preset with its plates screwed from below
+{
+  const badBelow = [];
+  for (const p of spec.presets) { const r = check({ ...defaults, ...p.set, plate_fix: "below" }); badBelow.push(...(r.env.ok ? r.bad : ["does not fit"]).map((b) => `${p.id}: ${b}`)); }
+  row("presets, plates from below", spec.presets.length, badBelow);
 }
 // random tables (seeded, so a failure comes back)
 let seed = 7;

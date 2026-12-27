@@ -77,6 +77,13 @@ export function anchorProfile(env) {
   const { t, up, gusset } = env.S.anchor, D = anchorPlace(env).reach, g = Math.min(gusset, D - t - 7);
   return [[-20, 0], [D, 0], [D, up], [D - t, up], ...(g >= 3 ? [[D - t, t + g], [D - t - g, t]] : [[D - t, t]]), [-20, t]];
 }
+// the plate bracket (plates screwed from below; Jan, 2026-12-27): on a beam's inner face under a plate's bolt, the bottom plate's
+// aside. Its profile [u, d]: u from the beam's inner face inwards, d down from the beam's top; drawn without its tongue (in the slot)
+// and its holes (fittings_spec.md)
+export function plateBracketProfile(S) {
+  const { gap: g, leg, flat, reach, down, gusset: k } = S.pbracket;
+  return [[0, g], [reach, g], [reach, g + flat], [leg + k, g + flat], [leg, g + flat + k], [leg, down], [0, down]];
+}
 
 // ---------- numbers ----------
 // which inputs are shown: the others have no effect
@@ -93,6 +100,7 @@ export function visible(key, i) {
     case "shelf_auto": return i.shelf && i.shelf_under !== "none";
     case "hs": return i.shelf && (i.shelf_under === "none" || !i.shelf_auto);
     case "gap": return i.anchor;
+    case "plate_fix": return i.top_plate || i.top || i.shelf || i.mid > 0;
     case "hc": return i.base === "castors";
     case "hf": return i.base === "feet";
     case "mid_auto": return free > 0;
@@ -217,7 +225,7 @@ export function tableEnv(spec, inputs) {
   const comp = i.shelf ? { w: L - 2 * p, d: B, h: zO - hS } : null;
   if (comp) comp.fits = S.printers.filter((q) => q.size[0] <= comp.w && q.size[1] <= comp.d && q.size[2] + S.printer_room <= comp.h).map((q) => q.name);
   const env = { ...i, LA, ts, tx, drawerHp, drawerBh, drawerBottom, p, S, E, hb, gw, bracket, tTop, zU, zO, zT, floorTop, X1, Y1, PX, PY, wb, SL, drawerZ: drawers, drawerH, dryZ, dryFit, mids, under, spools, doorZ, fill, lowDoors,
-    hS, zK, fil, comp, problems, warnings, forced, ok: problems.length === 0, post: zT - hb, levels: [] };
+    hS, zK, fil, comp, below: i.plate_fix === "below", problems, warnings, forced, ok: problems.length === 0, post: zT - hb, levels: [] };
   // the frames: z is the beams' underside; x, y: along the width / depth, in pairs
   env.levels.push({ id: "bottom", z: zU, x: true, y: true }, { id: "top", z: zO, x: true, y: true });
   mids.forEach((h, k) => env.levels.push({ id: i.shelf ? "shelf" : "mid", n: k + 1, z: h - tp - p, x: true, y: true }));
@@ -267,16 +275,26 @@ export function tableParts(env) {
   const bolts = plateBolts(env);
   // ov: the table top stands out at the front, flush with the drawer fronts by default
   // tx: over the lower walls, flush with them at the sides and the back
+  // screwed from below: no holes but the table top's two at the back for the wall brackets (they bolt through it into the slot)
   const plate = (id, z, notched, ov = 0, tx = 0) => {
     const a = L / 2 + tx, b = B / 2, n = p + 1, f = -b - ov;
+    const own = !env.below || id === "bottom" ? bolts : id === "top" && env.anchor && !env.top ? bolts.filter((c, k) => k % 2 === 0 && c[1] > 0) : [];
     const poly = notched ? [[-a + n, f], [a - n, f], [a - n, -b + n], [a, -b + n], [a, b - n], [a - n, b - n], [a - n, b], [-a + n, b],
       [-a + n, b - n], [-a, b - n], [-a, -b + n], [-a + n, -b + n]] : rect(-a, f, L + 2 * tx, B + ov + tx);
-    add("plate", "plate", { axis: "z", poly, holes: bolts.map((c) => ({ c, r: 3.3 })), w0: z, len: tp },
+    add("plate", "plate", { axis: "z", poly, holes: own.map((c) => ({ c, r: 3.3 })), w0: z, len: tp },
       { cut: { id: notched ? "plateNotched" : "plate", a: L + 2 * tx, b: B + ov + tx, t: tp, dxf: true }, plate: id, level: env.levels.findIndex((l) => Math.abs(l.z + p - z) < 1e-6) });
   };
   if (env.top_plate) plate("top", H - tp, env.top, env.ov, env.tx);
   if (env.bottom_plate) plate("bottom", env.zU + p, true);
   env.mids.forEach((h) => plate(env.shelf ? "shelf" : "mid", h - tp, true));
+  // plate brackets under each bolt of the plates screwed from below: bolts alternate between a beam along x and one along y
+  if (env.below) for (const pl of parts.filter((q) => q.kind === "plate" && q.plate !== "bottom")) {
+    const zt = pl.prisms[0].w0, w = S.pbracket.w, prof = plateBracketProfile(S);
+    bolts.forEach(([x, y], k) => {
+      if (k % 2 === 0) { const s = Math.sign(y); add("pbracket", "print", yz(prof.map(([u, d]) => [s * (B / 2 - p - u), zt - d]), x - w / 2, w), { level: pl.level, under: pl.plate }); }
+      else { const s = Math.sign(x); add("pbracket", "print", { axis: "y", poly: prof.map(([u, d]) => [zt - d, s * (L / 2 - p - u)]), w0: y - w / 2, len: w }, { level: pl.level, under: pl.plate }); }
+    });
+  }
 
   // castors or feet
   for (const sx of PM) for (const sy of PM) {
@@ -420,7 +438,7 @@ function partMass(part, E) {
     case "rod": return m3 * E.alu;
     case "pane": case "door": return m3 * E.acrylic;
     case "wall": return m3 * E.wall;
-    case "hinge": case "handle": case "magnet": case "anchor": return m3 * E.print;
+    case "hinge": case "handle": case "magnet": case "anchor": case "pbracket": return m3 * E.print;
     default: return m3 * E.wood;
   }
 }

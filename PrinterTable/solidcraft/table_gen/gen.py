@@ -120,13 +120,35 @@ def plate(name, z, notched, ov=None, tx=None):
     paint(PLATE, name)
 
 
-def plate_holes(name, z, targets):
+def plate_holes(name, z, targets, bolts=None):
     """Countersunk M6 through the plate into the beams' slots: a clearance hole per beam third."""
     sketch("S " + name, "XY", z)
-    for x, y in BOLTS:
+    for x, y in bolts or BOLTS:
         add("sketch.circle.center", center=[x, y], radius="3.3 mm")
     add("sketch.finish")
     add("solid.extrude", sketch="S " + name, through_all=True, operation="cut", targets=targets, name=feat(name))
+
+
+# the plate bracket (plates screwed from below; ../../spec/fittings_spec.md), drawn as ../../web/src/table.js plateBracketProfile:
+# [u, d], u from the beam's inner face inwards, d down from the beam's top (the plate's underside), 24 wide along the beam
+PB = [(0, 0.2), (32, 0.2), (32, 5.2), (14, 5.2), (9, 10.2), (9, 30), (0, 30)]
+
+
+def plate_brackets(name, zt):
+    """eight brackets under the plate whose underside is zt, one under each bolt (BOLTS: four on beams along x, four along y)"""
+    for k, (x, y) in enumerate(BOLTS):
+        n = f"Plattenwinkel {name} {k + 1}"
+        if k < 4:                                                            # a beam along x: the profile in y, z; 24 along +x
+            sg = "-" if y.startswith("-") else ""
+            sketch("S " + n, "YZ", f"{x} - 12 mm")
+            poly([[f"{sg}({Y1} - {u} mm)", f"{zt} - {d} mm"] for u, d in PB])
+        else:                                                                # along y: the XZ sketch's y is -z, it extrudes along +y
+            sg = "-" if x.startswith("-") else ""
+            sketch("S " + n, "XZ", f"{y} - 12 mm")
+            poly([[f"{sg}({X1} - {u} mm)", f"-({zt} - {d} mm)"] for u, d in PB])
+        add("sketch.finish")
+        extrude(n, "S " + n, "24 mm", [n])
+        paint(PRINT, n)
 
 
 def holes(name, plane, offset, centers, targets, r="3.5 mm"):
@@ -250,7 +272,15 @@ wedges("oben", "zO")
 folder("Platten")
 plate("Tischplatte", "H - tp", False, "ov", "tx")
 plate("Bodenplatte", "zU + p", True)
-plate_holes("Schraublöcher Platten", "zU", ["Tischplatte", "Bodenplatte"])
+plate_holes("Schraublöcher Bodenplatte", "zU", ["Bodenplatte"])
+# the table top's screws from above: six, and the two at the back (from below, these stay for the wall brackets)
+BACK = [b for b in BOLTS[:4] if not b[1].startswith("-")]
+folder("Tischplatte von oben")
+plate_holes("Schraublöcher Tischplatte", "zU", ["Tischplatte"], [b for b in BOLTS if b not in BACK])
+folder("Tischplatte hinten")
+plate_holes("Schraublöcher Tischplatte hinten", "zU", ["Tischplatte"], BACK)
+folder("Winkel Tischplatte")
+plate_brackets("Tisch", "H - tp")
 
 folder("Rollen")
 for i, (sx, sy) in enumerate((("-", "-"), ("", "-"), ("-", ""), ("", ""))):
@@ -274,7 +304,10 @@ folder("Mittelebene")
 level("mitte", "zM")
 wedges("mitte", "zM")
 plate("Mittelplatte", "hm - tp", True)
+folder("Mittelplatte von oben")
 plate_holes("Schraublöcher Mittelplatte", "zM", ["Mittelplatte"])
+folder("Winkel Mittelplatte")
+plate_brackets("Mitte", "hm - tp")
 
 
 def drawer(n, slide, beam, zb, a, h, bottom, bh, zh=None, fb=None, ft=None, hp="65 mm"):
@@ -368,7 +401,10 @@ folder("Druckerboden")
 level("Druckerboden", "zB")
 wedges("Druckerboden", "zB")
 plate("Druckerboden", "hS - tp", True)
+folder("Druckerboden von oben")
 plate_holes("Schraublöcher Druckerboden", "zB", ["Druckerboden"])
+folder("Winkel Druckerboden")
+plate_brackets("Druckerboden", "hS - tp")
 
 SHELF_TOP = "hS - 3 mm"         # the front below the shelf reaches up to 3 mm below its top, and down over the bottom frame
 folder("Filament-Schublade")
@@ -502,7 +538,8 @@ for n, fs in folders.items():
     add("timeline.group", name=n, features=fs)
 
 OPT = ["Mittelebene", "Schubladen", "Drybox-Schublade", "Schubladenschrank", "Spulenauszug", "Umhausung oben", "Wände unten Sperrholz", "Wände unten Plexiglas", "Unterbau geschlossen",
-       "Druckerboden", "Filament-Schublade", "Drybox unter Druckerboden", "Druckerfach Türen", "Wandbefestigung"]
+       "Druckerboden", "Filament-Schublade", "Drybox unter Druckerboden", "Druckerfach Türen", "Wandbefestigung",
+       "Tischplatte von oben", "Tischplatte hinten", "Winkel Tischplatte", "Mittelplatte von oben", "Winkel Mittelplatte", "Druckerboden von oben", "Winkel Druckerboden"]
 ROWS = {"Basis": [], "Filament-Tisch": ["Spulenauszug"], "Schubladen": ["Mittelebene", "Schubladen"],
         "Drybox-Schublade": ["Mittelebene", "Drybox-Schublade"],
         "Umhausung oben": ["Mittelebene", "Schubladen", "Umhausung oben"],
@@ -514,6 +551,11 @@ ROWS = {"Basis": [], "Filament-Tisch": ["Spulenauszug"], "Schubladen": ["Mittele
         "Druckerschrank Filament": ["Druckerboden", "Filament-Schublade", "Wände unten Sperrholz", "Druckerfach Türen", "Wandbefestigung"],
         "Druckerschrank Drybox": ["Druckerboden", "Drybox unter Druckerboden"],
         "Druckerschrank offen": ["Druckerboden", "Wände unten Plexiglas", "Druckerfach Türen"]}
+# plates screwed from above in these rows (their holes); from below (Jan, 2026-12-27): brackets, and the table top's two back holes for the wall brackets
+for name, on in ROWS.items():
+    on += ["Tischplatte von oben", "Tischplatte hinten"] + (["Mittelplatte von oben"] if "Mittelebene" in on else []) + (["Druckerboden von oben"] if "Druckerboden" in on else [])
+ROWS["Platten von unten"] = ["Mittelebene", "Schubladen", "Winkel Tischplatte", "Winkel Mittelplatte"]
+ROWS["Druckerschrank von unten"] = ["Druckerboden", "Filament-Schublade", "Wandbefestigung", "Tischplatte hinten", "Winkel Tischplatte", "Winkel Druckerboden"]
 MAIN = len(cmds)
 add("config.configure", params=["ob", "nd", "nx", "c2", "uw", "ua", "fi", "dx", "fo"], folders=OPT)
 for i, (name, on) in enumerate(ROWS.items()):

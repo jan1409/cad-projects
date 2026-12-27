@@ -6,7 +6,7 @@
 // auto: bool, drawings: [{kind, …}], view: {focus: [lo, hi], from?, dims: [{a, b, text}]} | null, check: [lines]}.
 // Every part comes on in exactly one step (node/table_test.mjs checks it).
 import { anchorPrints, drillJigs } from "./jigs.js";
-import { anchorScrew, cutLists, jigUse, levelName, magnetScrew, mm, plateScrew, printFiles, printNotes, rowCount, rowName, shoppingList, wallScrew } from "./shopping.js";
+import { anchorScrew, bracketScrew, cutLists, jigUse, levelName, magnetScrew, mm, plateScrew, printFiles, printNotes, rowCount, rowName, shoppingList, wallScrew } from "./shopping.js";
 import { anchorPlace, partBox } from "./table.js";
 
 const centre = (p) => {
@@ -142,22 +142,26 @@ export function buildSteps(t, env, parts) {
     text: [t("table.gdAccess1", { list: codes(posts) }), t("table.gdAccess2", { x: list(hx), y: list(hy) }), t("table.gdAccess3")],
     tools: ["table.toolDrillPress", "table.toolMeasure"], drills: [7], drawings: [{ kind: "post", hx, hy, holes: true }], check: [t("table.ckAccess", { x: list(hx), y: list(hy) })],
   });
-  if (plates.length) {
-    const lines = [], magnets = of("magnet").filter((m) => m.through);
-    for (const pl of plates) {
+  const magnets = of("magnet").filter((m) => m.through), magsOn = (pl) => magnets.filter((m) => { const c = centre(m), [a, b] = partBox(pl); return c[0] > a[0] && c[0] < b[0] && Math.abs(m.prisms[0].w0 - b[2]) < 1; });
+  const drilled = plates.filter((pl) => pl.prisms[0].holes.length || magsOn(pl).length), holes = (pl) => pl.prisms[0].holes.length;
+  if (drilled.length) {
+    const lines = [];
+    for (const pl of drilled) {
       const corners = jigs.flatMap((j) => j.use.filter((u) => (pl.plate === "top" ? u.startsWith("top") : u === "plates")).map((u) => ({ file: j.name, u })));
       const where = (c) => ({ plates: t("table.gdJigAll", { file: c.file }), top: t("table.gdJigAll", { file: c.file }), topFrontLeft: t("table.gdJigFL", { file: c.file }),
         topFrontRight: t("table.gdJigFR", { file: c.file }), topBack: t("table.gdJigBack", { file: c.file }) })[c.u];
-      const [lo] = partBox(pl), mags = magnets.filter((m) => { const c = centre(m), [a, b] = partBox(pl); return c[0] > a[0] && c[0] < b[0] && Math.abs(m.prisms[0].w0 - b[2]) < 1; });
-      lines.push(jigs.length ? t("table.gdPlateJig", { code: code(pl), what: names.get(pl).what, list: corners.map(where).join("; ") })
+      const [lo] = partBox(pl), mags = magsOn(pl);
+      if (holes(pl)) lines.push(jigs.length ? t("table.gdPlateJig", { code: code(pl), what: names.get(pl).what, list: corners.map(where).join("; ") })
         : t("table.gdPlateFree", { code: code(pl), what: names.get(pl).what }));
       for (const m of mags) lines.push(t("table.gdPlateMagnet", { code: code(pl), x: num(centre(m)[0] - lo[0]), y: num(-B / 2 + P / 2 - lo[1]) }));
     }
     step("prep", t("table.gdTiPlates"), {
-      text: [t("table.gdPlate0"), ...lines, t(jigs.length ? "table.gdPlate1" : "table.gdPlate1Free"), t("table.gdPlate2"), ...(plates.some((q) => q.plate === "top" && env.ov > 0) ? [t("table.gdPlate3", { ov: env.ov })] : [])],
+      text: [t("table.gdPlate0"), ...lines, t(jigs.length ? "table.gdPlate1" : "table.gdPlate1Free"), t("table.gdPlate2"),
+        ...(!env.below && drilled.some((q) => q.plate === "top" && env.ov > 0) ? [t("table.gdPlate3", { ov: env.ov })] : []),
+        ...(env.below ? [t("table.gdPlateBelow", { list: codes(plates.filter((q) => q.plate !== "bottom")) })] : [])],
       tools: ["table.toolSink", "table.toolClamps"], drills: [6.6],
-      drawings: [...new Set(plates.map((q) => `${q.cut.id} ${q.cut.a} ${q.cut.b}`))].map((k) => plates.find((q) => `${q.cut.id} ${q.cut.a} ${q.cut.b}` === k)).map((q) => ({ kind: "sheet", part: q, codes: codes(plates.filter((r) => `${r.cut.id} ${r.cut.a} ${r.cut.b}` === `${q.cut.id} ${q.cut.a} ${q.cut.b}`)) })),
-      check: [t("table.ckPlates", { n: 8 * plates.length, codes: codes(plates) })],
+      drawings: [...new Set(drilled.map((q) => `${q.cut.id} ${q.cut.a} ${q.cut.b} ${holes(q)}`))].map((k) => drilled.find((q) => `${q.cut.id} ${q.cut.a} ${q.cut.b} ${holes(q)}` === k)).map((q) => ({ kind: "sheet", part: q, codes: codes(drilled.filter((r) => `${r.cut.id} ${r.cut.a} ${r.cut.b} ${holes(r)}` === `${q.cut.id} ${q.cut.a} ${q.cut.b} ${holes(q)}`)) })),
+      check: [t("table.ckPlates", { n: drilled.reduce((a, q) => a + holes(q), 0), codes: codes(drilled) })],
     });
   }
   const panels = parts.filter((q) => ["wall", "pane", "door"].includes(q.kind) || q.cut?.id === "cheek");
@@ -219,10 +223,25 @@ export function buildSteps(t, env, parts) {
     // the plate on this frame
     const pl = plates.find((q) => q.level >= first && q.level <= i);
     if (pl) {
-      const zp = partBox(pl)[1][2], over = pl.plate === "top";
-      const t1 = jigs.length ? t("table.gdStrips") : t("table.gdNuts"), lines = [t1];
-      if (over) lines.push(env.top ? t("table.gdPlateOnHood", { code: code(pl) }) : env.tx ? t("table.gdPlateOnWalls", { code: code(pl), ov: env.ov, tx: env.tx }) : t("table.gdPlateOn", { code: code(pl), ov: env.ov }));
-      else lines.push(t("table.gdPlateIn", { code: code(pl) }));
+      const zp = partBox(pl)[1][2], over = pl.plate === "top", brs = of("pbracket").filter((q) => q.level === pl.level), n = holes(pl);
+      const lay = over ? (env.top ? t("table.gdPlateOnHood", { code: code(pl) }) : env.tx ? t("table.gdPlateOnWalls", { code: code(pl), ov: env.ov, tx: env.tx }) : t("table.gdPlateOn", { code: code(pl), ov: env.ov }))
+        : t("table.gdPlateIn", { code: code(pl) });
+      if (brs.length) {
+        // screwed from below: brackets in the beams' inner slots, wood screws up into the plate; the table top keeps its two back bolts for the wall brackets
+        const l = bracketScrew(env.tp);
+        step("frame", t("table.gdTiPlate", { code: code(pl), what: names.get(pl).what }), {
+          take: (q) => q === pl || brs.includes(q),
+          text: [...(n ? [t(jigs.length ? "table.gdPbBackStrips" : "table.gdPbBackNuts")] : []), lay, ...(n ? [t("table.gdPbBackScrews", { l: plateScrew(env.tp) })] : []),
+            t("table.gdPb1", { n: brs.length }), t("table.gdPb2"), t("table.gdPb3", { l }), t("table.gdPb4", { l })],
+          tools: ["table.toolDriver"], drills: [2.5],
+          // from below, inside the frame: the brackets at the front left corner, their middles 100 mm from the posts
+          view: { focus: [[fl[0] - 20, fl[1] - 20, zp - 90], [fl[0] + 200, fl[1] + 200, zp + 10]], from: [0.75, 0.55, -0.6],
+            dims: [dim([fl[0] + P, fl[1] + P + 2, zp - 36], [fl[0] + P + S.ph, fl[1] + P + 2, zp - 36], S.ph)] },
+          check: [t("table.ckPlateBelow", { code: code(pl), n: brs.length, l })],
+        });
+        continue;
+      }
+      const t1 = jigs.length ? t("table.gdStrips") : t("table.gdNuts"), lines = [t1, lay];
       lines.push(t("table.gdPlateScrews", { l: plateScrew(env.tp) }));
       step("frame", t("table.gdTiPlate", { code: code(pl), what: names.get(pl).what }), {
         take: (q) => q === pl, text: lines,

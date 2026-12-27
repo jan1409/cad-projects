@@ -98,7 +98,9 @@ Printers: Prusa XL (360 × 360 mm bed) and Bambu Lab X1C with AMS (256 mm, colou
   (`src/manual.js`), DXF, STEP; `node/table_test.mjs` (in `npm test`), `node/table_check.mjs` (against the master). It warns about tipping: a
   full spool pull-out can tip an empty table. Printer cabinet (Jan, 2026-12-26; spec "Printer cabinet"): a printer shelf with a
   filament drawer (spools upright), a drybox drawer or nothing below it, doors in front of the lower printer, printed wall brackets
-  built per table (`src/jigs.js`, `node/anchor_check.mjs`); master rows "Druckerschrank …". The photos that inspired it are others' product photos: never publish.
+  built per table (`src/jigs.js`, `node/anchor_check.mjs`); master rows "Druckerschrank …". Plates from below (`plate_fix`, Jan
+  2026-12-27): printed plate brackets (fittings master, `print/plate_bracket.stl`) in the beams' inner slots, wood screws up into the
+  plate; bottom plate and roof stay from above; master rows "… von unten". The photos that inspired it are others' product photos: never publish.
 - `_input/` – design input from Jan (photos, sliced plates), git-ignored: phone photos carry GPS EXIF data
 - `Gridfinity/web/` – browser generators: Rugged Case (`app/`), boxes (`bin/`), baseplates (`baseplate/`), tool insert (`insert/`),
   label jig (`jig/`: UV printing jig for 10 label plates, xTool O1 Omni 330 × 420 mm), battery boxes (`battery/`: AA, AAA,

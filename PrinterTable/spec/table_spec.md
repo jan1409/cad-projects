@@ -103,6 +103,19 @@ the table top. The printers are not fixed (CORE One, CORE One L, later maybe MK4
 - Master: folders "Druckerboden", "Filament-Schublade", "Drybox unter Druckerboden", "Druckerfach Türen", "Wandbefestigung"; rows
   Druckerschrank Filament (walls of plywood, doors, brackets), Druckerschrank Drybox, Druckerschrank offen (`hs`, acrylic, doors).
 
+## Plates from below (Jan, 2026-12-27)
+
+- Option `plate_fix` (`top` default / `below`): the table top, the printer shelf and the middle plates are held from below by printed
+  plate brackets (`fittings_spec.md` "Plate bracket"), one under each of the plate's 8 bolt positions (`ph` from the posts), on the
+  beam's inner face: tongue in the inner slot, M6×20 into a swivel-in slot nut, a pan head wood screw 4 × `l` up into the plate
+  (`l` = 16 / 20: at most `tp + 2`, at least 10 in the wood). The plates have no holes then, the table top but its two at the back
+  when the wall brackets stand on it (they bolt through it into the top slot). Drill templates only for plates with holes.
+- The bottom plate (nothing to reach it from below) and the acrylic roof stay screwed from above.
+- The plate lies on the beams as before: its load goes into them, the brackets only hold it down and in place.
+- Master: the holes in folders "Tischplatte von oben" (six), "Tischplatte hinten" (two), "Mittelplatte von oben", "Druckerboden von
+  oben"; the brackets (profile without tongue and holes, as the generator) in "Winkel Tischplatte", "Winkel Mittelplatte", "Winkel
+  Druckerboden"; rows "Platten von unten" (drawers) and "Druckerschrank von unten" (filament drawer, wall brackets).
+
 ## Open
 
 - The generator checks tipping (`tableEnv`); open: castor screw, cable outlets, plate screws as parts, the fittings' fit test.

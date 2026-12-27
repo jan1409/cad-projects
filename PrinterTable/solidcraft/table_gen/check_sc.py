@@ -14,9 +14,11 @@ CLI = r"C:\Program Files\SolidCraft\solidcraft-cli.exe"
 SC = sys.argv[sys.argv.index("--in") + 1] if "--in" in sys.argv else os.path.join(HERE, "..", "..", "export", "table.sc")
 DEF = dict(LA=800, B=800, H=900, hu=850, sd=150, tp=18, ta=5, tw=6, p=40, hc=100, gw=45, hs=450, gap=20)
 ROWS = ["Basis", "Filament-Tisch", "Schubladen", "Drybox-Schublade", "Umhausung oben", "Unterbau geschlossen", "Unterbau Plexiglas", "Vollausbau",
-        "Schubladenschrank", "Schubladen eigene Höhen", "Druckerschrank Filament", "Druckerschrank Drybox", "Druckerschrank offen"]
+        "Schubladenschrank", "Schubladen eigene Höhen", "Druckerschrank Filament", "Druckerschrank Drybox", "Druckerschrank offen",
+        "Platten von unten", "Druckerschrank von unten"]
+BELOW = {"Platten von unten": 2, "Druckerschrank von unten": 2}                  # plates screwed from below: 8 brackets each
 CABINET = ("Schubladenschrank", "Schubladen eigene Höhen")
-PRINTER = {"Druckerschrank Filament": 271, "Druckerschrank Drybox": 265, "Druckerschrank offen": None}   # the zone below the shelf (None: at hs)
+PRINTER = {"Druckerschrank Filament": 271, "Druckerschrank Drybox": 265, "Druckerschrank offen": None, "Druckerschrank von unten": 271}   # the zone below the shelf (None: at hs)
 SIZES = [{}, dict(LA=500, B=700, H=800, hu=400), dict(LA=1500, B=1000, H=1200, hu=1000), dict(LA=800, B=600, H=900, sd=140),
          dict(LA=1200, B=650, H=1000, sd=220, tp=22, ta=4, tw=8, hu=600), dict(tp=12, ta=6, tw=3, hc=97, H=750),
          dict(a1=650, a2=300, a3=550, a4=700, a5=450), dict(ov=0, hu=700), dict(ov=30, tp=16),      # pulled out; table tops
@@ -44,7 +46,7 @@ def ok(row, g):
 
 
 def formulas(row, g):
-    on = {"Schubladen": 1, "Umhausung oben": 1, "Unterbau geschlossen": 1, "Unterbau Plexiglas": 1, "Vollausbau": 1, "Drybox-Schublade": 1}.get(row, 0) + (row in PRINTER)
+    on = {"Schubladen": 1, "Platten von unten": 1, "Umhausung oben": 1, "Unterbau geschlossen": 1, "Unterbau Plexiglas": 1, "Vollausbau": 1, "Drybox-Schublade": 1}.get(row, 0) + (row in PRINTER)
     top = row in ("Umhausung oben", "Vollausbau")
     drawers = 6 if row in CABINET else (0 if PRINTER[row] is None else 2) if row in PRINTER else 4 * on if row != "Drybox-Schublade" else 2
     t = max(g["ta"] if top else 0, g["tw"] if row in ("Unterbau geschlossen", "Vollausbau", "Schubladenschrank", "Druckerschrank Filament")
@@ -55,6 +57,7 @@ def formulas(row, g):
     n["Längsträger"] = (4 + 2 * on + 2 * top, L - 80)
     n["Querträger"] = (4 + 2 * on + 2 * top + drawers + 2 * (row == "Filament-Tisch"), g["B"] - 80)
     n["Winkel"] = (2 * (n["Längsträger"][0] + n["Querträger"][0]), None)
+    n["Plattenwinkel"] = (8 * BELOW.get(row, 0), None)
     return n
 
 

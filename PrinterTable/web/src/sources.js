@@ -51,7 +51,7 @@ export function source(id, env) {
     case "m5x40": return motedis("Zylinderschraube-mit-Innensechskant-nach-DIN-912/M5x40");
     case "m6nut": return motedis("Nutenstein-mit-Steg-I-Typ-Nut-8-M6");
     case "m5nut": return motedis("Nutenstein-mit-Steg-I-Typ-Nut-8-M5");
-    case "m5x70": case "m5lock": case "m5w": case "washer18": case "w35x12": case "w4x40": case "w4x25": case "w3x16": return DIY;
+    case "m5x70": case "m5lock": case "m5w": case "washer18": case "w35x12": case "w4x40": case "w4x25": case "w3x16": case "w4pan": return DIY;
     default: return null; // the printed parts, the magnets
   }
 }

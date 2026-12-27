@@ -171,7 +171,7 @@ export default {
   "table.itPaneScrew": { en: "Button head screw M6×16 with washer for panes and walls", de: "Linsenkopfschraube M6×16 mit Unterlegscheibe für Scheiben und Wände" },
   "table.itWallScrew": { en: "Button head screw M6×20 with washer for the wooden walls", de: "Linsenkopfschraube M6×20 mit Unterlegscheibe für die Holzwände" },
   "table.itRodScrew": { en: "Button head screw M6×20 with washer for the round bars", de: "Linsenkopfschraube M6×20 mit Unterlegscheibe für die Rundstäbe" },
-  "table.itPrintM6": { en: "Button head screw M6×20 for hinges and magnet holders", de: "Linsenkopfschraube M6×20 für Scharniere und Magnethalter" },
+  "table.itPrintM6": { en: "Button head screw M6×20 for hinges, magnet holders and plate brackets", de: "Linsenkopfschraube M6×20 für Scharniere, Magnethalter und Plattenwinkel" },
   "table.itMagnetScrew": { en: "Screw M6×{l} for the lower magnet holders, through the plate", de: "Schraube M6×{l} für die unteren Magnethalter, durch die Platte" },
   "table.itNutM6": { en: "Slot nut 8 M6, swivel-in", de: "Nutenstein 8 M6, einschwenkbar" },
   "table.itNutM5": { en: "Slot nut 8 M5, swivel-in", de: "Nutenstein 8 M5, einschwenkbar" },
@@ -448,8 +448,8 @@ export default {
   },
   "table.gdPlate1Free": { en: "Mark the holes from the drawing and drill them at 6.6 mm.", de: "Zeichne die Löcher nach der Zeichnung an und bohr sie mit 6,6 mm." },
   "table.gdPlate2": {
-    en: "Countersink the 8 holes of each plate from the top until the head of an M6 countersunk screw sits flush; try it with a screw.",
-    de: "Senk die 8 Löcher jeder Platte von oben an, bis der Kopf einer M6-Senkschraube bündig liegt. Probier es mit einer Schraube aus.",
+    en: "Countersink the holes from the top until the head of an M6 countersunk screw sits flush; try it with a screw.",
+    de: "Senk die Löcher von oben an, bis der Kopf einer M6-Senkschraube bündig liegt. Probier es mit einer Schraube aus.",
   },
   "table.gdPlate3": {
     en: "The table top stands out {ov} mm in front, so its front holes lie farther from the edge: lay the front templates against the marked front edge.",
@@ -752,4 +752,45 @@ export default {
   "table.gdAnchor3": { en: "Push the table back and screw each bracket to the wall.", de: "Schieb den Tisch zurück und schraub jeden Wandhalter an die Wand." },
   "table.ckAnchor": { en: "Fixed to the wall with {n} brackets", de: "Mit {n} Wandhaltern an der Wand befestigt" },
   "table.gdFinishAnchor": { en: "It is fixed to the wall: it cannot tip over, even with a pull-out all the way out.", de: "Er ist an der Wand befestigt: Er kann nicht kippen, auch nicht mit einem ganz offenen Auszug." },
+  // plates screwed from below (Jan, 2026-12-27)
+  "table.itPlateBracket": { en: "Plate bracket, printed (PC or PA)", de: "Plattenwinkel, gedruckt (PC oder PA)" },
+  "table.itPlateWood": { en: "Wood screw 4×{l}, pan head, for the plate brackets", de: "Holzschraube 4×{l} mit Flachkopf für die Plattenwinkel" },
+  "table.wkPlateBrackets": {
+    en: "Plates from below: print the plate brackets in PC or PA; pan head wood screws 4×{l}, pilot holes 2.5 mm.",
+    de: "Platten von unten: Plattenwinkel in PC oder PA drucken; Holzschrauben 4×{l} mit Flachkopf, mit 2,5 mm vorbohren.",
+  },
+  "table.printedBracket": {
+    en: "Print the plate brackets in PC or PA (also with carbon fibre), lying on their side as in the file: PETG would creep under the screw's clamp.",
+    de: "Druck die Plattenwinkel in PC oder PA (auch mit Carbonfaser), liegend wie in der Datei: PETG würde unter der Klemmung der Schraube kriechen.",
+  },
+  "table.gdPlateBelow": { en: "{list}: no holes, they are screwed from below with plate brackets.", de: "{list}: keine Löcher, sie werden von unten mit Plattenwinkeln verschraubt." },
+  "table.gdPbBackStrips": {
+    en: "Lay a slot-nut strip and an M6 slot nut into the top slot of the back beam under each of its two holes, the strip against the post: the wall brackets will be bolted there.",
+    de: "Leg in die obere Nut des hinteren Trägers unter seine beiden Löcher je eine Nutensteinleiste und einen Nutenstein M6, die Leiste bis an den Pfosten: Dort werden später die Wandhalter festgeschraubt.",
+  },
+  "table.gdPbBackNuts": {
+    en: "Swivel two M6 slot nuts into the top slot of the back beam and push them to about 100 mm from the posts: the wall brackets will be bolted there.",
+    de: "Schwenk in die obere Nut des hinteren Trägers zwei Nutensteine M6 ein und schieb sie auf etwa 100 mm vom Pfosten: Dort werden später die Wandhalter festgeschraubt.",
+  },
+  "table.gdPbBackScrews": {
+    en: "Slide the nuts under the two back holes and put in the countersunk screws M6×{l}; at the end the wall brackets take their place.",
+    de: "Schieb die Nutensteine unter die beiden Löcher hinten und setz die Senkschrauben M6×{l} ein; am Ende ersetzen die Wandhalter sie.",
+  },
+  "table.gdPb1": {
+    en: "From below, swivel an M6 slot nut into the inner slot of each beam at about 100 mm from each post ({n} in all).",
+    de: "Schwenk von unten in die innere Nut jedes Trägers bei etwa 100 mm von jedem Pfosten einen Nutenstein M6 ein ({n} Stück).",
+  },
+  "table.gdPb2": {
+    en: "Set a plate bracket on each: its tongue into the slot, the flat leg under the plate, its middle 100 mm from the post. Screw it on with a button head screw M6×20, hand-tight; then tighten them all.",
+    de: "Setz an jeden einen Plattenwinkel: die Feder in die Nut, den flachen Schenkel unter die Platte, die Mitte 100 mm vom Pfosten. Schraub ihn mit einer Linsenkopfschraube M6×20 handfest an, dann alle fest.",
+  },
+  "table.gdPb3": {
+    en: "Mark a 2.5 mm drill with tape {l} mm from its tip and drill up through each bracket's hole into the plate until the tape meets the bracket: the plate's top stays whole.",
+    de: "Kleb an einen 2,5-mm-Bohrer {l} mm von der Spitze ein Klebeband und bohr durch das Loch jedes Winkels in die Platte vor, bis das Band am Winkel ist: So bleibt die Platte oben heil.",
+  },
+  "table.gdPb4": {
+    en: "Drive a pan head wood screw 4×{l} into each bracket until the bracket meets the plate; no further, or it strips the wood.",
+    de: "Dreh in jeden Winkel eine Holzschraube 4×{l} mit Flachkopf, bis der Winkel an der Platte anliegt; nicht weiter, sonst dreht sie im Holz durch.",
+  },
+  "table.ckPlateBelow": { en: "{code} screwed from below ({n} plate brackets, M6×20, wood screws 4×{l})", de: "{code} von unten verschraubt ({n} Plattenwinkel, M6×20, Holzschrauben 4×{l})" },
 };

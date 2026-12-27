@@ -33,8 +33,11 @@ export function drillJigs(env) {
     if (old) old.use.push(use);
     else list.push({ name, sx, sy, hand, use: [use] });
   };
-  if (env.bottom_plate || env.mids.length) add(0, 0, "", "plates");
-  if (env.top_plate) {
+  // plates screwed from below have no holes, the table top but its two at the back for the wall brackets
+  if (env.bottom_plate || (env.mids.length && !env.below)) add(0, 0, "", "plates");
+  if (env.top_plate && env.below) {
+    if (env.anchor && !env.top) add(env.tx, env.tx, "", "topBack");
+  } else if (env.top_plate) {
     const f = env.ov, s = env.tx;
     if (f === s) add(s, f, "", "top");
     else { add(s, f, "left", "topFrontLeft"); add(s, f, "right", "topFrontRight"); add(s, s, "", "topBack"); }

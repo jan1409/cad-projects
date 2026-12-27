@@ -88,6 +88,7 @@ par("db", "6.8 mm", "Bohrungen der Bohrschablone und der Nutensteinleiste (für 
 par("jx", "0 mm", "Bohrschablone: wie weit die Platte seitlich über den Rahmen steht (Tischplatte über den Wänden: tx)")
 par("jy", "0 mm", "Bohrschablone: wie weit die Platte vorn oder hinten übersteht (Tischplatte vorn: ov)")
 par("wa", "1 mm", "Unterlegscheibe M5 zwischen den Scharnierteilen")
+par("pg", "0.2 mm", "Plattenwinkel: Luft unter der Platte (die Holzschraube zieht ihn an)")
 par("zd", "hp + wa", "Unterseite des Scharnierteils an der Tür")
 par("ep", "gd + ta", "Vorderseite der Tür vor dem Pfosten")
 par("ea", "ep + 7.5 mm", "Achse des Scharniers vor dem Pfosten")
@@ -182,7 +183,26 @@ extrude("Anschlag seitlich", [[f"{X0 - 6} mm", f"-(jy + 45 mm)"], [f"{X0 + 1} mm
 for k, (x, y) in enumerate((("jx + 140 mm", "jy + 20 mm"), ("jx + 20 mm", "jy + 140 mm"))):
     add("solid.cylinder", diameter="db", height="10 mm", base=[f"{X0} mm + {x}", f"-({y})", -1], axis="Z", operation="cut", targets=[J], name=feat(f"Bohrung Schablone {k + 1}"))
 
-for c, bodies in ((ORANGE, [P, D, M, G, N, J]), (DARK, [T])):
+# ---------------------------------------------------------------- plate bracket (plates screwed from below; Jan, 2026-12-27), lying on
+# its side for printing: x = u from the beam's inner face inwards, y = -d (d down from the beam's top), z across (its width along
+# the beam). Upright leg 9 (M6x20 into the inner slot's nut, 9 under the head, as the hinge), tongue nb x 2.5 in the slot at
+# d 20, flat leg 5 under the plate with a wood screw at u 24; its top pg below the beam's top. The table's master and generator
+# draw it without tongue and holes (../../web/src/table.js plateBracketProfile)
+folder("Plattenwinkel")
+W, X0, Y0, BW = "Plattenwinkel", 420, 0, 24
+LEG, FLAT, REACH, DOWN, K, SCREW = 9, 5, 32, 30, 5, 24
+pw = [(0, "pg"), (REACH, "pg"), (REACH, f"pg + {FLAT} mm"), (LEG + K, f"pg + {FLAT} mm"), (LEG, f"pg + {FLAT + K} mm"), (LEG, DOWN), (0, DOWN),
+      (0, "20 mm + nb/2"), (-2.5, "20 mm + nb/2"), (-2.5, "20 mm - nb/2"), (0, "20 mm - nb/2")]
+ex = lambda d: d if isinstance(d, str) else f"{d} mm"                     # noqa: E731
+extrude(W, [[f"{X0 + u} mm", f"{Y0} mm - ({ex(d)})"] for u, d in pw], f"{BW} mm", body_name=W)
+num = lambda d: d if not isinstance(d, str) else eval(d.replace("pg", "0.2").replace("nb", "7.8").replace(" mm", ""))   # noqa: E731
+pts = [(X0 + u, Y0 - num(d)) for u, d in pw]
+mids = [((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) for k, (a, b) in enumerate(zip(pts, pts[1:] + pts[:1])) if k not in (7, 8, 9)]   # not the tongue
+chamfer("Fase Plattenwinkel", W, "fa", *[(x, y, z) for z in (0, BW) for x, y in mids])
+cut("M6 Plattenwinkel", drop(f"{Y0} mm - 20 mm", f"{BW / 2} mm", "6.4 mm", down=False), "YZ", "0 mm", W)
+cut("Holzschraube Plattenwinkel", drop(f"{X0 + SCREW} mm", f"{BW / 2} mm", "4.5 mm"), "XZ", "0 mm", W)
+
+for c, bodies in ((ORANGE, [P, D, M, G, N, J, W]), (DARK, [T])):
     add("appearance.assign", bodies=bodies, color=c)
 for n, fs in folders.items():
     add("timeline.group", name=n, features=fs)

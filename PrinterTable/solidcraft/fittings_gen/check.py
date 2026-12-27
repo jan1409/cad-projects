@@ -34,7 +34,8 @@ PRUSA_ARGS = ["--datadir", os.path.join(os.environ.get("APPDATA", ""), "PrusaSli
               "--material-profile", "Generic PETG @XL"]
 SC = sys.argv[sys.argv.index("--in") + 1] if "--in" in sys.argv else os.path.join(HERE, "..", "..", "export", "table_fittings.sc")
 OUT = os.path.join(HERE, "..", "..", "web", "print")
-PARTS = {"Scharnier_Tuer": "hinge_door", "Tuermagnet": "door_magnet", "Griff": "handle", "Passprobe": "fit_test", "Nutensteinleiste": "slot_nut_strip"}
+PARTS = {"Scharnier_Tuer": "hinge_door", "Tuermagnet": "door_magnet", "Griff": "handle", "Passprobe": "fit_test", "Nutensteinleiste": "slot_nut_strip",
+         "Plattenwinkel": "plate_bracket"}
 DIRS = [OUT] + ([os.path.join(HERE, "..", "..", "export", "jigs")] if "--jigs" in sys.argv else [])
 fails = 0
 
@@ -102,6 +103,21 @@ def meshes():
               f"{wide} steep faces, {edges} steep edges, {len(m.faces)} triangles")
 
 
+def bracket():
+    """the plate bracket as it lies: 32 + 2.5 (tongue) x 29.8 x 24; the M6 hole along x at d 20, the wood screw's along y at u 24,
+    both in the middle of its width; the tongue nb wide round d 20"""
+    m = trimesh.load_mesh(os.path.join(OUT, "plate_bracket.stl"))
+    m.apply_translation(-m.bounds[0])                                        # u from -2.5 (the tongue), d from 0.2 down
+    u0, top = 2.5, m.bounds[1][1]                                            # x of the beam face; y of the bracket's top (d = pg)
+    ok = np.allclose(m.extents, [34.5, 29.8, 24], atol=0.02)
+    hit = lambda o, d: len(m.ray.intersects_location([o], [d])[0])          # noqa: E731
+    m6 = hit([-5, top - (20 - 0.2), 12], [1, 0, 0]) == 0                     # a ray along the M6 hole's axis meets nothing
+    wood = hit([u0 + 24, top + 5, 12], [0, -1, 0]) == 0
+    tongue = [hit([1, top - (20 - 0.2) + dy, 4], [0, 0, 1]) > 0 for dy in (-3.8, 3.8)] + [hit([1, top - (20 - 0.2) + dy, 4], [0, 0, 1]) == 0 for dy in (-4.0, 4.0)]
+    check(ok and m6 and wood and all(tongue), f"plate bracket: {' x '.join(f'{v:.2f}' for v in m.extents)}, M6 hole {'clear' if m6 else 'blocked'}, "
+          f"wood screw hole {'clear' if wood else 'blocked'}, tongue 7.8 at d 20 {'ok' if all(tongue) else tongue}")
+
+
 def motion():
     for ta in (4, 5, 6):
         ep, ua = 4 + ta, 31.5
@@ -128,17 +144,17 @@ def motion():
 
 
 def fit_sheet():
-    """the first test print: the fit test and one hinge for 5 mm panes, beside each other, as a 3MF"""
+    """the first test print: the fit test, one hinge for 5 mm panes and one plate bracket, beside each other, as a 3MF"""
     sys.path.insert(0, os.path.join(ROOT, "tools"))
     from threemf import write_3mf
     objects, x = [], 0.0
-    for f in ("fit_test", "hinge_post_5mm", "hinge_door"):
+    for f in ("fit_test", "hinge_post_5mm", "hinge_door", "plate_bracket"):
         m = trimesh.load_mesh(os.path.join(OUT, f + ".stl"))
         m.apply_translation([x - m.bounds[0][0], -m.bounds[0][1], -m.bounds[0][2]])
         x = m.bounds[1][0] + 10
         objects.append((f, m.vertices, m.faces))
     path = os.path.join(HERE, "..", "..", "export", "table_fit_test.3mf")
-    write_3mf(path, objects, "Printer table: fit test and one hinge")
+    write_3mf(path, objects, "Printer table: fit test, one hinge, one plate bracket")
     print("       fit test:", os.path.normpath(path))
 
 
@@ -162,6 +178,7 @@ def slice_all():
 
 build()
 meshes()
+bracket()
 motion()
 fit_sheet()
 if "--no-slice" not in sys.argv:

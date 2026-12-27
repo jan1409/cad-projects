@@ -1932,7 +1932,7 @@
    "params": {
     "plane": "XY",
     "offset": "zU",
-    "name": "S Schraublöcher Platten"
+    "name": "S Schraublöcher Bodenplatte"
    }
   },
   {
@@ -2022,14 +2022,597 @@
   {
    "command": "solid.extrude",
    "params": {
-    "sketch": "S Schraublöcher Platten",
+    "sketch": "S Schraublöcher Bodenplatte",
     "through_all": true,
     "operation": "cut",
     "targets": [
-     "Tischplatte",
      "Bodenplatte"
     ],
-    "name": "Schraublöcher Platten"
+    "name": "Schraublöcher Bodenplatte"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "zU",
+    "name": "S Schraublöcher Tischplatte"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "-(L/2 - p - ph)",
+     "-(B/2 - p/2)"
+    ],
+    "radius": "3.3 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "(L/2 - p - ph)",
+     "-(B/2 - p/2)"
+    ],
+    "radius": "3.3 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "-(L/2 - p/2)",
+     "-(B/2 - p - ph)"
+    ],
+    "radius": "3.3 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "-(L/2 - p/2)",
+     "(B/2 - p - ph)"
+    ],
+    "radius": "3.3 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "(L/2 - p/2)",
+     "-(B/2 - p - ph)"
+    ],
+    "radius": "3.3 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "(L/2 - p/2)",
+     "(B/2 - p - ph)"
+    ],
+    "radius": "3.3 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Schraublöcher Tischplatte",
+    "through_all": true,
+    "operation": "cut",
+    "targets": [
+     "Tischplatte"
+    ],
+    "name": "Schraublöcher Tischplatte"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "zU",
+    "name": "S Schraublöcher Tischplatte hinten"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "-(L/2 - p - ph)",
+     "(B/2 - p/2)"
+    ],
+    "radius": "3.3 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "(L/2 - p - ph)",
+     "(B/2 - p/2)"
+    ],
+    "radius": "3.3 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Schraublöcher Tischplatte hinten",
+    "through_all": true,
+    "operation": "cut",
+    "targets": [
+     "Tischplatte"
+    ],
+    "name": "Schraublöcher Tischplatte hinten"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "-(L/2 - p - ph) - 12 mm",
+    "name": "S Plattenwinkel Tisch 1"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(B/2 - p - 0 mm)",
+      "H - tp - 0.2 mm"
+     ],
+     [
+      "-(B/2 - p - 32 mm)",
+      "H - tp - 0.2 mm"
+     ],
+     [
+      "-(B/2 - p - 32 mm)",
+      "H - tp - 5.2 mm"
+     ],
+     [
+      "-(B/2 - p - 14 mm)",
+      "H - tp - 5.2 mm"
+     ],
+     [
+      "-(B/2 - p - 9 mm)",
+      "H - tp - 10.2 mm"
+     ],
+     [
+      "-(B/2 - p - 9 mm)",
+      "H - tp - 30 mm"
+     ],
+     [
+      "-(B/2 - p - 0 mm)",
+      "H - tp - 30 mm"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Plattenwinkel Tisch 1",
+    "distance": "24 mm",
+    "name": "Plattenwinkel Tisch 1",
+    "body_name": "Plattenwinkel Tisch 1"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "-(L/2 - p - ph) - 12 mm",
+    "name": "S Plattenwinkel Tisch 2"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(B/2 - p - 0 mm)",
+      "H - tp - 0.2 mm"
+     ],
+     [
+      "(B/2 - p - 32 mm)",
+      "H - tp - 0.2 mm"
+     ],
+     [
+      "(B/2 - p - 32 mm)",
+      "H - tp - 5.2 mm"
+     ],
+     [
+      "(B/2 - p - 14 mm)",
+      "H - tp - 5.2 mm"
+     ],
+     [
+      "(B/2 - p - 9 mm)",
+      "H - tp - 10.2 mm"
+     ],
+     [
+      "(B/2 - p - 9 mm)",
+      "H - tp - 30 mm"
+     ],
+     [
+      "(B/2 - p - 0 mm)",
+      "H - tp - 30 mm"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Plattenwinkel Tisch 2",
+    "distance": "24 mm",
+    "name": "Plattenwinkel Tisch 2",
+    "body_name": "Plattenwinkel Tisch 2"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "(L/2 - p - ph) - 12 mm",
+    "name": "S Plattenwinkel Tisch 3"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(B/2 - p - 0 mm)",
+      "H - tp - 0.2 mm"
+     ],
+     [
+      "-(B/2 - p - 32 mm)",
+      "H - tp - 0.2 mm"
+     ],
+     [
+      "-(B/2 - p - 32 mm)",
+      "H - tp - 5.2 mm"
+     ],
+     [
+      "-(B/2 - p - 14 mm)",
+      "H - tp - 5.2 mm"
+     ],
+     [
+      "-(B/2 - p - 9 mm)",
+      "H - tp - 10.2 mm"
+     ],
+     [
+      "-(B/2 - p - 9 mm)",
+      "H - tp - 30 mm"
+     ],
+     [
+      "-(B/2 - p - 0 mm)",
+      "H - tp - 30 mm"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Plattenwinkel Tisch 3",
+    "distance": "24 mm",
+    "name": "Plattenwinkel Tisch 3",
+    "body_name": "Plattenwinkel Tisch 3"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "(L/2 - p - ph) - 12 mm",
+    "name": "S Plattenwinkel Tisch 4"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(B/2 - p - 0 mm)",
+      "H - tp - 0.2 mm"
+     ],
+     [
+      "(B/2 - p - 32 mm)",
+      "H - tp - 0.2 mm"
+     ],
+     [
+      "(B/2 - p - 32 mm)",
+      "H - tp - 5.2 mm"
+     ],
+     [
+      "(B/2 - p - 14 mm)",
+      "H - tp - 5.2 mm"
+     ],
+     [
+      "(B/2 - p - 9 mm)",
+      "H - tp - 10.2 mm"
+     ],
+     [
+      "(B/2 - p - 9 mm)",
+      "H - tp - 30 mm"
+     ],
+     [
+      "(B/2 - p - 0 mm)",
+      "H - tp - 30 mm"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Plattenwinkel Tisch 4",
+    "distance": "24 mm",
+    "name": "Plattenwinkel Tisch 4",
+    "body_name": "Plattenwinkel Tisch 4"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "-(B/2 - p - ph) - 12 mm",
+    "name": "S Plattenwinkel Tisch 5"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(L/2 - p - 0 mm)",
+      "-(H - tp - 0.2 mm)"
+     ],
+     [
+      "-(L/2 - p - 32 mm)",
+      "-(H - tp - 0.2 mm)"
+     ],
+     [
+      "-(L/2 - p - 32 mm)",
+      "-(H - tp - 5.2 mm)"
+     ],
+     [
+      "-(L/2 - p - 14 mm)",
+      "-(H - tp - 5.2 mm)"
+     ],
+     [
+      "-(L/2 - p - 9 mm)",
+      "-(H - tp - 10.2 mm)"
+     ],
+     [
+      "-(L/2 - p - 9 mm)",
+      "-(H - tp - 30 mm)"
+     ],
+     [
+      "-(L/2 - p - 0 mm)",
+      "-(H - tp - 30 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Plattenwinkel Tisch 5",
+    "distance": "24 mm",
+    "name": "Plattenwinkel Tisch 5",
+    "body_name": "Plattenwinkel Tisch 5"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "(B/2 - p - ph) - 12 mm",
+    "name": "S Plattenwinkel Tisch 6"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(L/2 - p - 0 mm)",
+      "-(H - tp - 0.2 mm)"
+     ],
+     [
+      "-(L/2 - p - 32 mm)",
+      "-(H - tp - 0.2 mm)"
+     ],
+     [
+      "-(L/2 - p - 32 mm)",
+      "-(H - tp - 5.2 mm)"
+     ],
+     [
+      "-(L/2 - p - 14 mm)",
+      "-(H - tp - 5.2 mm)"
+     ],
+     [
+      "-(L/2 - p - 9 mm)",
+      "-(H - tp - 10.2 mm)"
+     ],
+     [
+      "-(L/2 - p - 9 mm)",
+      "-(H - tp - 30 mm)"
+     ],
+     [
+      "-(L/2 - p - 0 mm)",
+      "-(H - tp - 30 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Plattenwinkel Tisch 6",
+    "distance": "24 mm",
+    "name": "Plattenwinkel Tisch 6",
+    "body_name": "Plattenwinkel Tisch 6"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "-(B/2 - p - ph) - 12 mm",
+    "name": "S Plattenwinkel Tisch 7"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(L/2 - p - 0 mm)",
+      "-(H - tp - 0.2 mm)"
+     ],
+     [
+      "(L/2 - p - 32 mm)",
+      "-(H - tp - 0.2 mm)"
+     ],
+     [
+      "(L/2 - p - 32 mm)",
+      "-(H - tp - 5.2 mm)"
+     ],
+     [
+      "(L/2 - p - 14 mm)",
+      "-(H - tp - 5.2 mm)"
+     ],
+     [
+      "(L/2 - p - 9 mm)",
+      "-(H - tp - 10.2 mm)"
+     ],
+     [
+      "(L/2 - p - 9 mm)",
+      "-(H - tp - 30 mm)"
+     ],
+     [
+      "(L/2 - p - 0 mm)",
+      "-(H - tp - 30 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Plattenwinkel Tisch 7",
+    "distance": "24 mm",
+    "name": "Plattenwinkel Tisch 7",
+    "body_name": "Plattenwinkel Tisch 7"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "(B/2 - p - ph) - 12 mm",
+    "name": "S Plattenwinkel Tisch 8"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(L/2 - p - 0 mm)",
+      "-(H - tp - 0.2 mm)"
+     ],
+     [
+      "(L/2 - p - 32 mm)",
+      "-(H - tp - 0.2 mm)"
+     ],
+     [
+      "(L/2 - p - 32 mm)",
+      "-(H - tp - 5.2 mm)"
+     ],
+     [
+      "(L/2 - p - 14 mm)",
+      "-(H - tp - 5.2 mm)"
+     ],
+     [
+      "(L/2 - p - 9 mm)",
+      "-(H - tp - 10.2 mm)"
+     ],
+     [
+      "(L/2 - p - 9 mm)",
+      "-(H - tp - 30 mm)"
+     ],
+     [
+      "(L/2 - p - 0 mm)",
+      "-(H - tp - 30 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Plattenwinkel Tisch 8",
+    "distance": "24 mm",
+    "name": "Plattenwinkel Tisch 8",
+    "body_name": "Plattenwinkel Tisch 8"
    }
   },
   {
@@ -2975,6 +3558,462 @@
      "Mittelplatte"
     ],
     "name": "Schraublöcher Mittelplatte"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "-(L/2 - p - ph) - 12 mm",
+    "name": "S Plattenwinkel Mitte 1"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(B/2 - p - 0 mm)",
+      "hm - tp - 0.2 mm"
+     ],
+     [
+      "-(B/2 - p - 32 mm)",
+      "hm - tp - 0.2 mm"
+     ],
+     [
+      "-(B/2 - p - 32 mm)",
+      "hm - tp - 5.2 mm"
+     ],
+     [
+      "-(B/2 - p - 14 mm)",
+      "hm - tp - 5.2 mm"
+     ],
+     [
+      "-(B/2 - p - 9 mm)",
+      "hm - tp - 10.2 mm"
+     ],
+     [
+      "-(B/2 - p - 9 mm)",
+      "hm - tp - 30 mm"
+     ],
+     [
+      "-(B/2 - p - 0 mm)",
+      "hm - tp - 30 mm"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Plattenwinkel Mitte 1",
+    "distance": "24 mm",
+    "name": "Plattenwinkel Mitte 1",
+    "body_name": "Plattenwinkel Mitte 1"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "-(L/2 - p - ph) - 12 mm",
+    "name": "S Plattenwinkel Mitte 2"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(B/2 - p - 0 mm)",
+      "hm - tp - 0.2 mm"
+     ],
+     [
+      "(B/2 - p - 32 mm)",
+      "hm - tp - 0.2 mm"
+     ],
+     [
+      "(B/2 - p - 32 mm)",
+      "hm - tp - 5.2 mm"
+     ],
+     [
+      "(B/2 - p - 14 mm)",
+      "hm - tp - 5.2 mm"
+     ],
+     [
+      "(B/2 - p - 9 mm)",
+      "hm - tp - 10.2 mm"
+     ],
+     [
+      "(B/2 - p - 9 mm)",
+      "hm - tp - 30 mm"
+     ],
+     [
+      "(B/2 - p - 0 mm)",
+      "hm - tp - 30 mm"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Plattenwinkel Mitte 2",
+    "distance": "24 mm",
+    "name": "Plattenwinkel Mitte 2",
+    "body_name": "Plattenwinkel Mitte 2"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "(L/2 - p - ph) - 12 mm",
+    "name": "S Plattenwinkel Mitte 3"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(B/2 - p - 0 mm)",
+      "hm - tp - 0.2 mm"
+     ],
+     [
+      "-(B/2 - p - 32 mm)",
+      "hm - tp - 0.2 mm"
+     ],
+     [
+      "-(B/2 - p - 32 mm)",
+      "hm - tp - 5.2 mm"
+     ],
+     [
+      "-(B/2 - p - 14 mm)",
+      "hm - tp - 5.2 mm"
+     ],
+     [
+      "-(B/2 - p - 9 mm)",
+      "hm - tp - 10.2 mm"
+     ],
+     [
+      "-(B/2 - p - 9 mm)",
+      "hm - tp - 30 mm"
+     ],
+     [
+      "-(B/2 - p - 0 mm)",
+      "hm - tp - 30 mm"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Plattenwinkel Mitte 3",
+    "distance": "24 mm",
+    "name": "Plattenwinkel Mitte 3",
+    "body_name": "Plattenwinkel Mitte 3"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "(L/2 - p - ph) - 12 mm",
+    "name": "S Plattenwinkel Mitte 4"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(B/2 - p - 0 mm)",
+      "hm - tp - 0.2 mm"
+     ],
+     [
+      "(B/2 - p - 32 mm)",
+      "hm - tp - 0.2 mm"
+     ],
+     [
+      "(B/2 - p - 32 mm)",
+      "hm - tp - 5.2 mm"
+     ],
+     [
+      "(B/2 - p - 14 mm)",
+      "hm - tp - 5.2 mm"
+     ],
+     [
+      "(B/2 - p - 9 mm)",
+      "hm - tp - 10.2 mm"
+     ],
+     [
+      "(B/2 - p - 9 mm)",
+      "hm - tp - 30 mm"
+     ],
+     [
+      "(B/2 - p - 0 mm)",
+      "hm - tp - 30 mm"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Plattenwinkel Mitte 4",
+    "distance": "24 mm",
+    "name": "Plattenwinkel Mitte 4",
+    "body_name": "Plattenwinkel Mitte 4"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "-(B/2 - p - ph) - 12 mm",
+    "name": "S Plattenwinkel Mitte 5"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(L/2 - p - 0 mm)",
+      "-(hm - tp - 0.2 mm)"
+     ],
+     [
+      "-(L/2 - p - 32 mm)",
+      "-(hm - tp - 0.2 mm)"
+     ],
+     [
+      "-(L/2 - p - 32 mm)",
+      "-(hm - tp - 5.2 mm)"
+     ],
+     [
+      "-(L/2 - p - 14 mm)",
+      "-(hm - tp - 5.2 mm)"
+     ],
+     [
+      "-(L/2 - p - 9 mm)",
+      "-(hm - tp - 10.2 mm)"
+     ],
+     [
+      "-(L/2 - p - 9 mm)",
+      "-(hm - tp - 30 mm)"
+     ],
+     [
+      "-(L/2 - p - 0 mm)",
+      "-(hm - tp - 30 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Plattenwinkel Mitte 5",
+    "distance": "24 mm",
+    "name": "Plattenwinkel Mitte 5",
+    "body_name": "Plattenwinkel Mitte 5"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "(B/2 - p - ph) - 12 mm",
+    "name": "S Plattenwinkel Mitte 6"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(L/2 - p - 0 mm)",
+      "-(hm - tp - 0.2 mm)"
+     ],
+     [
+      "-(L/2 - p - 32 mm)",
+      "-(hm - tp - 0.2 mm)"
+     ],
+     [
+      "-(L/2 - p - 32 mm)",
+      "-(hm - tp - 5.2 mm)"
+     ],
+     [
+      "-(L/2 - p - 14 mm)",
+      "-(hm - tp - 5.2 mm)"
+     ],
+     [
+      "-(L/2 - p - 9 mm)",
+      "-(hm - tp - 10.2 mm)"
+     ],
+     [
+      "-(L/2 - p - 9 mm)",
+      "-(hm - tp - 30 mm)"
+     ],
+     [
+      "-(L/2 - p - 0 mm)",
+      "-(hm - tp - 30 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Plattenwinkel Mitte 6",
+    "distance": "24 mm",
+    "name": "Plattenwinkel Mitte 6",
+    "body_name": "Plattenwinkel Mitte 6"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "-(B/2 - p - ph) - 12 mm",
+    "name": "S Plattenwinkel Mitte 7"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(L/2 - p - 0 mm)",
+      "-(hm - tp - 0.2 mm)"
+     ],
+     [
+      "(L/2 - p - 32 mm)",
+      "-(hm - tp - 0.2 mm)"
+     ],
+     [
+      "(L/2 - p - 32 mm)",
+      "-(hm - tp - 5.2 mm)"
+     ],
+     [
+      "(L/2 - p - 14 mm)",
+      "-(hm - tp - 5.2 mm)"
+     ],
+     [
+      "(L/2 - p - 9 mm)",
+      "-(hm - tp - 10.2 mm)"
+     ],
+     [
+      "(L/2 - p - 9 mm)",
+      "-(hm - tp - 30 mm)"
+     ],
+     [
+      "(L/2 - p - 0 mm)",
+      "-(hm - tp - 30 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Plattenwinkel Mitte 7",
+    "distance": "24 mm",
+    "name": "Plattenwinkel Mitte 7",
+    "body_name": "Plattenwinkel Mitte 7"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "(B/2 - p - ph) - 12 mm",
+    "name": "S Plattenwinkel Mitte 8"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(L/2 - p - 0 mm)",
+      "-(hm - tp - 0.2 mm)"
+     ],
+     [
+      "(L/2 - p - 32 mm)",
+      "-(hm - tp - 0.2 mm)"
+     ],
+     [
+      "(L/2 - p - 32 mm)",
+      "-(hm - tp - 5.2 mm)"
+     ],
+     [
+      "(L/2 - p - 14 mm)",
+      "-(hm - tp - 5.2 mm)"
+     ],
+     [
+      "(L/2 - p - 9 mm)",
+      "-(hm - tp - 10.2 mm)"
+     ],
+     [
+      "(L/2 - p - 9 mm)",
+      "-(hm - tp - 30 mm)"
+     ],
+     [
+      "(L/2 - p - 0 mm)",
+      "-(hm - tp - 30 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Plattenwinkel Mitte 8",
+    "distance": "24 mm",
+    "name": "Plattenwinkel Mitte 8",
+    "body_name": "Plattenwinkel Mitte 8"
    }
   },
   {
@@ -7406,6 +8445,462 @@
      "Druckerboden"
     ],
     "name": "Schraublöcher Druckerboden"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "-(L/2 - p - ph) - 12 mm",
+    "name": "S Plattenwinkel Druckerboden 1"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(B/2 - p - 0 mm)",
+      "hS - tp - 0.2 mm"
+     ],
+     [
+      "-(B/2 - p - 32 mm)",
+      "hS - tp - 0.2 mm"
+     ],
+     [
+      "-(B/2 - p - 32 mm)",
+      "hS - tp - 5.2 mm"
+     ],
+     [
+      "-(B/2 - p - 14 mm)",
+      "hS - tp - 5.2 mm"
+     ],
+     [
+      "-(B/2 - p - 9 mm)",
+      "hS - tp - 10.2 mm"
+     ],
+     [
+      "-(B/2 - p - 9 mm)",
+      "hS - tp - 30 mm"
+     ],
+     [
+      "-(B/2 - p - 0 mm)",
+      "hS - tp - 30 mm"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Plattenwinkel Druckerboden 1",
+    "distance": "24 mm",
+    "name": "Plattenwinkel Druckerboden 1",
+    "body_name": "Plattenwinkel Druckerboden 1"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "-(L/2 - p - ph) - 12 mm",
+    "name": "S Plattenwinkel Druckerboden 2"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(B/2 - p - 0 mm)",
+      "hS - tp - 0.2 mm"
+     ],
+     [
+      "(B/2 - p - 32 mm)",
+      "hS - tp - 0.2 mm"
+     ],
+     [
+      "(B/2 - p - 32 mm)",
+      "hS - tp - 5.2 mm"
+     ],
+     [
+      "(B/2 - p - 14 mm)",
+      "hS - tp - 5.2 mm"
+     ],
+     [
+      "(B/2 - p - 9 mm)",
+      "hS - tp - 10.2 mm"
+     ],
+     [
+      "(B/2 - p - 9 mm)",
+      "hS - tp - 30 mm"
+     ],
+     [
+      "(B/2 - p - 0 mm)",
+      "hS - tp - 30 mm"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Plattenwinkel Druckerboden 2",
+    "distance": "24 mm",
+    "name": "Plattenwinkel Druckerboden 2",
+    "body_name": "Plattenwinkel Druckerboden 2"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "(L/2 - p - ph) - 12 mm",
+    "name": "S Plattenwinkel Druckerboden 3"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(B/2 - p - 0 mm)",
+      "hS - tp - 0.2 mm"
+     ],
+     [
+      "-(B/2 - p - 32 mm)",
+      "hS - tp - 0.2 mm"
+     ],
+     [
+      "-(B/2 - p - 32 mm)",
+      "hS - tp - 5.2 mm"
+     ],
+     [
+      "-(B/2 - p - 14 mm)",
+      "hS - tp - 5.2 mm"
+     ],
+     [
+      "-(B/2 - p - 9 mm)",
+      "hS - tp - 10.2 mm"
+     ],
+     [
+      "-(B/2 - p - 9 mm)",
+      "hS - tp - 30 mm"
+     ],
+     [
+      "-(B/2 - p - 0 mm)",
+      "hS - tp - 30 mm"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Plattenwinkel Druckerboden 3",
+    "distance": "24 mm",
+    "name": "Plattenwinkel Druckerboden 3",
+    "body_name": "Plattenwinkel Druckerboden 3"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "(L/2 - p - ph) - 12 mm",
+    "name": "S Plattenwinkel Druckerboden 4"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(B/2 - p - 0 mm)",
+      "hS - tp - 0.2 mm"
+     ],
+     [
+      "(B/2 - p - 32 mm)",
+      "hS - tp - 0.2 mm"
+     ],
+     [
+      "(B/2 - p - 32 mm)",
+      "hS - tp - 5.2 mm"
+     ],
+     [
+      "(B/2 - p - 14 mm)",
+      "hS - tp - 5.2 mm"
+     ],
+     [
+      "(B/2 - p - 9 mm)",
+      "hS - tp - 10.2 mm"
+     ],
+     [
+      "(B/2 - p - 9 mm)",
+      "hS - tp - 30 mm"
+     ],
+     [
+      "(B/2 - p - 0 mm)",
+      "hS - tp - 30 mm"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Plattenwinkel Druckerboden 4",
+    "distance": "24 mm",
+    "name": "Plattenwinkel Druckerboden 4",
+    "body_name": "Plattenwinkel Druckerboden 4"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "-(B/2 - p - ph) - 12 mm",
+    "name": "S Plattenwinkel Druckerboden 5"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(L/2 - p - 0 mm)",
+      "-(hS - tp - 0.2 mm)"
+     ],
+     [
+      "-(L/2 - p - 32 mm)",
+      "-(hS - tp - 0.2 mm)"
+     ],
+     [
+      "-(L/2 - p - 32 mm)",
+      "-(hS - tp - 5.2 mm)"
+     ],
+     [
+      "-(L/2 - p - 14 mm)",
+      "-(hS - tp - 5.2 mm)"
+     ],
+     [
+      "-(L/2 - p - 9 mm)",
+      "-(hS - tp - 10.2 mm)"
+     ],
+     [
+      "-(L/2 - p - 9 mm)",
+      "-(hS - tp - 30 mm)"
+     ],
+     [
+      "-(L/2 - p - 0 mm)",
+      "-(hS - tp - 30 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Plattenwinkel Druckerboden 5",
+    "distance": "24 mm",
+    "name": "Plattenwinkel Druckerboden 5",
+    "body_name": "Plattenwinkel Druckerboden 5"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "(B/2 - p - ph) - 12 mm",
+    "name": "S Plattenwinkel Druckerboden 6"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(L/2 - p - 0 mm)",
+      "-(hS - tp - 0.2 mm)"
+     ],
+     [
+      "-(L/2 - p - 32 mm)",
+      "-(hS - tp - 0.2 mm)"
+     ],
+     [
+      "-(L/2 - p - 32 mm)",
+      "-(hS - tp - 5.2 mm)"
+     ],
+     [
+      "-(L/2 - p - 14 mm)",
+      "-(hS - tp - 5.2 mm)"
+     ],
+     [
+      "-(L/2 - p - 9 mm)",
+      "-(hS - tp - 10.2 mm)"
+     ],
+     [
+      "-(L/2 - p - 9 mm)",
+      "-(hS - tp - 30 mm)"
+     ],
+     [
+      "-(L/2 - p - 0 mm)",
+      "-(hS - tp - 30 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Plattenwinkel Druckerboden 6",
+    "distance": "24 mm",
+    "name": "Plattenwinkel Druckerboden 6",
+    "body_name": "Plattenwinkel Druckerboden 6"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "-(B/2 - p - ph) - 12 mm",
+    "name": "S Plattenwinkel Druckerboden 7"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(L/2 - p - 0 mm)",
+      "-(hS - tp - 0.2 mm)"
+     ],
+     [
+      "(L/2 - p - 32 mm)",
+      "-(hS - tp - 0.2 mm)"
+     ],
+     [
+      "(L/2 - p - 32 mm)",
+      "-(hS - tp - 5.2 mm)"
+     ],
+     [
+      "(L/2 - p - 14 mm)",
+      "-(hS - tp - 5.2 mm)"
+     ],
+     [
+      "(L/2 - p - 9 mm)",
+      "-(hS - tp - 10.2 mm)"
+     ],
+     [
+      "(L/2 - p - 9 mm)",
+      "-(hS - tp - 30 mm)"
+     ],
+     [
+      "(L/2 - p - 0 mm)",
+      "-(hS - tp - 30 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Plattenwinkel Druckerboden 7",
+    "distance": "24 mm",
+    "name": "Plattenwinkel Druckerboden 7",
+    "body_name": "Plattenwinkel Druckerboden 7"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "(B/2 - p - ph) - 12 mm",
+    "name": "S Plattenwinkel Druckerboden 8"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(L/2 - p - 0 mm)",
+      "-(hS - tp - 0.2 mm)"
+     ],
+     [
+      "(L/2 - p - 32 mm)",
+      "-(hS - tp - 0.2 mm)"
+     ],
+     [
+      "(L/2 - p - 32 mm)",
+      "-(hS - tp - 5.2 mm)"
+     ],
+     [
+      "(L/2 - p - 14 mm)",
+      "-(hS - tp - 5.2 mm)"
+     ],
+     [
+      "(L/2 - p - 9 mm)",
+      "-(hS - tp - 10.2 mm)"
+     ],
+     [
+      "(L/2 - p - 9 mm)",
+      "-(hS - tp - 30 mm)"
+     ],
+     [
+      "(L/2 - p - 0 mm)",
+      "-(hS - tp - 30 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S Plattenwinkel Druckerboden 8",
+    "distance": "24 mm",
+    "name": "Plattenwinkel Druckerboden 8",
+    "body_name": "Plattenwinkel Druckerboden 8"
    }
   },
   {
@@ -14642,6 +16137,85 @@
    "command": "appearance.assign",
    "params": {
     "bodies": [
+     "Plattenwinkel Tisch 1",
+     "Plattenwinkel Tisch 2",
+     "Plattenwinkel Tisch 3",
+     "Plattenwinkel Tisch 4",
+     "Plattenwinkel Tisch 5",
+     "Plattenwinkel Tisch 6",
+     "Plattenwinkel Tisch 7",
+     "Plattenwinkel Tisch 8",
+     "Plattenwinkel Mitte 1",
+     "Plattenwinkel Mitte 2",
+     "Plattenwinkel Mitte 3",
+     "Plattenwinkel Mitte 4",
+     "Plattenwinkel Mitte 5",
+     "Plattenwinkel Mitte 6",
+     "Plattenwinkel Mitte 7",
+     "Plattenwinkel Mitte 8",
+     "Griff 1",
+     "Griff 2",
+     "Drybox-Griff",
+     "Schrank-Griff 1",
+     "Schrank-Griff 2",
+     "Schrank-Griff 3",
+     "Plattenwinkel Druckerboden 1",
+     "Plattenwinkel Druckerboden 2",
+     "Plattenwinkel Druckerboden 3",
+     "Plattenwinkel Druckerboden 4",
+     "Plattenwinkel Druckerboden 5",
+     "Plattenwinkel Druckerboden 6",
+     "Plattenwinkel Druckerboden 7",
+     "Plattenwinkel Druckerboden 8",
+     "Filament-Griff",
+     "Drybox-Griff D",
+     "Scharnier oben 1 Pfosten",
+     "Scharnier oben 1 Tür",
+     "Scharnier oben 2 Pfosten",
+     "Scharnier oben 2 Tür",
+     "Scharnier oben 3 Pfosten",
+     "Scharnier oben 3 Tür",
+     "Magnethalter oben unten",
+     "Magnethalter oben oben",
+     "Türgriff oben",
+     "Scharnier unten links 1 Pfosten",
+     "Scharnier unten links 1 Tür",
+     "Scharnier unten links 2 Pfosten",
+     "Scharnier unten links 2 Tür",
+     "Scharnier unten rechts 1 Pfosten",
+     "Scharnier unten rechts 1 Tür",
+     "Scharnier unten rechts 2 Pfosten",
+     "Scharnier unten rechts 2 Tür",
+     "Türgriff unten links",
+     "Türgriff unten rechts",
+     "Magnethalter unten links unten",
+     "Magnethalter unten links oben",
+     "Magnethalter unten rechts unten",
+     "Magnethalter unten rechts oben",
+     "Scharnier Fach links 1 Pfosten",
+     "Scharnier Fach links 1 Tür",
+     "Scharnier Fach links 2 Pfosten",
+     "Scharnier Fach links 2 Tür",
+     "Scharnier Fach rechts 1 Pfosten",
+     "Scharnier Fach rechts 1 Tür",
+     "Scharnier Fach rechts 2 Pfosten",
+     "Scharnier Fach rechts 2 Tür",
+     "Türgriff Fach links",
+     "Türgriff Fach rechts",
+     "Magnethalter Fach links unten",
+     "Magnethalter Fach links oben",
+     "Magnethalter Fach rechts unten",
+     "Magnethalter Fach rechts oben",
+     "Wandhalter links",
+     "Wandhalter rechts"
+    ],
+    "color": "#e0672a"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
      "Rad VL",
      "Rad VR",
      "Rad HL",
@@ -14746,61 +16320,6 @@
      "Drybox-Schublade D hinten"
     ],
     "color": "#b98d58"
-   }
-  },
-  {
-   "command": "appearance.assign",
-   "params": {
-    "bodies": [
-     "Griff 1",
-     "Griff 2",
-     "Drybox-Griff",
-     "Schrank-Griff 1",
-     "Schrank-Griff 2",
-     "Schrank-Griff 3",
-     "Filament-Griff",
-     "Drybox-Griff D",
-     "Scharnier oben 1 Pfosten",
-     "Scharnier oben 1 Tür",
-     "Scharnier oben 2 Pfosten",
-     "Scharnier oben 2 Tür",
-     "Scharnier oben 3 Pfosten",
-     "Scharnier oben 3 Tür",
-     "Magnethalter oben unten",
-     "Magnethalter oben oben",
-     "Türgriff oben",
-     "Scharnier unten links 1 Pfosten",
-     "Scharnier unten links 1 Tür",
-     "Scharnier unten links 2 Pfosten",
-     "Scharnier unten links 2 Tür",
-     "Scharnier unten rechts 1 Pfosten",
-     "Scharnier unten rechts 1 Tür",
-     "Scharnier unten rechts 2 Pfosten",
-     "Scharnier unten rechts 2 Tür",
-     "Türgriff unten links",
-     "Türgriff unten rechts",
-     "Magnethalter unten links unten",
-     "Magnethalter unten links oben",
-     "Magnethalter unten rechts unten",
-     "Magnethalter unten rechts oben",
-     "Scharnier Fach links 1 Pfosten",
-     "Scharnier Fach links 1 Tür",
-     "Scharnier Fach links 2 Pfosten",
-     "Scharnier Fach links 2 Tür",
-     "Scharnier Fach rechts 1 Pfosten",
-     "Scharnier Fach rechts 1 Tür",
-     "Scharnier Fach rechts 2 Pfosten",
-     "Scharnier Fach rechts 2 Tür",
-     "Türgriff Fach links",
-     "Türgriff Fach rechts",
-     "Magnethalter Fach links unten",
-     "Magnethalter Fach links oben",
-     "Magnethalter Fach rechts unten",
-     "Magnethalter Fach rechts oben",
-     "Wandhalter links",
-     "Wandhalter rechts"
-    ],
-    "color": "#e0672a"
    }
   },
   {
@@ -14927,8 +16446,52 @@
      "Tischplatte",
      "S Bodenplatte",
      "Bodenplatte",
-     "S Schraublöcher Platten",
-     "Schraublöcher Platten"
+     "S Schraublöcher Bodenplatte",
+     "Schraublöcher Bodenplatte"
+    ]
+   }
+  },
+  {
+   "command": "timeline.group",
+   "params": {
+    "name": "Tischplatte von oben",
+    "features": [
+     "S Schraublöcher Tischplatte",
+     "Schraublöcher Tischplatte"
+    ]
+   }
+  },
+  {
+   "command": "timeline.group",
+   "params": {
+    "name": "Tischplatte hinten",
+    "features": [
+     "S Schraublöcher Tischplatte hinten",
+     "Schraublöcher Tischplatte hinten"
+    ]
+   }
+  },
+  {
+   "command": "timeline.group",
+   "params": {
+    "name": "Winkel Tischplatte",
+    "features": [
+     "S Plattenwinkel Tisch 1",
+     "Plattenwinkel Tisch 1",
+     "S Plattenwinkel Tisch 2",
+     "Plattenwinkel Tisch 2",
+     "S Plattenwinkel Tisch 3",
+     "Plattenwinkel Tisch 3",
+     "S Plattenwinkel Tisch 4",
+     "Plattenwinkel Tisch 4",
+     "S Plattenwinkel Tisch 5",
+     "Plattenwinkel Tisch 5",
+     "S Plattenwinkel Tisch 6",
+     "Plattenwinkel Tisch 6",
+     "S Plattenwinkel Tisch 7",
+     "Plattenwinkel Tisch 7",
+     "S Plattenwinkel Tisch 8",
+     "Plattenwinkel Tisch 8"
     ]
    }
   },
@@ -14978,9 +16541,41 @@
      "S Winkel mitte rechts",
      "Winkel mitte rechts",
      "S Mittelplatte",
-     "Mittelplatte",
+     "Mittelplatte"
+    ]
+   }
+  },
+  {
+   "command": "timeline.group",
+   "params": {
+    "name": "Mittelplatte von oben",
+    "features": [
      "S Schraublöcher Mittelplatte",
      "Schraublöcher Mittelplatte"
+    ]
+   }
+  },
+  {
+   "command": "timeline.group",
+   "params": {
+    "name": "Winkel Mittelplatte",
+    "features": [
+     "S Plattenwinkel Mitte 1",
+     "Plattenwinkel Mitte 1",
+     "S Plattenwinkel Mitte 2",
+     "Plattenwinkel Mitte 2",
+     "S Plattenwinkel Mitte 3",
+     "Plattenwinkel Mitte 3",
+     "S Plattenwinkel Mitte 4",
+     "Plattenwinkel Mitte 4",
+     "S Plattenwinkel Mitte 5",
+     "Plattenwinkel Mitte 5",
+     "S Plattenwinkel Mitte 6",
+     "Plattenwinkel Mitte 6",
+     "S Plattenwinkel Mitte 7",
+     "Plattenwinkel Mitte 7",
+     "S Plattenwinkel Mitte 8",
+     "Plattenwinkel Mitte 8"
     ]
    }
   },
@@ -15165,9 +16760,41 @@
      "S Winkel Druckerboden rechts",
      "Winkel Druckerboden rechts",
      "S Druckerboden",
-     "Druckerboden",
+     "Druckerboden"
+    ]
+   }
+  },
+  {
+   "command": "timeline.group",
+   "params": {
+    "name": "Druckerboden von oben",
+    "features": [
      "S Schraublöcher Druckerboden",
      "Schraublöcher Druckerboden"
+    ]
+   }
+  },
+  {
+   "command": "timeline.group",
+   "params": {
+    "name": "Winkel Druckerboden",
+    "features": [
+     "S Plattenwinkel Druckerboden 1",
+     "Plattenwinkel Druckerboden 1",
+     "S Plattenwinkel Druckerboden 2",
+     "Plattenwinkel Druckerboden 2",
+     "S Plattenwinkel Druckerboden 3",
+     "Plattenwinkel Druckerboden 3",
+     "S Plattenwinkel Druckerboden 4",
+     "Plattenwinkel Druckerboden 4",
+     "S Plattenwinkel Druckerboden 5",
+     "Plattenwinkel Druckerboden 5",
+     "S Plattenwinkel Druckerboden 6",
+     "Plattenwinkel Druckerboden 6",
+     "S Plattenwinkel Druckerboden 7",
+     "Plattenwinkel Druckerboden 7",
+     "S Plattenwinkel Druckerboden 8",
+     "Plattenwinkel Druckerboden 8"
     ]
    }
   },
@@ -15413,7 +17040,14 @@
      "Filament-Schublade",
      "Drybox unter Druckerboden",
      "Druckerfach Türen",
-     "Wandbefestigung"
+     "Wandbefestigung",
+     "Tischplatte von oben",
+     "Tischplatte hinten",
+     "Winkel Tischplatte",
+     "Mittelplatte von oben",
+     "Winkel Mittelplatte",
+     "Druckerboden von oben",
+     "Winkel Druckerboden"
     ]
    }
   },
@@ -15445,7 +17079,14 @@
      "suppress_folder:Filament-Schublade": true,
      "suppress_folder:Drybox unter Druckerboden": true,
      "suppress_folder:Druckerfach Türen": true,
-     "suppress_folder:Wandbefestigung": true
+     "suppress_folder:Wandbefestigung": true,
+     "suppress_folder:Tischplatte von oben": false,
+     "suppress_folder:Tischplatte hinten": false,
+     "suppress_folder:Winkel Tischplatte": true,
+     "suppress_folder:Mittelplatte von oben": true,
+     "suppress_folder:Winkel Mittelplatte": true,
+     "suppress_folder:Druckerboden von oben": true,
+     "suppress_folder:Winkel Druckerboden": true
     },
     "reply": "short"
    }
@@ -15477,7 +17118,14 @@
      "suppress_folder:Filament-Schublade": true,
      "suppress_folder:Drybox unter Druckerboden": true,
      "suppress_folder:Druckerfach Türen": true,
-     "suppress_folder:Wandbefestigung": true
+     "suppress_folder:Wandbefestigung": true,
+     "suppress_folder:Tischplatte von oben": false,
+     "suppress_folder:Tischplatte hinten": false,
+     "suppress_folder:Winkel Tischplatte": true,
+     "suppress_folder:Mittelplatte von oben": true,
+     "suppress_folder:Winkel Mittelplatte": true,
+     "suppress_folder:Druckerboden von oben": true,
+     "suppress_folder:Winkel Druckerboden": true
     },
     "reply": "short"
    }
@@ -15509,7 +17157,14 @@
      "suppress_folder:Filament-Schublade": true,
      "suppress_folder:Drybox unter Druckerboden": true,
      "suppress_folder:Druckerfach Türen": true,
-     "suppress_folder:Wandbefestigung": true
+     "suppress_folder:Wandbefestigung": true,
+     "suppress_folder:Tischplatte von oben": false,
+     "suppress_folder:Tischplatte hinten": false,
+     "suppress_folder:Winkel Tischplatte": true,
+     "suppress_folder:Mittelplatte von oben": false,
+     "suppress_folder:Winkel Mittelplatte": true,
+     "suppress_folder:Druckerboden von oben": true,
+     "suppress_folder:Winkel Druckerboden": true
     },
     "reply": "short"
    }
@@ -15541,7 +17196,14 @@
      "suppress_folder:Filament-Schublade": true,
      "suppress_folder:Drybox unter Druckerboden": true,
      "suppress_folder:Druckerfach Türen": true,
-     "suppress_folder:Wandbefestigung": true
+     "suppress_folder:Wandbefestigung": true,
+     "suppress_folder:Tischplatte von oben": false,
+     "suppress_folder:Tischplatte hinten": false,
+     "suppress_folder:Winkel Tischplatte": true,
+     "suppress_folder:Mittelplatte von oben": false,
+     "suppress_folder:Winkel Mittelplatte": true,
+     "suppress_folder:Druckerboden von oben": true,
+     "suppress_folder:Winkel Druckerboden": true
     },
     "reply": "short"
    }
@@ -15573,7 +17235,14 @@
      "suppress_folder:Filament-Schublade": true,
      "suppress_folder:Drybox unter Druckerboden": true,
      "suppress_folder:Druckerfach Türen": true,
-     "suppress_folder:Wandbefestigung": true
+     "suppress_folder:Wandbefestigung": true,
+     "suppress_folder:Tischplatte von oben": false,
+     "suppress_folder:Tischplatte hinten": false,
+     "suppress_folder:Winkel Tischplatte": true,
+     "suppress_folder:Mittelplatte von oben": false,
+     "suppress_folder:Winkel Mittelplatte": true,
+     "suppress_folder:Druckerboden von oben": true,
+     "suppress_folder:Winkel Druckerboden": true
     },
     "reply": "short"
    }
@@ -15605,7 +17274,14 @@
      "suppress_folder:Filament-Schublade": true,
      "suppress_folder:Drybox unter Druckerboden": true,
      "suppress_folder:Druckerfach Türen": true,
-     "suppress_folder:Wandbefestigung": true
+     "suppress_folder:Wandbefestigung": true,
+     "suppress_folder:Tischplatte von oben": false,
+     "suppress_folder:Tischplatte hinten": false,
+     "suppress_folder:Winkel Tischplatte": true,
+     "suppress_folder:Mittelplatte von oben": false,
+     "suppress_folder:Winkel Mittelplatte": true,
+     "suppress_folder:Druckerboden von oben": true,
+     "suppress_folder:Winkel Druckerboden": true
     },
     "reply": "short"
    }
@@ -15637,7 +17313,14 @@
      "suppress_folder:Filament-Schublade": true,
      "suppress_folder:Drybox unter Druckerboden": true,
      "suppress_folder:Druckerfach Türen": true,
-     "suppress_folder:Wandbefestigung": true
+     "suppress_folder:Wandbefestigung": true,
+     "suppress_folder:Tischplatte von oben": false,
+     "suppress_folder:Tischplatte hinten": false,
+     "suppress_folder:Winkel Tischplatte": true,
+     "suppress_folder:Mittelplatte von oben": false,
+     "suppress_folder:Winkel Mittelplatte": true,
+     "suppress_folder:Druckerboden von oben": true,
+     "suppress_folder:Winkel Druckerboden": true
     },
     "reply": "short"
    }
@@ -15669,7 +17352,14 @@
      "suppress_folder:Filament-Schublade": true,
      "suppress_folder:Drybox unter Druckerboden": true,
      "suppress_folder:Druckerfach Türen": true,
-     "suppress_folder:Wandbefestigung": true
+     "suppress_folder:Wandbefestigung": true,
+     "suppress_folder:Tischplatte von oben": false,
+     "suppress_folder:Tischplatte hinten": false,
+     "suppress_folder:Winkel Tischplatte": true,
+     "suppress_folder:Mittelplatte von oben": false,
+     "suppress_folder:Winkel Mittelplatte": true,
+     "suppress_folder:Druckerboden von oben": true,
+     "suppress_folder:Winkel Druckerboden": true
     },
     "reply": "short"
    }
@@ -15701,7 +17391,14 @@
      "suppress_folder:Filament-Schublade": true,
      "suppress_folder:Drybox unter Druckerboden": true,
      "suppress_folder:Druckerfach Türen": true,
-     "suppress_folder:Wandbefestigung": true
+     "suppress_folder:Wandbefestigung": true,
+     "suppress_folder:Tischplatte von oben": false,
+     "suppress_folder:Tischplatte hinten": false,
+     "suppress_folder:Winkel Tischplatte": true,
+     "suppress_folder:Mittelplatte von oben": true,
+     "suppress_folder:Winkel Mittelplatte": true,
+     "suppress_folder:Druckerboden von oben": true,
+     "suppress_folder:Winkel Druckerboden": true
     },
     "reply": "short"
    }
@@ -15733,7 +17430,14 @@
      "suppress_folder:Filament-Schublade": true,
      "suppress_folder:Drybox unter Druckerboden": true,
      "suppress_folder:Druckerfach Türen": true,
-     "suppress_folder:Wandbefestigung": true
+     "suppress_folder:Wandbefestigung": true,
+     "suppress_folder:Tischplatte von oben": false,
+     "suppress_folder:Tischplatte hinten": false,
+     "suppress_folder:Winkel Tischplatte": true,
+     "suppress_folder:Mittelplatte von oben": true,
+     "suppress_folder:Winkel Mittelplatte": true,
+     "suppress_folder:Druckerboden von oben": true,
+     "suppress_folder:Winkel Druckerboden": true
     },
     "reply": "short"
    }
@@ -15765,7 +17469,14 @@
      "suppress_folder:Filament-Schublade": false,
      "suppress_folder:Drybox unter Druckerboden": true,
      "suppress_folder:Druckerfach Türen": false,
-     "suppress_folder:Wandbefestigung": false
+     "suppress_folder:Wandbefestigung": false,
+     "suppress_folder:Tischplatte von oben": false,
+     "suppress_folder:Tischplatte hinten": false,
+     "suppress_folder:Winkel Tischplatte": true,
+     "suppress_folder:Mittelplatte von oben": true,
+     "suppress_folder:Winkel Mittelplatte": true,
+     "suppress_folder:Druckerboden von oben": false,
+     "suppress_folder:Winkel Druckerboden": true
     },
     "reply": "short"
    }
@@ -15797,7 +17508,14 @@
      "suppress_folder:Filament-Schublade": true,
      "suppress_folder:Drybox unter Druckerboden": false,
      "suppress_folder:Druckerfach Türen": true,
-     "suppress_folder:Wandbefestigung": true
+     "suppress_folder:Wandbefestigung": true,
+     "suppress_folder:Tischplatte von oben": false,
+     "suppress_folder:Tischplatte hinten": false,
+     "suppress_folder:Winkel Tischplatte": true,
+     "suppress_folder:Mittelplatte von oben": true,
+     "suppress_folder:Winkel Mittelplatte": true,
+     "suppress_folder:Druckerboden von oben": false,
+     "suppress_folder:Winkel Druckerboden": true
     },
     "reply": "short"
    }
@@ -15829,7 +17547,92 @@
      "suppress_folder:Filament-Schublade": true,
      "suppress_folder:Drybox unter Druckerboden": true,
      "suppress_folder:Druckerfach Türen": false,
-     "suppress_folder:Wandbefestigung": true
+     "suppress_folder:Wandbefestigung": true,
+     "suppress_folder:Tischplatte von oben": false,
+     "suppress_folder:Tischplatte hinten": false,
+     "suppress_folder:Winkel Tischplatte": true,
+     "suppress_folder:Mittelplatte von oben": true,
+     "suppress_folder:Winkel Mittelplatte": true,
+     "suppress_folder:Druckerboden von oben": false,
+     "suppress_folder:Winkel Druckerboden": true
+    },
+    "reply": "short"
+   }
+  },
+  {
+   "command": "config.row",
+   "params": {
+    "name": "Platten von unten",
+    "values": {
+     "param:ob": "0",
+     "param:nd": "1",
+     "param:nx": "0",
+     "param:c2": "0",
+     "param:uw": "0",
+     "param:ua": "0",
+     "param:fi": "0",
+     "param:dx": "0",
+     "param:fo": "0",
+     "suppress_folder:Mittelebene": false,
+     "suppress_folder:Schubladen": false,
+     "suppress_folder:Drybox-Schublade": true,
+     "suppress_folder:Schubladenschrank": true,
+     "suppress_folder:Spulenauszug": true,
+     "suppress_folder:Umhausung oben": true,
+     "suppress_folder:Wände unten Sperrholz": true,
+     "suppress_folder:Wände unten Plexiglas": true,
+     "suppress_folder:Unterbau geschlossen": true,
+     "suppress_folder:Druckerboden": true,
+     "suppress_folder:Filament-Schublade": true,
+     "suppress_folder:Drybox unter Druckerboden": true,
+     "suppress_folder:Druckerfach Türen": true,
+     "suppress_folder:Wandbefestigung": true,
+     "suppress_folder:Tischplatte von oben": true,
+     "suppress_folder:Tischplatte hinten": true,
+     "suppress_folder:Winkel Tischplatte": false,
+     "suppress_folder:Mittelplatte von oben": true,
+     "suppress_folder:Winkel Mittelplatte": false,
+     "suppress_folder:Druckerboden von oben": true,
+     "suppress_folder:Winkel Druckerboden": true
+    },
+    "reply": "short"
+   }
+  },
+  {
+   "command": "config.row",
+   "params": {
+    "name": "Druckerschrank von unten",
+    "values": {
+     "param:ob": "0",
+     "param:nd": "1",
+     "param:nx": "0",
+     "param:c2": "0",
+     "param:uw": "0",
+     "param:ua": "0",
+     "param:fi": "1",
+     "param:dx": "0",
+     "param:fo": "0",
+     "suppress_folder:Mittelebene": true,
+     "suppress_folder:Schubladen": true,
+     "suppress_folder:Drybox-Schublade": true,
+     "suppress_folder:Schubladenschrank": true,
+     "suppress_folder:Spulenauszug": true,
+     "suppress_folder:Umhausung oben": true,
+     "suppress_folder:Wände unten Sperrholz": true,
+     "suppress_folder:Wände unten Plexiglas": true,
+     "suppress_folder:Unterbau geschlossen": true,
+     "suppress_folder:Druckerboden": false,
+     "suppress_folder:Filament-Schublade": false,
+     "suppress_folder:Drybox unter Druckerboden": true,
+     "suppress_folder:Druckerfach Türen": true,
+     "suppress_folder:Wandbefestigung": false,
+     "suppress_folder:Tischplatte von oben": true,
+     "suppress_folder:Tischplatte hinten": false,
+     "suppress_folder:Winkel Tischplatte": false,
+     "suppress_folder:Mittelplatte von oben": true,
+     "suppress_folder:Winkel Mittelplatte": true,
+     "suppress_folder:Druckerboden von oben": true,
+     "suppress_folder:Winkel Druckerboden": false
     },
     "reply": "short"
    }

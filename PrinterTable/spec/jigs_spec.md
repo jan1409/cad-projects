@@ -13,6 +13,9 @@ the middle of long sides: it would need measuring again; the plates rest on the 
 
 ## Drill template (one per kind of corner)
 
+Only for plates with holes: with plates from below (`plate_fix`, `table_spec.md`) the bottom plate's, and the table top's
+back template when the wall brackets stand on it (its back holes only; `drill_template_top_back.stl`).
+
 - An L-shaped plate 8 mm thick with two guide holes ⌀6.8 (for a 6.6 mm drill; countersink afterwards), and two fences 6 thick that
   reach 12 below it along the plate's two edges. Template frame: the corner at the origin, edges along +x and +y.
 - Holes at (sx + 140, sy + 20) and (sx + 20, sy + 140); sx, sy: how far the plate stands out beyond the frame at that side and at

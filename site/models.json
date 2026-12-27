@@ -327,7 +327,8 @@
     "assets": [
       "../PrinterTable/web/print/handle.stl", "../PrinterTable/web/print/hinge_post_4mm.stl", "../PrinterTable/web/print/hinge_post_5mm.stl",
       "../PrinterTable/web/print/hinge_post_6mm.stl", "../PrinterTable/web/print/hinge_door.stl", "../PrinterTable/web/print/door_magnet.stl",
-      "../PrinterTable/web/print/fit_test.stl", "../PrinterTable/web/print/slot_nut_strip.stl"
+      "../PrinterTable/web/print/fit_test.stl", "../PrinterTable/web/print/slot_nut_strip.stl",
+      "../PrinterTable/web/print/plate_bracket.stl"
     ],
     "image": "../PrinterTable/web/table/card.png",
     "facts": [

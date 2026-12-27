@@ -97,6 +97,10 @@ weil item ohne Anmeldung keine Preise zeigt.
    Drucker offen (CORE One, CORE One L, später vielleicht MK4S): Die Seite zeigt die lichten Maße des Fachs und welcher passt.
    Seiten- und Rückwand optional, Türen optional (Tür unten „keine“), Kabeldurchlass in der Rückwand, gedruckte Wandhalter.
    Regeln: `../spec/table_spec.md`, Abschnitt „Printer cabinet“.
+10. **Platten von unten** (Jan, 2026-12-27; die Wandhalter haben sich bewährt): wahlweise gedruckte Plattenwinkel (PC oder PA) in
+   der inneren Nut der Träger, von unten Holzschrauben in die Platte, oben keine Schraubenköpfe. Für Tischplatte, Druckerboden und
+   Mittelplatten; die Bodenplatte (von unten nicht erreichbar) und das Plexiglasdach bleiben von oben verschraubt. Die Platte liegt
+   weiter auf den Trägern, die Winkel tragen kein Gewicht. Holzschrauben (Jans Wahl). Statik: `../spec/fittings_spec.md`, „Plate bracket“.
 
 ## Teilekatalog
 

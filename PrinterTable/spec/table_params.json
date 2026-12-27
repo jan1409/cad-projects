@@ -13,7 +13,9 @@
   "_printers": "printers whose fit in the printer compartment is shown: outside size [width, depth (with the display), height] from Prusa's FAQ (2026-12-26); room: free above them",
   "printers": [{ "name": "Prusa CORE One", "size": [415, 470, 555] }, { "name": "Prusa CORE One L", "size": [469, 521, 635] }], "printer_room": 30,
   "_anchor": "printed wall bracket on the top surface's back screws (the plates' bolts): t leg thickness, w width, up wall leg height, cable: the back wall's cable hole diameter",
-  "anchor": { "t": 8, "w": 40, "up": 60, "gusset": 14 }, "cable": 60
+  "anchor": { "t": 8, "w": 40, "up": 60, "gusset": 14 }, "cable": 60,
+  "_pbracket": "printed plate bracket (plates screwed from below; fittings_spec.md): [u, d] u from the beam's inner face inwards, d down from the beam's top; w its width along the beam, gap below the plate, leg the upright leg (9: M6x20 as the hinge), flat the leg under the plate, reach, down, gusset; screw: the wood screw's u",
+  "pbracket": { "w": 24, "gap": 0.2, "leg": 9, "flat": 5, "reach": 32, "down": 30, "gusset": 5, "screw": 24 }
  },
  "estimate": {
   "_comment": "for the weight and the tipping check only. kg per metre of profile (item 0.0.026.33), kg per m3 for boards, the wooden walls (poplar plywood), acrylic, aluminium, prints; kg per bracket set, castor, slide metre (one slide); drawer_load, spool and drybox (one with a full spool): assumed contents; castor_trail: a swivel castor pointing back stands this much behind its post",
@@ -76,6 +78,8 @@
    "label": { "en": "Plate height 3", "de": "Höhe Platte 3" }, "help": { "en": "Floor to its top", "de": "Boden bis Oberkante" } },
   "tp": { "group": "inside", "type": "choice", "default": 18, "options": [[15, { "en": "15", "de": "15" }], [16, { "en": "16", "de": "16" }], [18, { "en": "18", "de": "18" }], [19, { "en": "19", "de": "19" }], [21, { "en": "21", "de": "21" }]],
    "label": { "en": "Plate thickness", "de": "Dicke der Platten" }, "help": { "en": "In mm; a standard screw fits each of them", "de": "In mm; zu jeder passt eine Standardschraube" } },
+  "plate_fix": { "group": "inside", "type": "choice", "default": "top", "options": [["top", { "en": "From above", "de": "Von oben" }], ["below", { "en": "From below", "de": "Von unten" }]],
+   "label": { "en": "Plates screwed", "de": "Platten verschraubt" }, "help": { "en": "From below: printed brackets on the beams, no screw heads on top (the bottom plate stays screwed from above)", "de": "Von unten: gedruckte Winkel an den Trägern, oben keine Schraubenköpfe (die Bodenplatte bleibt von oben verschraubt)" } },
   "shelf": { "group": "inside", "type": "bool", "default": false,
    "label": { "en": "Printer shelf", "de": "Druckerboden" }, "help": { "en": "A second printer below the table top; below the shelf a drawer of your choice", "de": "Ein zweiter Drucker unter der Tischplatte; unter dem Boden eine Schublade nach Wahl" } },
   "shelf_under": { "group": "inside", "type": "choice", "default": "filament", "options": [["none", { "en": "No drawer", "de": "Keine Schublade" }], ["filament", { "en": "Filament drawer", "de": "Filament-Schublade" }], ["dry", { "en": "Drybox drawer", "de": "Drybox-Schublade" }]],
