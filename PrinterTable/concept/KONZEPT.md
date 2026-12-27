@@ -101,6 +101,11 @@ weil item ohne Anmeldung keine Preise zeigt.
    der inneren Nut der Träger, von unten Holzschrauben in die Platte, oben keine Schraubenköpfe. Für Tischplatte, Druckerboden und
    Mittelplatten; die Bodenplatte (von unten nicht erreichbar) und das Plexiglasdach bleiben von oben verschraubt. Die Platte liegt
    weiter auf den Trägern, die Winkel tragen kein Gewicht. Holzschrauben (Jans Wahl). Statik: `../spec/fittings_spec.md`, „Plate bracket“.
+11. **Sammellisten** (Jan, 2026-12-27; der Plattenwinkel passt): Schränke speichern, in Listen mit Stückzahl legen, daraus eine
+   Gesamteinkaufsliste, ein Stangenplan für alle Profile und ein Sägeplan je Plattenmaterial. Jans Wahl: selbst sägen, Faserrichtung
+   beachten (Sichtteile behalten sie); Kleinteile mit Reserve und Packungsgröße; Stangen als günstigste Mischung der Längen; Reste
+   im Lager eintragen und zuerst verbrauchen. Regeln: `../spec/table_spec.md`, „Lists of tables“. Später: gemeinsamer Etikettenbogen,
+   Druckteile mit Gramm und Druckzeit, Bestellliste nach Händler.
 
 ## Teilekatalog
 

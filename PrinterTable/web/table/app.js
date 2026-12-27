@@ -14,6 +14,8 @@ import { barRest, cutLists, dxfFiles, groupName, itemUrl, levelRows, mm, priceSu
   shoppingCsv, shoppingList, tagOf, warningText, workList } from "./src/shopping.js";
 import { sourceHint, sourceName } from "./src/sources.js";
 import S from "./src/strings.js";
+import { mountLists } from "./lists.js";
+import { SVG_CSS } from "./src/collect.js";
 
 const $ = (id) => document.getElementById(id);
 const t = translator(S);
@@ -149,6 +151,7 @@ function render() {
   renderData();
   renderLists();
   renderFiles();
+  if (!$("pane-lists").hidden) lists.render();
 }
 
 function renderData() {
@@ -251,6 +254,13 @@ function renderLists() {
     h2(t("table.hSteps")), el("ol", {}, ...buildSteps(t, env, parts).map((s) => el("li", {}, el("strong", { textContent: s.title }), ...s.check.flatMap((c) => [el("br"), el("small", { textContent: c })])))));
 }
 
+// lists of saved tables (lists.js): drawn while their tab is open
+const lists = mountLists({
+  el, t, spec, pane: $("pane-lists"), grid, h2, note, button, rowSource, give, openHtml: (html) => openPage(() => html),
+  state: () => ({ ok: current, inputs: { ...inputs } }), apply: (next) => { Object.assign(inputs, next); changed(); },
+  prices, savePrices: () => save(PRICES, prices), title: () => pick(spec.title),
+});
+document.head.append(el("style", { textContent: SVG_CSS }));
 const tabs = [...$("tabs").children];
 function selectTab(id) {
   for (const b of tabs) {
@@ -259,6 +269,7 @@ function selectTab(id) {
     b.tabIndex = on ? 0 : -1;
     $(`pane-${b.dataset.tab}`).hidden = !on;
   }
+  if (id === "lists") lists.render();
 }
 tabs.forEach((b, i) => {
   b.addEventListener("click", () => selectTab(b.dataset.tab));

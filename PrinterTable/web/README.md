@@ -45,4 +45,8 @@ node node/anchor_check.mjs                       # the wall brackets: exact volu
   (`print/plate_bracket.stl`, from `../solidcraft/fittings_gen`).
 - Printer cabinet (`shelf`): the drawers hang below the printer shelf (`zK`) instead of the table top; `env.comp` is the compartment's
   clear size and the listed printers that fit (`printers` in the parameters' `shape`), `env.fil` the spools of the filament drawer.
+- Lists of tables (tab "Lists", `table/lists.js`): saved tables in lists with counts → one shopping list, a bar plan and a sawing plan
+  per board material (`src/collect.js`, `src/nest.js`; rules in `../spec/table_spec.md` "Lists of tables"). The plans are pure
+  functions: `node/nest_check.mjs` replays every plan's cuts, `node/list_test.mjs` (run by `table_test.mjs`) checks the lists. Use only
+  literal `t("table.…")` keys there too (the materials carry their row keys).
 - `card.png`: SolidCraft snapshot of the row "Umhausung oben" with the drawer out, through `tools/card_image.py`.

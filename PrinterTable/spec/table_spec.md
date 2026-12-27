@@ -116,6 +116,30 @@ the table top. The printers are not fixed (CORE One, CORE One L, later maybe MK4
   oben"; the brackets (profile without tongue and holes, as the generator) in "Winkel Tischplatte", "Winkel Mittelplatte", "Winkel
   Druckerboden"; rows "Platten von unten" (drawers) and "Druckerschrank von unten" (filament drawer, wall brackets).
 
+## Lists of tables (Jan, 2026-12-27)
+
+- Page tab "Lists" (`web/table/lists.js`, data and plans `web/src/collect.js`, `web/src/nest.js`): save the table set up on the
+  left under a name; lists hold saved tables (by reference: overwriting one changes every list) with a count each; codes A, B …
+  by position, every part labelled `<code>-<part code>` (B-P3). Stored in the browser (`printer-table-lists`), export/import as JSON
+  (import: tables and lists by id join ours, the file's stock and rests replace ours).
+- Shopping list of a list: the tables' rows summed (same text and values = same row); profiles and boards come from the plans as
+  whole bars and sheets. Small parts (screws, slot nuts, brackets, magnets, washers, inserts) get a reserve, 5 % and at least 2 by
+  default, then round up to a pack size the user enters (inserts: 50). Prices: the table list's, by row id; bars and sheets: the stock's.
+- Bars (Jan: buy whole bars, a mix of lengths): stock lengths with prices (2 / 3 / 6 m), kerf 3, optional end cut; rests in store
+  first (best fit), then first or best fit decreasing per opening length, the emptiest bar emptied into the others, each bar as the
+  cheapest length that holds it; cost = price, else the others' price per mm, else the length (least length bought).
+- Sheets (Jan: he saws himself, grain matters): per material (wood of each thickness, MDF, acrylic; 6 mm drawer bottoms and walls
+  share poplar plywood) stock sizes with prices, grain along the length; table top and plates, fronts, wooden walls and spool cheeks
+  keep the grain, the other parts may turn (no grain: MDF, acrylic, coated chipboard; switchable). Guillotine cuts only (track or
+  table saw): Jylänki's guillotine packing over several orders (fixed and seeded shuffles), split rules and placement scores; each
+  bought sheet repacked onto a cheaper size if one holds it. Kerf 4, trim 10 round a new sheet (rests: none). The cuts are recorded in
+  a sawable order and numbered; a rest narrower than the blade makes an "edge" cut. Offcuts ≥ 100 mm show as rests.
+- Rests in store (Jan: enter them, use them first): profile pieces and offcuts per material; "after sawing" takes the used ones out
+  and puts the new ones in (bars from 200 mm, offcuts from 150 mm on both sides).
+- Checks (`node/list_test.mjs`, in `table_test.mjs`): list = sum of the tables' lists (reserve, packs), every profile and board of every
+  copy placed once inside its bar or sheet with a kerf between, fixed parts not turned, the cuts replayed in order free every piece
+  (`node/nest_check.mjs`), rests reused, the store survives junk and a round trip, CSV and print plan in both languages.
+
 ## Open
 
 - The generator checks tipping (`tableEnv`); open: castor screw, cable outlets, plate screws as parts, the fittings' fit test.

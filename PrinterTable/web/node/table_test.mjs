@@ -1,4 +1,5 @@
-// The printer table generator over its whole range (npm test): every preset at its default size (and with plates from below), 600 random tables and 300 random printer cabinets.
+// The printer table generator over its whole range (npm test): every preset at its default size (and with plates from below), 600 random tables and 300 random printer cabinets,
+// then the lists of tables (node/list_test.mjs).
 // A table either names its problem (too low, too shallow ...) or all of this holds: every number is finite, no two parts
 // overlap (boxes round the parts; with the pull-outs in, half out and out), the profile list adds up, every part that is
 // cut has a size, the DXFs close, both languages write their lists without gaps. --step: also the STEP file's volumes
@@ -243,6 +244,8 @@ for (let k = 0; k < 300; k++) {
 }
 if (fitShelf < 100) badShelf.push(`only ${fitShelf} of 300 fit`);
 row("300 random printer cabinets", fitShelf, badShelf);
+// lists of tables: shopping lists, bar and sheet plans (node/list_test.mjs)
+for (const [name, n, b] of (await import("./list_test.mjs")).listRows()) row(name, n, b);
 
 if (process.argv.includes("--step")) {
   const R = await import("replicad");
